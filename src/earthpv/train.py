@@ -1,4 +1,8 @@
-"""Fine-tune TerraMind for PV segmentation via TerraTorch's SemanticSegmentationTask."""
+"""Train a PV segmentation model via TerraTorch's SemanticSegmentationTask.
+
+The backbone comes from the config: a ResNet-50 for every new atlas since 2026-11-19 (owner),
+TerraMind and THOR in older runs.
+"""
 
 from __future__ import annotations
 
@@ -8,6 +12,24 @@ from pathlib import Path
 import yaml
 
 log = logging.getLogger(__name__)
+
+
+def checkpoint_prefix(cfg: dict) -> str:
+    """Filename prefix of the top-k checkpoints: `<prefix>-epoch=NN-step=M.ckpt`.
+
+    A config's `checkpoint_prefix` wins (the THOR runs set theirs). Otherwise a ResNet backbone
+    names its own family (`resnet50-pv`, owner 2026-11-26: every ResNet run from v28 to v61r was
+    saved as `terramind-pv-*`, which read as TerraMind) and anything else keeps `terramind-pv`,
+    so re-running an old TerraMind config reproduces its file names. Every picker globs
+    `*-epoch=*.ckpt` or `snapshots/epoch=*.ckpt`, so the prefix never decides what is found.
+    """
+    import re
+
+    if cfg.get("checkpoint_prefix"):
+        return str(cfg["checkpoint_prefix"])
+    backbone = str(cfg.get("task", {}).get("model_args", {}).get("backbone", ""))
+    m = re.search(r"resnet\d+", backbone)
+    return f"{m.group(0)}-pv" if m else "terramind-pv"
 
 
 def run_training(config: Path, smoke: bool = False) -> Path:
@@ -76,8 +98,7 @@ def run_training(config: Path, smoke: bool = False) -> Path:
         # Metric keys contain '/', which Lightning can't substitute into a filename
         # template, so keep the filename on epoch/step only.
         ModelCheckpoint(
-            dirpath=ckpt_dir, filename=cfg.get("checkpoint_prefix", "terramind-pv")
-            + "-{epoch:02d}-{step}",
+            dirpath=ckpt_dir, filename=checkpoint_prefix(cfg) + "-{epoch:02d}-{step}",
             monitor=monitor, save_top_k=2, mode=mode, save_last=True,
         ),
         EarlyStopping(monitor=monitor, patience=cfg.get("patience", 8), mode=mode),
