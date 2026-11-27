@@ -154,13 +154,15 @@
     // The shared tooltip (`showTip`) sits above the pointer and flips below it within
     // 150 px of the frame's top edge. The edge a reader sees is now the frame's top or
     // the header's bottom, whichever is lower, so the flip is decided again after every
-    // move, before it paints (mutation observers run before rendering).
+    // move, before it paints (mutation observers run before rendering). A fullscreen map
+    // covers the header, so there the frame's own edge is the one a reader sees.
     var tip = doc.getElementById("tip");
     if (tip && frame.contentWindow.MutationObserver) {
       new frame.contentWindow.MutationObserver(function () {
         var y = parseFloat(tip.style.top);
         if (isNaN(y)) return;
-        var seen = Math.max(0, headerBottom() - frame.getBoundingClientRect().top);
+        var seen = doc.fullscreenElement ? 0 :
+          Math.max(0, headerBottom() - frame.getBoundingClientRect().top);
         tip.classList.toggle("below", y - seen < 150);
       }).observe(tip, { attributes: true, attributeFilter: ["style"] });
     }

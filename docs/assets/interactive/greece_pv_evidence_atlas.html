@@ -3713,7 +3713,14 @@ out geom;</div>
     map.on("styleimagemissing", (e) => { if (CALIB_ICONS.includes(e.id)) ensureCalibIcon(map); });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({showCompass: false}), "top-right");
-    map.addControl(new maplibregl.FullscreenControl({container: shell}), "top-right");
+    // A fullscreen map is painted alone (only the fullscreen element and what is inside
+    // it), so the shared tooltip, which sits on <body>, would update unseen: it moves into
+    // the map for as long as the map is fullscreen. MapLibre fires these events for the
+    // Fullscreen API and for its CSS fallback alike (iPhone Safari).
+    const fullscreen = new maplibregl.FullscreenControl({container: shell});
+    fullscreen.on("fullscreenstart", () => { hideTip(); shell.appendChild(tip); });
+    fullscreen.on("fullscreenend", () => { hideTip(); document.body.appendChild(tip); });
+    map.addControl(fullscreen, "top-right");
     map.addControl({
       onAdd(){
         const d = document.createElement("div");
