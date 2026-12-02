@@ -960,9 +960,10 @@ open with a closable banner (`WARNING`, `TIER_NOTE` or `LEADS_WARNING`, plus `CT
 `totals.import_ceiling`. Countries with domestic manufacturing or other routes are flagged
 `ceiling: false` and the page says why. It is context, never a judge of an estimate.
 
-Nav runs **Results → How it works → Setup → Experiments**. `docs/open-questions.md` is
-**excluded from the published site** (`exclude_docs`), so no site page may link to it; an item is
-removed once closed and moves to the register with a verdict. Every doc under `docs/issues/`
+Nav runs **Results → How it works → Setup → Experiments → Open questions**.
+`docs/open-questions.md` is **published as its own nav section** after Experiments (owner,
+2026-12-02; it was in `exclude_docs` from 2026-10-18), so link from it only to published pages;
+an item is removed once closed and moves to the register with a verdict. Every doc under `docs/issues/`
 carries a dated status banner. The site chrome (`docs/assets/stylesheets/extra.css`) shares its
 `--pv-*` tokens with the embedded result pages; keep both in sync by eye. It also uses the
 atlas's two faces (Source Sans 3, Source Serif 4 for h1-h3), served from `docs/assets/fonts/`

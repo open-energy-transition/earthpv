@@ -726,7 +726,8 @@ with the next India rebuild (`drop_solar_thermal.py --aoi india --by-id`, then
 **Two segmentation checkpoints no longer exist on disk.** `v2_combined` and
 `v3_combined_india` were deleted at some point after producing their outputs. The Gujarat
 atlas is therefore built from a checkpoint that can no longer be verified against its own
-weights, which is stated on [that page](results/gujarat.md). Nothing recovers this except
+weights, as its page states (`docs/results/gujarat.md`, kept in the repository but not
+published). Nothing recovers this except
 retraining.
 
 ### 23. EuropePV: one atlas for the Continental Europe Synchronous Area (planned 2026-11-12)

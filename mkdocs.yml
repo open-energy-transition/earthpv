@@ -5,11 +5,10 @@ site_url: https://open-energy-transition.github.io/earthpv/
 repo_url: https://github.com/open-energy-transition/earthpv
 repo_name: open-energy-transition/earthpv
 edit_uri: edit/main/docs/
-# Kept in the repository, not published: the open-items register (CLAUDE.md points agents
-# at it), the Gujarat page the India atlas superseded, the never-run Europe campaign plan,
-# and atlas snapshots nothing links to (owner requests 2026-10-18/19).
+# Kept in the repository, not published: the Gujarat page the India atlas superseded, the
+# never-run Europe campaign plan, and atlas snapshots nothing links to (owner requests
+# 2026-10-18/19). The open-items register is published again (owner, 2026-12-02).
 exclude_docs: |
-  /open-questions.md
   /results/gujarat.md
   /issues/europe-download-campaign.md
   /issues/europepv-synchronous-area-plan.md
@@ -253,6 +252,8 @@ nav:
       - Calibration imagery dating: issues/calibration-imagery-dating.md
       - Small ground-mount instrument: issues/small-ground-mount-instrument.md
       - Calibration density mismatch: issues/roofclf-calibration-density-mismatch.md
+  # What is still undecided, beside the register of what was settled (owner, 2026-12-02).
+  - Open questions: open-questions.md
   # Only the index is listed; the blog plugin appends post pages, the archive and
   # category indexes beneath it at build time.
   - Blog:
