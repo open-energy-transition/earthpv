@@ -2293,5 +2293,32 @@ def data_sources_cmd(
                "docs/data-registry.md")
 
 
+@app.command("combine-atlas")
+def combine_atlas_cmd(
+    config: Path = typer.Option(
+        ..., help="configs/combined/<name>.yaml: name, title and members (AOI -> inputs)"),
+    out_dir: Path = typer.Option(None, help="default data/combined/<name>"),
+    skip_controls: bool = typer.Option(
+        False, help="skip re-deriving each member's published Verified/Best first"),
+    page: bool = typer.Option(True, help="also write the combined map page"),
+) -> None:
+    """Combine countries' evidence atlases on the global 0.1 degree grid.
+
+    Each member is first recomputed from its own density run and must reproduce its
+    published page (the control). It is then rebuilt on the global lattice with its
+    detections and OSM counted inside its own border only, and the members are summed per
+    global cell, with a joint 90% interval (shared area-to-capacity constants, independent
+    per-country calibration). Writes cells.geoparquet and totals.json; see earthpv.combine.
+    """
+    from earthpv import combine
+
+    out = combine.run_combine(config, out_dir, skip_controls=skip_controls)
+    if page:
+        from earthpv import combine_page
+
+        typer.echo(f"page: {combine_page.write_page(out, combine.load_config(config))}")
+    typer.echo(f"combined atlas -> {out}")
+
+
 if __name__ == "__main__":
     app()

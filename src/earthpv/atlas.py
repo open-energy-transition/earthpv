@@ -1863,6 +1863,8 @@ def _evidence_uncertainty(
     seed: int = EVIDENCE_DRAWS_SEED,
     ground: dict | None = None,
     roofclf_probability: bool = False,
+    perm_seed: int | None = None,
+    return_draws: bool = False,
 ) -> dict:
     """90% intervals for the evidence atlas's two tier totals, composed from every
     uncertainty this pipeline actually measures.
@@ -1911,6 +1913,14 @@ def _evidence_uncertainty(
     own). This is asserted, not assumed -- a mismatch means a component was added to the
     atlas and not to this function, and would silently report an interval for a different
     quantity than the number beside it.
+
+    **Combining countries** (`earthpv.combine`). The kWp draws come from one fixed seed,
+    so draw i is the same constant in every country and summing two countries' draw
+    vectors keeps that term fully shared, as it should be. The country's OWN terms (its
+    coverage bootstrap and farm-ground ratio) must not be: `perm_seed`
+    shuffles those vectors with a country-specific permutation, so they pair with another
+    country's at random. None (every country page) leaves them exactly as before.
+    `return_draws` adds the two tier draw vectors under `_draws` for the caller to pop.
     """
     from earthpv import capacity_calibration as cc
 
@@ -1960,6 +1970,12 @@ def _evidence_uncertainty(
         else:
             cov_meta[key] = info
 
+    if perm_seed is not None:
+        # ONE permutation for every coverage component: within a country they resample the
+        # same quadrats and must stay aligned (see `_aligned_coverage_factors`).
+        prng = np.random.default_rng(perm_seed)
+        perm = prng.permutation(n_draws)
+        cov = {k: v[perm] for k, v in cov.items()}
 
     f_ground, ground_interval = np.ones(n_draws), ""
     if components.get("small_ground"):
@@ -1982,6 +1998,8 @@ def _evidence_uncertainty(
             ground_interval = (f"stated judgement, x/÷{GROUND_JUDGEMENT_CI90[1]:g} at 90% "
                                f"({n_areas} mapped farm area{'' if n_areas == 1 else 's'}, "
                                f"fewer than {GROUND_MIN_AREAS})")
+        if perm_seed is not None:
+            f_ground = f_ground[np.random.default_rng(perm_seed + 1).permutation(n_draws)]
 
     from earthpv import solar_thermal as st
 
@@ -2040,7 +2058,10 @@ def _evidence_uncertainty(
     n_below = int((b_draws < v_draws).sum())
     b_draws = np.maximum(b_draws, v_draws)
 
+    drawn = ({"_draws": {"mwp_verified": v_draws, "mwp_best": b_draws}}
+             if return_draws else {})
     return {
+        **drawn,
         "n_draws": n_draws,
         "ci_pct": list(cc.CI_PCT),
         "mwp_verified_ci": _ci(v_draws),
@@ -2565,7 +2586,10 @@ def build_evidence_atlas(
     ground_cells_path: Path | None = None,
     fetch_imagery_dates: bool = True,
     fetch_irradiance: bool = True,
-) -> Path:
+    partition=None,
+    cells_only: bool = False,
+    draws_seed: int | None = None,
+) -> Path | dict:
     """Two-tier evidence atlas -- promoted 2026-08-01 to the project's default capacity
     atlas, superseding the sub-400 m2 bracket atlas's Low/Central/High/All-PV framing
     (removed 2026-11-13). A third tier, Ceiling
@@ -2775,6 +2799,8 @@ def build_evidence_atlas(
     # Solar thermal power plants join the hand-mapped population at their electric rating
     # (2026-11-07, `_append_csp`); a country without a CSP table gets `checked: False`.
     osm, csp_status = _append_csp(osm, aoi, labels_dir)
+    if partition is not None:
+        osm = _within_partition(osm, partition, "OSM installations")
     cand = gpd.read_parquet(candidates_path)
     # The table `density` priced the candidates with (recorded in its meta.json), so the
     # recall the satellite total was divided by is the one OSM is reconciled against.
@@ -2789,6 +2815,9 @@ def build_evidence_atlas(
     cand, _ = capacity_relevant_candidates(
         cand, osm_screen=load_osm_screen(aoi),
         oversize_admission=load_oversize_admission(aoi, cand, seg_table))
+    if partition is not None:
+        # After admission, which matches review verdicts by candidate index and area.
+        cand = _within_partition(cand, partition, "candidates")
     match_m = osm_match_distance_m(seg_table, legacy_osm_addition)
     osm = osm.copy()
     osm["matched"] = ~new_lead_mask(osm, cand, min_distance_m=match_m)
@@ -3104,7 +3133,7 @@ def build_evidence_atlas(
     cell_cover: dict = {}
     reg_regions = None
     regions_path = density_dir / "regions.geoparquet"
-    if regions_path.exists():
+    if regions_path.exists() and not cells_only:
         reg_regions = _page_regions(aoi, regions_path)
         keep = [
             "mwp_verified", "mwp_best", "osm_mwp", "mwp_large",
@@ -3182,6 +3211,7 @@ def build_evidence_atlas(
         total_verified=total_verified, total_best=total_best,
         ground=ground_unc,
         roofclf_probability="probability" in roofclf_weighting.values(),
+        perm_seed=draws_seed, return_draws=cells_only,
     )
     if ground_status["measured"]:
         ground_status["interval"] = uncertainty["small_ground_interval"]
@@ -3189,6 +3219,25 @@ def build_evidence_atlas(
         "Evidence atlas: Verified %.1f MWp (90%% %.0f-%.0f), Best %.1f MWp (90%% %.0f-%.0f)",
         total_verified, *uncertainty["mwp_verified_ci"], total_best, *uncertainty["mwp_best_ci"],
     )
+    if cells_only:
+        # For `earthpv.combine`: the per-cell components and the draw vectors behind both
+        # tiers, before any page is rendered.
+        keep = [c for c in (
+            "cell", "gcell", "lon0", "lat0", "lon_center", "lat_center", "model_covered",
+            "osm_mwp", "osm_mwp_unmatched", "osm_n", "small_central",
+            "small_ground", "csp_mwp", "mwp_large_roof", "seg_ground_mwp", "mwp_large",
+            "in_domain", "n_pv_buildings", "mwp_verified", "mwp_best", "best_floor_lift",
+            "geometry") if c in grid.columns]
+        judged = (judged_mwp if isinstance(judged_mwp, pd.Series)
+                  else pd.Series(0.0, index=grid.index))
+        cells_df = grid[keep].assign(judged_park_mwp=judged.to_numpy(float))
+        return {
+            "cells": cells_df, "components": unc_components, "uncertainty": uncertainty,
+            "total_verified": total_verified, "total_best": total_best,
+            "total_large": total_large, "absorbed": absorbed,
+            "n_cells_best_floored": n_cells_best_floored,
+            "n_osm_ge400": n_osm_ge400, "n_osm_lt400": n_osm_lt400,
+        }
 
     calib_boxes = _load_calib_boxes(aoi, labels_dir)
     n_calib_rule1 = sum(1 for b in calib_boxes if b["status"] == "rule1")
@@ -3384,11 +3433,61 @@ def build_evidence_atlas(
         html = html.replace(key, value)
 
     out.write_text(_assert_no_placeholders(html, out.name))
+    from earthpv import solar_thermal as _st
+    _csp_table = _st.table_path(aoi, labels_dir)
+    # What this page was built from, beside the density run it read, so a combined atlas
+    # (`earthpv combine-atlas`) can rebuild the country's half without anyone retyping the
+    # command. Local paths only ever live here, never on the page.
+    _write_atlas_inputs(density_dir, {
+        "aoi": aoi, "page": str(out), "made": datetime.date.today().isoformat(),
+        "page_total_verified_mwp": round(total_verified, 1),
+        "page_total_best_mwp": round(total_best, 1),
+        "osm_solar": str(osm_solar_path), "candidates": str(candidates_path),
+        "sub400_central_cells": _opt_str(central_buildings_path),
+        "ge400_roof_cells": _opt_str(ge400_roof_buildings_path),
+        "ground_cells": _opt_str(ground_cells_path),
+        "csp_plants": _opt_str(_csp_table if _csp_table.exists() else None),
+        "include_offgrid_osm": bool(include_offgrid_osm),
+        "legacy_osm_addition": bool(legacy_osm_addition),
+        "labels_dir": str(labels_dir),
+    })
     log.info(
         "Wrote evidence atlas (verified %.0f / best %.0f MWp, %d/%d domain cells) -> %s",
         total_verified, total_best, n_domain_cells, len(grid), out,
     )
     return out
+
+
+ATLAS_INPUTS_NAME = "evidence_atlas_inputs.json"
+
+
+def _opt_str(p) -> str | None:
+    return None if p is None else str(p)
+
+
+def _write_atlas_inputs(density_dir: Path, record: dict) -> None:
+    """Record an evidence atlas's inputs as `<density_dir>/evidence_atlas_inputs.json`.
+    Never fails the build: the page is the deliverable, the record a convenience."""
+    try:
+        (Path(density_dir) / ATLAS_INPUTS_NAME).write_text(json.dumps(record, indent=2))
+    except OSError as e:
+        log.warning("Could not write %s in %s: %s", ATLAS_INPUTS_NAME, density_dir, e)
+
+
+def _within_partition(gdf: gpd.GeoDataFrame, partition, what: str) -> gpd.GeoDataFrame:
+    """Rows whose representative point lies inside `partition` (a country's border), for a
+    combined atlas that counts each object in exactly one country. A country's own page
+    keeps border cells whole, so its detections beyond the border count there."""
+    import shapely
+
+    if gdf.empty:
+        return gdf
+    pts = gdf.geometry.representative_point()
+    inside = shapely.contains_xy(partition, pts.x.to_numpy(), pts.y.to_numpy())
+    if (~inside).any():
+        log.info("Partition: %d of %d %s lie outside the border and are dropped",
+                 int((~inside).sum()), len(gdf), what)
+    return gdf[inside]
 
 
 # --------------------------------------------------------------------------------------

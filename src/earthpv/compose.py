@@ -706,6 +706,42 @@ def _harden_python_network() -> None:
         log.info("urllib3 restricted to IPv4 (EARTHPV_FORCE_IPV4=1)")
 
 
+def _check_global_lattice(aoi: str, cells: pd.DataFrame, out_dir: Path) -> None:
+    """Refuse to START a country whose cells are off the global 0.1 degree lattice.
+
+    Cell names come from the AOI's lower-left corner, so a country composited off the
+    lattice can never share cells with its neighbours, and combining its atlas with theirs
+    needs every detection re-binned (`earthpv combine-atlas`). Germany (origin from its
+    border) and France (-5.15, 41.33) were built that way. `scripts/new_region.py add` now
+    writes a lattice `grid_origin`; this catches an AOI added by hand without one.
+
+    An AOI that already holds composites only gets a warning: renaming its cells would
+    orphan every downstream product. `EARTHPV_ALLOW_OFF_LATTICE=1` lets a deliberate
+    off-lattice AOI (a quadrat sharing another AOI's grid, say) start anyway.
+    """
+    from earthpv import global_grid
+
+    origin = (float(cells["lon0"].iloc[0]), float(cells["lat0"].iloc[0]))
+    if global_grid.on_lattice(origin):
+        return
+    dx, dy = global_grid.lattice_offset(*origin)
+    msg = (f"{aoi}: cell grid is {dx:+.4f} deg lon, {dy:+.4f} deg lat off the global 0.1 "
+           "degree lattice, so its cells will not line up with any other country's.")
+    if any(out_dir.glob("*/composite_0.tif")):
+        log.warning("%s Existing cells keep their names (renaming would orphan every "
+                    "downstream product); `earthpv combine-atlas` re-bins it instead.", msg)
+        return
+    if os.environ.get("EARTHPV_ALLOW_OFF_LATTICE") == "1":
+        log.warning("%s Starting anyway: EARTHPV_ALLOW_OFF_LATTICE=1.", msg)
+        return
+    gx, gy = global_grid.snap_down(*origin)
+    raise ValueError(
+        f"{msg} Add `grid_origin: [{gx}, {gy}]` to its block in configs/aoi.yaml (any "
+        "whole tenth of a degree at or south-west of the border works), or set "
+        "EARTHPV_ALLOW_OFF_LATTICE=1 if it must share an off-lattice AOI's grid."
+    )
+
+
 def run_compose(
     aoi: str,
     out_dir: Path,
@@ -805,6 +841,8 @@ def run_compose(
             log.warning("%d requested cells are not populated cells of %s: %s",
                         len(missing), aoi, sorted(missing)[:10])
         cells = cells[names.isin(only_cells).to_numpy()]
+    if len(cells) and index == 0:
+        _check_global_lattice(aoi, cells, out_dir)
     if limit:
         cells = cells.head(limit)
     log.info("Compositing %d cells (>= %d buildings) for %s (%d workers)",

@@ -619,6 +619,10 @@ re-parses the file so a malformed insert fails immediately rather than three sta
   surat_thani:
     bbox: [98.5, 7.8, 101.0, 10.2]
     division: { name: Surat Thani, country: TH, subtype: region, iso3: THA }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [98.5, 7.8]
 ```
 
 The absence of a `source_region` key is what routes everything through the open fetchers.
@@ -630,6 +634,14 @@ specific to the development machine and not something a new region needs.
     `buildings.py` only covers the countries that predate this script, so a new area
     without an explicit `iso3` will fail at the density stage rather than at setup.
     `new_region.py add` writes it for you.
+
+!!! tip "Keep `grid_origin` on whole tenths of a degree"
+    Compose names every 0.1 degree cell from the area's lower-left corner. With the corner
+    on a whole tenth of a degree, the cells are the same global cells every other country
+    uses, so a regional atlas (`earthpv combine-atlas`) can sum neighbours cell by cell.
+    `new_region.py add` writes such a corner, and `compose` refuses to start an area whose
+    grid is off it (`EARTHPV_ALLOW_OFF_LATTICE=1` overrides). Never change it after the
+    first compose: it would rename every cell.
 
 ### Step 2: get the runbook
 
@@ -779,6 +791,18 @@ Its leads (`ground_leads.geojson`) are useful at once for mapping. Pass
 `--ground-cells data/groundclf/surat_thani/capacity/ground_cells.parquet` to
 `earthpv atlas` to add its capacity to Best inside its calibration domain; with fewer than
 three completely mapped farm areas the page carries a stated judgement for its interval.
+
+### Combine it with its neighbours
+
+A country's atlas can join a regional one: list it under `members` in a
+`configs/combined/<name>.yaml` and run `earthpv combine-atlas --config <that file>`. Each
+member is first rebuilt from its own density run and must reproduce its published Verified
+and Best, then is rebuilt on the global grid with its detections and mapped installations
+counted inside its own border only (its own page keeps the cells touching the border
+whole, so it also counts the strip just beyond). The members are summed per cell with one
+joint 90% interval. Output: `data/combined/<name>/` (`cells.geoparquet`, `totals.json` and a
+map page). `earthpv atlas` records its inputs in `<density dir>/evidence_atlas_inputs.json`,
+so a member needs no config keys beyond those that differ.
 
 ### Step 7: publish it on this site
 

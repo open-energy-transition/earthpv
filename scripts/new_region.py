@@ -218,6 +218,10 @@ TEMPLATE = """
   {aoi}:
     bbox: [{minx}, {miny}, {maxx}, {maxy}]
     division: {{ name: {division}, country: {iso2}, subtype: {subtype}, iso3: {iso3} }}
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [{gx}, {gy}]
     # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
     val_tiles: []
 """
@@ -245,8 +249,13 @@ def cmd_add(args) -> int:
     comment = "\n".join(
         f"  # {ln}" for ln in textwrap.wrap(args.comment or DEFAULT_COMMENT, 84)
     )
+    # The lattice corner at or south-west of the bbox, so compose's snap of the border's
+    # lower-left (`compose._aoi_boundary`) lands on a global cell corner.
+    from earthpv.global_grid import snap_down
+
+    gx, gy = snap_down(minx, miny)
     block = TEMPLATE.format(
-        comment=comment,
+        comment=comment, gx=gx, gy=gy,
         aoi=args.aoi, minx=minx, miny=miny, maxx=maxx, maxy=maxy,
         division=args.division or args.aoi.replace("_", " ").title(),
         iso2=iso2, subtype=args.subtype, iso3=iso3,

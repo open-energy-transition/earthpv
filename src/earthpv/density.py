@@ -635,6 +635,103 @@ def capacity_relevant_candidates(
     return cands[~drop].reset_index(drop=True), stats
 
 
+def priced_candidates(
+    aoi: str, cands: gpd.GeoDataFrame, table: dict | None,
+    max_candidate_m2: float = MAX_CANDIDATE_M2,
+) -> tuple[gpd.GeoDataFrame, dict]:
+    """The candidate population `run_density` prices, with its `p_real`: the blob filter
+    and review admission of `capacity_relevant_candidates`, then the table's precision.
+
+    The same steps `run_density` takes, gathered for callers that re-bin a finished run
+    onto another grid (`earthpv.combine`); `run_density` keeps its own inline sequence so
+    its per-building partials are built exactly as before. `combine` checks the two agree
+    by reproducing the run's own grid totals from this frame before it uses it.
+    """
+    from earthpv import capacity_calibration as cc
+
+    cands, stats = capacity_relevant_candidates(
+        cands, max_candidate_m2, osm_screen=load_osm_screen(aoi),
+        oversize_admission=load_oversize_admission(aoi, cands, table, max_candidate_m2))
+    if table is not None and not cands.empty:
+        glint = cands.get("glint_consistent")
+        cands["p_real"] = cc.candidate_p_real(
+            cands["area_m2"].to_numpy(), table,
+            glint_consistent=None if glint is None else glint.to_numpy(),
+            placement=cands["placement"].astype(str).to_numpy()
+            if "placement" in cands.columns else None,
+            fixed=cands["p_real_fixed"].to_numpy() if "p_real_fixed" in cands.columns else None,
+            confidence=cands["confidence"].to_numpy(float)
+            if "confidence" in cands.columns else None,
+            judged=judged_of(cands),
+        )
+    return cands, stats
+
+
+def candidate_estimates(
+    cands: gpd.GeoDataFrame, table: dict | None, origin: tuple[float, float],
+    manifest_cells: set[str], recall_floor: float, kwp_module: float, kwp_land: float,
+    country=None,
+) -> pd.DataFrame:
+    """One row per priced candidate: where it is and what it adds, so a finished run can be
+    re-binned onto any grid and split at any border without re-running `density`.
+
+    `cell` is this AOI's own cell (by representative point, as every cell total assigns
+    it), `gcell` the global cell (`earthpv.global_grid`), `in_manifest` whether `density`
+    counted it at all, and `in_country` whether the point lies inside `country` (the AOI's
+    border; None when it is unknown). A border cell is kept whole by
+    `clip_manifest_to_boundary`, so a country's own total includes the detections on the
+    far side of its border; `in_country` is what lets a combined atlas count each of them
+    once. `est_kwp_rc` is the point recall-corrected capacity: rooftop-placed at the module
+    constant, the rest at the land constant, exactly as `_ratios` converts cell totals.
+    """
+    from earthpv import capacity_calibration as cc
+    from earthpv import global_grid
+
+    if cands.empty:
+        return pd.DataFrame()
+    reps = cands.geometry.representative_point()
+    x, y = reps.x.to_numpy(), reps.y.to_numpy()
+    minx, miny = origin
+    ix = np.floor((x - minx) / CELL_DEG).astype(int)
+    iy = np.floor((y - miny) / CELL_DEG).astype(int)
+    cell = np.array([f"{i:04d}_{j:04d}" for i, j in zip(ix, iy)], dtype=object)
+    area = cands["area_m2"].to_numpy(float)
+    placement = (cands["placement"].astype(str).to_numpy()
+                 if "placement" in cands.columns else np.full(len(cands), "unknown", object))
+    roof = placement == "rooftop"
+    p_real = cands["p_real"].to_numpy(float) if "p_real" in cands.columns else np.ones(len(cands))
+    fixed = cands["p_real_fixed"].to_numpy(float) if "p_real_fixed" in cands.columns else None
+    confidence = cands["confidence"].to_numpy(float) if "confidence" in cands.columns else None
+    if table is not None:
+        recall = cc.candidate_recall(
+            area, table, floor=recall_floor,
+            placement=placement if "placement" in cands.columns else None,
+            fixed=fixed, confidence=confidence)
+        rc_area = area * p_real / recall
+    else:
+        recall = np.full(len(cands), np.nan)
+        rc_area = np.full(len(cands), np.nan)
+    if country is not None:
+        import shapely
+
+        in_country = shapely.contains_xy(country, x, y)
+    else:
+        in_country = np.full(len(cands), None, dtype=object)
+    out = pd.DataFrame({
+        "candidate_row": cands.index.to_numpy(),
+        "x": x, "y": y, "cell": cell,
+        "gcell": global_grid.names_for_points(x, y),
+        "in_manifest": np.isin(cell, list(manifest_cells)),
+        "in_country": in_country,
+        "area_m2": area, "placement": placement,
+        "confidence": confidence if confidence is not None else np.nan,
+        "p_real": p_real, "recall": recall, "rc_area_m2": rc_area,
+        "est_kwp_rc": rc_area * np.where(roof, kwp_module, kwp_land),
+        "admitted": ~np.isnan(fixed) if fixed is not None else False,
+    })
+    return out
+
+
 def _completeness_flag(density_km2: pd.Series, aoi: str | None = None) -> pd.Series:
     """'below'/'in'/'above' the calibration quadrats' building-density range -- see
     `CALIBRATED_BLDG_DENSITY_KM2`. Below-range is the common case (rural Pakistan is far
@@ -1642,6 +1739,14 @@ def aggregate(
     grid[sum_cols] = grid[sum_cols].fillna(0.0)
     grid["lon_center"] = grid.lon0 + CELL_DEG / 2
     grid["lat_center"] = grid.lat0 + CELL_DEG / 2
+    # The global cell name (earthpv.global_grid), where this AOI's grid is on the global
+    # lattice; empty otherwise, since an off-lattice cell straddles four global ones.
+    from earthpv import global_grid
+
+    if len(grid) and global_grid.on_lattice((float(grid.lon0.iloc[0]), float(grid.lat0.iloc[0]))):
+        grid["gcell"] = global_grid.names_for_corners(grid.lon0, grid.lat0)
+    else:
+        grid["gcell"] = None
     grid["cell_area_km2"] = [geodesic_area_m2(g) / 1e6 for g in grid.geometry]
     grid = _ratios(grid, grid["cell_area_km2"], kwp_module, kwp_land)
     if exp_source == "segmentation":
@@ -2014,6 +2119,37 @@ def run_density(
         out_dir, manifest, regions, dist, kwp_per_m2_module, kwp_per_m2_land,
         cand_totals, unc=unc, exp_source=exp_source, aoi=aoi,
     )
+    # Per-detection record for combining this run with a neighbour's (earthpv.combine):
+    # global cell and border side of every priced candidate.
+    from earthpv import global_grid
+
+    boundary = _aoi_boundary(aoi, cfg, settings)
+    est = candidate_estimates(
+        cands, table, origin, manifest_cells, recall_floor, kwp_per_m2_module,
+        kwp_per_m2_land, country=boundary.union_all() if boundary is not None else None)
+    if not est.empty:
+        est.to_parquet(out_dir / "candidate_estimates.parquet")
+    outside = (est["in_manifest"] & (est["in_country"] == False)  # noqa: E712 - object dtype
+               if not est.empty and boundary is not None else None)
+    lattice = {
+        "grid_origin": [float(origin[0]), float(origin[1])],
+        "grid_on_global_lattice": global_grid.on_lattice(origin),
+        "grid_lattice_offset_deg": [round(v, 6) + 0.0 for v in global_grid.lattice_offset(*origin)],
+        "n_candidates_outside_border": None if outside is None else int(outside.sum()),
+        "est_mwp_rc_outside_border": None if outside is None or table is None else round(
+            float(est.loc[outside, "est_kwp_rc"].sum()) / 1000.0, 1),
+    }
+    if not lattice["grid_on_global_lattice"]:
+        log.warning(
+            "%s's cell grid is off the global 0.1 degree lattice by %s deg: its cells carry no "
+            "global name, and combining its atlas needs `earthpv combine-atlas` to re-bin it.",
+            aoi, lattice["grid_lattice_offset_deg"])
+    if lattice["n_candidates_outside_border"]:
+        log.info(
+            "%d priced candidates (%.1f MWp recall-corrected) lie beyond %s's border in "
+            "border cells it keeps whole; its total counts them, a combined atlas does not.",
+            lattice["n_candidates_outside_border"], lattice["est_mwp_rc_outside_border"] or 0.0,
+            aoi)
 
     meta = {
         "aoi": aoi, "threshold": threshold,
@@ -2043,7 +2179,7 @@ def run_density(
         "exp_scale": exp_scale,
         "calibration": str(cal_path) if cal_path.exists() else None,
         "calibration_status": cal_status,
-        "plausibility_note": plausibility_note, **stats,
+        "plausibility_note": plausibility_note, **lattice, **stats,
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
 

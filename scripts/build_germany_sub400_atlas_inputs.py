@@ -12,6 +12,12 @@ that cell, produces the identical per-cell sum. `score_buildings_national` claim
 building for exactly one cell on that cell's own half-open box, so a point taken from the
 cell's own buildings cannot land anywhere else.
 
+**Split by global cell (2026-11-07).** One row per (scoring cell, global 0.1 degree cell)
+rather than per scoring cell, each positioned on a real building inside both. Germany's cells
+are off the global lattice (`earthpv.global_grid`), so a scoring cell straddles up to four
+global cells; the split lets `earthpv combine-atlas` place every building's capacity in its
+own global cell. Germany's page is unchanged by it: its per-cell sums are the same.
+
 **The floor tier is quantile-based, not precision-calibrated.** Pakistan's AND-gate requires
 roofclf and SPPI to agree at a threshold fitted for 0.5 precision. Germany cannot fit that:
 its labels mark ~3.6% of registered units, which is why its LOQO threshold search returns a
@@ -33,6 +39,8 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+
+from earthpv import global_grid
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("de-atlas-inputs")
@@ -129,6 +137,7 @@ def main() -> None:
         if g.empty:
             continue
         n_kept += len(g)
+        pt = pt[~drop]
         if args.method == "size_band":
             # No classifier: the band's roof area priced directly. Measured at 35.4% median
             # municipal error against roofclf's 48.4% and 37.8% for all roof area.
@@ -140,22 +149,25 @@ def main() -> None:
         else:
             kwp = g.roof_area_m2.to_numpy() * g.p_roofclf.to_numpy() * ratio
             agree = (g.p_roofclf.to_numpy() >= p_thr) & (g.sppi.to_numpy() >= s_thr)
-        rows.append({
-            "cell": Path(f).stem,
-            "est_kwp_sub400": float(kwp.sum()),
-            "est_kwp_sub400_and_gate": float(kwp[agree].sum()),
-            "n_buildings": int(len(g)), "n_agree": int(agree.sum()),
-            # A point on a real building in this cell: the join must not depend on the
-            # cell id string, which the atlas deliberately distrusts.
-            "geometry": g.geometry.iloc[0].representative_point(),
-        })
+        gcell = global_grid.names_for_points(pt.x.to_numpy(), pt.y.to_numpy())
+        for gc in pd.unique(gcell):
+            m = gcell == gc
+            rows.append({
+                "cell": Path(f).stem, "gcell": gc,
+                "est_kwp_sub400": float(kwp[m].sum()),
+                "est_kwp_sub400_and_gate": float(kwp[m & agree].sum()),
+                "n_buildings": int(m.sum()), "n_agree": int((m & agree).sum()),
+                # A point on a real building in this cell and global cell: the join must not
+                # depend on the cell id string, which the atlas deliberately distrusts.
+                "geometry": pt.iloc[int(np.argmax(m))],
+            })
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     d = gpd.GeoDataFrame(pd.DataFrame(rows), geometry="geometry", crs="EPSG:4326")
-    d[["cell", "est_kwp_sub400", "geometry"]].to_parquet(
+    d[["cell", "gcell", "est_kwp_sub400", "geometry"]].to_parquet(
         out / "sub400_central_incremental_buildings.parquet")
-    d[["cell", "est_kwp_sub400_and_gate", "geometry"]].to_parquet(
+    d[["cell", "gcell", "est_kwp_sub400_and_gate", "geometry"]].to_parquet(
         out / "sub400_low_incremental_buildings.parquet")
     log.info("buildings: %d assessable, %d kept after sub-%.0f m2 + OSM/candidate dedup (%.1f%%)",
              n_all, n_kept, args.max_roof_m2, 100 * n_kept / max(n_all, 1))
