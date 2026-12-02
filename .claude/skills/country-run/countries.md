@@ -1,0 +1,140 @@
+# Published countries: checkpoints and rerun notes
+
+Moved from CLAUDE.md. Per-country write-ups are in `docs/results/<country>.md`.
+
+Shipped checkpoints as of 2026-12-02. `results/<aoi>_checkpoint_decision.json` is authoritative
+where it exists; Pakistan, Germany, France and Zambia predate it. Published totals are not kept
+here: read each page's `totals` (`docs/assets/landing/earth.json` collects every Best). Queue
+counts for the reviews come from `pixi run blob-review status` / `large-review status`.
+
+| Country | Checkpoint | Notes |
+| --- | --- | --- |
+| Pakistan | `v16_combined_pakistan` | roofclf half; Silver |
+| Germany | `v4_combined_all` ep 41 | register-calibrated sub-400 half; earns Silver, shows Bronze until retrained on its checked leads |
+| France | `v5_combined_france` | precision floor, no roofclf; shows Bronze (leads unchecked) |
+| India | `v5_combined_france` | `ring_cells: 3`; pinned Bronze |
+| Vietnam | `v9_combined_vietnam` | |
+| Egypt | `v12_combined_egypt` | thin Cairo holdout |
+| Yemen | `v25_combined_yemen` | farm ground PV; earns Silver, shows Bronze |
+| South Africa | `v14_combined_south_africa` | |
+| Morocco | `v11_combined_morocco` | AOI stops at 27.7N |
+| Poland | `v15_combined_poland` | |
+| Zambia | `v4_combined_all` ep 41 | |
+| Nigeria | `v45r_resnet50_nigeria` ep 11 at 0.3 | localized ResNet-50 and the 2026-11-14 pull since 2026-11-19 |
+| Namibia | `v17_combined_namibia` | Cuvelai pans partly in Best |
+| Turkey | `v19_combined_turkiye` ep 12 | dark open ground in Best |
+| Spain | `v26_combined_spain` ep 21 | floor of 1 building per cell |
+| Belgium | `v31_combined_belgium` ep 22 | published before owner review; calibration areas still owed |
+| Portugal | `v30_combined_portugal` ep 19 | Azores and Madeira in |
+| Netherlands | `v5_combined_france` ep 25 at 0.98 | v32 lost on recall; recall not corrected |
+| Luxembourg | `v33_combined_luxembourg` ep 21 | 8.3 of the model's 21.3 MWp lies beyond the border |
+| Italy | `v34_combined_italy` avg ep 21+29 at 0.7 | a map of the ground-mounted fleet |
+| Denmark | `v37r_resnet50_denmark` ep 10 at 0.95 | localized ResNet-50 since 2026-11-19; thin Nordjylland holdout |
+| Texas | `v39r_resnet50_texas` ep 18 at 0.3 | state AOI, counties as regions; localized ResNet-50 since 2026-11-20, OSM screen still v39's |
+| California | `v38_combined_california` avg ep 32+40 at 0.95 | state AOI; small-scale PV unmeasured; ResNet v38r rejected (misses large parks) |
+| Mexico | `v40r_resnet50_mexico` ep 10 at 0.3 | first iteration (2026-11-22), reviews open; thin Chihuahua holdout (21 installations) |
+| Chile | `v44r_resnet50_chile` ep 15 at 0.3 | first iteration (2026-11-22), reviews open; Verified above IRENA's 12,032 MW |
+| Australia | `v28_resnet50_south_africa` (general) at 0.2 | first iteration (2026-11-22), reviews open; local v46r lost on New South Wales (size split suspect); rooftops unmeasured |
+| Indonesia | `v61r_resnet50_indonesia_ft28` ep 5 at 0.95 | v28 fine-tuned on Indonesia's chips and land-cover hard negatives (2026-11-27), reviews open; Cirata (floating) priced at the land constant |
+| United Kingdom | `v49r_resnet50_united_kingdom` ep 19 at 0.98 | first iteration (2026-12-02), reviews open; 573k hand-mapped OSM rooftops in Verified; Mar-Oct window |
+| Austria | `v50r_resnet50_austria` ep 12 at 0.3 | first iteration (2026-12-02), reviews open; rooftops unmeasured (9% of E-Control) |
+| Czechia | `v52r_resnet50_czechia` ep 20 at 0.3 | first iteration (2026-12-02), reviews open |
+| Hungary | `v53r_resnet50_hungary` ep 11 at 0.3 | first iteration (2026-12-02), reviews open; MEKH HMKE register by county on the page |
+| Slovenia | `v28_resnet50_south_africa` (general) at 0.98 | first iteration (2026-12-02); local v54r lost (holdout held half the labels); holdout precision 0.23 |
+| Slovakia | `v55r_resnet50_slovakia` ep 5 at 0.3 | first iteration (2026-12-02), reviews open; thin Prešov holdout (51 installations) |
+| Croatia | `v28_resnet50_south_africa` (general) at 0.85 | first iteration (2026-12-02), reviews open; local v56r lost by one of 24 on Istria |
+| Greece | `v57r_resnet50_greece` ep 17 at 0.6 | first iteration (2026-12-02), reviews open; 4,475 large leads, holdout precision 0.57 |
+| Switzerland | `v28_resnet50_south_africa` (general) at 0.98 | first iteration (2026-12-02), reviews open; local v51r lost on St. Gallen; holdout precision 0.17; Verified is 63k hand-mapped OSM features |
+
+Country points still in force (write-ups in `docs/results/<country>.md`):
+- **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that
+  the owner judged solar (verdicts in `results/india_oversize_review/`), and Verified credits the
+  seven outlines above 5 km² that fail the screen at their detected share (Khavda). The register
+  is MNRE via MoSPI eSankhyiki (`scripts/validate_india_mnre.py`, fetched through MoSPI's MCP
+  server; the REST API needs TLS legacy renegotiation). The `ring_cells: 3` Himalayan cells add
+  ~220 MWp of false positives on shaded slopes and snow edges, stated on the page, no veto yet.
+- **Yemen**: segmentation finds almost none of its labels, so Best is the OSM map plus farm
+  ground PV. v25 runs from `data/predictions_v25/yemen` (`data/predictions/yemen` is v13's) with
+  its own precision table. Its holdout is a farm area where every model is blind, so model
+  decisions rest on `scripts/yemen_v25_national_recall.py` (every mapped array >= 400 m², matched
+  pixel precision). roofclf is fitted but left off (owner).
+- **Egypt**: the rooftop estimate is ~0. Many leads are swimming pools and wastewater-plant
+  basins; `earthpv osm-hard-negatives` (`osm_negatives.py`, `--pbf` reads a Geofabrik extract
+  when Overpass is overloaded) cut 1,120 chips into `data/chips/egypt_hard_neg` (-> /home), 175 of
+  them in the Cairo holdout, so score the sets apart. v20, trained with them, cut pool leads but
+  is not shipped (owner decision, open question 19).
+- **Morocco**: geoBoundaries MAR includes Western Sahara, so `atlas.build_evidence_atlas` clips
+  region outlines to the AOI bbox.
+- **Namibia**: v17 reads the Cuvelai basin's seasonal pans (oshanas) as ground PV, priced
+  through the >50k m² ground bin; no filter, the page says so. geoBoundaries NAM ADM2 names are
+  shuffled (ADM1 is right; boxes are named by region), and Esri serves most of Namibia only to
+  zoom 17.
+- **Turkey**: open-ground false positives (lava and rock north of Lake Van, shaded eastern
+  slopes, dark fields) are priced through ground bins with a high mapped share; no filter, the
+  page says so. `check-density` fails 42 provinces.
+- **Spain**: **VIDA has block-shaped holes**, city centres included, so `data/vida/ESP.parquet` is
+  VIDA plus OSM buildings in empty 0.01° blocks (`scripts/fill_vida_from_osm.py`; raw at
+  `/home/tobi/earthpv_data/ESP.parquet`); the Netherlands is filled the same way, other
+  countries are unchecked. Plastic greenhouses are not read as PV though footprints trace them.
+  REE is national only on the page.
+- **Portugal**: geoBoundaries PRT ADM1 garbles 6 of 20 names (UTF-8 read as Latin-1);
+  `density._repair_mojibake` fixes them on read. DGEG's NUTS II regions do not nest with the
+  districts, so the page compares the national figure only.
+- **Netherlands**: ships v5 at 0.98, the only threshold where v5 reaches v32's precision.
+  Zoneiland (Almere) counts 0.5 MW as CSP from its tags, unchecked.
+- **Luxembourg**: 23 of its 40 cells straddle the border and are kept whole; ILR publishes no
+  canton figures.
+- **Italy**: the model outlines almost no rooftops, so against GSE's regional totals the
+  macro-regions rank backwards and against its ground-mounted shares they agree.
+  geoBoundaries ITA ADM1 is ISTAT's five macro-regions; `official_capacity.py` sums GSE's 21
+  regions into them.
+- **Denmark**: solar heating fields look like parks: model outlines inside mapped thermal
+  polygons are dropped, unmapped ones count as PV. `Høng solvarmeanlæg` is tagged
+  `plant:output:electricity=yes` and counts 1.7 MW CSP, probably mis-tagged.
+- **Texas / California**: compared with EIA (Electric Power Monthly and EIA-860M by county,
+  `data/external/eia/`, `official_capacity.eia860m_state`, which matches county names case-blind)
+  at about 1.27-1.29x panel over inverter. Both review pages judged (owner, 2026-11-18): an
+  EIA plant within 500 m predicts a park verdict (Texas 19 of 21 blobs, California 28 of 29),
+  and Texas's roof leads are mostly not PV (37 of 180 solar; 95 of the rest bright roofs).
+  Texas moved to its ResNet run (2026-11-20, `data/predictions_resnet_20261119/texas`): the
+  verdicts were carried over by overlap (`scripts/carry_review_verdicts.py`, at least half of
+  a new outline inside judged ones), leaving 93 blobs and 304 large leads unjudged. Before a
+  localized model replaces another, compare the OSM ground screen of both runs by park size:
+  California's ResNet won its holdout (no large park in it) but detects 140 of 276 km² of
+  the parks above 3 km².
+  Overpass refused Texas's CSP area scan; `solar_thermal_plants.py --pbf` read the Geofabrik
+  extract. No Ember line (customs data are national).
+- **Mexico / Chile / Australia** (published 2026-11-22 as first iterations, before any
+  review): segmentation-only, Verified almost all OSM park outlines at the land constant.
+  Official figures are IRENA's 2025 national PV (`IRENA_NATIONAL_PENDING` in
+  `official_capacity.py`: the scope says the national figures are not typed in yet); owed
+  are SENER/CRE, CNE/CEN and the Clean Energy Regulator. Mexico's and Australia's CSP scans
+  failed on Overpass in the chain and were re-run with `solar_thermal_plants.py --pbf`
+  (Geofabrik extracts on moreaidata). Australia's holdout comparison has an implausible size
+  split (local v46r finds 99.7% of 250-500 m2 arrays, 0.3% of 500-1,000 m2), unresolved.
+  Chile's blobs sit mostly in the northern desert (salt flats, evaporation ponds).
+- **Indonesia** (published 2026-11-25 as a first iteration, before any review; rebuilt
+  2026-11-27): segmentation only, on v61r at 0.95, v28 fine-tuned (`init_from`) on Indonesia's
+  chips and land-cover hard negatives (oil palm, mines; `scripts/landcover_hard_negatives.py`),
+  shipped by the owner on whole-cell false objects and recall (docs/experiments.md,
+  "Indonesia's false leads"); the localized v48r had lost on East Java. Official figure IRENA 2025 (1,494 MW, `IRENA_NATIONAL_PENDING`: ESDM and
+  PLN's PLTS Atap owed); Ember is **not a ceiling** (51.7 GW of Chinese cells against 5.7 GW of
+  panels: domestic assembly). No `lead_water_screen` (Cirata floating PV); Cirata's outline
+  prices at 92.8 MWp against its 192 MWp rating, since floating plants get the land constant.
+  Equatorial Sumatra is cloudy in every window (Medan, Pekanbaru 4 clear days). Data on /home.
+- **EuropePV wave 1 + United Kingdom** (Austria, Czechia, Hungary, Slovenia, Slovakia, Croatia,
+  Greece, Switzerland and the UK; published 2026-12-02 as first iterations, before any review):
+  segmentation only, each on its own localized ResNet-50 except Slovenia, Croatia and
+  Switzerland (general v28 won the holdout). Official figures are the national ones (E-Control,
+  ERU by region, MEKH plus its HMKE register by county, MOPE, HEP ODS + HOPS, DAPEEP, DESNZ by
+  nation, the BFE statistic plus the BFE plant register by canton); Slovakia
+  shows IRENA 2025 (Eurostat 2024 is the latest official). Ember is a ceiling only in Greece
+  and Croatia (`NOT_A_CEILING` gives the others' reasons: EU transit, Koper, pre-2017 fleets).
+  Greece's CSP scan failed in the chain (GDAL could not read a node of the Geofabrik extract)
+  and passed when re-run with `CPL_TMPDIR` on aidisc: no CSP. Switzerland's atlas step had
+  failed on Basel-Stadt, which holds no cell centre and so has no row on the page;
+  `switzerland_bfe` now leaves a canton the page does not draw out of the bars and names it in
+  `regions_scope`. Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
+  half below 400 m2 (`small_rooftop: roof_area`) is fitted for the UK, not on any page.
+- **Poland**: compose snaps the grid to the country's own lower-left, so the ground screen and
+  `pick_val_region.py` use `density._grid_origin`, never the raw `grid_origin`.
