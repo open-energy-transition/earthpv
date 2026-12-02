@@ -96,6 +96,65 @@ counted them too, so each cell's estimate is reduced by what is mapped there, ne
 zero. That leaves 4,712.7 MWp, of which 43.7 MWp lies in cells that were never imaged and
 stays off the map: **4,669.0 MWp** on the page.
 
+## Would roofclf price the rooftops better? A test on the register's own labels (2026-12-02)
+
+Germany's register-calibrated roofclf lost to plain roof area at municipality scale, but its
+classifier was handicapped twice: OpenStreetMap labelled about 3.6% of registered rooftop
+units, and MaStR locates units only from 30 kWp ([Germany](germany.md#register-labels-a-better-classifier-that-makes-a-worse-estimate)).
+The federal plant register removes both. It locates units of every size, median 11.9 kW,
+about 66 m&sup2; at 0.18 kWp/m&sup2;, above Pakistan's 47 m&sup2; median array, so the arrays
+are not too small for the sensor either. Switzerland is the fairest test of whether roofclf
+can beat roof area anywhere rooftop solar is common
+(`scripts/switzerland_roofclf_register_test.py`, `results/switzerland_roofclf_register_test/`).
+
+**The test.** roofclf's own features, area-weighted as national scoring computes them, for
+all 2,406,863 VIDA footprints in the 426 imaged cells. 307,197 of the register's 320,708 units
+(4,863.5 of 5,111.2 MW) go to the footprint holding their coordinate or the nearest within
+5 m, so 287,137 buildings (11.9%) carry a unit and every other building is a negative from a
+register, not a guess. A logistic roofclf (roof size and 15 spectral features) was fitted on
+four of five folds of 0.4&deg; blocks and scored the fifth, so every building has a score from
+a model that never saw its neighbourhood. Each estimator was then priced at one constant
+against the register and left out commune by commune, over the 1,970 communes whose roof area
+the scored cells cover to 98%.
+
+**The classifier ranks Swiss roofs less well than Pakistani ones**: AUC 0.763 (folds 0.756
+to 0.768) and 0.707 within size bands, against Pakistan's 0.86; roof size alone reaches 0.659.
+
+| Priced at one constant | Median error | Weighted by capacity | Spearman |
+| --- | --- | --- | --- |
+| Number of buildings | 24.5% | 30.1% | 0.90 |
+| All roof area | 24.0% | 27.7% | 0.93 |
+| Roof area of 200-400 m&sup2; buildings (the page) | 22.1% | 25.6% | 0.92 |
+| Roof size alone, sum of scores | 21.3% | 25.5% | 0.93 |
+| roofclf, sum of score x roof area | 26.6% | 30.9% | 0.92 |
+| **roofclf, sum of scores** | **20.0%** | **23.1%** | **0.93** |
+| A perfect classifier, roofs with a unit | 16.1% | 18.0% | 0.97 |
+
+**Summed as scores, roofclf beats the band; summed as score times roof area, it loses**, as it
+did in Germany. The score total, the expected number of roofs carrying a unit, is off by 20.0%
+at the median against the band's 22.1%: 2.2 points better (90% 1.0 to 3.4, communes resampled
+in pairs) and 1.3 to 3.7 points weighted by capacity, but better in only 54% of communes.
+Against the same logistic on roof size alone it is 1.3 points better (0.6 to 2.3), so the
+spectra carry a small commune-level signal here, which they did not in Germany. A perfect
+classifier would reach 16.1%: roofclf goes about a third of the way from the band to it.
+Credited roof area loses because a unit of up to 100 kW does not grow with its roof: a large
+building carrying one small system counts its whole roof.
+
+**The score tracks uptake weakly, also inside one cell.** Across communes, registered kW per
+m&sup2; of roof and the mean score rank-correlate at 0.21. Among communes sharing a 0.1&deg;
+cell (182 cells with five or more), the median correlation is 0.20, positive in 65% of cells.
+In Germany the mean score was flat across municipalities (-0.031); the measurement
+[left open there](germany.md#where-german-roofclf-actually-loses-and-what-does-not-fix-it)
+comes out positive here, with complete labels.
+
+**What this means for Europe.** The gain is real and small, and it needs labels that only a
+register locating every unit can give. Where such a register exists it is itself a better map
+than either estimate: Switzerland's places 95% of its small rooftop capacity on a building.
+Elsewhere roofclf would train on OpenStreetMap labels, Germany's handicap, and its level would
+follow the donor country. So the page keeps roof area priced against the register, and
+roofclf is not run across Europe. If a country ever has complete labels and a reason not to
+use its register directly, the sum of scores is the form to price, not score times roof area.
+
 ## What the page holds
 
 - **Verified** is 63,130 OpenStreetMap features: 2,006 of them 400 m&sup2; and up hold 376.3

@@ -1,0 +1,261 @@
+{
+  "buildings": 2406863,
+  "valid": 2406766,
+  "with_unit": 287137,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 2015611,
+      "n_test": 391155,
+      "base_rate": 0.099,
+      "auc": 0.7677,
+      "auc_within_size": 0.7156,
+      "converged": true
+    },
+    {
+      "fold": 1,
+      "n_train": 1631050,
+      "n_test": 775716,
+      "base_rate": 0.116,
+      "auc": 0.766,
+      "auc_within_size": 0.7146,
+      "converged": true
+    },
+    {
+      "fold": 2,
+      "n_train": 2070476,
+      "n_test": 336290,
+      "base_rate": 0.1367,
+      "auc": 0.7684,
+      "auc_within_size": 0.7082,
+      "converged": true
+    },
+    {
+      "fold": 3,
+      "n_train": 1929718,
+      "n_test": 477048,
+      "base_rate": 0.128,
+      "auc": 0.7559,
+      "auc_within_size": 0.6957,
+      "converged": true
+    },
+    {
+      "fold": 4,
+      "n_train": 1980209,
+      "n_test": 426557,
+      "base_rate": 0.1205,
+      "auc": 0.7619,
+      "auc_within_size": 0.7038,
+      "converged": true
+    }
+  ],
+  "pooled": {
+    "auc_roofclf": 0.7631,
+    "auc_roof_area_only": 0.6593,
+    "auc_within_size_roofclf": 0.7067,
+    "auc_size_model": 0.6581
+  },
+  "communes": 1970,
+  "min_cover": 0.98,
+  "estimators": {
+    "roof_all": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.2402,
+      "loo_p25_p75_ape": [
+        0.1165,
+        0.39
+      ],
+      "loo_weighted_ape": 0.2768,
+      "spearman": 0.9277,
+      "kw_per_unit": 0.008823
+    },
+    "band": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.2212,
+      "loo_p25_p75_ape": [
+        0.1068,
+        0.4042
+      ],
+      "loo_weighted_ape": 0.2559,
+      "spearman": 0.9204,
+      "kw_per_unit": 0.035887
+    },
+    "count_all": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.2448,
+      "loo_p25_p75_ape": [
+        0.119,
+        0.436
+      ],
+      "loo_weighted_ape": 0.3007,
+      "spearman": 0.8989,
+      "kw_per_unit": 2.182967
+    },
+    "count_band": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.2146,
+      "loo_p25_p75_ape": [
+        0.1078,
+        0.4039
+      ],
+      "loo_weighted_ape": 0.2539,
+      "spearman": 0.9213,
+      "kw_per_unit": 9.85645
+    },
+    "size_area": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.3177,
+      "loo_p25_p75_ape": [
+        0.1682,
+        0.4873
+      ],
+      "loo_weighted_ape": 0.3868,
+      "spearman": 0.8996,
+      "kw_per_unit": 0.040997
+    },
+    "size_count": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.2128,
+      "loo_p25_p75_ape": [
+        0.1035,
+        0.3768
+      ],
+      "loo_weighted_ape": 0.2553,
+      "spearman": 0.9254,
+      "kw_per_unit": 18.107358
+    },
+    "roofclf_area": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.2659,
+      "loo_p25_p75_ape": [
+        0.1358,
+        0.4425
+      ],
+      "loo_weighted_ape": 0.3091,
+      "spearman": 0.915,
+      "kw_per_unit": 0.044656
+    },
+    "roofclf_count": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.1997,
+      "loo_p25_p75_ape": [
+        0.0912,
+        0.3547
+      ],
+      "loo_weighted_ape": 0.2313,
+      "spearman": 0.9308,
+      "kw_per_unit": 18.091863
+    },
+    "oracle_area": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.1996,
+      "loo_p25_p75_ape": [
+        0.0981,
+        0.353
+      ],
+      "loo_weighted_ape": 0.2114,
+      "spearman": 0.9517,
+      "kw_per_unit": 0.060331
+    },
+    "oracle_count": {
+      "n_municipalities": 1970,
+      "loo_median_ape": 0.1614,
+      "loo_p25_p75_ape": [
+        0.0716,
+        0.3097
+      ],
+      "loo_weighted_ape": 0.1804,
+      "spearman": 0.9678,
+      "kw_per_unit": 17.795854
+    }
+  },
+  "paired": {
+    "roofclf_count - band": {
+      "median_ape_diff": -0.0215,
+      "median_ape_diff_ci90": [
+        -0.0343,
+        -0.0097
+      ],
+      "weighted_ape_diff_ci90": [
+        -0.0367,
+        -0.0127
+      ],
+      "share_communes_a_better": 0.544
+    },
+    "roofclf_count - size_count": {
+      "median_ape_diff": -0.0131,
+      "median_ape_diff_ci90": [
+        -0.0228,
+        -0.0056
+      ],
+      "weighted_ape_diff_ci90": [
+        -0.0341,
+        -0.015
+      ],
+      "share_communes_a_better": 0.541
+    },
+    "roofclf_count - count_all": {
+      "median_ape_diff": -0.0451,
+      "median_ape_diff_ci90": [
+        -0.0548,
+        -0.0357
+      ],
+      "weighted_ape_diff_ci90": [
+        -0.0807,
+        -0.0598
+      ],
+      "share_communes_a_better": 0.64
+    },
+    "size_count - band": {
+      "median_ape_diff": -0.0084,
+      "median_ape_diff_ci90": [
+        -0.0201,
+        0.0035
+      ],
+      "weighted_ape_diff_ci90": [
+        -0.0111,
+        0.0106
+      ],
+      "share_communes_a_better": 0.505
+    },
+    "roofclf_area - roof_all": {
+      "median_ape_diff": 0.0257,
+      "median_ape_diff_ci90": [
+        0.0153,
+        0.0344
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0201,
+        0.0441
+      ],
+      "share_communes_a_better": 0.392
+    },
+    "roofclf_area - size_area": {
+      "median_ape_diff": -0.0518,
+      "median_ape_diff_ci90": [
+        -0.0621,
+        -0.0435
+      ],
+      "weighted_ape_diff_ci90": [
+        -0.0976,
+        -0.0595
+      ],
+      "share_communes_a_better": 0.65
+    }
+  },
+  "adoption_tracking": {
+    "spearman_adoption_vs_mean_p": 0.2091,
+    "spearman_adoption_vs_roofclf_share_of_roof": 0.0218,
+    "adoption_p5_p95": [
+      0.00453,
+      0.01613
+    ],
+    "mean_p_p5_p95": [
+      0.0884,
+      0.1564
+    ],
+    "within_cell_cells": 182,
+    "within_cell_median_spearman": 0.2,
+    "within_cell_share_positive": 0.648
+  }
+}

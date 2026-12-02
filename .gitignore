@@ -26,6 +26,13 @@ results/*
 results/sub400_band/*
 !results/sub400_band/*_fit.json
 !results/sub400_band/*_bands.csv
+# roofclf against the Swiss register (scripts/switzerland_roofclf_register_test.py), cited by
+# docs/results/switzerland.md.
+!results/switzerland_roofclf_register_test/
+results/switzerland_roofclf_register_test/*
+!results/switzerland_roofclf_register_test/summary.json
+!results/switzerland_roofclf_register_test/folds.csv
+!results/switzerland_roofclf_register_test/within_cell.csv
 # Preprocessing and temporal-statistics ablations (2026-09-19). Cited by
 # docs/experiments.md, so they are tracked sources like every other number on the site.
 !results/roofclf_temporal_ablation.csv

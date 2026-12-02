@@ -34,7 +34,10 @@ a tenth on both errors, the UK takes 25-400), then `earthpv atlas --sub400-centr
 the atlas config. Mapped OSM rooftop PV below 400 m² is combined per cell (max of band and
 mapped), not added; roofs under plants and model outlines are dropped. On the UK and Swiss pages
 since 2026-12-02; Hungary's settlement fit is held back (87.9% median error, a bias with
-settlement size). With neither, build the **segmentation-only atlas** (`earthpv
+settlement size). Switzerland's register labels every roof, and roofclf trained on it beats the
+band by only 2.2 points as a SUM OF SCORES (20.0% vs 22.1%) and loses as score x roof area
+(`scripts/switzerland_roofclf_register_test.py`, docs/results/switzerland.md): no roofclf
+across Europe. With neither, build the **segmentation-only atlas** (`earthpv
 atlas --aoi <aoi> --osm-solar <pull>`, no `--sub400-central-cells`): Best does not reach below the
 floor and the page says "not measured" there. France is in this state because roofclf does not
 transfer to French residential PV. No level without quadrats or a register has held (a past
