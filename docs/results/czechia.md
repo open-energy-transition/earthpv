@@ -47,15 +47,23 @@ country's 1,417 dissolved positives of 400 m&sup2; and up (13.8%), chosen by
 | Compared at equal pixel precision (0.82) | Local `v52r_resnet50_czechia` epoch 20 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 1,550) | 0.917 | **0.932** |
-| of 1,000 m&sup2; and up (of 260) | 0.719 | 0.723 |
-| of 500 to 1,000 m&sup2; (of 1,290) | 0.953 | 0.981 |
 | Pixel IoU | **0.742** | 0.702 |
-| Pixel F1 | 0.864 | 0.813 |
 
 The general model never reaches the local model's pixel precision, so both are compared at
 the general model's best. Recall ties (a gap of 0.015 against the 0.02 rule, in the general
 model's favour) and the local model wins on pixel IoU by 0.04, so it ships, at its own 0.3.
 The decision is recorded in `results/czechia_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v52r_resnet50_czechia` epoch 20 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 1,550) | 0.914 | 0.938 |
+| of 1,000 m&sup2; and up (of 260) | 0.719 | 0.723 |
+| of 500 to 1,000 m&sup2; (of 1,290) | 0.953 | 0.981 |
+| Pixel IoU | 0.760 | 0.685 |
+| Pixel F1 | 0.864 | 0.813 |
 
 ## What the page holds
 

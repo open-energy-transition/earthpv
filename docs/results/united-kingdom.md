@@ -46,14 +46,22 @@ England, with 3,178, is never the holdout.
 | Compared at equal pixel precision (0.90) | Local `v49r_resnet50_united_kingdom` epoch 19 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 4,280) | 0.973 | 0.973 |
-| of 1,000 m&sup2; and up (of 1,508) | 0.978 | 0.975 |
-| of 500 to 1,000 m&sup2; (of 2,772) | 0.973 | 0.972 |
 | Pixel IoU | **0.820** | 0.810 |
-| Pixel F1 | 0.896 | 0.895 |
 
 Recall ties exactly and the local model wins on pixel IoU by just over the 0.01 rule, so it
 ships, at 0.98, the threshold at which it matches the general model's pixel precision. The
 decision is recorded in `results/united_kingdom_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v49r_resnet50_united_kingdom` epoch 19 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 4,280) | 0.975 | 0.973 |
+| of 1,000 m&sup2; and up (of 1,508) | 0.978 | 0.975 |
+| of 500 to 1,000 m&sup2; (of 2,772) | 0.973 | 0.972 |
+| Pixel IoU | 0.811 | 0.810 |
+| Pixel F1 | 0.896 | 0.895 |
 
 ## What the page holds
 

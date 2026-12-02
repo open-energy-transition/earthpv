@@ -43,16 +43,24 @@ label map before training; Thessaly-Central Greece, with 2,784, is never the hol
 | Compared at equal pixel precision (0.57) | Local `v57r_resnet50_greece` epoch 17 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 2,740) | **0.824** | 0.642 |
-| of 1,000 m&sup2; and up (of 2,473) | 0.811 | 0.636 |
-| of 500 to 1,000 m&sup2; (of 267) | 0.940 | 0.936 |
 | Pixel IoU | **0.516** | 0.469 |
-| Pixel F1 | 0.682 | 0.632 |
 
 The general model never reaches the local model's pixel precision, so both are compared at
 the general model's best. The local model finds 18 points more of the held-out
 installations, well past the 0.02 rule, so it ships, at 0.6, the threshold its checkpoint
 pick chose. About two fifths of what it marks on the held-out region is not on the map. The
 decision is recorded in `results/greece_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v57r_resnet50_greece` epoch 17 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 2,740) | 0.823 | 0.665 |
+| of 1,000 m&sup2; and up (of 2,473) | 0.811 | 0.636 |
+| of 500 to 1,000 m&sup2; (of 267) | 0.940 | 0.936 |
+| Pixel IoU | 0.518 | 0.462 |
+| Pixel F1 | 0.682 | 0.632 |
 
 ## What the page holds
 

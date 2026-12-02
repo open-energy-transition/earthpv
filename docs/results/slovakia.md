@@ -44,15 +44,23 @@ training; the Banská Bystrica Region, with 127, is never the holdout.
 | Compared at equal pixel precision (0.67) | Local `v55r_resnet50_slovakia` epoch 5 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 51) | **1.000** | 0.941 |
-| of 1,000 m&sup2; and up (of 47) | 1.000 | 0.915 |
-| of 500 to 1,000 m&sup2; (of 4) | 1.000 | 1.000 |
 | Pixel IoU | **0.620** | 0.597 |
-| Pixel F1 | 0.765 | 0.762 |
 
 At equal pixel precision the local model finds all 51 held-out installations of 500 m&sup2;
 and up and the general model 48, past the 0.02 rule, so the local model ships, at 0.3.
 Fifty-one installations is a thin test. The decision is recorded in
 `results/slovakia_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v55r_resnet50_slovakia` epoch 5 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 51) | 1.000 | 0.922 |
+| of 1,000 m&sup2; and up (of 47) | 1.000 | 0.915 |
+| of 500 to 1,000 m&sup2; (of 4) | 1.000 | 1.000 |
+| Pixel IoU | 0.620 | 0.616 |
+| Pixel F1 | 0.765 | 0.762 |
 
 ## What the page holds
 

@@ -43,14 +43,22 @@ Varaždin, with 13, is never the holdout.
 | Compared at equal pixel precision (0.72) | Local `v56r_resnet50_croatia` epoch 28 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 24) | 0.958 | **1.000** |
-| of 1,000 m&sup2; and up (of 24) | 0.958 | 1.000 |
 | Pixel IoU | 0.691 | 0.691 |
-| Pixel F1 | 0.817 | 0.808 |
 
 At equal pixel precision the general model finds all 24 held-out installations of 500
 m&sup2; and up and the local model 23: one installation, but a gap of 0.042 against the 0.02
 rule, so the general model ships, at 0.85. The test says little either way. The decision is
 recorded in `results/croatia_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v56r_resnet50_croatia` epoch 28 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 24) | 0.958 | 1.000 |
+| of 1,000 m&sup2; and up (of 24) | 0.958 | 1.000 |
+| Pixel IoU | 0.691 | 0.677 |
+| Pixel F1 | 0.817 | 0.808 |
 
 ## What the page holds
 

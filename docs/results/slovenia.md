@@ -46,16 +46,24 @@ mapped installations, and the local model learnt from the other half.
 | Compared at equal pixel precision (0.23) | Local `v54r_resnet50_slovenia` epoch 31 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 242) | 0.322 | **0.583** |
-| of 1,000 m&sup2; and up (of 130) | 0.400 | 0.615 |
-| of 500 to 1,000 m&sup2; (of 112) | 0.196 | 0.607 |
 | Pixel IoU | 0.132 | **0.171** |
-| Pixel F1 | 0.239 | 0.287 |
 
 At equal pixel precision the general model finds 26 points more of the held-out
 installations, well past the 0.02 rule, so it ships, at 0.98. Both models agree with the map
 on under a quarter of the pixels they mark, the weakest test of any country here: much of
 what they mark is on roofs nobody has mapped, or is not solar. The decision is recorded in
 `results/slovenia_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v54r_resnet50_slovenia` epoch 31 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 242) | 0.306 | 0.612 |
+| of 1,000 m&sup2; and up (of 130) | 0.400 | 0.615 |
+| of 500 to 1,000 m&sup2; (of 112) | 0.196 | 0.607 |
+| Pixel IoU | 0.136 | 0.167 |
+| Pixel F1 | 0.239 | 0.287 |
 
 ## What the page holds
 

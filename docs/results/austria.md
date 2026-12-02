@@ -45,16 +45,24 @@ label map before training; Lower Austria, with 240, is never the holdout.
 | Compared at equal pixel precision (0.54) | Local `v50r_resnet50_austria` epoch 12 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 164) | 0.848 | **0.854** |
-| of 1,000 m&sup2; and up (of 97) | 0.845 | 0.856 |
-| of 500 to 1,000 m&sup2; (of 67) | 0.851 | 0.851 |
 | Pixel IoU | **0.544** | 0.473 |
-| Pixel F1 | 0.730 | 0.620 |
 
 The general model never reaches the local model's pixel precision, so both are compared at
 the general model's best. Recall ties (a gap of 0.006 against the 0.02 rule) and the local
 model wins on pixel IoU by 0.07, so it ships, at its own 0.3, where a third of what it marks
 on the held-out state is not on the map (nearly half of what the general model marks at its
 best). The decision is recorded in `results/austria_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v50r_resnet50_austria` epoch 12 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 164) | 0.848 | 0.854 |
+| of 1,000 m&sup2; and up (of 97) | 0.845 | 0.856 |
+| of 500 to 1,000 m&sup2; (of 67) | 0.851 | 0.851 |
+| Pixel IoU | 0.575 | 0.450 |
+| Pixel F1 | 0.730 | 0.620 |
 
 ## What the page holds
 

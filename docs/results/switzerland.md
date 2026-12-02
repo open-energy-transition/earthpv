@@ -49,17 +49,25 @@ training; Luzern, with 321, is never the holdout.
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 303) | 0.538 | **0.706** |
 | Pixel IoU | 0.161 | 0.150 |
-| Pixel F1 | 0.267 | 0.253 |
 
 The general model never gets as precise as the local one, so both are compared at its best
 precision, 0.17, which it reaches at threshold 0.98; the local model matches it at 0.004. There
 the general model finds 17 points more of the held-out installations, well past the 0.02 rule,
-so it ships, at 0.98. At the threshold of 0.3 both normally run at, the local model finds 0.44
-of the 55 installations of 1,000 m&sup2; and up and 0.49 of the 248 of 500 to 1,000 m&sup2;,
-the general model 0.75 and 0.72. The general model agrees with the map on under a fifth of
-the pixels it marks: much of that is on roofs nobody has mapped, or is not solar, which is
-why the model's half of Best is the uncertain half. The decision is recorded in
+so it ships, at 0.98. The general model agrees with the map on under a fifth of the
+pixels it marks: much of that is on roofs nobody has mapped, or is not solar, which is why
+the model's half of Best is the uncertain half. The decision is recorded in
 `results/switzerland_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v51r_resnet50_switzerland` epoch 15 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 303) | 0.482 | 0.726 |
+| of 1,000 m&sup2; and up (of 55) | 0.436 | 0.745 |
+| of 500 to 1,000 m&sup2; (of 248) | 0.492 | 0.722 |
+| Pixel IoU | 0.154 | 0.144 |
+| Pixel F1 | 0.267 | 0.253 |
 
 ## What the page holds
 

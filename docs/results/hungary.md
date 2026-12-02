@@ -48,15 +48,23 @@ before training; Pest, with 169, is never the holdout.
 | Compared at equal pixel precision (0.83) | Local `v53r_resnet50_hungary` epoch 11 | General `v28` |
 | --- | ---: | ---: |
 | Recall, installations of 500 m&sup2; and up (of 1,283) | **0.962** | 0.956 |
-| of 1,000 m&sup2; and up (of 1,209) | 0.967 | 0.967 |
-| of 500 to 1,000 m&sup2; (of 74) | 0.851 | 0.865 |
 | Pixel IoU | **0.806** | 0.792 |
-| Pixel F1 | 0.901 | 0.869 |
 
 The general model never reaches the local model's pixel precision, so both are compared at
 the general model's best. Recall ties and the local model wins on pixel IoU by 0.015, so it
 ships, at its own 0.3. The decision is recorded in
 `results/hungary_checkpoint_decision.json`.
+
+The same test with both models at threshold 0.3, split by installation size (the rule does
+not read these):
+
+| Both at threshold 0.3 | Local `v53r_resnet50_hungary` epoch 11 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 1,283) | 0.960 | 0.961 |
+| of 1,000 m&sup2; and up (of 1,209) | 0.967 | 0.967 |
+| of 500 to 1,000 m&sup2; (of 74) | 0.851 | 0.865 |
+| Pixel IoU | 0.821 | 0.768 |
+| Pixel F1 | 0.901 | 0.869 |
 
 ## What the page holds
 
