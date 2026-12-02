@@ -15,7 +15,19 @@ mapped. Normalising by buildings removes building density, not adoption. So ever
 candidate still needs the protocol's imagery sweep (and its imagery-date check, see
 CLAUDE.md "Calibration quadrats") before `scripts/new_calibration_quadrat.py` registers
 it. `--validate-mastr` (Germany) measures how far the heatmap tracks completeness rather
-than adoption, against the register's per-municipality unit counts.
+than adoption, against the register's per-municipality unit counts; `--validate-register`
+does the same for any country whose entry in `configs/external/pv_registers.yaml` has a
+truth table with `n_units` (the United Kingdom, Switzerland, Hungary), and both write
+`register_checked_candidates.csv`, the boxes in municipalities the register counts as at
+least `--min-complete` mapped. Still candidates: in Switzerland, where the register places
+every unit, two of ten such boxes were 80% mapped per building
+(`scripts/switzerland_quadrat_simulation.py`).
+
+**Never a level.** Simulated on Switzerland's register (docs/results/switzerland.md), the
+most densely mapped boxes price the country 39-66% too high even when mapped completely,
+because mappers map where solar is. They make a good roofclf TRAINING set (19.9% median
+commune error, as good as the whole register) only with the level set by areas drawn at
+random.
 
 A second bias to keep in view: selecting quadrats where mapping is dense selects for
 mapper attention, which is not random. The calibration already carries a purposive-
@@ -198,8 +210,43 @@ def _existing_quadrats() -> "object | None":
 
 
 def validate_against_mastr(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf,
-                          merge_m: float = 1.0) -> dict:
-    """Does the heatmap track mapping COMPLETENESS or just ADOPTION? Germany only.
+                          merge_m: float = 1.0) -> tuple[dict, pd.DataFrame]:
+    """Germany: `validate_against_register` on VG250 Gemeinden and MaStR's rooftop unit
+    counts (`mastr_rooftop_counts.parquet`)."""
+    import geopandas as gpd
+
+    gem = gpd.read_parquet(REPO / "data/calibration/vg250_gem.parquet")[["ags", "geometry"]]
+    counts = pd.read_parquet(REPO / "data/calibration/mastr_rooftop_counts.parquet")
+    return validate_against_register(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf, gem,
+                                     counts.rename(columns={"n_rooftop_units": "n_units"}),
+                                     "ags", merge_m)
+
+
+def register_tables(aoi: str) -> tuple["object", pd.DataFrame, str]:
+    """Municipality polygons and per-municipality unit counts from the country's entry in
+    configs/external/pv_registers.yaml (its truth table must carry `n_units`, as
+    scripts/pv_register_prep.py writes it)."""
+    import geopandas as gpd
+    import yaml
+
+    reg = yaml.safe_load((REPO / "configs/external/pv_registers.yaml").read_text()).get(aoi)
+    if not reg or reg.get("resolution") == "national":
+        raise SystemExit(f"{aoi}: no municipal register in configs/external/pv_registers.yaml")
+    m, t = reg["municipalities"], reg["truth"]
+    if m["key"] != t["key"]:
+        raise SystemExit(f"{aoi}: municipality key {m['key']} != truth key {t['key']}")
+    gem = gpd.read_parquet(REPO / m["path"])[[m["key"], "geometry"]]
+    counts = pd.read_parquet(REPO / t["path"])
+    if "n_units" not in counts.columns:
+        raise SystemExit(f"{aoi}: {t['path']} has no n_units column")
+    gem[m["key"]] = gem[m["key"]].astype(str)
+    counts[t["key"]] = counts[t["key"]].astype(str)
+    return gem, counts.groupby(t["key"], as_index=False)["n_units"].sum(), m["key"]
+
+
+def validate_against_register(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf, gem, counts,
+                              key: str, merge_m: float = 1.0) -> tuple[dict, pd.DataFrame]:
+    """Does the heatmap track mapping COMPLETENESS or just ADOPTION?
 
     Per municipality (VG250 Gemeinde, joined to MaStR on AGS): completeness = small mapped
     OSM features / registered rooftop units (by count, no area or kWp constant involved,
@@ -211,9 +258,7 @@ def validate_against_mastr(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf,
     import geopandas as gpd
     from scipy.stats import spearmanr
 
-    gem = gpd.read_parquet(REPO / "data/calibration/vg250_gem.parquet")[["ags", "geometry"]]
-    gem = gem.to_crs(4326)
-    counts = pd.read_parquet(REPO / "data/calibration/mastr_rooftop_counts.parquet")
+    gem = gem[[key, "geometry"]].to_crs(4326)
 
     # Municipality of every building point and every small mapped feature, by a 100 m
     # municipality raster rather than 28M point-in-polygon tests.
@@ -245,13 +290,13 @@ def validate_against_mastr(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf,
     small = _installations(_small_pv(osm), crs, merge_m)  # same count as the heatmap
     rp = small.geometry.representative_point()
     npv = np.bincount(lookup(rp.x.values, rp.y.values), minlength=len(g) + 1)[1:]
-    m = pd.DataFrame({"ags": g["ags"].values, "n_bldg": nb, "osm_n": npv}).merge(
-        counts[["ags", "n_rooftop_units"]], on="ags", how="inner")
-    m["km2"] = g.set_index("ags").reindex(m["ags"]).geometry.area.values / 1e6
-    m = m[(m.n_bldg >= 200) & (m.n_rooftop_units >= 30)]
+    m = pd.DataFrame({key: g[key].values, "n_bldg": nb, "osm_n": npv}).merge(
+        counts[[key, "n_units"]], on=key, how="inner")
+    m["km2"] = g.set_index(key).reindex(m[key]).geometry.area.values / 1e6
+    m = m[(m.n_bldg >= 200) & (m.n_units >= 30)]
     m["heat"] = 1000 * m.osm_n / m.n_bldg
-    m["completeness"] = m.osm_n / m.n_rooftop_units
-    m["adoption"] = 1000 * m.n_rooftop_units / m.n_bldg
+    m["completeness"] = m.osm_n / m.n_units
+    m["adoption"] = 1000 * m.n_units / m.n_bldg
     m["count_km2"] = m.osm_n / m.km2
     # Most municipalities have nothing mapped, so heat and completeness tie at zero
     # together and inflate any rank correlation; the informative test is over the rest.
@@ -266,11 +311,11 @@ def validate_against_mastr(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf,
     cg = cand_gdf.copy()
     cg["geometry"] = cg.geometry.representative_point()
     cj = gpd.sjoin(cg, gem, predicate="within", how="left").merge(
-        m[["ags", "completeness"]], on="ags", how="left")
+        m[[key, "completeness"]], on=key, how="left")
     allj = boxes_gdf[boxes_gdf.n_pv > 0].copy()
     allj["geometry"] = allj.geometry.representative_point()
     aj = gpd.sjoin(allj, gem, predicate="within", how="left").merge(
-        m[["ags", "completeness"]], on="ags", how="left")
+        m[[key, "completeness"]], on=key, how="left")
 
     def dist(s):
         s = s.dropna()
@@ -279,9 +324,12 @@ def validate_against_mastr(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf,
                 "share_ge_0.5": round(float((s >= 0.5).mean()), 3) if len(s) else None,
                 "share_gt_1.0": round(float((s > 1.0).mean()), 3) if len(s) else None}
 
-    return {
+    # Every mapped box with the completeness of the municipality it sits in, for the
+    # register-checked candidate list (`register_checked_candidates`).
+    aj = aj.rename(columns={key: "municipality"})
+    rep = {
         "municipalities": int(len(m)),
-        "national_count_completeness": round(float(m.osm_n.sum() / m.n_rooftop_units.sum()), 4),
+        "national_count_completeness": round(float(m.osm_n.sum() / m.n_units.sum()), 4),
         "spearman_heat_vs_completeness": round(float(rho_c), 3),
         "spearman_heat_vs_adoption": round(float(rho_a), 3),
         "municipalities_with_ge5_mapped": int(len(mm)),
@@ -296,6 +344,27 @@ def validate_against_mastr(boxes_gdf, osm, bldg_lon, bldg_lat, cand_gdf,
                 "mapped than its municipality, and one OSM polygon is not always one "
                 "registered unit (mastr_validation.osm_completeness_by_count)",
     }
+    return rep, aj
+
+
+def register_checked_candidates(mapped: pd.DataFrame, min_bldg: int, min_pv: int,
+                                min_complete: float, box_m: float,
+                                min_spacing_km: float) -> pd.DataFrame:
+    """Boxes inside a municipality whose register says it is at least `min_complete`
+    mapped by count (and at most 1.5, above which the count no longer means coverage),
+    with enough buildings and mapped PV, most mapped PV first, spaced like the heatmap
+    candidates. Still candidates: a box can be worse mapped than its municipality."""
+    c = mapped[(mapped.n_bldg >= min_bldg) & (mapped.n_pv >= min_pv)
+               & mapped.completeness.between(min_complete, 1.5)].copy()
+    c = c.sort_values("n_pv", ascending=False)
+    r = min_spacing_km * 1000.0 / box_m
+    kept, keep = [], []
+    for i, j in zip(c["i"].to_numpy(), c["j"].to_numpy()):
+        ok = all((i - a) ** 2 + (j - b) ** 2 >= r * r for a, b in kept)
+        keep.append(ok)
+        if ok:
+            kept.append((i, j))
+    return c[np.array(keep, dtype=bool)]
 
 
 def main() -> int:
@@ -322,6 +391,12 @@ def main() -> int:
                     help="top N per decade of building density (default), not overall")
     ap.add_argument("--validate-mastr", action="store_true",
                     help="Germany: test the heatmap against the register's municipal counts")
+    ap.add_argument("--validate-register", action="store_true",
+                    help="any AOI with a municipal register in configs/external/pv_registers.yaml "
+                         "(truth table with n_units): the same test, and a register-checked "
+                         "candidate list")
+    ap.add_argument("--min-complete", type=float, default=0.8,
+                    help="register-checked candidates: municipal count completeness at least this")
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
 
@@ -365,9 +440,26 @@ def main() -> int:
     print(f"\n{len(boxes):,} boxes with buildings, {int((boxes.n_pv > 0).sum()):,} with mapped "
           f"small PV; {len(cg)} candidates -> {out}")
 
-    if a.validate_mastr:
-        rep = validate_against_mastr(bg, osm, lon, lat, cg, a.merge_m)
-        (out / "mastr_validation.json").write_text(json.dumps(rep, indent=2))
+    if a.validate_mastr or a.validate_register:
+        if a.validate_mastr:
+            rep, mapped = validate_against_mastr(bg, osm, lon, lat, cg, a.merge_m)
+            name = "mastr_validation.json"
+        else:
+            gem, counts, key = register_tables(a.aoi)
+            rep, mapped = validate_against_register(bg, osm, lon, lat, cg, gem, counts, key,
+                                                    a.merge_m)
+            name = "register_validation.json"
+        rc = register_checked_candidates(mapped, a.min_bldg, a.min_pv, a.min_complete,
+                                         a.box_m, a.min_spacing_km)
+        rep["register_checked_candidates"] = {"min_complete": a.min_complete, "n": int(len(rc))}
+        (out / name).write_text(json.dumps(rep, indent=2))
+        rcg = rc.copy()
+        rcg["lat"], rcg["lon"] = rcg.geometry.y.round(5), rcg.geometry.x.round(5)
+        rcg["status"] = ("candidate: its municipality is mapped by count; needs the imagery "
+                         "date check and an owner's declaration before registration")
+        rcg.drop(columns=[c for c in ("geometry", "index_right", "ts_median", "ts_min", "ts_max")
+                          if c in rcg.columns]).to_csv(out / "register_checked_candidates.csv",
+                                                       index=False)
         print(json.dumps(rep, indent=2))
     return 0
 

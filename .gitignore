@@ -33,6 +33,17 @@ results/switzerland_roofclf_register_test/*
 !results/switzerland_roofclf_register_test/summary.json
 !results/switzerland_roofclf_register_test/folds.csv
 !results/switzerland_roofclf_register_test/within_cell.csv
+# Calibration areas simulated on the Swiss register (scripts/switzerland_quadrat_simulation.py)
+# and the register checks of dense OSM boxes (heatmap_quadrat_candidates.py --validate-register).
+!results/switzerland_quadrat_simulation/
+results/switzerland_quadrat_simulation/*
+!results/switzerland_quadrat_simulation/summary.json
+!results/switzerland_quadrat_simulation/designs_summary.csv
+!results/switzerland_quadrat_simulation/complete_boxes.csv
+!results/*_quadrat_candidates/
+results/*_quadrat_candidates/*
+!results/*_quadrat_candidates/register_validation.json
+!results/*_quadrat_candidates/register_checked_candidates.csv
 # Preprocessing and temporal-statistics ablations (2026-09-19). Cited by
 # docs/experiments.md, so they are tracked sources like every other number on the site.
 !results/roofclf_temporal_ablation.csv

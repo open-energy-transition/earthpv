@@ -745,7 +745,11 @@ both still show Bronze by the lead rule). Open: whether a register-priced roof-a
 should earn Silver at all (owner), its own interval in place of the module constant's spread,
 a constant per UK nation (Northern Ireland priced at 2x its register), Hungary's settlement-size
 bias, and a page that can say "geography unmeasured" for national-only registers (Czechia,
-Slovenia, Croatia).
+Slovenia, Croatia). Simulated on Switzerland's register (2026-12-02): roofclf trained on the
+most densely mapped OSM boxes, with its level from 40 random completely mapped areas, beats
+the register-priced band (19.9% against 22.1% median commune error); dense boxes alone set
+the level 39-66% too high. For a country with no register, that split (dense mapping to
+train, a random sample to price) is the route; the mapping cost is about Pakistan's.
 
 ### 24. What a PV map changes in an energy model: two PyPSA studies (scoped 2026-11-20)
 

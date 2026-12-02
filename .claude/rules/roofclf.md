@@ -37,7 +37,12 @@ since 2026-12-02; Hungary's settlement fit is held back (87.9% median error, a b
 settlement size). Switzerland's register labels every roof, and roofclf trained on it beats the
 band by only 2.2 points as a SUM OF SCORES (20.0% vs 22.1%) and loses as score x roof area
 (`scripts/switzerland_roofclf_register_test.py`, docs/results/switzerland.md): no roofclf
-across Europe. With neither, build the **segmentation-only atlas** (`earthpv
+across Europe. Calibration areas simulated on the same register
+(`scripts/switzerland_quadrat_simulation.py`): 40 random complete areas give roofclf 21.7% and
+the level between -3% and +10%; the most densely mapped OSM boxes bias the level +39-66% even when
+complete, so dense OSM mapping is a TRAINING set only (19.9% with the level from 40 random
+areas). `heatmap_quadrat_candidates.py --validate-register` checks dense boxes against any
+municipal register by count. With neither, build the **segmentation-only atlas** (`earthpv
 atlas --aoi <aoi> --osm-solar <pull>`, no `--sub400-central-cells`): Best does not reach below the
 floor and the page says "not measured" there. France is in this state because roofclf does not
 transfer to French residential PV. No level without quadrats or a register has held (a past

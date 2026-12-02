@@ -155,6 +155,76 @@ follow the donor country. So the page keeps roof area priced against the registe
 roofclf is not run across Europe. If a country ever has complete labels and a reason not to
 use its register directly, the sum of scores is the form to price, not score times roof area.
 
+## Calibration areas, simulated on the register (2026-12-02)
+
+Pakistan's roofclf is trained and priced on calibration areas mapped panel by panel. Would
+such areas help in Europe, and could the densest OpenStreetMap mapping stand in for them?
+Because the register places 95% of Switzerland's small rooftop capacity on a building, any
+1.5 km box can be treated as a completely mapped area, with the register's buildings as its
+labels and the register's kW as its capacity (`scripts/switzerland_quadrat_simulation.py`,
+`results/switzerland_quadrat_simulation/`). roofclf is trained on the boxes' buildings and
+priced in the count form at the boxes' kW over their score total; roof area is priced on the
+same boxes; every estimate is scored against the register's 1,970 covered communes.
+
+**How complete Swiss OpenStreetMap is.** Of the 287,137 buildings the register gives a unit,
+4.2% carry a mapped solar feature; by capacity OpenStreetMap holds 7.8%. Mappers often trace
+every panel row, so the 58,769 small features sit on only 19,841 buildings, 61% of which the
+register also has. Of the 4,355 boxes with at least 150 buildings and 10 registered PV roofs,
+8 are at least 80% mapped, in two clusters: Bonstetten, Stallikon and Wettswil am Albis
+(Zurich) and Flawil and Degersheim (St. Gallen). The mapped-solar heatmap
+(`scripts/heatmap_quadrat_candidates.py`) finds them, rank correlation 0.90 with completeness
+and its top ten boxes 86% complete at the median, but a municipal count is a weak
+certificate: of the ten boxes in communes the register counts as at least 80% mapped, two
+are.
+
+| Calibration areas | Their labels | The level from | roofclf | Roof area of 200-400 m&sup2; | Level, roofclf |
+| --- | --- | --- | --- | --- | --- |
+| 10 at random | complete | the areas | 23.6% | 25.5% | 1.05 (0.93-1.20) |
+| 40 at random | complete | the areas | 21.7% | 23.2% | 1.04 (0.97-1.10) |
+| 10 most densely mapped | complete | the areas | 59.3% | 43.3% | 1.66 |
+| 40 most densely mapped | complete | the areas | 34.9% | 36.2% | 1.39 |
+| 10 most densely mapped | OpenStreetMap's | their mapped capacity | 22.9% | 26.7% | 0.94 |
+| 40 most densely mapped | OpenStreetMap's | their mapped capacity | 58.7% | 57.6% | 0.44 |
+| 20 most densely mapped, training only | OpenStreetMap's | 40 random complete areas | **19.9%** | 22.5% | 1.04 (1.01-1.10) |
+
+Median commune error and the national level (estimate over register); random designs are
+the median of 30 draws, with the 10th to 90th percentile of the level. For reference, roof
+area priced against the whole register misses a commune by 22.1%, and roofclf trained on the
+whole register by 20.0%.
+
+**Random, completely mapped areas work.** Forty of them give roofclf 21.7% and set the
+national level between 3% low and 10% high: as good as roof area priced against the whole register, and
+1.5 points better than roof area priced on the same areas. In a country with no register,
+this is what a sample of calibration areas buys; in one with a register, it adds nothing the
+register does not already give.
+
+**The most densely mapped areas cannot set the level.** Mappers map where there is solar:
+even mapped completely, the densest boxes price the country 39% to 66% too high. With
+OpenStreetMap's own labels and mapped capacity the two errors cancel by chance at ten boxes
+and fail beyond (0.68 at twenty, 0.44 at forty), the national-total lesson again.
+
+**But they are a good training set.** Trained on the twenty densest boxes' OpenStreetMap
+labels as they are, with the level from forty random complete areas, roofclf reaches 19.9%,
+as good as a model trained on the whole register. Dense mapping teaches the classifier what
+Swiss rooftop solar looks like; only a random sample can say how much there is. Forty random
+1.5 km areas hold about 25,600 buildings and 3,200 roofs with solar to trace, about Pakistan's
+41 areas' worth of mapping.
+
+**Elsewhere in Europe**, the registers on disk give the same check by count (mapped small
+installations over registered units, per municipality; `heatmap_quadrat_candidates.py
+--validate-register`):
+
+| Country | Register by | Mapped over registered, nationally | Municipalities at least 80% mapped | Boxes passing |
+| --- | --- | --- | --- | --- |
+| United Kingdom | constituency, households | 31% | 7 of 650 | 9 |
+| Switzerland | commune | 9.6% | 19 of 1,792 | 10 (2 of them per building) |
+| Germany | municipality | 3.0% | 38 of 9,068 | not rerun |
+| Hungary | settlement, households | 1.0% | none | none |
+
+Only the United Kingdom's mapping is dense enough to train a ranker nationally, and none of
+these boxes is a calibration area: a register cannot certify a box, and the level must come
+from areas drawn at random.
+
 ## What the page holds
 
 - **Verified** is 63,130 OpenStreetMap features: 2,006 of them 400 m&sup2; and up hold 376.3

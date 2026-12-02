@@ -1,0 +1,31 @@
+{
+  "municipalities": 1337,
+  "national_count_completeness": 0.0104,
+  "spearman_heat_vs_completeness": 0.999,
+  "spearman_heat_vs_adoption": 0.253,
+  "municipalities_with_ge5_mapped": 51,
+  "spearman_heat_vs_completeness_ge5": 0.829,
+  "spearman_heat_vs_adoption_ge5": 0.058,
+  "spearman_mapped_per_km2_vs_completeness_ge5": 0.392,
+  "municipal_completeness_under_candidates": {
+    "n": 2,
+    "median": 0.221,
+    "share_ge_0.3": 0.5,
+    "share_ge_0.5": 0.0,
+    "share_gt_1.0": 0.0
+  },
+  "municipal_completeness_under_all_mapped_boxes": {
+    "n": 387,
+    "median": 0.025,
+    "share_ge_0.3": 0.034,
+    "share_ge_0.5": 0.0,
+    "share_gt_1.0": 0.0
+  },
+  "municipalities_ge_0.5": 0,
+  "municipalities_ge_0.8": 0,
+  "note": "completeness is a municipal count ratio; a box can be better or worse mapped than its municipality, and one OSM polygon is not always one registered unit (mastr_validation.osm_completeness_by_count)",
+  "register_checked_candidates": {
+    "min_complete": 0.8,
+    "n": 0
+  }
+}
