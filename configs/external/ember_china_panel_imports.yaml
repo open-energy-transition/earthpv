@@ -204,6 +204,14 @@ aois:
     to: 2026-08
     mwp: 59328.8
     ceiling: true
+  switzerland:
+    ember_area: Switzerland
+    from: 2017-01
+    to: 2026-08
+    mwp: 799.1
+    ceiling: false
+    why_not: 'Switzerland buys most of its panels through EU countries: its fleet at the end of 2025 was
+      about twelve times the panels it imported directly from China since 2017'
   turkiye:
     ember_area: Türkiye
     from: 2017-01

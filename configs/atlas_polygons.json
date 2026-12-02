@@ -696,6 +696,30 @@
         "osm_solar": "data/labels/spain_national_osm_solar.parquet"
       }
     },
+    "switzerland": {
+      "file": "switzerland_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/switzerland_pv_polygons.parquet",
+      "size_bytes": 6709929,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-02",
+      "n_model": 10384,
+      "n_model_leads": 7187,
+      "n_model_reviewed": 0,
+      "n_osm": 63130,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 10889,
+        "n_outside": 505,
+        "pred": "data/predictions/switzerland",
+        "raw_osm": [
+          "data/labels/switzerland_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-24",
+        "osm_solar": "data/labels/switzerland_national_osm_solar.parquet"
+      }
+    },
     "texas": {
       "file": "texas_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/texas_pv_polygons.parquet",

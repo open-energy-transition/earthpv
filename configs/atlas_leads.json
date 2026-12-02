@@ -1032,6 +1032,37 @@
         "min_area_m2": 100000.0
       }
     },
+    "switzerland": {
+      "file": "switzerland_pv_new_leads.geojson",
+      "n": 6983,
+      "size_bytes": 5854363,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-12-02",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 200,
+        "review": 186,
+        "no_dem": 7
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "switzerland_pv_blob_leads.geojson",
+        "n": 4,
+        "size_bytes": 25500,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "texas": {
       "file": "texas_pv_new_leads.geojson",
       "n": 1559,

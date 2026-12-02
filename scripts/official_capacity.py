@@ -348,6 +348,25 @@ PUBLISHED: dict[str, list[dict]] = {
                  "the maximum possible feed-in power, so closer to an inverter (AC) rating "
                  "than to panel capacity.",
     }],
+    "switzerland": [{
+        "id": "bfe-statistik",
+        "name": "BFE / Swissolar",
+        "title": "Statistik Sonnenenergie, Referenzjahr 2025",
+        "publisher": "Swiss Federal Office of Energy (BFE) and Swissolar",
+        "kind": "statistics",
+        "url": "https://pubdb.bfe.admin.ch/de/publication/download/12679",
+        # p. 6, "Gesamte installierte Leistung ... nach Anschlussart": "Total installierte
+        # Leistung 8'170.1 | 9'498.6" (2024 | 2025), of which 9,490.1 grid-connected; p. 23:
+        # "installierten Nennleistung auf der DC-Seite, gemessen bei STC". Published 9 July
+        # 2026; a cohort model from sales, no cantons. The cantons come from the federal plant
+        # register below (`switzerland_bfe`).
+        "as_of": "2025-12-31",
+        "mw": 9498.6,
+        "scope": "All solar PV in operation at the end of 2025, household rooftops and "
+                 "off-grid systems included, as panel (DC) capacity, from the federal "
+                 "statistic, which estimates the fleet from sales. Nine months before the "
+                 "imagery window ends; no 2026 figure is published yet.",
+    }],
     "czechia": [{
         "id": "eru",
         "name": "ERU",
@@ -803,8 +822,83 @@ def california_eia860m() -> dict | None:
     return eia860m_state("california", "CA", "California", thermal=True)
 
 
+# Switzerland's federal plant register (BFE "Elektrizitaetsproduktionsanlagen", downloaded
+# 2026-11-25 by scripts/pv_register_prep.py's raw folder): canton code -> the atlas's names.
+BFE_PLANTS = REPO / "data" / "registers" / "switzerland" / "raw_20261125" / "ElectricityProductionPlant.csv"
+BFE_URL = ("https://data.geo.admin.ch/ch.bfe.elektrizitaetsproduktionsanlagen/csv/2056/"
+           "ch.bfe.elektrizitaetsproduktionsanlagen.zip")
+SWISS_CANTONS = {
+    "AG": "Aargau", "AR": "Appenzell Ausserrhoden", "AI": "Appenzell Innerrhoden",
+    "BL": "Basel-Landschaft", "BS": "Basel-Stadt", "BE": "Bern", "FR": "Fribourg",
+    "GE": "Genève", "GL": "Glarus", "GR": "Graubünden", "JU": "Jura", "LU": "Luzern",
+    "NE": "Neuchâtel", "NW": "Nidwalden", "OW": "Obwalden", "SH": "Schaffhausen",
+    "SZ": "Schwyz", "SO": "Solothurn", "SG": "St. Gallen", "TG": "Thurgau", "TI": "Ticino",
+    "UR": "Uri", "VS": "Valais", "VD": "Vaud", "ZG": "Zug", "ZH": "Zürich",
+}
+
+
+def switzerland_bfe(cutoff: str = "2026-09-30") -> dict | None:
+    """Every PV unit in the federal register in operation by the end of the imagery window,
+    summed per canton. The register holds every plant in the guarantee-of-origin system (all
+    above 30 kVA, smaller ones registered voluntarily or for the one-off subsidy); it runs
+    ~9% below the federal statistic at the end of 2025 (8,659 against 9,498.6 MW), and
+    registrations lag commissioning by months.
+
+    A canton the page does not draw is left out of `regions`, as `eia860m_state` does, since
+    `atlas.official_capacity` would refuse it; the national figure keeps it and
+    `regions_scope` names it. The density run counts each 0.1-degree cell in the canton
+    holding its centre, and Basel-Stadt (37 km2) holds none: 41% of it lies in a cell
+    centred in Basel-Landschaft, the rest in one centred across the German border, so the
+    page has no row for it (2026-12-02; the atlas build had failed on it)."""
+    if not BFE_PLANTS.exists():
+        return None
+    import pandas as pd
+
+    p = pd.read_csv(BFE_PLANTS, usecols=["BeginningOfOperation", "TotalPower", "SubCategory",
+                                         "Canton"])
+    pv = p[(p.SubCategory == "subcat_2")
+           & (pd.to_datetime(p.BeginningOfOperation, errors="coerce") <= pd.Timestamp(cutoff))]
+    unknown = set(pv.Canton.dropna()) - set(SWISS_CANTONS)
+    if unknown:
+        raise SystemExit(f"BFE register: canton codes without a name: {sorted(unknown)}")
+    by = pv.groupby("Canton").TotalPower.sum() / 1000.0
+    regions = {SWISS_CANTONS[c]: round(float(v), 1) for c, v in sorted(by.items())}
+    regions_path = REPO / "data" / "predictions" / "switzerland" / "density" / "regions.geoparquet"
+    off_page: dict[str, float] = {}
+    if regions_path.exists():
+        import pyarrow.parquet as pq
+
+        on_page = set(pq.read_table(regions_path, columns=["name"]).column("name").to_pylist())
+        off_page = {k: v for k, v in regions.items() if k not in on_page}
+    entry = {
+        "id": "bfe-register",
+        "name": "BFE plant register",
+        "title": "Elektrizitaetsproduktionsanlagen (ch.bfe.elektrizitaetsproduktionsanlagen)",
+        "publisher": "Swiss Federal Office of Energy (BFE)",
+        "kind": "register",
+        "url": BFE_URL,
+        "as_of": cutoff,
+        "mw": round(float(pv.TotalPower.sum() / 1000.0), 1),
+        "scope": "Every photovoltaic unit in the federal plant register in operation by the end "
+                 "of the imagery window, by canton: all plants above 30 kVA and the smaller ones "
+                 "registered for the guarantee of origin or the one-off subsidy. It runs about "
+                 "9% below the federal statistic, and the latest months are not all "
+                 "registered yet.",
+        "regions": {k: v for k, v in regions.items() if k not in off_page},
+    }
+    if off_page:
+        one = len(off_page) == 1
+        entry["regions_scope"] = (
+            "Not drawn here: " + ", ".join(f"{k} ({v:,.0f} MW)" for k, v in off_page.items())
+            + f", which hold{'s' if one else ''} the centre of none of the atlas's 0.1-degree "
+            f"cells: {'its' if one else 'their'} cells count towards a neighbouring canton or, where the centre lies "
+            "across the border, towards none.")
+    return entry
+
+
 REGISTERS = {"germany": germany_mastr, "france": france_odre, "india": india_mnre,
-             "poland": poland_ure, "texas": texas_eia860m, "california": california_eia860m}
+             "poland": poland_ure, "texas": texas_eia860m, "california": california_eia860m,
+             "switzerland": switzerland_bfe}
 
 
 def main() -> int:
@@ -825,7 +919,7 @@ def main() -> int:
                 print(f"  {aoi}: register input not on disk, keeping {len(reg)} existing entry")
             else:
                 reg = [reg]
-            entries = entries + reg if aoi in ("poland", "texas", "california") \
+            entries = entries + reg if aoi in ("poland", "texas", "california", "switzerland") \
                 else reg + entries
         if aoi in IRENA:
             entries.append(irena(*IRENA[aoi], national_pending=aoi in IRENA_NATIONAL_PENDING))

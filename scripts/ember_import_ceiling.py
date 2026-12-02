@@ -86,6 +86,10 @@ NOT_A_CEILING = {
     "austria": "much of Austria's Chinese supply arrives through other EU countries: its fleet "
                "in September 2026 was ten times the panels it imported directly from China "
                "since 2017",
+    # 0.80 GW against 9.5 GW (BFE, end of 2025).
+    "switzerland": "Switzerland buys most of its panels through EU countries: its fleet at the "
+                   "end of 2025 was about twelve times the panels it imported directly from "
+                   "China since 2017",
     # 0.82 GW against 5.07 GW (ERU, 2026-09); ~2 GW was built in 2009-2010.
     "czechia": "much of Czechia's fleet was built before 2017, and most of its Chinese supply "
                "arrives through other EU countries: its fleet in September 2026 was six times "

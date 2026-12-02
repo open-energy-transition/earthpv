@@ -592,6 +592,59 @@ aois:
     mw: 49900.0
     scope: 'National solar PV at the end of 2025 from the grid operator''s annual system report: 33.1%
       of a 150.8 GW generation mix, self-consumption included.'
+  switzerland:
+  - id: bfe-statistik
+    name: BFE / Swissolar
+    title: Statistik Sonnenenergie, Referenzjahr 2025
+    publisher: Swiss Federal Office of Energy (BFE) and Swissolar
+    kind: statistics
+    url: https://pubdb.bfe.admin.ch/de/publication/download/12679
+    as_of: '2025-12-31'
+    mw: 9498.6
+    scope: All solar PV in operation at the end of 2025, household rooftops and off-grid systems included,
+      as panel (DC) capacity, from the federal statistic, which estimates the fleet from sales. Nine months
+      before the imagery window ends; no 2026 figure is published yet.
+  - id: bfe-register
+    name: BFE plant register
+    title: Elektrizitaetsproduktionsanlagen (ch.bfe.elektrizitaetsproduktionsanlagen)
+    publisher: Swiss Federal Office of Energy (BFE)
+    kind: register
+    url: https://data.geo.admin.ch/ch.bfe.elektrizitaetsproduktionsanlagen/csv/2056/ch.bfe.elektrizitaetsproduktionsanlagen.zip
+    as_of: '2026-09-30'
+    mw: 9003.5
+    scope: 'Every photovoltaic unit in the federal plant register in operation by the end of the imagery
+      window, by canton: all plants above 30 kVA and the smaller ones registered for the guarantee of
+      origin or the one-off subsidy. It runs about 9% below the federal statistic, and the latest months
+      are not all registered yet.'
+    regions:
+      Aargau: 792.2
+      Appenzell Innerrhoden: 33.1
+      Appenzell Ausserrhoden: 88.7
+      Bern: 1112.3
+      Basel-Landschaft: 280.7
+      Fribourg: 507.7
+      Genève: 181.9
+      Glarus: 45.0
+      Graubünden: 232.0
+      Jura: 144.7
+      Luzern: 656.2
+      Neuchâtel: 194.3
+      Nidwalden: 38.4
+      Obwalden: 46.4
+      St. Gallen: 765.7
+      Schaffhausen: 91.6
+      Solothurn: 338.0
+      Schwyz: 163.2
+      Thurgau: 527.3
+      Ticino: 377.8
+      Uri: 30.8
+      Vaud: 771.9
+      Valais: 409.5
+      Zug: 129.3
+      Zürich: 976.6
+    regions_scope: 'Not drawn here: Basel-Stadt (68 MW), which holds the centre of none of the atlas''s
+      0.1-degree cells: its cells count towards a neighbouring canton or, where the centre lies across
+      the border, towards none.'
   texas:
   - id: eia_epm
     name: EIA

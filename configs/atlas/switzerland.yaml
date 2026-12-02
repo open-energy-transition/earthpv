@@ -1,0 +1,64 @@
+# Switzerland's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Switzerland, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Switzerland's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/switzerland_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/switzerland.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-02 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Switzerland
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Zurich", 8.541, 47.374]
+  - ["Geneva", 6.147, 46.202]
+  - ["Basel", 7.588, 47.558]
+  - ["Lausanne", 6.633, 46.522]
+  - ["Bern", 7.452, 46.948]
+  - ["Winterthur", 8.729, 47.499]
+  - ["Lucerne", 8.306, 47.052]
+  - ["St. Gallen", 9.376, 47.426]
+  - ["Lugano", 8.951, 46.004]
+  - ["Biel/Bienne", 7.244, 47.14]
+  - ["Thun", 7.628, 46.758]
+  - ["Bellinzona", 9.021, 46.192]
+  - ["Köniz", 7.413, 46.922]
+  - ["La Chaux-de-Fonds", 6.833, 47.103]
+  - ["Fribourg", 7.161, 46.806]
+  - ["Chur", 9.526, 46.855]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Switzerland's large roofs and the rooftops mappers have drawn, not all
+      its household rooftops.</b> No area of Switzerland has been checked panel by panel
+      against the imagery, so there is nothing to calibrate a per-building rooftop classifier
+      against here. The segmentation model only outlines arrays of roughly 400 m&sup2; and up.
+      OpenStreetMap mappers have drawn tens of thousands of smaller rooftop systems across
+      Switzerland, and those count, but the many more that nobody has drawn are missing from
+      Best. Nearly all of Switzerland's solar capacity is on roofs, so this page misses most
+      of it.
+    - >-
+      <b>This page runs on the general model, which marks much that is not on the map.</b> On
+      the held-out St. Gallen, a model trained on Switzerland's own OpenStreetMap labels found
+      about half of the mapped installations of 500 m&sup2; and up, the general model seven in
+      ten, so the general model draws the outlines here. But on that test more than four
+      fifths of what the general model marked as solar was not on the map. Some of it will be
+      rooftops nobody has mapped, some of it will not be solar, so the part of Best the model
+      adds, about half of it, is far less certain than the mapped part.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Switzerland has
+      four of them waiting, as well as over two hundred large model outlines below that size.
+      None has been checked yet, so real installations among them are missing from Best, and
+      some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.

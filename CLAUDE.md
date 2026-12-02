@@ -23,7 +23,7 @@ tolerated. Two detectors:
   floor. It is not optional: Germany's legally complete register (MaStR) puts **65.5% of rooftop
   capacity in installations below 400 m²** (97.2% by count; quote the capacity share).
 
-Thirty-four countries plus Texas and California have a published atlas ("Country runs"; Sweden
+Thirty-five countries plus Texas and California have a published atlas ("Country runs"; Sweden
 was published by a contributor and is not in its table).
 `README.md` has the narrative and headline numbers.
 
@@ -1245,6 +1245,7 @@ Published atlases (each page's `totals` match these; queue counts for the review
 | Slovakia | `v55r_resnet50_slovakia` ep 5 at 0.3 | 628.2 / 739.8 | first iteration (2026-12-02), reviews open; thin Prešov holdout (51 installations) |
 | Croatia | `v28_resnet50_south_africa` (general) at 0.85 | 291.3 / 369.0 | first iteration (2026-12-02), reviews open; local v56r lost by one of 24 on Istria |
 | Greece | `v57r_resnet50_greece` ep 17 at 0.6 | 5,965.3 / 7,292.4 | first iteration (2026-12-02), reviews open; 4,475 large leads, holdout precision 0.57 |
+| Switzerland | `v28_resnet50_south_africa` (general) at 0.98 | 773.9 / 1,478.1 | first iteration (2026-12-02), reviews open; local v51r lost on St. Gallen; holdout precision 0.17; Verified is 63k hand-mapped OSM features |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that
@@ -1323,15 +1324,18 @@ Country points still in force (write-ups in `docs/results/<country>.md`):
   prices at 92.8 MWp against its 192 MWp rating, since floating plants get the land constant.
   Equatorial Sumatra is cloudy in every window (Medan, Pekanbaru 4 clear days). Data on /home.
 - **EuropePV wave 1 + United Kingdom** (Austria, Czechia, Hungary, Slovenia, Slovakia, Croatia,
-  Greece and the UK; published 2026-12-02 as first iterations, before any review):
-  segmentation only, each on its own localized ResNet-50 except Slovenia and Croatia (general
-  v28 won the holdout). Official figures are the national ones (E-Control, ERU by region, MEKH
-  plus its HMKE register by county, MOPE, HEP ODS + HOPS, DAPEEP, DESNZ by nation); Slovakia
+  Greece, Switzerland and the UK; published 2026-12-02 as first iterations, before any review):
+  segmentation only, each on its own localized ResNet-50 except Slovenia, Croatia and
+  Switzerland (general v28 won the holdout). Official figures are the national ones (E-Control,
+  ERU by region, MEKH plus its HMKE register by county, MOPE, HEP ODS + HOPS, DAPEEP, DESNZ by
+  nation, the BFE statistic plus the BFE plant register by canton); Slovakia
   shows IRENA 2025 (Eurostat 2024 is the latest official). Ember is a ceiling only in Greece
   and Croatia (`NOT_A_CEILING` gives the others' reasons: EU transit, Koper, pre-2017 fleets).
   Greece's CSP scan failed in the chain (GDAL could not read a node of the Geofabrik extract)
-  and passed when re-run with `CPL_TMPDIR` on aidisc: no CSP. Switzerland (atlas step failed),
-  Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
+  and passed when re-run with `CPL_TMPDIR` on aidisc: no CSP. Switzerland's atlas step had
+  failed on Basel-Stadt, which holds no cell centre and so has no row on the page;
+  `switzerland_bfe` now leaves a canton the page does not draw out of the bars and names it in
+  `regions_scope`. Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
   half below 400 m2 (`small_rooftop: roof_area`) is fitted for the UK, not on any page.
 - **Poland**: compose snaps the grid to the country's own lower-left, so the ground screen and
   `pick_val_region.py` use `density._grid_origin`, never the raw `grid_origin`.

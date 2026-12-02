@@ -409,6 +409,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1300
     made: '2026-11-08'
+  switzerland:
+    median: '2026-08-11'
+    p25: '2026-07-04'
+    p75: '2026-09-15'
+    first: '2026-05-02'
+    last: '2026-09-30'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 426
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 1187
+    made: '2026-12-02'
   texas:
     median: '2026-08-07'
     p25: '2026-07-09'

@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 36
+n_atlases: 37
 search:
   exclude: true
 ---
@@ -40,6 +40,7 @@ search:
 - [South Africa](atlas-south-africa.md){ data-iso="ZAF" }
 - [Spain](atlas-spain.md){ data-iso="ESP" }
 - [Sweden](atlas-sweden.md){ data-iso="SWE" }
+- [Switzerland](atlas-switzerland.md){ data-iso="CHE" }
 - [Texas](atlas-texas.md){ data-iso="USA" }
 - [Turkey](atlas-turkiye.md){ data-iso="TUR" }
 - [United Kingdom](atlas-united-kingdom.md){ data-iso="GBR" }

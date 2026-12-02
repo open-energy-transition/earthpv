@@ -40,6 +40,7 @@ hide:
   <a href="../atlas-south-africa/">South Africa</a>
   <a href="../atlas-spain/">Spain</a>
   <span aria-current="page">Sweden</span>
+  <a href="../atlas-switzerland/">Switzerland</a>
   <a href="../atlas-texas/">Texas</a>
   <a href="../atlas-turkiye/">Turkey</a>
   <a href="../atlas-united-kingdom/">United Kingdom</a>
