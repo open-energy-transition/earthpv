@@ -26,7 +26,7 @@ unstuck. If you would rather someone else built it, [request the country](https:
 
 | You need | How much | Good to know |
 | --- | --- | --- |
-| **An NVIDIA graphics card** | 6 GB of memory is enough | The target card is a GTX 1060. Anything newer works unchanged. |
+| **A graphics card helps** | An NVIDIA card with 6 GB is enough; an AMD card works too | Without one, detection runs on the processor, about three times slower and still far quicker than the download. See [No NVIDIA card?](#no-nvidia-card) |
 | **Free disk space** | About 15 GB per 1,000 cells, plus one building file of 3 to 10 GB | India's building file alone is 64 GB, the United States' 21 GB. An external drive is fine. |
 | **A steady connection** | About 300 MB per cell | This sets how long your run takes. Everything else waits on it. |
 | **Linux** | The commands use `systemd-run` | Other systems have not been tested. |
@@ -35,20 +35,71 @@ unstuck. If you would rather someone else built it, [request the country](https:
 Only cells with buildings are imaged, so a country is usually far smaller than its map suggests.
 The cell counts are real, and so are the detection times on a GTX 1060, except India's. Download
 times and the other disk figures are worked out from about 1.1 cells a minute on a 6 MB/s home
-connection and about 11 MB per cell:
+connection and about 11 MB per cell, and detection without a graphics card from 9 seconds a cell
+on a six-core desktop processor:
 
-| Country | Cells imaged | Imagery download | Detection | Disk for imagery |
-| --- | --- | --- | --- | --- |
-| Namibia | 459 | about 7 hours | 25 minutes | 6 GB |
-| Egypt | 946 | about 15 hours | 46 minutes | 12 GB |
-| Poland | 3,948 | about 2.5 days | 2 hours | 45 GB |
-| Spain | 5,712 | about 3.5 days | 4 hours | 62 GB |
-| India | 29,171 | weeks | a day or more | over 300 GB |
+| Country | Cells imaged | Imagery download | Detection | Detection without a graphics card | Disk for imagery |
+| --- | --- | --- | --- | --- | --- |
+| Namibia | 459 | about 7 hours | 25 minutes | about 70 minutes | 6 GB |
+| Egypt | 946 | about 15 hours | 46 minutes | about 2.5 hours | 12 GB |
+| Poland | 3,948 | about 2.5 days | 2 hours | about 10 hours | 45 GB |
+| Spain | 5,712 | about 3.5 days | 4 hours | about 14 hours | 62 GB |
+| India | 29,171 | weeks | a day or more | about 3 days | over 300 GB |
+
+The download is the long part everywhere, so a processor is enough to detect the solar of any
+country you have the patience to download.
 
 Every long step can be stopped and restarted, and it carries on where it left off.
 
 The United States and China are too large for one PC, so on the globe each state or province is
 its own atlas.
+
+## No NVIDIA card?
+
+Only two steps use a graphics card: detection (step 5) and retraining the model on your own
+country's labels. Everything else, the imagery included, runs on the processor anyway.
+
+**On the processor.** Detection with the released model runs on any 64-bit Linux PC. On a
+six-core desktop processor it took 9 seconds a cell, against 3 on a GTX 1060, and it found the
+same solar: on ten test cells not one pixel came out differently at the threshold the atlas
+uses. Install the CPU-only environment, a download of a few hundred MB rather than `ml`'s
+several GB, and use its name wherever a command on this page says `-e ml`:
+
+```bash
+pixi install -e ml-cpu
+pixi run -e ml-cpu gpu-check     # says it will run on the CPU
+pixi run -e ml-cpu earthpv infer --aoi YOUR_AOI \
+    --checkpoint data/models/release/earthpv_segmentation_v28.ckpt
+```
+
+Detection uses every core and about 1.5 GB of memory. What a processor cannot do is retrain:
+a localized model learns from about 25,000 image chips over a few dozen passes, which takes the
+GTX 1060 most of a day and a processor weeks. A first atlas does not need it (see
+[Make it better than a first pass](#make-it-better-than-a-first-pass)), and the mapping that
+makes a retrain worth doing needs no graphics card at all. When your country's leads are mapped,
+ask on [Discord](https://discord.gg/T5zh6N24Hv) and someone with a card can retrain it.
+
+**On an AMD card.** PyTorch's ROCm build presents an AMD card to programs the same way as an
+NVIDIA one, so EarthPV uses it with no change. Install the ROCm environment instead of `ml`:
+
+```bash
+sudo usermod -aG render,video "$USER"    # once, then log out and back in
+pixi install -e ml-rocm                  # 4.5 GB: PyTorch brings ROCm's libraries along
+pixi run -e ml-rocm gpu-check            # should print your card's name
+```
+
+The card needs the `amdgpu` driver, which recent Linux kernels include; ROCm's own libraries
+come with PyTorch. ROCm 6.3
+[supports](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-6.3.0/reference/system-requirements.html)
+the Radeon RX 7900 cards, several Radeon PRO cards and AMD's Instinct accelerators. Other
+RX 6000 and RX 7000 cards usually work when ROCm is told to treat them as their supported
+relatives: run `export HSA_OVERRIDE_GFX_VERSION=10.3.0` for an RX 6000 card, or `11.0.0` for an
+RX 7000 card, before the commands. Older cards (RX 400, RX 500, RX Vega) are not supported by
+ROCm 6, so use the processor. The maintainers have not run EarthPV on an AMD card yet: tell us
+on Discord how it went.
+
+**Other graphics cards.** EarthPV does not use Intel or Apple graphics, so with an Intel card
+use `ml-cpu`. The environments are built for Linux on x86-64, so a Mac cannot install them.
 
 ## 1. Get the code
 
@@ -64,6 +115,9 @@ pixi install -e ml          # PyTorch, a large download
 pixi run -e ml gpu-check    # should print your card's name
 pixi run fetch-model        # the released detection model (ResNet-50), 139 MB
 ```
+
+Without an NVIDIA card, install `ml-cpu` or `ml-rocm` in place of `ml`, as
+[No NVIDIA card?](#no-nvidia-card) explains, and use that name wherever a command says `-e ml`.
 
 ## 2. Check the country
 
@@ -215,7 +269,9 @@ to publish the per-cell data tables, is in
 
 The released model has never seen your country. The published atlases each retrain it on their own
 country's labels, then keep whichever model scores better on a part of the country held back for
-the test, which took a few hours on the same card. Mapping is what makes that possible:
+the test, which took most of a day on the same card. A retrain needs a graphics card, NVIDIA or
+AMD; without one, the mapping below is still yours to do, and someone with a card can run the
+retrain. Mapping is what makes it possible:
 
 1. [Map the leads](leads.md) from step 5 in OpenStreetMap. They count at the next rebuild, and they
    become training examples.

@@ -9,9 +9,13 @@ runs here are network-bound or GPU-bound for hours.
 
 ## Requirements
 
-* An NVIDIA GPU for training and inference. The project targets a **GTX 1060 (Pascal,
-  sm_61)**, which is why PyTorch is pinned to **cu126** wheels: CUDA 13 dropped Pascal
-  support. Anything newer works and needs no change.
+* A GPU for training, and ideally for inference. The project targets an NVIDIA **GTX 1060
+  (Pascal, sm_61)**, which is why PyTorch is pinned to **cu126** wheels: CUDA 13 dropped
+  Pascal support. Anything newer works and needs no change. An AMD card works through the
+  `ml-rocm` environment (ROCm 6.3), and inference with the released model also runs on the
+  CPU (`ml-cpu`), about three times slower than the 1060 and with the same detections;
+  training on a CPU is not practical. See
+  [No NVIDIA card?](contribute/new-atlas.md#no-nvidia-card).
 * Disk. `data/` is gitignored and expected on a fast local or external drive. Chips,
   composites, models and predictions run from multi-GB to multi-hundred-GB.
 * Nothing else. The already-configured AOIs reuse imagery a sibling project downloaded on
@@ -23,7 +27,7 @@ runs here are network-bound or GPU-bound for hours.
 ```bash
 pixi install              # data pipeline: DuckDB, geopandas, rasterio, odc-stac
 pixi install -e ml        # adds PyTorch cu126 and TerraTorch, a multi-GB solve
-pixi run -e ml gpu-check  # confirms torch.cuda.is_available() and the device name
+pixi run -e ml gpu-check  # names the device infer and train will use
 ```
 
 Two environments share one solve group. `default` has no PyTorch and covers every data and
@@ -31,6 +35,13 @@ network stage; `ml` adds torch and terratorch and is only needed for `train`, `i
 `evaluate` and `hard-negatives`. On long runs, calling
 `.pixi/envs/ml/bin/python -m earthpv.cli ...` directly skips pixi's per-invocation
 overhead.
+
+Without an NVIDIA card, install `ml-cpu` (PyTorch's CPU-only wheels) or `ml-rocm` (AMD, ROCm
+6.3) instead of `ml`, and use that name wherever this page says `-e ml`. Each solves on its
+own, with the model libraries (TerraTorch, Lightning, timm, segmentation-models-pytorch)
+pinned to the versions `ml` locks. The code needs no switch: `infer`, `train` and `evaluate`
+use the GPU whenever PyTorch sees one, which a ROCm build reports for an AMD card, and the
+CPU otherwise.
 
 A third environment, `docs`, builds this site and is independent of both.
 
@@ -51,7 +62,8 @@ where it is weak are on [Pretrained model](pretrained-model.md).
 ## Smoke test first
 
 A complete, minutes-long pass through every stage that touches the GPU. Do this on a fresh
-checkout before committing to a multi-hour run.
+checkout before committing to a multi-hour run. Without a GPU the training step can take an
+hour or more: skip it, and run `evaluate` on the released checkpoint instead.
 
 ```bash
 pixi run earthpv labels --aoi freiburg                    # tiny bbox, seconds
