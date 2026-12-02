@@ -104,9 +104,18 @@ def sample_chip_centers(
     # they're exactly the sub-pixel signal the regression task is meant to pick up.
     seed_placements = ["rooftop", "ground", "small"] if min_seed_area <= 0 else \
         ["rooftop", "ground"]
-    pos_polys = labels[
-        labels.placement.isin(seed_placements) & (labels.area_m2 >= min_seed_area)
-    ]
+    seed = labels.placement.isin(seed_placements) & (labels.area_m2 >= min_seed_area)
+    if "inst_area_m2" in labels.columns and min_seed_area > 0:
+        # An installation mapped row by row whose every row is under the floor seeds once,
+        # from its first member; one with a member over the floor seeds from those as before.
+        # Without row grouping inst_area_m2 == area_m2, so the set (and the RNG draws) are as
+        # they were.
+        own = labels.area_m2 >= min_seed_area
+        has_big = own.groupby(labels["installation"]).transform("any")
+        first = ~labels["installation"].duplicated()
+        seed = seed | (labels.placement.isin(seed_placements) & first & ~has_big
+                       & (labels.inst_area_m2 >= min_seed_area))
+    pos_polys = labels[seed]
     # Jitter each positive chip so the installation lands at a RANDOM position in the
     # frame, not the centre. Without this the model learns a centre bias and, at
     # sliding-window inference, fires once per window -> a regular grid of false
@@ -168,12 +177,16 @@ def _burn_mask(labels: gpd.GeoDataFrame, transform, crs, shape) -> np.ndarray:
     """Rasterize PV polygons onto a window grid. Big arrays -> 1, small -> -1 (ignore)."""
     mask = np.zeros(shape, dtype="int16")
     lab_utm = labels.to_crs(crs)
+    # The size test reads the installation's area where the labels carry one
+    # (`_overpass_labels(row_cluster_m=...)`: a row of a large array is PV); each member is
+    # still burned at its own shape, and `all_touched` covers the gaps between rows under 10 m.
+    size = labels["inst_area_m2"] if "inst_area_m2" in labels.columns else labels["area_m2"]
     big = [
-        (g, 1) for g, a in zip(lab_utm.geometry, labels.area_m2)
+        (g, 1) for g, a in zip(lab_utm.geometry, size)
         if not g.is_empty and a >= MIN_PV_AREA and g.geom_type in ("Polygon", "MultiPolygon")
     ]
     small = [
-        (g, 1) for g, a, p in zip(lab_utm.geometry, labels.area_m2, labels.placement)
+        (g, 1) for g, a, p in zip(lab_utm.geometry, size, labels.placement)
         if not g.is_empty and a < MIN_PV_AREA and p in ("rooftop", "ground", "small")
         and g.geom_type in ("Polygon", "MultiPolygon")
     ]
@@ -250,12 +263,20 @@ def _tile_of(lon: float, lat: float, comp_idx: CompositeIndex) -> str | None:
     return Path(hit.iloc[0].path).parent.name
 
 
-def _overpass_labels(path: Path, min_area_m2: float = 400.0) -> gpd.GeoDataFrame:
+def _overpass_labels(path: Path, min_area_m2: float = 400.0,
+                     row_cluster_m: float | None = None) -> gpd.GeoDataFrame:
     """Normalize an Overpass-fetched solar parquet (overpass.build_overpass_labels)
     to the schema load_solar_labels returns, so AOIs without a rooftopsenti dataset
     (e.g. India) can train from live OSM: polygons >= min_area keep their classified
     rooftop/ground placement (unknown -> ground, mirroring rooftopsenti's "large
-    off-building = ground-mount" rule); smaller ones become the "small" ignore class."""
+    off-building = ground-mount" rule); smaller ones become the "small" ignore class.
+
+    `row_cluster_m` (the AOI's `osm_row_cluster_m`, `labels.row_cluster_m`) groups features
+    within that distance into one installation (`labels.group_installations`): panel rows
+    mapped one way each. The size test then reads the installation's area (`inst_area_m2`),
+    so rows of a 5,000 m2 array train as PV instead of as ignore, and every member takes the
+    placement of the installation's largest member. Without it every feature is its own
+    installation (`installation` = position, `inst_area_m2` = `area_m2`), as before."""
     labels = gpd.read_parquet(path)
     labels = labels[labels.geom_type.isin(["Polygon", "MultiPolygon"])].copy()
     labels = labels.rename(columns={"id": "osm_id"})
@@ -264,10 +285,23 @@ def _overpass_labels(path: Path, min_area_m2: float = 400.0) -> gpd.GeoDataFrame
         # predate `classify_placement` -- treat as unclassified rather than crash on
         # the `.placement` access below; the big/small split still applies.
         labels["placement"] = "unknown"
-    big = labels.area_m2 >= min_area_m2
+    labels = labels.reset_index(drop=True)
+    if row_cluster_m:
+        from earthpv.labels import group_installations
+
+        labels = labels.join(group_installations(labels, row_cluster_m))
+    else:
+        labels["installation"] = np.arange(len(labels), dtype="int64")
+        labels["inst_area_m2"] = labels["area_m2"].to_numpy(float)
+    big = labels.inst_area_m2 >= min_area_m2
     labels.loc[big & (labels.placement == "unknown"), "placement"] = "ground"
+    if row_cluster_m:
+        # One placement per installation: its largest member's (a plant's, when rows sit in one).
+        lead = labels.sort_values("area_m2", ascending=False).drop_duplicates("installation")
+        labels["placement"] = labels["installation"].map(lead.set_index("installation")["placement"])
     labels.loc[~big, "placement"] = "small"
-    return labels[["osm_id", "placement", "area_m2", "geometry"]].reset_index(drop=True)
+    return labels[["osm_id", "placement", "area_m2", "installation", "inst_area_m2",
+                   "geometry"]].reset_index(drop=True)
 
 
 def build_chips(
@@ -313,8 +347,13 @@ def build_chips(
     # otherwise (also used when a source_region exists but the AOI-named Overpass
     # file was fetched deliberately - the fresher source wins).
     if overpass_path.exists():
-        labels = _overpass_labels(overpass_path)
-        log.info("Using Overpass labels from %s", overpass_path)
+        from earthpv.labels import row_cluster_m
+
+        rows_m = row_cluster_m(aoi)
+        labels = _overpass_labels(overpass_path, row_cluster_m=rows_m)
+        log.info("Using Overpass labels from %s%s", overpass_path,
+                 f" (rows within {rows_m:g} m grouped: {labels.installation.nunique():,} "
+                 f"installations of {len(labels):,} features)" if rows_m else "")
     else:
         labels = load_solar_labels(Path(settings.raw["local_root"]) / source_region)
     labels = labels[labels.geometry.centroid.within(coverage)].reset_index(drop=True)
