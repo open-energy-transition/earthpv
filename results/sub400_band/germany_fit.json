@@ -1,0 +1,31 @@
+{
+  "aoi": "germany",
+  "register": "Marktstammdatenregister (open-MaStR snapshot)",
+  "vintage": "2026-07-08",
+  "resolution": "municipality",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/DEU.parquet",
+  "register_rows_without_polygon": {
+    "n": 277,
+    "mw": 42.8
+  },
+  "kwp_per_m2": 0.032079,
+  "kwp_per_m2_ci90": [
+    0.031733,
+    0.032424
+  ],
+  "n_municipalities": 10629,
+  "band_km2": 1672.344,
+  "truth_mw": 53646.9,
+  "loo_median_ape": 0.3143,
+  "loo_p25_p75_ape": [
+    0.1472,
+    0.5844
+  ],
+  "loo_weighted_ape": 0.3009,
+  "spearman": 0.9372,
+  "geography": "measured per municipality"
+}

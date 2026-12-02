@@ -1,0 +1,166 @@
+# PV registers that calibrate the half below 400 m2 (EuropePV; scripts/sub400_band.py,
+# earthpv.band_roof). One entry per AOI:
+#
+#   name, publisher   as the page writes them: "fitted against <name>, published by
+#                     <publisher>" (so a name reads as English, `title` is the formal one)
+#   title, url, licence, vintage   provenance
+#   short         the page's label, "Roof area priced against <short>": `register` in the
+#                 country's `small_rooftop` atlas config block (sub400_band.py build prints it)
+#   resolution    unit_coords | municipality | region | national
+#   municipalities  {path, key[, filter: [column, value]]}: polygons the truth joins to
+#   truth           {path, key, column[, unit: kW|MW, sep, encoding]}: per municipality, the
+#                   register's small rooftop capacity (the quantity band roof area predicts)
+#   national        {small_rooftop_mw, source}: for resolution national, the level only
+#   band_m2         [min, max] roof sizes priced, when not the default 200-400 m2: chosen by
+#                   `sub400_band.py bands` under band_roof.choose_band's rule, then used by fit
+#                   and build unless --min-m2/--max-m2 say otherwise
+#
+# The truth column is what the constant converts band roof area INTO, so it must be the same
+# quantity everywhere: registered rooftop (or, where a register has no placement field,
+# distributed / small-scale) capacity at or below about 100 kW. Each entry says which.
+
+germany:
+  short: MaStR
+  name: the Marktstammdatenregister
+  title: Marktstammdatenregister (open-MaStR snapshot)
+  publisher: the Bundesnetzagentur
+  url: https://www.marktstammdatenregister.de/MaStR/Datendownload
+  licence: dl-de/by-2-0
+  vintage: "2026-07-08"
+  resolution: municipality
+  municipalities: {path: data/calibration/vg250_gem.parquet, key: ags}
+  truth: {path: data/calibration/mastr_gemeinden.parquet, key: ags, column: kw_rooftop_le100}
+  # Germany's published half was fitted on the roofclf scoring's building list at 0.03493
+  # (scripts/build_germany_sub400_atlas_inputs.py); this entry refits on VIDA (0.03208).
+  quantity: registered rooftop units at or below 100 kW
+
+# ---- EuropePV wave 1 and the United Kingdom (2026-11-25) ------------------------------------
+# Raw downloads and the derived tables are in data/registers/<aoi>/ (-> /home), written by
+# scripts/pv_register_prep.py <aoi>, whose truth_meta.json records filter, cut-off and the
+# share of the register it placed. NOT every truth is "rooftop <= 100 kW": several registers
+# only isolate households, so `quantity` says what each constant converts band roof area into,
+# and a page must say the same.
+
+switzerland:
+  short: the BFE plant register
+  name: the federal register of electricity production plants
+  title: Elektrizitaetsproduktionsanlagen (ch.bfe.elektrizitaetsproduktionsanlagen)
+  publisher: the Swiss Federal Office of Energy (BFE)
+  url: https://data.geo.admin.ch/ch.bfe.elektrizitaetsproduktionsanlagen/csv/2056/ch.bfe.elektrizitaetsproduktionsanlagen.zip
+  licence: opendata.swiss terms_by (open use, source must be credited)
+  vintage: "2026-11-09"
+  resolution: municipality
+  municipalities: {path: data/registers/switzerland/municipalities.parquet, key: bfs}
+  truth: {path: data/registers/switzerland/municipal_truth.parquet, key: bfs, column: kw_rooftop_le100}
+  quantity: >-
+    registered PV units at or below 100 kW on a building (attached or integrated) in operation
+    by 2026-06-30, placed by their coordinates (99.4% of them); the register holds every plant
+    in the guarantee-of-origin system and runs ~9% below the federal statistic
+
+united_kingdom:
+  short: DESNZ
+  name: the government's count of domestic solar PV by parliamentary constituency
+  title: Solar photovoltaics deployment (ET 6.3), Table_3_dom_by_PC
+  publisher: the Department for Energy Security and Net Zero (DESNZ)
+  url: https://assets.publishing.service.gov.uk/media/6ae0cc0c16428df537606259/ET_6.3_SOLAR_PV_OCT_26.xlsx
+  licence: Open Government Licence v3.0
+  vintage: "2026-09-30"
+  resolution: constituency
+  municipalities: {path: data/registers/united_kingdom/municipalities.parquet, key: pcon24cd}
+  truth: {path: data/registers/united_kingdom/municipal_truth.parquet, key: pcon24cd, column: kw_domestic}
+  quantity: >-
+    domestic PV (on a domestic property, per MCS or the Central FiT Register), any size, 650
+    constituencies; non-domestic small rooftops are not in it
+  # British houses are small: every roof below 400 m2 prices the constituencies better than
+  # the 200-400 m2 band (leave-one-out median error 20.4% against 25.5%, capacity-weighted
+  # 24.7% against 30.6%, Spearman 0.82 against 0.69; results/sub400_band/united_kingdom_bands.csv).
+  band_m2: [25, 400]
+
+czechia:
+  short: ERU
+  name: the energy regulator's national count of installations up to 100 kW
+  title: Ctvrtletni zprava o provozu ES CR, III. ctvrtleti 2026, chapter 4.4
+  publisher: ERU, the Czech energy regulator
+  url: https://eru.gov.cz/sites/default/files/obsah/prilohy/eruelektroq32026.pdf
+  licence: not stated (official statistics)
+  vintage: "2026-09-30"
+  resolution: national
+  national:
+    small_rooftop_mw: 2559.3
+    source: >-
+      ERU Q3 2026 report, chapter 4.4, September 2026: <= 10 kW 1,583.7, 10-30 kW 487.7,
+      30-100 kW 487.9 MW. ERU's open per-plant register lists licensed plants only (~20% of
+      small PV) and cannot place the rest.
+  quantity: all PV installations at or below 100 kW (no placement field), national level only
+
+slovenia:
+  short: MOPE
+  name: the energy ministry's national count of household self-supply PV
+  title: Soncne elektrarne 2016-2025, table 1 (news release of 30 January 2026)
+  publisher: MOPE, the Slovenian energy ministry
+  url: https://www.gov.si/novice/2026-01-30-slovenija-vec-kot-potrojila-soncne-kapacitete-v-stirih-letih/
+  licence: not stated (official statistics)
+  vintage: "2025-12-31"
+  resolution: national
+  national:
+    small_rooftop_mw: 815.0
+    source: >-
+      MOPE news release of 30 January 2026, table 1, 2025: individual self-supply 63,730
+      plants / 815 MW (community self-supply 36 MW and plants with metered output 720 MW not
+      counted). Self-supply by municipality is not published (only total PV per municipality
+      and self-supply per postal region, on the FE UL PV portal).
+  quantity: individual (household) self-supply PV, national level only
+
+croatia:
+  short: HEP ODS
+  name: the distribution operator's national count of self-supply customers
+  title: Desetogodisnji (2026.-2035.) plan razvoja distribucijske mreze
+  publisher: HEP ODS, the Croatian distribution operator
+  url: https://www.hep.hr/ods/UserDocsImages/dokumenti/Javne_rasprave/2026/10g_plan_2026/10g_2026_2035.pdf
+  licence: not stated
+  vintage: "2025-09-30"
+  resolution: national
+  national:
+    small_rooftop_mw: 240.8
+    source: >-
+      HEP ODS ten-year plan, p. 72: "ukupno 29.903 proizvodaca u statusu korisnika postrojenja
+      za samoopskrbu ukupne prikljucne snage 240.818 kW" at 30.09.2025.
+  quantity: >-
+    self-supply customers (households), connection power, national level only; a year before
+    the imagery window ends
+
+hungary:
+  short: MEKH
+  name: the energy regulator's count of household-sized plants by settlement
+  title: HMKE_2025_Statisztika.xlsx, sheet HMKE PV telepulesi bontasban
+  publisher: MEKH, the Hungarian energy regulator
+  url: https://www-wb.mekh.hu/api/v1/media/content/81c93747-0f00-4bc8-a885-715729329659
+  licence: not stated (official statistics)
+  vintage: "2025-12-31"
+  resolution: municipality
+  # Settlement polygons from the Geofabrik extract (OSM admin_level=8, ODbL), joined by name:
+  # geoBoundaries HUN ADM3 names are corrupt (30% match) and GISCO LAU is non-commercial.
+  # Built by `pv_register_prep.py hungary`, which refuses a join placing < 97% of the kW
+  # (it places 100%, 3,155 settlements, since 2026-12-02).
+  # FITTED, NOT ON THE PAGE (2026-12-02): leave-one-out median error 87.9% per settlement,
+  # 49.9% capacity-weighted, 43% per district, 27% per county. The error is a bias with
+  # settlement size, not noise: villages with up to 100 band roofs hold ~0.58 of the
+  # capacity the constant gives them, towns with over 1,000 hold 1.35x. No band and no
+  # local building-density stratum removes it, so a per-cell map would misplace capacity.
+  municipalities: {path: data/registers/hungary/municipalities.parquet, key: name}
+  truth: {path: data/registers/hungary/municipal_truth.parquet, key: name, column: kw_hmke}
+  quantity: >-
+    household-sized PV plants (HMKE, up to 50 kVA) per settlement, all 3,155 settlements;
+    larger small rooftops (50-100 kW) are not in it
+
+# Not configured (2026-11-25):
+#   sweden (atlas published 2026-11-19, PR #53, its runs not on this machine): Energimyndigheten
+#     EN0123_1, grid-connected PV < 20 kW per kommun (AC); 2024 complete (290 kommuner,
+#     2,790.3 MW), 2025 suppresses 51 kommuner.
+#   austria: no small-PV register; E-Control publishes only "bis 1 MW" nationally (8,289.8 MW,
+#     2025) and nothing by Land. Vienna (CC BY 4.0) alone publishes its own count.
+#   slovakia: no register; only an industry estimate (SAPI: 31% of 1,357 MW in households).
+#   greece: only the rooftop programme (<= 10 kW, 375.4 MW, 2026-08); net-metered systems
+#     (~1.1 GW, press) are in no register found, so a national constant would be far too low.
+#   bulgaria: SEEA register per unit with settlement codes (11,031 units <= 100 kW, 385.6 MW),
+#     but no licence and household systems look largely missing (Sofia City 5.1 MW).

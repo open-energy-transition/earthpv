@@ -23,7 +23,18 @@ Detail on roofclf fitting, national scoring and the sub-400 / >= 400 m² capacit
 **Countries without quadrats.** With a complete register (Germany) the capacity half needs no
 mapped quadrats: `roof-classifier` fits on pseudo-quadrats, `roofclf-score-national` scores the
 country, and `scripts/calibrate_germany_capacity.py` fits kWp per credited m² against the
-register (see "MaStR validation"). With neither, build the **segmentation-only atlas** (`earthpv
+register (see "MaStR validation"). With a register by municipality the half below 400 m² is
+**roof area priced against it, never roofclf** (Germany: register-calibrated roofclf 48.4%
+median municipal error against roof area's 37.8%; its mean score is flat across
+municipalities): `scripts/pv_register_prep.py <aoi>` -> `scripts/sub400_band.py bands|fit|build
+--aoi <aoi> --out-dir data/sub400_band/<aoi>` (`earthpv.band_roof`, registers in
+`configs/external/pv_registers.yaml`; `bands` keeps 200-400 m² unless another band beats it by
+a tenth on both errors, the UK takes 25-400), then `earthpv atlas --sub400-central-cells
+<out>/sub400_central_incremental_buildings.parquet` with `small_rooftop: {method: roof_area}` in
+the atlas config. Mapped OSM rooftop PV below 400 m² is combined per cell (max of band and
+mapped), not added; roofs under plants and model outlines are dropped. On the UK and Swiss pages
+since 2026-12-02; Hungary's settlement fit is held back (87.9% median error, a bias with
+settlement size). With neither, build the **segmentation-only atlas** (`earthpv
 atlas --aoi <aoi> --osm-solar <pull>`, no `--sub400-central-cells`): Best does not reach below the
 floor and the page says "not measured" there. France is in this state because roofclf does not
 transfer to French residential PV. No level without quadrats or a register has held (a past

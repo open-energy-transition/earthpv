@@ -2,8 +2,10 @@
 #
 # The United Kingdom, national: England, Scotland, Wales and Northern Ireland as geoBoundaries
 # GBR places them (the Isle of Man and the Channel Islands are Crown Dependencies, outside).
-# Same starting condition as Chile, Australia and Indonesia -- no calibration quadrats, no
-# record-level register used -- so the builder's default no-ground-truth text stands. The
+# No calibration quadrats, so the builder's default no-ground-truth text stands for the
+# segmentation. Since 2026-12-02 the rooftop half below 400 m2 is roof area priced against
+# DESNZ's domestic PV per constituency (`small_rooftop`; configs/external/pv_registers.yaml,
+# scripts/sub400_band.py, fit in results/sub400_band/united_kingdom_fit.json). The
 # segmentation is a ResNet-50 localized on the United Kingdom's own OpenStreetMap labels and
 # ships only if it beats v28 on a held-out region (results/united_kingdom_checkpoint_decision.json
 # records which one did).
@@ -40,17 +42,29 @@ cities:
   - [Swansea, -3.944, 51.621]
   - [Derry, -7.309, 54.997]
 
+# Rooftop PV below 400 m2: every roof below 400 m2 (British houses are small, so the whole
+# range prices the constituencies better than Germany's 200-400 m2 band) times one constant,
+# fitted so roof area matches DESNZ's domestic PV in each of the 650 constituencies.
+small_rooftop:
+  method: roof_area
+  roof_m2: [25, 400]
+  kwp_per_m2: 0.00345
+  register: DESNZ
+
 confidence:
   caveats:
     - >-
-      <b>This page maps the United Kingdom's solar parks and largest roofs, not its household
-      rooftops.</b> No area of the United Kingdom has been mapped panel by panel, so there is
-      nothing to calibrate a per-building rooftop classifier against here. Everything on the
-      map is either hand-mapped in OpenStreetMap or an array the segmentation model outlined
-      directly, which in practice means installations of roughly 400 m&sup2; and up. Most of
-      the United Kingdom's solar installations are small systems on homes. The ones mappers
-      have drawn in OpenStreetMap count, and there are hundreds of thousands of them, but the
-      many more that nobody has drawn are missing from Best.
+      <b>Household rooftops are estimated from roof area, not detected.</b> No area of the
+      United Kingdom has been mapped panel by panel, so no rooftop classifier is calibrated
+      here. Instead every roof below 400 m&sup2; is priced at one constant, fitted so that
+      roof area matches the government's count of domestic solar (DESNZ) in each of the 650
+      parliamentary constituencies. The quality checklist below says how far a constituency
+      comes out when it is predicted from all the others. Below 400 m&sup2; the map therefore
+      shows where the roofs are, scaled to how much household solar the country has; it
+      cannot tell one street's uptake from the next. Systems on schools, farms and businesses
+      below 400 m&sup2; are not in that count, so they are missing from Best. Small rooftop
+      arrays drawn in OpenStreetMap count from the map, in place of the estimate in their
+      cell, never on top of it.
     - >-
       <b>Most of this page is mapped farm outlines, priced by area.</b> OpenStreetMap mappers
       have outlined most of the United Kingdom's large solar farms as whole sites. A site's
@@ -69,7 +83,8 @@ confidence:
       on this page. Cells that were not imaged are hatched on the map.
     - >-
       <b>The plausibility check cannot vouch for the nation figures here.</b> It compares each
-      nation's ground-mounted capacity with its rooftop capacity, and most nations with a park
-      fail it. That is expected where rooftop systems are mostly too small for the model to
-      see, since the comparison then has little to divide by. It also means the check says
-      little either way about false detections on open ground.
+      nation's ground-mounted capacity with the rooftop capacity the model itself outlined,
+      not with the roof-area estimate, and most nations with a park fail it. That is expected
+      where rooftop systems are mostly too small for the model to see, since the comparison
+      then has little to divide by. It also means the check says little either way about
+      false detections on open ground.

@@ -1,0 +1,16 @@
+{
+  "aoi": "czechia",
+  "register": "the energy regulator's national count of installations up to 100 kW",
+  "vintage": "2026-09-30",
+  "resolution": "national",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/CZE_vida_osmfill.parquet",
+  "kwp_per_m2": 0.013045,
+  "truth_mw": 2559.3,
+  "band_km2": 196.194,
+  "geography": "unmeasured",
+  "level_from": "ERU Q3 2026 report, chapter 4.4, September 2026: <= 10 kW 1,583.7, 10-30 kW 487.7, 30-100 kW 487.9 MW. ERU's open per-plant register lists licensed plants only (~20% of small PV) and cannot place the rest."
+}

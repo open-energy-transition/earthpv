@@ -1,11 +1,14 @@
-# United Kingdom: the farms and the hand-mapped roofs
+# United Kingdom: the farms, and household roofs priced against DESNZ
 
 The United Kingdom was added on the owner's request on 25 November 2026 ("Please create a PV
-atlas for UK"), under the rules every recent country follows: no calibration quadrats, no
-register used, the segmentation **localized** on the country's own OpenStreetMap labels and
-shipped only if it beats the general model on a held-out region. It was published on 2
-December 2026 as a **first iteration**: neither review page has been judged yet, so every
-very large model outline is still out of the total.
+atlas for UK"), under the rules every recent country follows: no calibration quadrats, the
+segmentation **localized** on the country's own OpenStreetMap labels and shipped only if it
+beats the general model on a held-out region. It was published on 2 December 2026 as a
+**first iteration**: neither review page has been judged yet, so every very large model
+outline is still out of the total. The same evening the rooftop half below 400 m&sup2; went
+on the page: roof area priced against the government's count of domestic solar in each
+parliamentary constituency (below), the second country after Germany whose small rooftops
+are priced against a register.
 
 Interactive: [United Kingdom under Countries](../atlas-united-kingdom.md).
 
@@ -14,22 +17,22 @@ Interactive: [United Kingdom under Countries](../atlas-united-kingdom.md).
 | | |
 | --- | --- |
 | Verified | **14,680.7 MWp** (90% 10,484 to 20,932) |
-| Best estimate | **15,182.5 MWp** (90% 12,576 to 22,065) |
-| Generation | 16.6 TWh/yr from Best (90% 13.8 to 24.2), 1,096 kWh/kWp |
+| Best estimate | **21,228.1 MWp** (90% 17,460 to 27,008) |
+| Generation | 23.1 TWh/yr from Best (90% 19.0 to 29.4), 1,087 kWh/kWp |
 | Grid | 3,007 imaged cells of 0.1&deg;, of the 3,688 that cover the country; 4 nations (geoBoundaries ADM1; the Isle of Man and the Channel Islands are outside) |
 | Imagery | Sentinel-2 L2A, March to October 2026 (a per-city check of clear days found April to September too cloudy for Manchester, Newcastle, Cardiff and Inverness), median scene 24 June 2026 |
 | Model | `v49r_resnet50_united_kingdom` epoch 19 at threshold 0.98, a localized ResNet-50 |
 
-!!! warning "A map of the parks and the largest roofs"
-    The United Kingdom has **no calibration quadrats**, so there is no `roofclf` half and no
-    instrument below the 400 m&sup2; segmentation floor. Best is 1,186.9 MWp rooftop and
-    13,995.6 MWp ground. Most of the United Kingdom's installations are small domestic systems;
-    the ones mappers have drawn in OpenStreetMap count, which is why Verified holds over half a
-    million features, but the rest are below the segmentation floor. DESNZ counts **23,402.1
-    MW** of solar PV at the end of September 2026, household rooftops included, across about
-    2.16 million installations ([Solar photovoltaics
+!!! warning "Household rooftops are priced, not detected"
+    The United Kingdom has **no calibration quadrats**, so there is no `roofclf` half. Below
+    the 400 m&sup2; segmentation floor, rooftop capacity is roof area priced against DESNZ's
+    domestic PV per constituency: it puts the household fleet where the roofs are, at the
+    level the register sets, and cannot see one street's uptake from the next. Best is 7,801.8
+    MWp rooftop and 13,475.7 MWp ground. DESNZ counts **23,402.1 MW** of solar PV at the end
+    of September 2026 across about 2.16 million installations ([Solar photovoltaics
     deployment](https://www.gov.uk/government/statistics/solar-photovoltaics-deployment)), so
-    Best is about 65% of it. Panels imported from China from January 2017 to August 2026 come to
+    Best is about 91% of it; small systems on schools, farms and businesses are in that figure
+    and not in Best. Panels imported from China from January 2017 to August 2026 come to
     **16,314 MW** ([Ember](https://ember-energy.org/data/china-solar-exports-data/)), but the
     page does not call that a ceiling: about half of the United Kingdom's fleet was built before
     2017: in September 2026 it was nearly one and a half times the panels it imported directly
@@ -63,15 +66,61 @@ not read these):
 | Pixel IoU | 0.811 | 0.810 |
 | Pixel F1 | 0.896 | 0.895 |
 
+## Rooftops below 400 m&sup2;: roof area priced against DESNZ
+
+The register is DESNZ's *Solar photovoltaics deployment* table of domestic PV by parliamentary
+constituency (ET 6.3, `Table_3_dom_by_PC`, end of September 2026, Open Government Licence):
+**7,188.6 MW** in 1.78 million installations, mean 4.05 kW, across all 650 constituencies.
+It holds systems on homes only, registered through MCS or the Central FiT Register.
+
+**Every roof below 400 m&sup2; is priced at one constant**, kW per m&sup2; of roof, fitted
+so that VIDA's roof area (with its OpenStreetMap fill) matches the register summed over the
+constituencies: **0.003446 kW/m&sup2;** (90% 0.003369 to 0.003531, constituencies
+resampled). Each constituency predicted from all the others is off by **20.4%** at the
+median (quartiles 9.5% and 41.7%) and 24.7% weighted by capacity, Spearman 0.82
+(`results/sub400_band/united_kingdom_fit.json`).
+
+**The band is the whole range below 400 m&sup2;, not Germany's 200-400 m&sup2;.** Six bands
+were scored against the register (`scripts/sub400_band.py bands`,
+`results/sub400_band/united_kingdom_bands.csv`); the rule keeps 200-400 m&sup2; unless
+another band lowers both the median and the capacity-weighted error by a tenth:
+
+| Roofs priced | Median error | Weighted error | Spearman |
+| --- | --- | --- | --- |
+| 200-400 m&sup2; (Germany's) | 25.5% | 30.6% | 0.69 |
+| 100-400 m&sup2; | 21.8% | 26.6% | 0.79 |
+| 50-400 m&sup2; | 21.4% | 25.1% | 0.82 |
+| **25-400 m&sup2;** | **20.4%** | **24.7%** | **0.82** |
+| 100-200 m&sup2; | 22.5% | 26.7% | 0.79 |
+| 50-100 m&sup2; | 23.7% | 29.0% | 0.81 |
+
+British houses are small: most terraced and semi-detached houses have footprints well below
+200 m&sup2;, so the German band leaves out much of the housing stock domestic systems sit on.
+
+**What goes on the page.** The 16.9 million roofs below 400 m&sup2; price at 7,224.3 MWp.
+Roofs under a model outline or a mapped plant are dropped (VIDA traces a park's panel rows as
+buildings). The 66,936 rooftop arrays below 400 m&sup2; drawn in OpenStreetMap, 540.4 MWp in
+Verified, are **combined, not added**: the register counted them too, so each cell's estimate
+is reduced by what is mapped there, never below zero. That leaves 6,686.5 MWp, of which 49.4
+MWp lies in cells that were never imaged and stays off the map: **6,637.1 MWp** on the page.
+Best rises by 6,045.6 MWp, less than that, because in 657 cells the per-cell floor at
+Verified had already lifted Best above the model's own figure.
+
 ## What the page holds
 
 - **Verified** is 577,096 OpenStreetMap features, 4,123 of them 400 m&sup2; and up holding
-  14,122.2 MWp. Best adds 501.8 MWp; the per-cell floor (Verified plus whatever a person
-  judged solar) lifts Best in 821 cells.
+  14,122.2 MWp. Best adds 6,547.4 MWp, almost all of it the household roofs above; the
+  per-cell floor (Verified plus whatever a person judged solar) lifts Best in 164 cells.
 - **Hand-mapped rooftops**: 572,973 OpenStreetMap features below 400 m&sup2; hold 558.5 MWp,
   the work of the United Kingdom's rooftop mapping.
-- By nation, England 12,977.4, Wales 1,083.1, Scotland 413.5 and Northern Ireland 205.2 MWp,
-  against DESNZ's 20,111.2, 1,836.1, 939.3 and 424.8 MW: 65%, 59%, 44% and 48%.
+- By nation, England 17,656.0, Wales 1,358.3, Scotland 912.6 and Northern Ireland 497.9 MWp,
+  against DESNZ's 20,111.2, 1,836.1, 939.3 and 424.8 MW: 88%, 74%, 97% and 117%. One
+  constant for the whole country is why Northern Ireland reads high: summed over each
+  nation's constituencies it prices roof area at 0.97 times the registered domestic PV in
+  England, 0.86 in Wales, 1.19 in Scotland and 1.98 in Northern Ireland
+  (`results/sub400_band/united_kingdom_municipal.csv`). Whether Northern Ireland has less
+  domestic solar per roof, or its register holds less of it (its small systems were
+  supported outside Great Britain's Feed-in Tariff), is not settled here.
 - **Solar thermal**: the scan found no concentrated solar power plant tagged with an
   electric output, so the page counts no CSP.
 - **Mapping leads**: 6,360 leads and 73 blobs, none confirmed yet, so the page links no lead
@@ -85,7 +134,10 @@ not read these):
   JOSM.
 - **Plausibility check**: 4 nations fail of 4, on the ground-to-rooftop ratio, which has
   little rooftop capacity to divide by here.
-- **Rooftops below 400 m&sup2;**: DESNZ publishes domestic PV by parliamentary constituency,
-  enough to price roof area the way Germany's half is priced against MaStR; a first fit
-  exists, nothing of it is on the page.
-- **Calibration areas**: none drawn yet, so no rooftop estimate below 400 m&sup2;.
+- **Rooftops below 400 m&sup2;**: the register holds homes only, so small systems on
+  schools, farms and businesses are missing; a constant per nation would remove the
+  nation-level bias above, and is the next fit to try; within a constituency the estimate follows
+  roof area, not uptake; and the page's 90% interval for this half borrows the spread of
+  the module constant, since no interval of its own (the register fit's is a few percent
+  nationally) has been wired into the atlas yet.
+- **Calibration areas**: none drawn yet, so no rooftop classifier below 400 m&sup2;.

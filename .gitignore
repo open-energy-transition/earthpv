@@ -20,6 +20,12 @@ site/
 # the directory, re-ignores its contents, then names the file.
 results/*
 !results/glint_observability_by_quadrat.csv
+# Register fits of the roof-area half below 400 m2 (scripts/sub400_band.py fit and bands),
+# read by the quality checklist (earthpv.quality) and cited by the results pages.
+!results/sub400_band/
+results/sub400_band/*
+!results/sub400_band/*_fit.json
+!results/sub400_band/*_bands.csv
 # Preprocessing and temporal-statistics ablations (2026-09-19). Cited by
 # docs/experiments.md, so they are tracked sources like every other number on the site.
 !results/roofclf_temporal_ablation.csv

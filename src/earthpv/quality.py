@@ -364,8 +364,27 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
             "Not measured: nothing below 400 m&sup2; is estimated yet. Calibration areas "
             "mapped panel by panel, or a register, are what would price it."))
 
+    # The register fit behind a roof-area half (scripts/sub400_band.py fit), only when it is
+    # the fit the page prices with: its constant must be the config's (Germany's page keeps
+    # 0.03493 from another building list while its newer VIDA refit reads 0.03208).
+    acfg = atlas_config.load(aoi)
+    band_fit = Path("results") / "sub400_band" / f"{aoi}_fit.json"
+    band = (json.loads(band_fit.read_text()) if rooftop and band_fit.exists()
+            and acfg.small_rooftop_method == "roof_area" else {})
+    if band and abs(float(band.get("kwp_per_m2") or 0.0)
+                    - float(acfg.small_rooftop_kwp_per_m2 or 0.0)) > 5e-6:
+        band = {}
     if earned == "gold":
         rows["small_holds"] = ("done", "Judged to hold up, by the owner.")
+    elif band.get("loo_median_ape") is not None:
+        # Roof area priced against a register (scripts/sub400_band.py fit): every
+        # municipality left out in turn and predicted from the others is the measured check.
+        rows["small_holds"] = ("partial", (
+            f"Measured against the register: each of {_n(band['n_municipalities'])} areas "
+            "predicted from all the others is off by "
+            f"{100 * band['loo_median_ape']:.0f}% at the median "
+            f"({100 * band['loo_weighted_ape']:.0f}% weighted by capacity). Not yet judged "
+            "by the owner."))
     elif rooftop or ground:
         rows["small_holds"] = ("todo", (
             "Not yet judged against its own ground truth: each mapped area left out in turn, "
@@ -374,7 +393,14 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
         rows["small_holds"] = ("todo", "Needs an estimate below 400 m&sup2; first.")
 
     log = _roofclf_log(aoi)
-    if earned == "gold":
+    if rooftop and acfg.small_rooftop_method == "roof_area":
+        # Roof area priced against a register (`small_rooftop: roof_area`): no classifier scored
+        # any roof, so there are no flagged roofs for people to review; its check is the
+        # register's local totals (`small_holds`).
+        rows["roofclf_checked"] = ("na", (
+            "The rooftop estimate below 400 m&sup2; is roof area priced against a register, "
+            "not a classifier, so there are no flagged roofs to review."))
+    elif earned == "gold":
         rows["roofclf_checked"] = ("done", "Random cells and point data checked by people.")
     elif not rooftop:
         rows["roofclf_checked"] = ("todo", "Needs a rooftop estimate below 400 m&sup2; first.")

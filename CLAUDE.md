@@ -89,7 +89,9 @@ earthpv atlas --aoi <aoi> \
 remains on `templates/pv_atlas.html`).
 
 **Countries without quadrats.** With a complete register (Germany) the capacity half needs no
-mapped quadrats: it is fitted against the register (`.claude/rules/germany-mastr.md`). With
+mapped quadrats: it is fitted against the register (`.claude/rules/germany-mastr.md`). With a
+register by municipality (the UK, Switzerland) the half below 400 m² is **roof area priced
+against it, never roofclf** (`scripts/sub400_band.py`, `.claude/rules/roofclf.md`). With
 neither, build the **segmentation-only atlas** (`earthpv atlas --aoi <aoi> --osm-solar <pull>`,
 no `--sub400-central-cells`): Best does not reach below the floor and the page says "not
 measured" there. France is in this state because roofclf does not transfer to French

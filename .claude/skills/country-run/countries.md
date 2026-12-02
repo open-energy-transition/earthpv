@@ -36,7 +36,7 @@ counts for the reviews come from `pixi run blob-review status` / `large-review s
 | Chile | `v44r_resnet50_chile` ep 15 at 0.3 | first iteration (2026-11-22), reviews open; Verified above IRENA's 12,032 MW |
 | Australia | `v28_resnet50_south_africa` (general) at 0.2 | first iteration (2026-11-22), reviews open; local v46r lost on New South Wales (size split suspect); rooftops unmeasured |
 | Indonesia | `v61r_resnet50_indonesia_ft28` ep 5 at 0.95 | v28 fine-tuned on Indonesia's chips and land-cover hard negatives (2026-11-27), reviews open; Cirata (floating) priced at the land constant |
-| United Kingdom | `v49r_resnet50_united_kingdom` ep 19 at 0.98 | first iteration (2026-12-02), reviews open; 573k hand-mapped OSM rooftops in Verified; Mar-Oct window |
+| United Kingdom | `v49r_resnet50_united_kingdom` ep 19 at 0.98 | first iteration (2026-12-02), reviews open; 573k hand-mapped OSM rooftops in Verified; Mar-Oct window; roof area below 400 m² priced against DESNZ (earns Silver) |
 | Austria | `v50r_resnet50_austria` ep 12 at 0.3 | first iteration (2026-12-02), reviews open; rooftops unmeasured (9% of E-Control) |
 | Czechia | `v52r_resnet50_czechia` ep 20 at 0.3 | first iteration (2026-12-02), reviews open |
 | Hungary | `v53r_resnet50_hungary` ep 11 at 0.3 | first iteration (2026-12-02), reviews open; MEKH HMKE register by county on the page |
@@ -44,7 +44,7 @@ counts for the reviews come from `pixi run blob-review status` / `large-review s
 | Slovakia | `v55r_resnet50_slovakia` ep 5 at 0.3 | first iteration (2026-12-02), reviews open; thin Prešov holdout (51 installations) |
 | Croatia | `v28_resnet50_south_africa` (general) at 0.85 | first iteration (2026-12-02), reviews open; local v56r lost by one of 24 on Istria |
 | Greece | `v57r_resnet50_greece` ep 17 at 0.6 | first iteration (2026-12-02), reviews open; 4,475 large leads, holdout precision 0.57 |
-| Switzerland | `v28_resnet50_south_africa` (general) at 0.98 | first iteration (2026-12-02), reviews open; local v51r lost on St. Gallen; holdout precision 0.17; Verified is 63k hand-mapped OSM features |
+| Switzerland | `v28_resnet50_south_africa` (general) at 0.98 | first iteration (2026-12-02), reviews open; local v51r lost on St. Gallen; holdout precision 0.17; Verified is 63k hand-mapped OSM features; roof area below 400 m² priced against the BFE register (earns Silver) |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that
@@ -135,6 +135,10 @@ Country points still in force (write-ups in `docs/results/<country>.md`):
   failed on Basel-Stadt, which holds no cell centre and so has no row on the page;
   `switzerland_bfe` now leaves a canton the page does not draw out of the bars and names it in
   `regions_scope`. Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
-  half below 400 m2 (`small_rooftop: roof_area`) is fitted for the UK, not on any page.
+  half below 400 m2 (`small_rooftop: roof_area`) is on the UK page (DESNZ domestic PV by
+  constituency, roofs 25-400 m², 20.4% median error; Northern Ireland priced 2x its register)
+  and the Swiss page (BFE units <= 100 kW by commune, 23.0%); Czechia, Slovenia and Croatia
+  have national figures only (no page support for an unmeasured geography yet); Hungary's
+  settlement register (now joined at 100% on OSM's own border) fits at 87.9% and is held back.
 - **Poland**: compose snaps the grid to the country's own lower-left, so the ground screen and
   `pick_val_region.py` use `density._grid_origin`, never the raw `grid_origin`.

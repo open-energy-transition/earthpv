@@ -1532,7 +1532,13 @@ out geom;</div>
   // Sentinel-2's size limits, stated on every atlas (owner, 2026-10-29). Where rooftops
   // below 400 m2 are not measured, the note says what the sensor could reach and that this
   // page does not yet.
-  const SIZE_NOTE = "<b>Size limits:</b> " + (HAS_SMALL_ROOF
+  const SIZE_NOTE = "<b>Size limits:</b> " + (HAS_SMALL_ROOF && ROOF_AREA
+    // Roof area priced against a register registers no installation itself (2026-11-25).
+    ? "Sentinel-2 can register installations down to about 25-50 m², depending on the size "
+      + "of the roof they sit on, but nothing below 400 m² is detected in this atlas: rooftop "
+      + `capacity there is roof area priced against ${SMALL_ROOF.register}, and no `
+      + "installation of that size is seen individually."
+    : HAS_SMALL_ROOF
     ? "the smallest installations this estimate registers are about 25-50 m², depending on "
       + "the size of the roof they sit on, and individual installations are estimated "
       + "precisely only from about 100 m² up."
@@ -1931,7 +1937,9 @@ out geom;</div>
     {id: "large", prop: "l", label: "Satellite-detected, ≥ 400 m²",
      desc: "Sentinel-2 segmentation" + (HAS_GE400 ? " and roofclf estimates" : "")
        + " for arrays of 400 m² and larger"},
-    {id: "small", prop: "s", label: "Satellite rooftop, < 400 m²",
+    // A roof-area half is no satellite figure (owner, 2026-11-25: name it correctly).
+    {id: "small", prop: "s",
+     label: ROOF_AREA ? `Roof area priced against ${SMALL_ROOF.register}, < 400 m²` : "Satellite rooftop, < 400 m²",
      desc: ROOF_AREA
        ? `Roof area priced against ${SMALL_ROOF.register} for rooftop PV below the 400 m² segmentation floor, no classifier`
        : "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"},

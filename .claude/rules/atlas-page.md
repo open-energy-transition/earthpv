@@ -32,7 +32,9 @@ in `configs/atlas/<aoi>.yaml`, never in the builder. `atlas_config.load(aoi)` su
 `start_here`, `small_rooftop` and three optional confidence blocks (`ground_truth`, `caveats`,
 `corroboration`). A missing file is normal; a malformed one is an error, including an unknown key.
 **`small_rooftop` says how the rooftop estimate below 400 m² is made**: roofclf when absent, or
-`method: roof_area` with `roof_m2`, `kwp_per_m2` and `register` (Germany). The page gets it as
+`method: roof_area` with `roof_m2`, `kwp_per_m2` and `register` (Germany, the UK, Switzerland).
+The quality checklist quotes the register fit's leave-one-out error from
+`results/sub400_band/<aoi>_fit.json` when its constant is the config's. The page gets it as
 `__SMALL_ROOF_JSON__` (`atlas.small_rooftop_json`) and the charts, method text, map layers, KPI
 tile, footer, CSVs and `_composition_note` name the method from it, so a roof-area estimate is
 never called roofclf. No page names the segmentation model (TerraMind or ResNet-50 checkpoints;

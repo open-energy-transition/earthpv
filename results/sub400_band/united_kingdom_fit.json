@@ -1,0 +1,31 @@
+{
+  "aoi": "united_kingdom",
+  "register": "the government's count of domestic solar PV by parliamentary constituency",
+  "vintage": "2026-09-30",
+  "resolution": "constituency",
+  "band_m2": [
+    25.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/GBR_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "kwp_per_m2": 0.003446,
+  "kwp_per_m2_ci90": [
+    0.003369,
+    0.003531
+  ],
+  "n_municipalities": 650,
+  "band_km2": 2085.957,
+  "truth_mw": 7188.6,
+  "loo_median_ape": 0.2044,
+  "loo_p25_p75_ape": [
+    0.0954,
+    0.4171
+  ],
+  "loo_weighted_ape": 0.2472,
+  "spearman": 0.8195,
+  "geography": "measured per municipality"
+}

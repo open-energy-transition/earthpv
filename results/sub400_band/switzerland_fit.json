@@ -1,0 +1,31 @@
+{
+  "aoi": "switzerland",
+  "register": "the federal register of electricity production plants",
+  "vintage": "2026-11-09",
+  "resolution": "municipality",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/CHE_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "kwp_per_m2": 0.035251,
+  "kwp_per_m2_ci90": [
+    0.034461,
+    0.035968
+  ],
+  "n_municipalities": 2104,
+  "band_km2": 144.998,
+  "truth_mw": 5111.2,
+  "loo_median_ape": 0.2299,
+  "loo_p25_p75_ape": [
+    0.1124,
+    0.4231
+  ],
+  "loo_weighted_ape": 0.2681,
+  "spearman": 0.9098,
+  "geography": "measured per municipality"
+}

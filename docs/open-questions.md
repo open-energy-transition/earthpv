@@ -739,6 +739,14 @@ for the EU core plus Switzerland, 6 to 8 for the whole area) and disk (about 150
 `docs/issues/europepv-synchronous-area-plan.md`. Open for the owner: build it at all, the
 scope, the disk, and GPU sharing with the ResNet runs.
 
+Building since 2026-11-25. The register half is on the United Kingdom's and Switzerland's
+pages (2026-12-02, earning Silver under `derive_validation_score` as Germany's half does;
+both still show Bronze by the lead rule). Open: whether a register-priced roof-area half
+should earn Silver at all (owner), its own interval in place of the module constant's spread,
+a constant per UK nation (Northern Ireland priced at 2x its register), Hungary's settlement-size
+bias, and a page that can say "geography unmeasured" for national-only registers (Czechia,
+Slovenia, Croatia).
+
 ### 24. What a PV map changes in an energy model: two PyPSA studies (scoped 2026-11-20)
 
 **Why.** EarthPV's carbon case for grid operations is estimated, not measured, and it is

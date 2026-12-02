@@ -1,8 +1,11 @@
 # Switzerland's evidence atlas content (src/earthpv/atlas_config.py for the schema).
 #
 # Switzerland, national, a member of the europe regional atlas (configs/combined/europe.yaml),
-# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
-# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats, so the builder's
+# default no-ground-truth text stands for the segmentation. Since 2026-12-02 the rooftop half
+# below 400 m2 is roof area priced against the BFE plant register per commune
+# (`small_rooftop`; configs/external/pv_registers.yaml, scripts/sub400_band.py, fit in
+# results/sub400_band/switzerland_fit.json). The segmentation is
 # a ResNet-50 localized on Switzerland's own OpenStreetMap labels and ships only if it beats v28 on
 # a held-out region (results/switzerland_checkpoint_decision.json records which one did). Numbers
 # belong in docs/results/switzerland.md; nothing here quotes a figure a rebuild could change.
@@ -32,17 +35,29 @@ cities:
   - ["Fribourg", 7.161, 46.806]
   - ["Chur", 9.526, 46.855]
 
+# Rooftop PV below 400 m2: roof area of 200-400 m2 buildings times one constant, fitted so it
+# matches the BFE register's units of up to 100 kW on buildings in each of 2,104 communes.
+small_rooftop:
+  method: roof_area
+  roof_m2: [200, 400]
+  kwp_per_m2: 0.03525
+  register: the BFE plant register
+
 confidence:
   caveats:
     - >-
-      <b>This page maps Switzerland's large roofs and the rooftops mappers have drawn, not all
-      its household rooftops.</b> No area of Switzerland has been checked panel by panel
-      against the imagery, so there is nothing to calibrate a per-building rooftop classifier
-      against here. The segmentation model only outlines arrays of roughly 400 m&sup2; and up.
-      OpenStreetMap mappers have drawn tens of thousands of smaller rooftop systems across
-      Switzerland, and those count, but the many more that nobody has drawn are missing from
-      Best. Nearly all of Switzerland's solar capacity is on roofs, so this page misses most
-      of it.
+      <b>Rooftops below 400 m&sup2; are estimated from roof area, not detected.</b> No area of
+      Switzerland has been checked panel by panel against the imagery, so no rooftop
+      classifier is calibrated here, and the segmentation model only outlines arrays of
+      roughly 400 m&sup2; and up. Below that, the roof area of buildings of 200-400 m&sup2; is
+      priced at one constant, fitted so that it matches the federal plant register's systems
+      of up to 100 kW on buildings in each of Switzerland's communes. The quality checklist
+      below says how far a commune comes out when it is predicted from all the others. Below
+      400 m&sup2; the map therefore shows where the roofs are, scaled to how much rooftop solar
+      the register holds; it cannot tell one village's uptake from the next. The register
+      runs somewhat below the federal statistic, so this part reads low. Rooftop systems drawn
+      in OpenStreetMap count from the map, in place of the estimate in their cell, never on
+      top of it.
     - >-
       <b>This page runs on the general model, which marks much that is not on the map.</b> On
       the held-out St. Gallen, a model trained on Switzerland's own OpenStreetMap labels found
@@ -50,7 +65,7 @@ confidence:
       ten, so the general model draws the outlines here. But on that test more than four
       fifths of what the general model marked as solar was not on the map. Some of it will be
       rooftops nobody has mapped, some of it will not be solar, so the part of Best the model
-      adds, about half of it, is far less certain than the mapped part.
+      adds is far less certain than the mapped part.
     - >-
       <b>Very large model outlines count only once checked.</b> A model outline above 100,000
       m&sup2; counts only when it is mapped or a person has judged it solar. Switzerland has

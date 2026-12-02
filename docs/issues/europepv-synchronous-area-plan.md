@@ -1,5 +1,40 @@
 # EuropePV: an evidence atlas for the Continental Europe Synchronous Area, plan, 2026-11-12
 
+!!! note "REGISTER HALF ON TWO PAGES (2026-12-02)"
+
+    The half below 400 m&sup2; is on the United Kingdom's and Switzerland's atlases, roof
+    area priced against DESNZ's domestic PV per constituency (roofs of 25-400 m&sup2;,
+    0.003446 kW/m&sup2;, leave-one-out median error 20.4%, Spearman 0.82) and against the BFE
+    plant register's units of up to 100 kW per commune (200-400 m&sup2;, 0.035251 kW/m&sup2;,
+    23.0%, 0.91). Best rose from 15,182.5 to 21,228.1 MWp and from 1,478.1 to 6,087.1 MWp.
+    Three changes came with it: `sub400_band.py bands` scores six roof bands and keeps
+    Germany's 200-400 m&sup2; unless another is a tenth better on both errors (only the
+    United Kingdom switched); mapped OSM rooftop PV below 400 m&sup2; is combined per cell,
+    not added, since the register counted it too; the quality checklist quotes the fit's
+    error. Hungary's settlement register is joined at 100% now (OSM's own border) but fits
+    at 87.9% median error, 49.9% weighted, a bias with settlement size that no band or
+    building-density stratum removes, so it stays off the page. Czechia, Slovenia and Croatia
+    have national figures only, and the page cannot yet say "geography unmeasured". Still
+    open: the half's own interval (the page borrows the module constant's spread), a
+    constant per nation for the United Kingdom (Northern Ireland is priced at twice its
+    register), and the transfer test of item 4. Write-ups: `docs/results/united-kingdom.md`,
+    `docs/results/switzerland.md`.
+
+!!! note "BUILDING (2026-11-25)"
+
+    The owner started the build on 2026-11-25: all of Europe, the EU core and Switzerland
+    first (wave 1: Austria, Switzerland, Czechia, Hungary, Slovenia, Slovakia, Croatia,
+    Greece, Bulgaria; wave 2 the rest), each country published as
+    a first-iteration Bronze atlas when its checks pass. The region is
+    `configs/combined/europe.yaml`, run by `scripts/regional_atlas.py`. The register half
+    below 400 m&sup2; is `scripts/sub400_band.py` (`earthpv.band_roof`) on the registers in
+    `configs/external/pv_registers.yaml`, prepared by `scripts/pv_register_prep.py`. Its
+    first fits: Germany 0.03208 kWp/m&sup2; over all 10,629 municipalities (median municipal
+    error 31.4%; the published 0.03493 was fitted on a smaller building list). Municipal
+    registers were found for Switzerland, Hungary and the United Kingdom, national small-PV
+    figures for Czechia, Slovenia and Croatia, none usable for Austria, Slovakia, Greece and
+    Bulgaria.
+
 !!! note "PLANNED, NOT STARTED (2026-11-12)"
 
     Nothing on this page has been built or run. It is the proposed design, the data

@@ -1,0 +1,16 @@
+{
+  "aoi": "croatia",
+  "register": "the distribution operator's national count of self-supply customers",
+  "vintage": "2025-09-30",
+  "resolution": "national",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/HRV_vida_osmfill.parquet",
+  "kwp_per_m2": 0.002953,
+  "truth_mw": 240.8,
+  "band_km2": 81.547,
+  "geography": "unmeasured",
+  "level_from": "HEP ODS ten-year plan, p. 72: \"ukupno 29.903 proizvodaca u statusu korisnika postrojenja za samoopskrbu ukupne prikljucne snage 240.818 kW\" at 30.09.2025."
+}

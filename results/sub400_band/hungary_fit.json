@@ -1,0 +1,31 @@
+{
+  "aoi": "hungary",
+  "register": "the energy regulator's count of household-sized plants by settlement",
+  "vintage": "2025-12-31",
+  "resolution": "municipality",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/HUN_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "kwp_per_m2": 0.014269,
+  "kwp_per_m2_ci90": [
+    0.013334,
+    0.01506
+  ],
+  "n_municipalities": 3092,
+  "band_km2": 203.944,
+  "truth_mw": 2910.1,
+  "loo_median_ape": 0.8792,
+  "loo_p25_p75_ape": [
+    0.353,
+    2.2503
+  ],
+  "loo_weighted_ape": 0.4987,
+  "spearman": 0.8556,
+  "geography": "measured per municipality"
+}

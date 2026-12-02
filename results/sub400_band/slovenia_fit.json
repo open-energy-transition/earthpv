@@ -1,0 +1,16 @@
+{
+  "aoi": "slovenia",
+  "register": "the energy ministry's national count of household self-supply PV",
+  "vintage": "2025-12-31",
+  "resolution": "national",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/SVN_vida_osmfill.parquet",
+  "kwp_per_m2": 0.015316,
+  "truth_mw": 815.0,
+  "band_km2": 53.213,
+  "geography": "unmeasured",
+  "level_from": "MOPE news release of 30 January 2026, table 1, 2025: individual self-supply 63,730 plants / 815 MW (community self-supply 36 MW and plants with metered output 720 MW not counted). Self-supply by municipality is not published (only total PV per municipality and self-supply per postal region, on the FE UL PV portal)."
+}

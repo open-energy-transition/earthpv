@@ -79,6 +79,41 @@ not read these):
 - **Mapping leads**: 2,045 leads and 32 blobs, none confirmed yet, so the page links no lead
   file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
 
+## Rooftops below 400 m&sup2;: the settlement register, held back
+
+MEKH publishes its household-sized plants (HMKE, up to 50 kVA) for every settlement:
+**2,910.3 MW** at the end of 2025 in 3,155 settlements (`HMKE_2025_Statisztika.xlsx`). That
+is enough to price roof area the way Germany's, the United Kingdom's and Switzerland's halves
+are priced against their registers. The settlements join to OpenStreetMap's own boundaries
+(admin level 8 inside the extract's polygon of Hungary) at 100% of the capacity
+(`scripts/pv_register_prep.py hungary`).
+
+**The fit does not hold up, so nothing of it is on the page (2026-12-02).** Roof area of
+200-400 m&sup2; buildings at one constant, 0.014269 kW/m&sup2;, misses a settlement predicted
+from all the others by **87.9%** at the median (quartiles 35% and 225%), 49.9% weighted by
+capacity, Spearman 0.86 (`results/sub400_band/hungary_fit.json`). Germany's municipalities,
+of a similar size, come out at 31%. Aggregated, the error shrinks to 43% per district
+(176) and 27% per county (19), but the atlas maps 0.1&deg; cells, about three settlements
+each.
+
+The error is a bias, not noise. By the settlement's number of roofs in the band, the
+register holds this share of what the constant gives it:
+
+| Roofs of 200-400 m&sup2; in the settlement | Settlements | Register MW | Register over estimate |
+| --- | --- | --- | --- |
+| up to 30 | 412 | 17.2 | 0.57-0.99 |
+| 30-100 | 1,168 | 154.3 | 0.58 |
+| 100-300 | 1,019 | 489.1 | 0.74 |
+| 300-1,000 | 438 | 745.4 | 0.89 |
+| over 1,000 | 119 | 1,504.3 | 1.35 |
+
+Villages carry less household solar per square metre of roof than towns, so one constant
+puts too much in the countryside and too little in the towns. No other band removes it (all
+six bands come out at 88-103% median error, `results/sub400_band/hungary_bands.csv`), nor a
+constant per local building density (0.01&deg; blocks), which does not see settlement size.
+A constant that varies with settlement size would, but the atlas has no settlement layer per
+cell yet.
+
 ## Open
 
 - **Blob review**: 32 model outlines above 100,000 m&sup2; (9.3 km&sup2;). None counts until
@@ -86,4 +121,6 @@ not read these):
 - **Large installation review**: 383 leads of 10,000 m&sup2; and up (9.0 km&sup2;), in JOSM.
 - **Plausibility check**: 18 counties fail and 1 is suspect of 19, on the ground-to-rooftop
   ratio, which has little rooftop capacity to divide by here.
+- **Rooftops below 400 m&sup2;**: the settlement register is joined and fitted, and held
+  back (above).
 - **Calibration areas**: none drawn yet, so no rooftop estimate below 400 m&sup2;.
