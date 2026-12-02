@@ -1,0 +1,66 @@
+# Hungary's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Hungary, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Hungary's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/hungary_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/hungary.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-02 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Hungary
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Budapest", 19.04, 47.498]
+  - ["Debrecen", 21.626, 47.531]
+  - ["Szeged", 20.149, 46.255]
+  - ["Miskolc", 20.79, 48.103]
+  - ["Pécs", 18.228, 46.077]
+  - ["Gyor", 17.634, 47.684]
+  - ["Nyíregyháza", 21.717, 47.956]
+  - ["Kecskemét", 19.692, 46.908]
+  - ["Székesfehérvár", 18.411, 47.191]
+  - ["Szombathely", 16.619, 47.229]
+  - ["Szolnok", 20.195, 47.175]
+  - ["Tatabánya", 18.398, 47.584]
+  - ["Kaposvár", 17.789, 46.356]
+  - ["Veszprém", 17.908, 47.093]
+  - ["Zalaegerszeg", 16.846, 46.842]
+  - ["Békéscsaba", 21.099, 46.68]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Hungary's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Hungary has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Hungary's
+      household-sized systems, up to 50 kVA, are a large share of its fleet; they are below
+      that size and almost all missing from Best.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Hungary's large solar parks as whole sites. A site's capacity is
+      its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single site can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Hungary has
+      dozens of them waiting, as well as hundreds of large model outlines below that size.
+      None has been checked yet, so real installations among them are missing from Best, and
+      some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.
+    - >-
+      <b>The plausibility check cannot vouch for the county figures here.</b> It compares each
+      county's ground-mounted capacity with its rooftop capacity, and most countys with a park
+      fail it. That is expected where rooftop systems are mostly too small for the model to
+      see, since the comparison then has little to divide by. It also means the check says
+      little either way about false detections on open ground.

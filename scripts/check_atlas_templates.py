@@ -114,6 +114,14 @@ PUBLISHED = {
     "chile_pv_evidence_atlas.html": ("chile", "Chile"),
     "australia_pv_evidence_atlas.html": ("australia", "Australia"),
     "indonesia_pv_evidence_atlas.html": ("indonesia", "Indonesia"),
+    "austria_pv_evidence_atlas.html": ("austria", "Austria"),
+    "croatia_pv_evidence_atlas.html": ("croatia", "Croatia"),
+    "czechia_pv_evidence_atlas.html": ("czechia", "Czechia"),
+    "greece_pv_evidence_atlas.html": ("greece", "Greece"),
+    "hungary_pv_evidence_atlas.html": ("hungary", "Hungary"),
+    "slovakia_pv_evidence_atlas.html": ("slovakia", "Slovakia"),
+    "slovenia_pv_evidence_atlas.html": ("slovenia", "Slovenia"),
+    "united_kingdom_pv_evidence_atlas.html": ("united_kingdom", "United Kingdom"),
 }
 
 

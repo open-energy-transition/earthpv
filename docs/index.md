@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 28
+n_atlases: 36
 search:
   exclude: true
 ---
@@ -11,13 +11,18 @@ search:
 <div class="atlas-links" markdown>
 
 - [Australia](atlas-australia.md){ data-iso="AUS" }
+- [Austria](atlas-austria.md){ data-iso="AUT" }
 - [Belgium](atlas-belgium.md){ data-iso="BEL" }
 - [California](atlas-california.md){ data-iso="USA" }
 - [Chile](atlas-chile.md){ data-iso="CHL" }
+- [Croatia](atlas-croatia.md){ data-iso="HRV" }
+- [Czechia](atlas-czechia.md){ data-iso="CZE" }
 - [Denmark](atlas-denmark.md){ data-iso="DNK" }
 - [Egypt](atlas-egypt.md){ data-iso="EGY" }
 - [France](atlas-france.md){ data-iso="FRA" }
 - [Germany](atlas-germany.md){ data-iso="DEU" }
+- [Greece](atlas-greece.md){ data-iso="GRC" }
+- [Hungary](atlas-hungary.md){ data-iso="HUN" }
 - [India](atlas-india.md){ data-iso="IND" }
 - [Indonesia](atlas-indonesia.md){ data-iso="IDN" }
 - [Italy](atlas-italy.md){ data-iso="ITA" }
@@ -30,11 +35,14 @@ search:
 - [Pakistan](atlas.md){ data-iso="PAK" }
 - [Poland](atlas-poland.md){ data-iso="POL" }
 - [Portugal](atlas-portugal.md){ data-iso="PRT" }
+- [Slovakia](atlas-slovakia.md){ data-iso="SVK" }
+- [Slovenia](atlas-slovenia.md){ data-iso="SVN" }
 - [South Africa](atlas-south-africa.md){ data-iso="ZAF" }
 - [Spain](atlas-spain.md){ data-iso="ESP" }
 - [Sweden](atlas-sweden.md){ data-iso="SWE" }
 - [Texas](atlas-texas.md){ data-iso="USA" }
 - [Turkey](atlas-turkiye.md){ data-iso="TUR" }
+- [United Kingdom](atlas-united-kingdom.md){ data-iso="GBR" }
 - [Vietnam](atlas-vietnam.md){ data-iso="VNM" }
 - [Yemen](atlas-yemen.md){ data-iso="YEM" }
 - [Zambia](atlas-zambia.md){ data-iso="ZMB" }

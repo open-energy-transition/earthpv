@@ -1,0 +1,72 @@
+# Austria's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Austria, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Austria's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/austria_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/austria.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-02 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Austria
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Vienna", 16.373, 48.208]
+  - ["Graz", 15.438, 47.071]
+  - ["Linz", 14.286, 48.306]
+  - ["Salzburg", 13.046, 47.798]
+  - ["Innsbruck", 11.393, 47.265]
+  - ["Klagenfurt", 14.308, 46.624]
+  - ["Villach", 13.85, 46.617]
+  - ["Wels", 14.024, 48.157]
+  - ["Sankt Pölten", 15.623, 48.204]
+  - ["Dornbirn", 9.742, 47.414]
+  - ["Wiener Neustadt", 16.244, 47.813]
+  - ["Steyr", 14.419, 48.039]
+  - ["Feldkirch", 9.598, 47.238]
+  - ["Bregenz", 9.747, 47.503]
+  - ["Klosterneuburg", 16.324, 48.305]
+  - ["Krems an der Donau", 15.6, 48.411]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Austria's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Austria has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Most of
+      Austria's solar capacity sits on the roofs of homes, farms and businesses, in systems
+      far smaller than that, so this page misses most of it.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Austria's large solar parks as whole sites. A site's capacity is
+      its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single site can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Austria has
+      dozens of them waiting, as well as hundreds of large model outlines below that size.
+      None has been checked yet, so real installations among them are missing from Best, and
+      some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>The model's test agreed less well with the map than elsewhere.</b> The model trained
+      on Austria's own map beat the general model on the held-out Upper Austria, but on that
+      test about a third of what the local model marked as solar, and nearly half of what the
+      general model marked, was not on the map. Some of it will be installations nobody has
+      mapped, some of it will not be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.
+    - >-
+      <b>The plausibility check cannot vouch for the state figures here.</b> It compares each
+      state's ground-mounted capacity with its rooftop capacity, and most states with a park
+      fail it. That is expected where rooftop systems are mostly too small for the model to
+      see, since the comparison then has little to divide by. It also means the check says
+      little either way about false detections on open ground.

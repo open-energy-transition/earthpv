@@ -31,6 +31,37 @@
         "blobs": 0
       }
     },
+    "austria": {
+      "file": "austria_pv_new_leads.geojson",
+      "n": 4576,
+      "size_bytes": 4079768,
+      "osm_as_of": "2026-11-23",
+      "min_distance_m": 100,
+      "made": "2026-11-28",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 402,
+        "review": 130,
+        "no_dem": 9
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 108
+      },
+      "blobs": {
+        "file": "austria_pv_blob_leads.geojson",
+        "n": 31,
+        "size_bytes": 172546,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "belgium": {
       "file": "belgium_pv_new_leads.geojson",
       "n": 722,
@@ -137,6 +168,68 @@
         "file": "chile_pv_blob_leads.geojson",
         "n": 237,
         "size_bytes": 2052966,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "croatia": {
+      "file": "croatia_pv_new_leads.geojson",
+      "n": 2206,
+      "size_bytes": 2088166,
+      "osm_as_of": "2026-10-28",
+      "min_distance_m": 100,
+      "made": "2026-11-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 20,
+        "review": 6,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 14
+      },
+      "blobs": {
+        "file": "croatia_pv_blob_leads.geojson",
+        "n": 30,
+        "size_bytes": 137134,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "czechia": {
+      "file": "czechia_pv_new_leads.geojson",
+      "n": 2157,
+      "size_bytes": 1879290,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-28",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 8,
+        "review": 1,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 68
+      },
+      "blobs": {
+        "file": "czechia_pv_blob_leads.geojson",
+        "n": 14,
+        "size_bytes": 85071,
         "min_area_m2": 100000.0
       },
       "judged_not_pv": {
@@ -277,6 +370,68 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 432
+      }
+    },
+    "greece": {
+      "file": "greece_pv_new_leads.geojson",
+      "n": 10283,
+      "size_bytes": 12648925,
+      "osm_as_of": "2026-11-18",
+      "min_distance_m": 100,
+      "made": "2026-11-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 119,
+        "review": 266,
+        "no_dem": 15
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 303
+      },
+      "blobs": {
+        "file": "greece_pv_blob_leads.geojson",
+        "n": 156,
+        "size_bytes": 1001340,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "hungary": {
+      "file": "hungary_pv_new_leads.geojson",
+      "n": 2045,
+      "size_bytes": 2154954,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-29",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 2,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 66
+      },
+      "blobs": {
+        "file": "hungary_pv_blob_leads.geojson",
+        "n": 32,
+        "size_bytes": 170614,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "india": {
@@ -747,6 +902,68 @@
         "blobs": 0
       }
     },
+    "slovakia": {
+      "file": "slovakia_pv_new_leads.geojson",
+      "n": 1218,
+      "size_bytes": 1199208,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 42,
+        "review": 37,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 48
+      },
+      "blobs": {
+        "file": "slovakia_pv_blob_leads.geojson",
+        "n": 7,
+        "size_bytes": 39619,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "slovenia": {
+      "file": "slovenia_pv_new_leads.geojson",
+      "n": 1722,
+      "size_bytes": 1525393,
+      "osm_as_of": "2026-11-22",
+      "min_distance_m": 100,
+      "made": "2026-11-29",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 11,
+        "review": 21,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "slovenia_pv_blob_leads.geojson",
+        "n": 1,
+        "size_bytes": 4903,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "south_africa": {
       "file": "south_africa_pv_new_leads.geojson",
       "n": 4602,
@@ -895,6 +1112,37 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 377
+      }
+    },
+    "united_kingdom": {
+      "file": "united_kingdom_pv_new_leads.geojson",
+      "n": 6360,
+      "size_bytes": 5648951,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-28",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 48,
+        "review": 70,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "united_kingdom_pv_blob_leads.geojson",
+        "n": 73,
+        "size_bytes": 457450,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "vietnam": {

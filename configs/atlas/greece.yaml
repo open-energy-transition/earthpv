@@ -1,0 +1,73 @@
+# Greece's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Greece, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Greece's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/greece_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/greece.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-02 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Greece
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Athens", 23.735, 37.976]
+  - ["Thessaloniki", 22.935, 40.64]
+  - ["Patras", 21.735, 38.246]
+  - ["Piraeus", 23.647, 37.943]
+  - ["Larissa", 22.416, 39.638]
+  - ["Heraklion", 25.133, 35.339]
+  - ["Ioannina", 20.852, 39.664]
+  - ["Volos", 22.94, 39.362]
+  - ["Trikala", 21.768, 39.556]
+  - ["Chalkida", 23.595, 38.462]
+  - ["Kalamata", 22.111, 37.037]
+  - ["Katerini", 22.509, 40.271]
+  - ["Serres", 23.55, 41.091]
+  - ["Agrinio", 21.409, 38.625]
+  - ["Kavala", 24.412, 40.937]
+  - ["Chania", 24.019, 35.512]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Greece's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Greece has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Greece's
+      net-metered rooftop systems and the small systems of its rooftop programme are below
+      that size and almost all missing from Best.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Greece's large solar parks as whole sites. A site's capacity is
+      its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single site can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Greece has over a
+      hundred of them waiting, as well as thousands of large model outlines below that size.
+      None has been checked yet, so real installations among them are missing from Best, and
+      some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>The model marks much that is not on the map.</b> On the held-out Epirus and Western
+      Macedonia, the model trained on Greece's own map found far more of the mapped
+      installations than the general model did, but about two fifths of what it marked as
+      solar was not on the map. Some of it will be installations nobody has mapped, some of it
+      will not be solar; until the large outlines are checked, the model's share of Best is
+      less certain than the mapped share.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.
+    - >-
+      <b>The plausibility check cannot vouch for the region figures here.</b> It compares each
+      region's ground-mounted capacity with its rooftop capacity, and most regions with a park
+      fail it. That is expected where rooftop systems are mostly too small for the model to
+      see, since the comparison then has little to divide by. It also means the check says
+      little either way about false detections on open ground.

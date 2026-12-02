@@ -3221,6 +3221,18 @@ INTERACTIVE = [
     # only, on the general v28 at 0.98 (its localized v48r lost on East Java).
     # docs/results/indonesia.md explains.
     ("results/indonesia_pv_evidence_atlas.html", "indonesia_pv_evidence_atlas.html"),
+    # EuropePV wave 1 and the United Kingdom (2026-12-02), first iterations published before
+    # their blob and large-installation reviews: segmentation-only, each on its own localized
+    # ResNet-50 except Slovenia and Croatia, where the general v28 won the held-out test.
+    # docs/results/<country>.md explains.
+    ("results/austria_pv_evidence_atlas.html", "austria_pv_evidence_atlas.html"),
+    ("results/croatia_pv_evidence_atlas.html", "croatia_pv_evidence_atlas.html"),
+    ("results/czechia_pv_evidence_atlas.html", "czechia_pv_evidence_atlas.html"),
+    ("results/greece_pv_evidence_atlas.html", "greece_pv_evidence_atlas.html"),
+    ("results/hungary_pv_evidence_atlas.html", "hungary_pv_evidence_atlas.html"),
+    ("results/slovakia_pv_evidence_atlas.html", "slovakia_pv_evidence_atlas.html"),
+    ("results/slovenia_pv_evidence_atlas.html", "slovenia_pv_evidence_atlas.html"),
+    ("results/united_kingdom_pv_evidence_atlas.html", "united_kingdom_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

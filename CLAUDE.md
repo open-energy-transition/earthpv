@@ -23,7 +23,7 @@ tolerated. Two detectors:
   floor. It is not optional: Germany's legally complete register (MaStR) puts **65.5% of rooftop
   capacity in installations below 400 m²** (97.2% by count; quote the capacity share).
 
-Twenty-six countries plus Texas and California have a published atlas ("Country runs"; Sweden
+Thirty-four countries plus Texas and California have a published atlas ("Country runs"; Sweden
 was published by a contributor and is not in its table).
 `README.md` has the narrative and headline numbers.
 
@@ -1237,6 +1237,14 @@ Published atlases (each page's `totals` match these; queue counts for the review
 | Chile | `v44r_resnet50_chile` ep 15 at 0.3 | 13,613.7 / 13,901.9 | first iteration (2026-11-22), reviews open; Verified above IRENA's 12,032 MW |
 | Australia | `v28_resnet50_south_africa` (general) at 0.2 | 16,596.1 / 16,818.4 | first iteration (2026-11-22), reviews open; local v46r lost on New South Wales (size split suspect); rooftops unmeasured |
 | Indonesia | `v61r_resnet50_indonesia_ft28` ep 5 at 0.95 | 1,003.7 / 1,125.5 | v28 fine-tuned on Indonesia's chips and land-cover hard negatives (2026-11-27), reviews open; Cirata (floating) priced at the land constant |
+| United Kingdom | `v49r_resnet50_united_kingdom` ep 19 at 0.98 | 14,680.7 / 15,182.5 | first iteration (2026-12-02), reviews open; 573k hand-mapped OSM rooftops in Verified; Mar-Oct window |
+| Austria | `v50r_resnet50_austria` ep 12 at 0.3 | 750.7 / 938.2 | first iteration (2026-12-02), reviews open; rooftops unmeasured (9% of E-Control) |
+| Czechia | `v52r_resnet50_czechia` ep 20 at 0.3 | 2,273.5 / 2,432.8 | first iteration (2026-12-02), reviews open |
+| Hungary | `v53r_resnet50_hungary` ep 11 at 0.3 | 4,409.9 / 4,673.9 | first iteration (2026-12-02), reviews open; MEKH HMKE register by county on the page |
+| Slovenia | `v28_resnet50_south_africa` (general) at 0.98 | 109.4 / 140.9 | first iteration (2026-12-02); local v54r lost (holdout held half the labels); holdout precision 0.23 |
+| Slovakia | `v55r_resnet50_slovakia` ep 5 at 0.3 | 628.2 / 739.8 | first iteration (2026-12-02), reviews open; thin Prešov holdout (51 installations) |
+| Croatia | `v28_resnet50_south_africa` (general) at 0.85 | 291.3 / 369.0 | first iteration (2026-12-02), reviews open; local v56r lost by one of 24 on Istria |
+| Greece | `v57r_resnet50_greece` ep 17 at 0.6 | 5,965.3 / 7,292.4 | first iteration (2026-12-02), reviews open; 4,475 large leads, holdout precision 0.57 |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that
@@ -1314,6 +1322,17 @@ Country points still in force (write-ups in `docs/results/<country>.md`):
   panels: domestic assembly). No `lead_water_screen` (Cirata floating PV); Cirata's outline
   prices at 92.8 MWp against its 192 MWp rating, since floating plants get the land constant.
   Equatorial Sumatra is cloudy in every window (Medan, Pekanbaru 4 clear days). Data on /home.
+- **EuropePV wave 1 + United Kingdom** (Austria, Czechia, Hungary, Slovenia, Slovakia, Croatia,
+  Greece and the UK; published 2026-12-02 as first iterations, before any review):
+  segmentation only, each on its own localized ResNet-50 except Slovenia and Croatia (general
+  v28 won the holdout). Official figures are the national ones (E-Control, ERU by region, MEKH
+  plus its HMKE register by county, MOPE, HEP ODS + HOPS, DAPEEP, DESNZ by nation); Slovakia
+  shows IRENA 2025 (Eurostat 2024 is the latest official). Ember is a ceiling only in Greece
+  and Croatia (`NOT_A_CEILING` gives the others' reasons: EU transit, Koper, pre-2017 fleets).
+  Greece's CSP scan failed in the chain (GDAL could not read a node of the Geofabrik extract)
+  and passed when re-run with `CPL_TMPDIR` on aidisc: no CSP. Switzerland (atlas step failed),
+  Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
+  half below 400 m2 (`small_rooftop: roof_area`) is fitted for the UK, not on any page.
 - **Poland**: compose snaps the grid to the country's own lower-left, so the ground screen and
   `pick_val_region.py` use `density._grid_origin`, never the raw `grid_origin`.
 

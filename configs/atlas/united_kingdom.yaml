@@ -1,0 +1,75 @@
+# The United Kingdom's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# The United Kingdom, national: England, Scotland, Wales and Northern Ireland as geoBoundaries
+# GBR places them (the Isle of Man and the Channel Islands are Crown Dependencies, outside).
+# Same starting condition as Chile, Australia and Indonesia -- no calibration quadrats, no
+# record-level register used -- so the builder's default no-ground-truth text stands. The
+# segmentation is a ResNet-50 localized on the United Kingdom's own OpenStreetMap labels and
+# ships only if it beats v28 on a held-out region (results/united_kingdom_checkpoint_decision.json
+# records which one did).
+#
+# Set up 2026-11-25 (owner: "Please create a PV atlas for UK"). Caveats are written once the
+# run's numbers are in; numbers belong in docs/results/united_kingdom.md, and nothing here
+# quotes a figure a rebuild could change. No map_view: Scilly to Shetland is the whole AOI.
+#
+# Published 2026-12-02 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: United Kingdom
+
+cities:
+  - [London, -0.128, 51.507]
+  - [Birmingham, -1.898, 52.486]
+  - [Manchester, -2.244, 53.481]
+  - [Glasgow, -4.252, 55.864]
+  - [Leeds, -1.549, 53.801]
+  - [Liverpool, -2.983, 53.408]
+  - [Newcastle, -1.614, 54.978]
+  - [Sheffield, -1.470, 53.381]
+  - [Bristol, -2.588, 51.455]
+  - [Edinburgh, -3.188, 55.953]
+  - [Cardiff, -3.179, 51.481]
+  - [Belfast, -5.930, 54.597]
+  - [Nottingham, -1.150, 52.954]
+  - [Southampton, -1.404, 50.910]
+  - [Norwich, 1.297, 52.630]
+  - [Plymouth, -4.143, 50.376]
+  - [Cambridge, 0.122, 52.205]
+  - [Aberdeen, -2.094, 57.149]
+  - [Inverness, -4.224, 57.478]
+  - [Swansea, -3.944, 51.621]
+  - [Derry, -7.309, 54.997]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps the United Kingdom's solar parks and largest roofs, not its household
+      rooftops.</b> No area of the United Kingdom has been mapped panel by panel, so there is
+      nothing to calibrate a per-building rooftop classifier against here. Everything on the
+      map is either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Most of
+      the United Kingdom's solar installations are small systems on homes. The ones mappers
+      have drawn in OpenStreetMap count, and there are hundreds of thousands of them, but the
+      many more that nobody has drawn are missing from Best.
+    - >-
+      <b>Most of this page is mapped farm outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of the United Kingdom's large solar farms as whole sites. A site's
+      capacity is its area times a fixed density of panels per square metre of site, measured
+      on parks elsewhere, so a single site can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. The United
+      Kingdom has dozens of them waiting, as well as hundreds of large model outlines below
+      that size. None has been checked yet, so real installations among them are missing from
+      Best, and some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.
+    - >-
+      <b>The plausibility check cannot vouch for the nation figures here.</b> It compares each
+      nation's ground-mounted capacity with its rooftop capacity, and most nations with a park
+      fail it. That is expected where rooftop systems are mostly too small for the model to
+      see, since the comparison then has little to divide by. It also means the check says
+      little either way about false detections on open ground.

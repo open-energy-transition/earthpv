@@ -1,0 +1,81 @@
+# Hungary: the industrial parks, a first iteration
+
+Hungary was set up on 25 November 2026 as part of the first wave of the Europe-wide build
+(Austria, Czechia, Hungary, Slovenia, Slovakia, Croatia and Greece), under the rules every
+recent country follows: no calibration quadrats, no register used, the segmentation
+**localized** on the country's own OpenStreetMap labels and shipped only if it beats the
+general model on a held-out region. It was published on 2 December 2026 as a **first
+iteration**: neither review page has been judged yet, so every very large model outline is
+still out of the total.
+
+Interactive: [Hungary under Countries](../atlas-hungary.md).
+
+## Headline
+
+| | |
+| --- | --- |
+| Verified | **4,409.9 MWp** (90% 3,078 to 6,371) |
+| Best estimate | **4,673.9 MWp** (90% 3,817 to 6,804) |
+| Generation | 5.78 TWh/yr from Best (90% 4.72 to 8.41), 1,236 kWh/kWp |
+| Grid | 1,066 imaged cells of 0.1&deg;, of the 1,135 that cover the country; 19 counties (geoBoundaries ADM1; Budapest in Pest) |
+| Imagery | Sentinel-2 L2A, May to September 2026, median scene 5 August 2026 |
+| Model | `v53r_resnet50_hungary` epoch 11 at threshold 0.3, a localized ResNet-50 |
+
+!!! warning "A map of the parks and the largest roofs"
+    Hungary has **no calibration quadrats**, so there is no `roofclf` half and no instrument
+    below the 400 m&sup2; segmentation floor. Best is 55.3 MWp rooftop and 4,618.6 MWp ground.
+    Nearly all of it is the industrial parks; the household-sized plants are below the
+    segmentation floor. The energy regulator MEKH counts **8,349 MW** of solar PV at the end of
+    2025: 4,740 MW of industrial plants, 2,913 MW of household-sized plants up to 50 kVA and 696
+    MW of own-use plants ([MEKH, May
+    2026](https://rekk.hu/downloads/events/F%C3%BCl%C3%B6p%20P%C3%A9ter_MEKH_20260512.pdf)).
+    Best is about 56% of the total, and close to the industrial plants alone. The
+    household-sized plants are also on the page by county, from MEKH's own register. Panels
+    imported from China from February 2017 to August 2026 come to **3,260 MW**
+    ([Ember](https://ember-energy.org/data/china-solar-exports-data/)), but the page does not
+    call that a ceiling: much of Hungary's Chinese supply arrives through other EU countries:
+    its fleet at the end of 2025 was two and a half times the panels it imported directly from
+    China since 2017.
+
+None of these figures is ground truth for this map.
+
+## Localizing the detector
+
+The holdout is **Szabolcs-Szatmár-Bereg**: 73 cells, 160 of the country's 1,750 dissolved
+positives of 400 m&sup2; and up (9.1%), chosen by `pick_val_region.py` from the label map
+before training; Pest, with 169, is never the holdout.
+
+| Compared at equal pixel precision (0.83) | Local `v53r_resnet50_hungary` epoch 11 | General `v28` |
+| --- | ---: | ---: |
+| Recall, installations of 500 m&sup2; and up (of 1,283) | **0.962** | 0.956 |
+| of 1,000 m&sup2; and up (of 1,209) | 0.967 | 0.967 |
+| of 500 to 1,000 m&sup2; (of 74) | 0.851 | 0.865 |
+| Pixel IoU | **0.806** | 0.792 |
+| Pixel F1 | 0.901 | 0.869 |
+
+The general model never reaches the local model's pixel precision, so both are compared at
+the general model's best. Recall ties and the local model wins on pixel IoU by 0.015, so it
+ships, at its own 0.3. The decision is recorded in
+`results/hungary_checkpoint_decision.json`.
+
+## What the page holds
+
+- **Verified** is 5,835 OpenStreetMap features, 1,765 of them 400 m&sup2; and up holding
+  4,398.3 MWp. Best adds 264.0 MWp; the per-cell floor (Verified plus whatever a person
+  judged solar) lifts Best in 478 cells.
+- By county, Jász-Nagykun-Szolnok (490.6 MWp), Borsod-Abaúj-Zemplén (471.2), Bács-Kiskun
+  (398.2), Szabolcs-Szatmár-Bereg (381.7) and Pest (366.9) lead; no county holds more than a
+  tenth of Best.
+- **Solar thermal**: the scan found no concentrated solar power plant tagged with an
+  electric output, so the page counts no CSP.
+- **Mapping leads**: 2,045 leads and 32 blobs, none confirmed yet, so the page links no lead
+  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+
+## Open
+
+- **Blob review**: 32 model outlines above 100,000 m&sup2; (9.3 km&sup2;). None counts until
+  mapped or judged.
+- **Large installation review**: 383 leads of 10,000 m&sup2; and up (9.0 km&sup2;), in JOSM.
+- **Plausibility check**: 18 counties fail and 1 is suspect of 19, on the ground-to-rooftop
+  ratio, which has little rooftop capacity to divide by here.
+- **Calibration areas**: none drawn yet, so no rooftop estimate below 400 m&sup2;.

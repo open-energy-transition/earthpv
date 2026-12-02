@@ -79,6 +79,33 @@ NOT_A_CEILING = {
     "indonesia": "Indonesia assembles panels of its own: since 2017 China has shipped it about "
                  "nine times as much capacity in solar cells as in finished panels, nearly all "
                  "of it since 2024",
+    # EuropePV (2026-11-25). Ember, 2017-01..2026-08, panels, against the installed figures in
+    # configs/external/official_capacity.yaml. Greece (26.8 GW against 12.0 GW, DAPEEP 2026-08)
+    # and Croatia (3.2 GW against 1.2 GW) stay ceilings: their imports exceed their fleets.
+    # 1.07 GW against 10.9 GW (E-Control, 2026-09).
+    "austria": "much of Austria's Chinese supply arrives through other EU countries: its fleet "
+               "in September 2026 was ten times the panels it imported directly from China "
+               "since 2017",
+    # 0.82 GW against 5.07 GW (ERU, 2026-09); ~2 GW was built in 2009-2010.
+    "czechia": "much of Czechia's fleet was built before 2017, and most of its Chinese supply "
+               "arrives through other EU countries: its fleet in September 2026 was six times "
+               "the panels it imported directly from China since 2017",
+    # 0.10 GW against 1.03 GW (IRENA, end of 2025).
+    "slovakia": "Slovakia buys nearly all its panels through other EU countries: its fleet at "
+                "the end of 2025 was ten times the panels it imported directly from China "
+                "since 2017",
+    # 3.26 GW against 8.35 GW (MEKH, end of 2025).
+    "hungary": "much of Hungary's Chinese supply arrives through other EU countries: its fleet "
+               "at the end of 2025 was two and a half times the panels it imported directly "
+               "from China since 2017",
+    # 20.1 GW against 1.57 GW (MOPE, end of 2025): Koper is a port of entry for central Europe.
+    "slovenia": "Slovenia's port of Koper is an entry point for central Europe: since 2017 it "
+                "has imported about thirteen times its installed fleet, most of it passed on "
+                "to other countries",
+    # 16.3 GW against 23.4 GW (DESNZ, 2026-09); ~12 GW was built before 2017.
+    "united_kingdom": "about half of the United Kingdom's fleet was built before 2017: in "
+                      "September 2026 it was nearly one and a half times the panels it "
+                      "imported directly from China since 2017",
 }
 
 

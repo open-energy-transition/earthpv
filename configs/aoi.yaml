@@ -1312,6 +1312,295 @@ aois:
       "0207_0039",
     ]
 
+  # Added by scripts/new_region.py. No source_region key, so chips and compose fetch
+  # from Planetary Computer STAC rather than a local composite cache.
+  united_kingdom:
+    bbox: [-8.7, 49.8, 1.8, 60.9]
+    division: { name: United Kingdom, country: GB, subtype: country, iso3: GBR }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [-8.7, 49.8]
+    # Great Britain, Northern Ireland, Scilly, the Hebrides, Orkney and Shetland; the Isle of
+    # Man and the Channel Islands are Crown Dependencies outside geoBoundaries GBR, and compose
+    # clips to its ADM union, so they stay out. Rockall lies west of the bbox.
+    # March to October 2026, the newest complete months. Preflight (2026-11-25; distinct days
+    # under 30% tile cloud on each city's best MGRS tile, compose's own cut; it keeps the 12
+    # clearest), Mar-Oct 2026 / Apr-Sep 2026 / Apr-Sep 2025: London 32/24/22, Birmingham
+    # 25/18/17, Manchester 12/8/7, Leeds 23/17/15, Bristol 30/23/18, Newcastle 10/7/8, Norwich
+    # 34/24/19, Plymouth 27/19/19, Southampton 22/15/12, Cardiff 10/6/8, Glasgow 16/12/17,
+    # Edinburgh 20/14/18, Aberdeen 25/13/23, Inverness 11/8/13, Belfast 26/18/18, Derry
+    # 19/14/15, Stornoway 11/9/19, Lerwick 25/18/32, Penzance 29/19/36, Kirkwall 19/12/20.
+    # April to September 2026 leaves Manchester, Newcastle, Cardiff and Inverness under 12;
+    # March and October add them a few days at a lower sun.
+    compose_window: ["2026-03-01", "2026-10-31"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Wales (geoBoundaries ADM1), 218 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 358 of
+    # 3839 dissolved >= 400 m2 positives (9.3%); the largest
+    # region (England, 3178) is never the holdout.
+    val_tiles: [
+      "0035_0019", "0035_0021", "0036_0018", "0036_0019", "0036_0020", "0036_0021", "0037_0018", "0037_0019",
+      "0037_0020", "0037_0021", "0038_0018", "0038_0019", "0038_0020", "0038_0021", "0039_0018", "0039_0019",
+      "0039_0020", "0039_0021", "0039_0022", "0040_0019", "0040_0020", "0040_0021", "0040_0022", "0041_0019",
+      "0041_0020", "0041_0021", "0041_0022", "0041_0030", "0041_0034", "0041_0035", "0042_0019", "0042_0020",
+      "0042_0021", "0042_0022", "0042_0023", "0042_0031", "0042_0034", "0042_0035", "0043_0019", "0043_0020",
+      "0043_0021", "0043_0022", "0043_0023", "0043_0031", "0043_0032", "0043_0033", "0043_0034", "0043_0035",
+      "0044_0017", "0044_0019", "0044_0020", "0044_0021", "0044_0022", "0044_0023", "0044_0031", "0044_0032",
+      "0044_0033", "0044_0034", "0044_0035", "0045_0019", "0045_0020", "0045_0021", "0045_0022", "0045_0023",
+      "0045_0024", "0045_0031", "0045_0033", "0045_0034", "0046_0018", "0046_0019", "0046_0020", "0046_0021",
+      "0046_0022", "0046_0023", "0046_0024", "0046_0025", "0046_0026", "0046_0027", "0046_0028", "0046_0029",
+      "0046_0031", "0046_0033", "0047_0018", "0047_0019", "0047_0020", "0047_0021", "0047_0022", "0047_0024",
+      "0047_0025", "0047_0026", "0047_0031", "0047_0034", "0048_0018", "0048_0019", "0048_0020", "0048_0021",
+      "0048_0025", "0048_0027", "0048_0029", "0048_0032", "0048_0033", "0048_0034", "0049_0017", "0049_0018",
+      "0049_0019", "0049_0021", "0049_0028", "0049_0032", "0049_0033", "0049_0034", "0050_0017", "0050_0018",
+      "0050_0019", "0050_0030", "0050_0033", "0050_0034", "0051_0016", "0051_0017", "0051_0018", "0051_0019",
+      "0051_0021", "0051_0023", "0051_0025", "0051_0026", "0051_0027", "0051_0029", "0051_0031", "0051_0033",
+      "0051_0034", "0052_0016", "0052_0017", "0052_0018", "0052_0019", "0052_0021", "0052_0023", "0052_0024",
+      "0052_0026", "0052_0027", "0052_0028", "0052_0031", "0052_0032", "0052_0033", "0052_0034", "0053_0016",
+      "0053_0017", "0053_0018", "0053_0019", "0053_0021", "0053_0022", "0053_0023", "0053_0024", "0053_0025",
+      "0053_0026", "0053_0027", "0053_0028", "0053_0029", "0053_0030", "0053_0031", "0053_0032", "0053_0033",
+      "0053_0034", "0053_0035", "0054_0016", "0054_0017", "0054_0018", "0054_0019", "0054_0020", "0054_0021",
+      "0054_0022", "0054_0026", "0054_0027", "0054_0028", "0054_0029", "0054_0030", "0054_0032", "0054_0033",
+      "0054_0034", "0055_0017", "0055_0018", "0055_0019", "0055_0020", "0055_0022", "0055_0023", "0055_0024",
+      "0055_0025", "0055_0027", "0055_0028", "0055_0029", "0055_0030", "0055_0031", "0055_0032", "0055_0033",
+      "0055_0034", "0056_0017", "0056_0018", "0056_0019", "0056_0020", "0056_0024", "0056_0025", "0056_0027",
+      "0056_0029", "0056_0031", "0056_0032", "0056_0033", "0056_0034", "0057_0017", "0057_0018", "0057_0019",
+      "0057_0020", "0057_0032", "0058_0017", "0058_0018", "0058_0019", "0058_0020", "0058_0031", "0059_0018",
+      "0059_0019", "0059_0031",
+    ]
+
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Austria, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v50r_resnet50_austria). bbox from
+  # geoBoundaries AUT ADM1; labels from the Geofabrik extract (europe/austria).
+  austria:
+    bbox: [9.5, 46.3, 17.2, 49.1]
+    division: { name: Austria, country: AT, subtype: country, iso3: AUT }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [9.5, 46.3]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Oberösterreich (geoBoundaries ADM1), 135 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 70 of
+    # 677 dissolved >= 400 m2 positives (10.3%); the largest
+    # region (Niederösterreich, 240) is never the holdout.
+    val_tiles: [
+      "0033_0017", "0033_0018", "0034_0017", "0034_0018", "0035_0017", "0035_0018", "0035_0019", "0036_0017",
+      "0036_0018", "0036_0019", "0037_0017", "0037_0018", "0037_0019", "0038_0015", "0038_0017", "0038_0018",
+      "0038_0019", "0039_0014", "0039_0015", "0039_0016", "0039_0017", "0039_0018", "0039_0019", "0039_0020",
+      "0039_0021", "0039_0022", "0040_0012", "0040_0014", "0040_0015", "0040_0016", "0040_0017", "0040_0018",
+      "0040_0019", "0040_0020", "0040_0021", "0040_0022", "0041_0012", "0041_0013", "0041_0014", "0041_0016",
+      "0041_0017", "0041_0018", "0041_0019", "0041_0020", "0041_0021", "0041_0022", "0042_0014", "0042_0015",
+      "0042_0016", "0042_0017", "0042_0018", "0042_0019", "0042_0020", "0042_0021", "0043_0016", "0043_0017",
+      "0043_0018", "0043_0019", "0043_0020", "0043_0021", "0043_0022", "0043_0023", "0043_0024", "0044_0015",
+      "0044_0016", "0044_0017", "0044_0018", "0044_0019", "0044_0020", "0044_0021", "0044_0022", "0044_0023",
+      "0045_0016", "0045_0017", "0045_0018", "0045_0019", "0045_0020", "0045_0021", "0045_0022", "0046_0014",
+      "0046_0015", "0046_0016", "0046_0017", "0046_0018", "0046_0019", "0046_0020", "0046_0021", "0046_0022",
+      "0047_0014", "0047_0015", "0047_0016", "0047_0017", "0047_0018", "0047_0019", "0047_0020", "0047_0021",
+      "0047_0022", "0048_0013", "0048_0014", "0048_0016", "0048_0017", "0048_0018", "0048_0019", "0048_0020",
+      "0048_0021", "0048_0022", "0049_0015", "0049_0016", "0049_0017", "0049_0018", "0049_0019", "0049_0020",
+      "0049_0021", "0049_0022", "0050_0015", "0050_0016", "0050_0019", "0050_0020", "0050_0021", "0050_0022",
+      "0051_0014", "0051_0015", "0051_0019", "0051_0020", "0051_0021", "0051_0022", "0052_0019", "0052_0020",
+      "0052_0021", "0052_0022", "0053_0019", "0053_0020", "0053_0021", "0054_0019", "0054_0020",
+    ]
+
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Czechia, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v52r_resnet50_czechia). bbox from
+  # geoBoundaries CZE ADM1; labels from the Geofabrik extract (europe/czech-republic).
+  czechia:
+    bbox: [12.0, 48.5, 18.9, 51.1]
+    division: { name: Czechia, country: CZ, subtype: country, iso3: CZE }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [12.0, 48.5]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Středočeský kraj (geoBoundaries ADM1), 137 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 196 of
+    # 1417 dissolved >= 400 m2 positives (13.8%); the largest
+    # region (Jihomoravský kraj, 256) is never the holdout.
+    val_tiles: [
+      "0014_0015", "0015_0015", "0015_0016", "0016_0015", "0016_0016", "0017_0014", "0017_0015", "0017_0016",
+      "0018_0010", "0018_0011", "0018_0012", "0018_0013", "0018_0014", "0018_0015", "0018_0016", "0019_0010",
+      "0019_0011", "0019_0012", "0019_0013", "0019_0014", "0019_0015", "0019_0016", "0019_0017", "0020_0011",
+      "0020_0012", "0020_0013", "0020_0014", "0020_0015", "0020_0016", "0020_0017", "0021_0010", "0021_0011",
+      "0021_0012", "0021_0013", "0021_0014", "0021_0015", "0021_0016", "0021_0017", "0022_0011", "0022_0012",
+      "0022_0013", "0022_0014", "0022_0015", "0022_0016", "0022_0017", "0023_0010", "0023_0011", "0023_0012",
+      "0023_0013", "0023_0016", "0023_0017", "0023_0018", "0024_0010", "0024_0011", "0024_0012", "0024_0013",
+      "0024_0014", "0024_0017", "0024_0018", "0024_0019", "0025_0010", "0025_0011", "0025_0012", "0025_0013",
+      "0025_0014", "0025_0017", "0025_0018", "0025_0019", "0026_0010", "0026_0011", "0026_0012", "0026_0013",
+      "0026_0014", "0026_0015", "0026_0016", "0026_0017", "0026_0018", "0026_0019", "0027_0011", "0027_0012",
+      "0027_0013", "0027_0014", "0027_0015", "0027_0016", "0027_0017", "0027_0018", "0027_0019", "0027_0020",
+      "0028_0011", "0028_0012", "0028_0013", "0028_0014", "0028_0015", "0028_0016", "0028_0017", "0028_0018",
+      "0028_0019", "0028_0020", "0029_0011", "0029_0012", "0029_0013", "0029_0014", "0029_0015", "0029_0016",
+      "0029_0017", "0029_0018", "0029_0019", "0029_0020", "0030_0011", "0030_0012", "0030_0013", "0030_0014",
+      "0030_0015", "0030_0016", "0030_0017", "0030_0018", "0030_0019", "0030_0020", "0031_0011", "0031_0012",
+      "0031_0013", "0031_0014", "0031_0015", "0031_0016", "0031_0017", "0032_0013", "0032_0014", "0032_0015",
+      "0032_0016", "0032_0017", "0033_0013", "0033_0014", "0033_0015", "0033_0016", "0033_0017", "0034_0013",
+      "0034_0014",
+    ]
+
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Hungary, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v53r_resnet50_hungary). bbox from
+  # geoBoundaries HUN ADM1; labels from the Geofabrik extract (europe/hungary).
+  hungary:
+    bbox: [16.1, 45.7, 22.9, 48.6]
+    division: { name: Hungary, country: HU, subtype: country, iso3: HUN }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [16.1, 45.7]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Szabolcs-Szatmár-Bereg (geoBoundaries ADM1), 73 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 160 of
+    # 1750 dissolved >= 400 m2 positives (9.1%); the largest
+    # region (Pest, 169) is never the holdout.
+    val_tiles: [
+      "0050_0022", "0052_0022", "0053_0023", "0053_0024", "0054_0021", "0054_0022", "0054_0023", "0054_0024",
+      "0055_0020", "0055_0021", "0055_0022", "0055_0023", "0055_0024", "0056_0020", "0056_0021", "0056_0022",
+      "0056_0023", "0056_0024", "0057_0020", "0057_0021", "0057_0022", "0057_0023", "0057_0024", "0058_0020",
+      "0058_0021", "0058_0022", "0058_0023", "0058_0024", "0058_0025", "0059_0019", "0059_0020", "0059_0021",
+      "0059_0022", "0059_0023", "0059_0024", "0059_0025", "0060_0019", "0060_0020", "0060_0021", "0060_0022",
+      "0060_0023", "0060_0024", "0060_0025", "0060_0026", "0061_0020", "0061_0021", "0061_0022", "0061_0023",
+      "0061_0024", "0061_0025", "0061_0026", "0062_0020", "0062_0021", "0062_0022", "0062_0023", "0062_0024",
+      "0062_0025", "0063_0021", "0063_0022", "0063_0023", "0063_0024", "0064_0021", "0064_0022", "0064_0023",
+      "0064_0024", "0065_0021", "0065_0022", "0065_0023", "0066_0021", "0066_0022", "0066_0023", "0067_0022",
+      "0067_0023",
+    ]
+
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Slovenia, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v54r_resnet50_slovenia). bbox from
+  # geoBoundaries SVN ADM1; labels from the Geofabrik extract (europe/slovenia).
+  slovenia:
+    bbox: [13.4, 45.4, 16.6, 46.9]
+    division: { name: Slovenia, country: SI, subtype: country, iso3: SVN }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [13.4, 45.4]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Zahodna Slovenija (geoBoundaries ADM1), 75 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 136 of
+    # 277 dissolved >= 400 m2 positives (49.1%); the largest
+    # region (Vzhodna, 141) is never the holdout.
+    val_tiles: [
+      "0000_0008", "0001_0006", "0001_0008", "0001_0009", "0002_0004", "0002_0005", "0002_0006", "0002_0008",
+      "0003_0001", "0003_0004", "0003_0005", "0003_0006", "0003_0007", "0003_0010", "0004_0001", "0004_0003",
+      "0004_0004", "0004_0005", "0004_0007", "0004_0008", "0005_0001", "0005_0002", "0005_0003", "0005_0004",
+      "0005_0006", "0005_0007", "0005_0008", "0005_0009", "0005_0010", "0006_0001", "0006_0002", "0006_0004",
+      "0006_0005", "0006_0006", "0006_0007", "0006_0009", "0006_0010", "0007_0005", "0007_0006", "0007_0007",
+      "0007_0008", "0007_0009", "0007_0010", "0008_0005", "0008_0006", "0008_0007", "0008_0008", "0008_0009",
+      "0009_0005", "0009_0006", "0009_0007", "0009_0008", "0009_0009", "0010_0005", "0010_0006", "0010_0007",
+      "0010_0008", "0010_0009", "0011_0004", "0011_0005", "0011_0006", "0011_0007", "0011_0008", "0012_0004",
+      "0012_0005", "0012_0006", "0012_0007", "0012_0008", "0013_0004", "0013_0005", "0013_0006", "0013_0007",
+      "0013_0008", "0014_0005", "0014_0007",
+    ]
+
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Slovakia, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v55r_resnet50_slovakia). bbox from
+  # geoBoundaries SVK ADM1; labels from the Geofabrik extract (europe/slovakia).
+  slovakia:
+    bbox: [16.8, 47.7, 22.6, 49.7]
+    division: { name: Slovakia, country: SK, subtype: country, iso3: SVK }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [16.8, 47.7]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Region of Prešov (geoBoundaries ADM1), 94 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 39 of
+    # 356 dissolved >= 400 m2 positives (11.0%); the largest
+    # region (Region of Banská Bystrica, 127) is never the holdout.
+    val_tiles: [
+      "0032_0012", "0032_0013", "0033_0012", "0033_0013", "0034_0012", "0034_0013", "0034_0014", "0034_0015",
+      "0034_0016", "0035_0013", "0035_0014", "0035_0015", "0035_0016", "0036_0013", "0036_0014", "0036_0015",
+      "0036_0016", "0037_0013", "0037_0015", "0037_0016", "0038_0013", "0038_0015", "0038_0016", "0039_0013",
+      "0039_0015", "0039_0016", "0040_0013", "0040_0014", "0040_0015", "0041_0012", "0041_0013", "0041_0014",
+      "0041_0015", "0042_0012", "0042_0013", "0042_0014", "0042_0016", "0043_0012", "0043_0013", "0043_0014",
+      "0043_0015", "0043_0016", "0044_0011", "0044_0012", "0044_0013", "0044_0014", "0044_0015", "0044_0016",
+      "0045_0011", "0045_0012", "0045_0013", "0045_0014", "0045_0015", "0045_0016", "0046_0013", "0046_0014",
+      "0046_0015", "0046_0016", "0047_0011", "0047_0012", "0047_0013", "0047_0014", "0047_0015", "0047_0016",
+      "0048_0011", "0048_0012", "0048_0013", "0048_0014", "0048_0015", "0048_0016", "0049_0011", "0049_0012",
+      "0049_0013", "0049_0014", "0049_0015", "0050_0012", "0050_0013", "0050_0014", "0050_0015", "0050_0016",
+      "0051_0012", "0051_0013", "0051_0014", "0051_0015", "0052_0011", "0052_0012", "0052_0013", "0052_0014",
+      "0053_0012", "0053_0013", "0053_0014", "0054_0012", "0054_0013", "0055_0012",
+    ]
+
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Croatia, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v56r_resnet50_croatia). bbox from
+  # geoBoundaries HRV ADM1; labels from the Geofabrik extract (europe/croatia).
+  croatia:
+    bbox: [13.4, 42.3, 19.5, 46.6]
+    division: { name: Croatia, country: HR, subtype: country, iso3: HRV }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [13.4, 42.3]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Istria (geoBoundaries ADM1), 30 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 11 of
+    # 93 dissolved >= 400 m2 positives (11.8%); the largest
+    # region (Varaždin, 13) is never the holdout.
+    val_tiles: [
+      "0001_0030", "0001_0031", "0002_0028", "0002_0029", "0002_0030", "0002_0031", "0003_0027", "0003_0028",
+      "0003_0029", "0003_0030", "0004_0025", "0004_0026", "0004_0027", "0004_0028", "0004_0029", "0004_0030",
+      "0005_0025", "0005_0026", "0005_0027", "0005_0028", "0005_0029", "0005_0030", "0005_0031", "0006_0026",
+      "0006_0027", "0006_0028", "0006_0029", "0006_0030", "0007_0028", "0007_0029",
+    ]
+
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Greece, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v57r_resnet50_greece). bbox from
+  # geoBoundaries GRC ADM1; labels from the Geofabrik extract (europe/greece).
+  greece:
+    bbox: [19.3, 34.8, 29.7, 41.8]
+    division: { name: Greece, country: GR, subtype: country, iso3: GRC }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [19.3, 34.8]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Epirus-Western Macedonia (geoBoundaries ADM1), 150 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 1227 of
+    # 9851 dissolved >= 400 m2 positives (12.5%); the largest
+    # region (Thessalia-Central Greece, 2784) is never the holdout.
+    val_tiles: [
+      "0008_0048", "0009_0047", "0009_0048", "0010_0045", "0010_0046", "0010_0047", "0010_0048", "0011_0045",
+      "0011_0046", "0011_0047", "0011_0048", "0012_0044", "0012_0045", "0012_0046", "0012_0048", "0012_0049",
+      "0012_0050", "0012_0051", "0012_0052", "0013_0043", "0013_0044", "0013_0045", "0013_0046", "0013_0047",
+      "0013_0048", "0013_0049", "0013_0050", "0013_0051", "0013_0052", "0014_0041", "0014_0042", "0014_0043",
+      "0014_0044", "0014_0045", "0014_0046", "0014_0047", "0014_0048", "0014_0049", "0014_0050", "0014_0052",
+      "0015_0043", "0015_0044", "0015_0045", "0015_0046", "0015_0047", "0015_0048", "0015_0049", "0016_0042",
+      "0016_0043", "0016_0044", "0016_0045", "0016_0046", "0016_0047", "0016_0048", "0017_0042", "0017_0043",
+      "0017_0044", "0017_0045", "0017_0046", "0017_0047", "0017_0048", "0017_0049", "0017_0056", "0017_0057",
+      "0018_0043", "0018_0044", "0018_0045", "0018_0047", "0018_0049", "0018_0052", "0018_0053", "0018_0054",
+      "0018_0055", "0018_0056", "0018_0057", "0018_0059", "0019_0043", "0019_0044", "0019_0045", "0019_0052",
+      "0019_0053", "0019_0054", "0019_0055", "0019_0056", "0019_0057", "0019_0058", "0020_0044", "0020_0045",
+      "0020_0052", "0020_0053", "0020_0054", "0020_0055", "0020_0056", "0020_0057", "0020_0059", "0020_0060",
+      "0021_0051", "0021_0052", "0021_0053", "0021_0054", "0021_0055", "0021_0056", "0021_0057", "0021_0058",
+      "0021_0059", "0021_0060", "0022_0051", "0022_0052", "0022_0053", "0022_0054", "0022_0055", "0022_0056",
+      "0022_0057", "0022_0058", "0022_0059", "0022_0060", "0023_0051", "0023_0052", "0023_0053", "0023_0054",
+      "0023_0055", "0023_0056", "0023_0057", "0023_0058", "0023_0059", "0023_0060", "0024_0051", "0024_0053",
+      "0024_0054", "0024_0055", "0024_0056", "0024_0057", "0024_0058", "0024_0059", "0025_0051", "0025_0052",
+      "0025_0053", "0025_0054", "0025_0055", "0025_0056", "0025_0057", "0025_0058", "0026_0052", "0026_0053",
+      "0026_0054", "0026_0055", "0026_0056", "0027_0053", "0027_0054", "0027_0055",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

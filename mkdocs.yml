@@ -153,11 +153,16 @@ nav:
           - Germany: atlas-germany.md
           - France: atlas-france.md
           - Australia: atlas-australia.md
+          - Austria: atlas-austria.md
           - Belgium: atlas-belgium.md
           - California: atlas-california.md
           - Chile: atlas-chile.md
+          - Croatia: atlas-croatia.md
+          - Czechia: atlas-czechia.md
           - Denmark: atlas-denmark.md
           - Egypt: atlas-egypt.md
+          - Greece: atlas-greece.md
+          - Hungary: atlas-hungary.md
           - India: atlas-india.md
           - Indonesia: atlas-indonesia.md
           - Italy: atlas-italy.md
@@ -169,11 +174,14 @@ nav:
           - Nigeria: atlas-nigeria.md
           - Poland: atlas-poland.md
           - Portugal: atlas-portugal.md
+          - Slovakia: atlas-slovakia.md
+          - Slovenia: atlas-slovenia.md
           - South Africa: atlas-south-africa.md
           - Spain: atlas-spain.md
           - Sweden: atlas-sweden.md
           - Texas: atlas-texas.md
           - Turkey: atlas-turkiye.md
+          - United Kingdom: atlas-united-kingdom.md
           - Vietnam: atlas-vietnam.md
           - Yemen: atlas-yemen.md
           - Zambia: atlas-zambia.md
