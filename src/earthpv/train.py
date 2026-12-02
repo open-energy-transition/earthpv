@@ -103,6 +103,13 @@ def run_training(config: Path, smoke: bool = False) -> Path:
         ),
         EarlyStopping(monitor=monitor, patience=cfg.get("patience", 8), mode=mode),
     ]
+    if cfg.get("snapshots") and not smoke:
+        # Opt-in: a slim checkpoint of every epoch's validated model, the last `keep_last` kept,
+        # for scripts/pick_checkpoint_by_recall.py. val/mIoU is a poor selector of installation
+        # recall (v14's epoch 49 beat the monitor's pick, epoch 41, at matched precision).
+        snap = cfg["snapshots"]
+        callbacks.append(_epoch_snapshots(ckpt_dir / "snapshots", int(snap.get("keep_last", 12)),
+                                          int(snap.get("every", 1))))
     trainer_kwargs = dict(cfg.get("trainer", {}))
     if smoke:
         trainer_kwargs.update(max_steps=50, val_check_interval=25, limit_val_batches=4,
@@ -130,3 +137,43 @@ def run_training(config: Path, smoke: bool = False) -> Path:
     best = callbacks[0].best_model_path or str(ckpt_dir / "last.ckpt")
     log.info("Best checkpoint: %s", best)
     return Path(best)
+
+
+# What a snapshot keeps: the weights and what loading needs (as scripts/slim_checkpoint.py).
+SNAPSHOT_KEEP = ["epoch", "global_step", "pytorch-lightning_version", "state_dict",
+                 "hparams_name", "hyper_parameters"]
+
+
+def _epoch_snapshots(dirpath: Path, keep_last: int, every: int):
+    """A callback writing `dirpath/epoch=NN.ckpt` after each validation, slimmed to
+    SNAPSHOT_KEEP (33 MB for TerraMind-Tiny), and deleting all but the newest `keep_last`.
+
+    It saves a FULL checkpoint first and slims it after: Lightning calls the callbacks'
+    on_save_checkpoint only when weights_only is False, and that is where EMAWeightAveraging
+    puts the averaged weights into state_dict. A weights-only save would store the raw weights
+    of an EMA run, i.e. not the model that was validated."""
+    import torch
+    from lightning.pytorch.callbacks import Callback
+
+    class EpochSnapshots(Callback):
+        def on_validation_end(self, trainer, pl_module):
+            epoch = trainer.current_epoch
+            if trainer.sanity_checking or epoch % every:
+                return
+            dirpath.mkdir(parents=True, exist_ok=True)
+            path = dirpath / f"epoch={epoch:02d}.ckpt"
+            tmp = dirpath / f".epoch={epoch:02d}.full.tmp"
+            trainer.save_checkpoint(tmp, weights_only=False)
+            ck = torch.load(tmp, map_location="cpu", weights_only=False)
+            slim = {k: ck[k] for k in SNAPSHOT_KEEP if k in ck}
+            # the state_dict overwrites every pretrained weight, so loading needs no download
+            if "model_args" in slim.get("hyper_parameters", {}):
+                slim["hyper_parameters"]["model_args"]["backbone_pretrained"] = False
+            torch.save(slim, dirpath / f".epoch={epoch:02d}.tmp")
+            (dirpath / f".epoch={epoch:02d}.tmp").rename(path)
+            tmp.unlink()
+            snaps = sorted(dirpath.glob("epoch=*.ckpt"), key=lambda p: int(p.stem.split("=")[1]))
+            for old in snaps[:-keep_last]:
+                old.unlink()
+
+    return EpochSnapshots()

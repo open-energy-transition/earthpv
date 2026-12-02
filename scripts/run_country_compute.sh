@@ -20,12 +20,19 @@
 #            once compose is finished. National India is weeks of compose on this link;
 #            training does not need to wait for all of it, only for real background chips
 #            (Zambia's v7 was built too early and had zero).
+#
+# ResNet only (owner, 2026-11-19): every new country trains a localized ResNet-50
+# (`<vNN>r_resnet50_<aoi>`, the recipe of configs/terramind_pv_v39r_resnet50_texas.yaml that
+# shipped Nigeria's v45r) on v28's corpus (v5's + South Africa) plus its own chips, and the
+# ship rule compares it with v28 zero-shot (BASELINE) instead of v5, so whichever ships is a
+# ResNet. The TerraMind cases above Mexico stay as they were, so their runs reproduce.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 PY=.pixi/envs/default/bin/python
 MLPY=.pixi/envs/ml/bin/python
 AOI=${1:?usage: run_country_compute.sh <aoi>}
 V5=data/models/v5_combined_france/terramind-pv-epoch=25-step=37986.ckpt
+V28=data/models/v28_resnet50_south_africa/last.ckpt   # the released ResNet-50 (EMA weights)
 # The queue that launched this run owns the markers it waits on: data/vn_in_queue_markers
 # for Vietnam/India, data/country_queue_markers for the 2026-10-10 run
 # (scripts/run_country_queue.sh passes QMARK).
@@ -99,8 +106,108 @@ case "$AOI" in
     DATE_RANGE="May - Sep 2026"
     START_MARKER=$QMARK/turkiye_compose_done
     INCREMENTAL=0 ;;
+  # 2026-11-02: Spain, same queue, v5's corpus (configs/terramind_pv_v26_spain.yaml).
+  spain)
+    MODEL_TAG=v26_combined_spain; CONFIG=configs/terramind_pv_v26_spain.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/spain_compose_done
+    INCREMENTAL=0 ;;
+  # 2026-11-07: Portugal, Belgium, the Netherlands, Luxembourg and Italy, same queue, same
+  # recipe and window as Spain (configs/terramind_pv_v3[0-4]_<aoi>.yaml).
+  portugal)
+    MODEL_TAG=v30_combined_portugal; CONFIG=configs/terramind_pv_v30_portugal.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/portugal_compose_done
+    INCREMENTAL=0 ;;
+  belgium)
+    MODEL_TAG=v31_combined_belgium; CONFIG=configs/terramind_pv_v31_belgium.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/belgium_compose_done
+    INCREMENTAL=0 ;;
+  netherlands)
+    MODEL_TAG=v32_combined_netherlands; CONFIG=configs/terramind_pv_v32_netherlands.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/netherlands_compose_done
+    INCREMENTAL=0 ;;
+  luxembourg)
+    MODEL_TAG=v33_combined_luxembourg; CONFIG=configs/terramind_pv_v33_luxembourg.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/luxembourg_compose_done
+    INCREMENTAL=0 ;;
+  italy)
+    MODEL_TAG=v34_combined_italy; CONFIG=configs/terramind_pv_v34_italy.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/italy_compose_done
+    INCREMENTAL=0 ;;
+  denmark)
+    MODEL_TAG=v37_combined_denmark; CONFIG=configs/terramind_pv_v37_denmark.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/denmark_compose_done
+    INCREMENTAL=0 ;;
+  # 2026-11-10: California and Texas (US states run as AOIs of their own, counties as their
+  # regions) and Mexico (its dry season), same queue and recipe
+  # (configs/terramind_pv_v38_california.yaml, v39_texas, v40_mexico).
+  california)
+    MODEL_TAG=v38_combined_california; CONFIG=configs/terramind_pv_v38_california.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/california_compose_done
+    INCREMENTAL=0 ;;
+  texas)
+    MODEL_TAG=v39_combined_texas; CONFIG=configs/terramind_pv_v39_texas.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france"
+    DATE_RANGE="May - Sep 2026"
+    START_MARKER=$QMARK/texas_compose_done
+    INCREMENTAL=0 ;;
+  # Mexico, Chile and Australia train a localized ResNet-50 (owner, 2026-11-19, header): Mexico's
+  # TerraMind v40 was stopped after one epoch; v44 (Chile) and v46 (Australia) never trained.
+  mexico)
+    MODEL_TAG=v40r_resnet50_mexico; CONFIG=configs/terramind_pv_v40r_resnet50_mexico.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france south_africa"
+    BASELINE=$V28
+    DATE_RANGE="Nov 2025 - Apr 2026"
+    START_MARKER=$QMARK/mexico_compose_done
+    INCREMENTAL=0 ;;
+  # 2026-11-13 (owner): Chile, behind Mexico in the same queue, its southern summer.
+  chile)
+    MODEL_TAG=v44r_resnet50_chile; CONFIG=configs/terramind_pv_v44r_resnet50_chile.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france south_africa"
+    BASELINE=$V28
+    DATE_RANGE="Nov 2025 - Mar 2026"
+    START_MARKER=$QMARK/chile_compose_done
+    INCREMENTAL=0 ;;
+  # 2026-11-14 (owner): Australia, behind Chile in the same queue, its spring and summer.
+  australia)
+    MODEL_TAG=v46r_resnet50_australia; CONFIG=configs/terramind_pv_v46r_resnet50_australia.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france south_africa"
+    BASELINE=$V28
+    DATE_RANGE="Sep 2025 - Mar 2026"
+    START_MARKER=$QMARK/australia_compose_done
+    INCREMENTAL=0 ;;
+  # 2026-11-20 (owner): Indonesia, behind Australia in the same queue, its 2026 dry season.
+  indonesia)
+    MODEL_TAG=v48r_resnet50_indonesia; CONFIG=configs/terramind_pv_v48r_resnet50_indonesia.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france south_africa"
+    BASELINE=$V28
+    DATE_RANGE="Apr - Oct 2026"
+    START_MARKER=$QMARK/indonesia_compose_done
+    # The CSP step reads the Geofabrik extract prepare_country_vida.sh fetched, not Overpass:
+    # an area scan of a 46 x 17 degree bbox does not answer (Texas's 2026-11-13 precedent).
+    CSP_ARGS="--pbf $(ls /home/tobi/earthpv_data/geofabrik/indonesia_*/indonesia-*.osm.pbf 2>/dev/null | tail -1)"
+    INCREMENTAL=0 ;;
   *) echo "unknown AOI $AOI"; exit 2 ;;
 esac
+# The general model the localized one must beat on the holdout: v5 for the TerraMind countries,
+# v28 for the ResNet ones. compare_local_vs_v5.py keeps calling that side "v5" in its record;
+# the quality checklist words it "the general model", and the record names the checkpoint.
+BASELINE=${BASELINE:-$V5}
 COMPOSE_DONE=$QMARK/${AOI}_compose_done
 ALT=data/predictions_alt   # the losing checkpoint's diagnostic run
 
@@ -123,6 +230,21 @@ gpu() {
     [ -z "$busy" ] || [ "$waited" -ge "$GPU_YIELD_MAX_S" ] && break
     say "GPU step waiting for $busy (${waited}s so far)"; sleep 1800; waited=$((waited + 1800))
   done
+  # Priority (scripts/gpu_priority.py --preempt, owner 2026-11-07): while its marker file exists
+  # the watcher freezes every other GPU job and holds the lock for this country's steps, so a
+  # step waits neither for the lock (a frozen job may hold it) nor for the memory test below (a
+  # frozen job keeps its memory). Handshake: <marker>.wants (a step asks), <marker>.go (granted).
+  local prio="data/.gpu_priority_${AOI}"
+  if [ -e "$prio" ]; then
+    : > "$prio.wants"
+    while [ ! -e "$prio.go" ] && [ -e "$prio" ]; do sleep 5; done
+    if [ -e "$prio.go" ]; then
+      "$@"; local rc=$?
+      rm -f "$prio.wants"
+      return $rc
+    fi
+    rm -f "$prio.wants"   # the watcher went away: take the lock as usual
+  fi
   flock "$GPU_LOCK" bash -c '
     while nvidia-smi --query-compute-apps=used_memory --format=csv,noheader,nounits 2>/dev/null \
           | awk "\$1 > 1024 {f=1} END {exit !f}"; do
@@ -181,22 +303,50 @@ step merge $PY scripts/merge_chip_index.py --out data/chips/combined_$AOI/index.
   $BASE_CORPUS $AOI:$REPEAT
 step train gpu $MLPY -m earthpv.cli train --config $CONFIG
 
+# The pick and decide markers hold the checkpoint on line 1 and its operating threshold on
+# line 2; a one-line marker (every run before 2026-11-06) means 0.3, so re-running an old
+# country reproduces it.
+# A config with `snapshots:` keeps every epoch, and the local checkpoint is chosen by
+# installation recall at the val/mIoU pick's precision (scripts/pick_checkpoint_by_recall.py:
+# select on half the val chips, confirm on the other half, false-alarm guard), with the
+# threshold that matches it. PICK_BY_RECALL=0, or no snapshots, keeps the val/mIoU pick at 0.3.
 if [ ! -s "$MARK/pick" ]; then
-  LOCAL=$($MLPY scripts/pick_best_checkpoint.py data/models/$MODEL_TAG 2>>"$LOG" | head -1)
+  if [ "${PICK_BY_RECALL:-1}" = 1 ] && ls data/models/$MODEL_TAG/snapshots/epoch=*.ckpt >/dev/null 2>&1; then
+    say "start pick: installation recall at matched precision over data/models/$MODEL_TAG"
+    PICKED=$(gpu $MLPY scripts/pick_checkpoint_by_recall.py --aoi $AOI \
+               --run-dir data/models/$MODEL_TAG --average-best-last 2>>"$LOG" | tail -2)
+    if [ ! -f "$(echo "$PICKED" | sed -n 1p)" ]; then  # never let the new picker stop a run
+      say "pick_checkpoint_by_recall.py failed; falling back to the val/mIoU pick at 0.3"
+      PICKED="$($MLPY scripts/pick_best_checkpoint.py data/models/$MODEL_TAG 2>>"$LOG" | head -1)
+0.3"
+    fi
+  else
+    PICKED="$($MLPY scripts/pick_best_checkpoint.py data/models/$MODEL_TAG 2>>"$LOG" | head -1)
+0.3"
+  fi
+  LOCAL=$(echo "$PICKED" | sed -n 1p)
   [ -f "$LOCAL" ] || { say "FAILED pick: no checkpoint in data/models/$MODEL_TAG"; exit 1; }
-  echo "$LOCAL" > "$MARK/pick"; say "best checkpoint: $LOCAL"
+  echo "$PICKED" > "$MARK/pick"; say "picked checkpoint: $LOCAL at threshold $(echo "$PICKED" | sed -n 2p)"
 fi
-LOCAL=$(cat "$MARK/pick")
+LOCAL=$(sed -n 1p "$MARK/pick"); LTHR=$(sed -n 2p "$MARK/pick"); LTHR=${LTHR:-0.3}
 
 # ---- the owner's ship rule: whichever scores better on the held-out region ------------
 if [ ! -s "$MARK/decide" ]; then
-  say "start decide: $LOCAL vs $V5 on the $AOI val chips"
-  CHOSEN=$(gpu $MLPY scripts/compare_local_vs_v5.py --aoi $AOI --local "$LOCAL" --v5 "$V5" 2>>"$LOG" | tee -a "$LOG" | tail -1)
+  say "start decide: $LOCAL vs $BASELINE on the $AOI val chips"
+  # Both scored at the same pixel precision (2026-11-06); the winner's threshold comes back too.
+  DECIDED=$(gpu $MLPY scripts/compare_local_vs_v5.py --aoi $AOI --local "$LOCAL" \
+              --local-threshold "$LTHR" --v5 "$BASELINE" 2>>"$LOG" | tee -a "$LOG" | tail -2)
+  CHOSEN=$(echo "$DECIDED" | sed -n 1p)
   [ -f "$CHOSEN" ] || { say "FAILED decide: no checkpoint returned"; exit 1; }
-  echo "$CHOSEN" > "$MARK/decide"; say "done decide: shipping $CHOSEN (results/${AOI}_checkpoint_decision.json)"
+  echo "$DECIDED" > "$MARK/decide"; say "done decide: shipping $CHOSEN at threshold $(echo "$DECIDED" | sed -n 2p) (results/${AOI}_checkpoint_decision.json)"
 fi
-CHOSEN=$(cat "$MARK/decide")
-if [ "$CHOSEN" = "$LOCAL" ]; then OTHER=$V5; else OTHER=$LOCAL; fi
+CHOSEN=$(sed -n 1p "$MARK/decide"); THR=$(sed -n 2p "$MARK/decide"); THR=${THR:-0.3}
+if [ "$CHOSEN" = "$LOCAL" ]; then OTHER=$BASELINE; else OTHER=$LOCAL; fi
+# The loser's matched threshold, for the diagnostic run below (0.3 for an old decision).
+OTHER_THR=$($PY -c "
+import json
+d = json.load(open('results/${AOI}_checkpoint_decision.json'))
+print(d.get('thresholds', {}).get('v5' if d['winner'] == 'local' else 'local', 0.3))" 2>/dev/null || echo 0.3)
 
 # ---- inference ----------------------------------------------------------------------------
 if [ "$INCREMENTAL" = 1 ]; then
@@ -220,7 +370,7 @@ step infer gpu $MLPY -m earthpv.cli infer --aoi $AOI --checkpoint "$CHOSEN"
 # --stream-buildings: fetch/join/discard per 0.25-deg chunk instead of holding a national
 # building table. Verified on Vietnam: identical placement and overlap for all 6,536
 # candidates and identical distance for all 6,321 within 500 m, at 1.9 GB against 14-18.5 GB.
-step postprocess  $PY -m earthpv.cli postprocess --aoi $AOI --threshold 0.3 --building-buffer-m 500 --stream-buildings
+step postprocess  $PY -m earthpv.cli postprocess --aoi $AOI --threshold $THR --building-buffer-m 500 --stream-buildings
 # Solar-thermal (CSP mirror fields, solar water heaters) was dropped from the LABELS by the
 # queue (scripts/drop_solar_thermal.py); drop the model candidates lying mostly inside those
 # polygons too, before anything reads candidates.parquet. A no-op where nothing was dropped.
@@ -248,12 +398,12 @@ step large_review bash -c "$PY scripts/oversize_review.py --kind large draw --ao
 # Ranking of large OSM power=plant perimeters by how much of each the model lights up.
 # Review artefacts ONLY; an exclusion list is hand-audited and never auto-applied.
 step screen       $PY scripts/screen_osm_ground_perimeters.py --aoi $AOI --labels "$LABELS" \
-                     --prob-dir data/predictions/$AOI/prob --min-area-m2 50000 \
+                     --prob-dir data/predictions/$AOI/prob --min-area-m2 50000 --threshold $THR \
                      --out results/${AOI}_osm_ground_screen/screen_full.csv \
                      --png-dir results/${AOI}_osm_ground_screen
 # No quadrat, no register: precision-honest floor, recall deliberately not corrected.
 step calibrate    $PY -m earthpv.cli calibrate-candidates --aoi $AOI --recall-reference none
-step density      $PY -m earthpv.cli density --aoi $AOI --districts
+step density      $PY -m earthpv.cli density --aoi $AOI --districts --threshold $THR
 step check_density $PY -m earthpv.cli check-density --aoi $AOI
 # --labels pins this to the country's own pull (the default pools every country's file).
 # --keep-detected-screen: the 5 km2 ground cap is a German measurement; Vietnam's five
@@ -265,7 +415,7 @@ step osm_solar    $PY scripts/prepare_national_osm_solar.py --aoi $AOI --labels 
 # (2026-11-07). Writes data/labels/${AOI}_csp_plants.parquet, which the atlas reads by itself,
 # and drops any feature lying inside a CSP plant (mirror rows drawn with the PV preset) from
 # the national file. Non-fatal: without the table the page says solar thermal was not checked.
-step csp          bash -c "$PY scripts/solar_thermal_plants.py --aoi $AOI --osm-solar $OSM \
+step csp          bash -c "$PY scripts/solar_thermal_plants.py --aoi $AOI --osm-solar $OSM ${CSP_ARGS:-} \
                      || echo 'solar thermal plants failed (non-fatal)'"
 # --include-offgrid-osm: every label cell is in the compose selection, so this is a no-op
 # unless a label cell never composited (cloud); then it keeps that hand-mapped capacity
@@ -305,7 +455,7 @@ if [ "${SKIP_DIAGNOSTIC:-0}" = 1 ]; then say "ATLAS DONE (diagnostic deferred; c
 # made on the held-out region only; this is the whole-country population-shape comparison
 # (candidate count, median area, blobs) that France and Nigeria reported.
 step infer_other  gpu $MLPY -m earthpv.cli infer --aoi $AOI --checkpoint "$OTHER" --out-dir $ALT
-step postprocess_other $PY -m earthpv.cli postprocess --aoi $AOI --pred-dir $ALT --threshold 0.3 --building-buffer-m 500 --stream-buildings
+step postprocess_other $PY -m earthpv.cli postprocess --aoi $AOI --pred-dir $ALT --threshold $OTHER_THR --building-buffer-m 500 --stream-buildings
 step compare      $PY scripts/compare_checkpoints_vs_mapped.py --labels "$LABELS" \
                      --model chosen:data/predictions/$AOI/candidates.parquet:data/predictions/$AOI/prob \
                      --model other:$ALT/$AOI/candidates.parquet:$ALT/$AOI/prob

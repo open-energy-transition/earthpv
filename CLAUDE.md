@@ -1161,6 +1161,20 @@ plus label cells, end in an evidence atlas, publish by push to main. Holdouts ar
 the label map before training by `scripts/pick_val_region.py` and written into
 `configs/aoi.yaml`.
 
+**ResNet only (owner, 2026-11-19).** A new country's `case` in `run_country_compute.sh` trains
+`<vNN>r_resnet50_<aoi>` (config generated from `configs/terramind_pv_v39r_resnet50_texas.yaml`:
+index path and checkpoint dir changed, `resume: true`) on v28's corpus (`BASE_CORPUS` = v5's +
+`south_africa`) plus its own chips, with `BASELINE=$V28`: the ship rule then compares it with v28
+zero-shot instead of v5 (the decision record still calls that side `v5`), so whatever ships is a
+ResNet. Mexico (v40r; its TerraMind v40 was stopped after one epoch), Chile (v44r) and Australia
+(v46r) are the first; Nigeria's v45r (`run_nigeria_v2.sh`) was decided against v5.
+"terramind" in a ResNet's file names is historical: every config is `configs/terramind_pv_*.yaml`,
+and ResNet runs up to v61r saved `terramind-pv-epoch=*.ckpt`. From 2026-11-26 (owner) a ResNet
+backbone saves `resnet50-pv-epoch=*.ckpt` (`train.checkpoint_prefix`; a config's
+`checkpoint_prefix` still wins, other backbones keep `terramind-pv`). The architecture is the
+config's `backbone:` and the `_resnet50_` in the run name, never the file prefix; match
+checkpoints with `*-epoch=*.ckpt`, not a prefix.
+
 Machinery: `earthpv-country-queue` (`scripts/run_country_queue.sh`; status `bash
 scripts/country_queue_status.sh`; markers `data/country_queue_markers/`; log
 `data/country_monitor.log`) and the earlier `earthpv-vn-in-queue` (`scripts/run_vn_in_queue.sh`,
