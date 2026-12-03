@@ -381,17 +381,25 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
     band_fit = Path("results") / "sub400_band" / f"{aoi}_fit.json"
     band = (json.loads(band_fit.read_text()) if rooftop and band_fit.exists()
             and acfg.small_rooftop_method == "roof_area" else {})
-    if band and abs(float(band.get("kwp_per_m2") or 0.0)
-                    - float(acfg.small_rooftop_kwp_per_m2 or 0.0)) > 5e-6:
+    page_k = acfg.small_rooftop_kwp_per_m2
+    if isinstance(page_k, dict):
+        # One constant per region: every region's constant must be the fit's.
+        fit_k = band.get("kwp_per_m2_by") or {}
+        if set(fit_k) != set(page_k) or any(abs(float(fit_k[r]) - float(page_k[r])) > 5e-6
+                                            for r in page_k):
+            band = {}
+    elif band and abs(float(band.get("kwp_per_m2") or 0.0) - float(page_k or 0.0)) > 5e-6:
         band = {}
     if earned == "gold":
         rows["small_holds"] = ("done", "Judged to hold up, by the owner.")
     elif band.get("loo_median_ape") is not None:
         # Roof area priced against a register (scripts/sub400_band.py fit): every
         # municipality left out in turn and predicted from the others is the measured check.
+        within = (f" in its {acfg.small_rooftop_constant_per}"
+                  if acfg.small_rooftop_constant_per else "")
         rows["small_holds"] = ("partial", (
             f"Measured against the register: each of {_n(band['n_municipalities'])} areas "
-            "predicted from all the others is off by "
+            f"predicted from all the others{within} is off by "
             f"{100 * band['loo_median_ape']:.0f}% at the median "
             f"({100 * band['loo_weighted_ape']:.0f}% weighted by capacity). Not yet judged "
             "by the owner."))

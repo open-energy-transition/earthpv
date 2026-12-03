@@ -28,6 +28,13 @@ The band defaults to 200-400 m2 (Germany's). `bands` fits every `band_roof.BAND_
 band against a municipal register, writes `results/sub400_band/<aoi>_bands.csv` and prints
 the band `band_roof.choose_band` keeps; a band other than the default goes into the
 country's register entry as `band_m2`, which `fit` and `build` then use (flags override).
+
+A register entry with `constant_per` (`name`, and `key_prefix` mapping the start of a
+municipality code to its region) fits one constant per region, each municipality left out
+within its region (`band_roof.fit_constant_by`; the fit also records the single pooled
+constant's errors beside it), and `build` prices each roof at the constant of the region its
+municipality lies in. The UK's is per nation (2026-12-03). `bands` still compares bands at
+one pooled constant.
 """
 from __future__ import annotations
 
@@ -121,6 +128,15 @@ def band_for(aoi: str, args) -> pd.DataFrame:
     return br.band_buildings(iso3, args.min_m2, args.max_m2, border=border)
 
 
+def strata_cfg(reg: dict) -> dict | None:
+    """The register entry's `constant_per` ({name, key_prefix}), or None for one constant."""
+    c = (reg or {}).get("constant_per")
+    if c and not (c.get("name") and c.get("key_prefix")):
+        raise SystemExit(f"{REGISTERS.relative_to(REPO)}: `constant_per` needs `name` and "
+                         "`key_prefix`")
+    return c or None
+
+
 def municipal_table(aoi: str, reg: dict, b: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, str]:
     """Per municipality: band roof area, roof count and register kW (0 where absent), plus
     the register rows no polygon took."""
@@ -181,10 +197,25 @@ def cmd_fit(args) -> int:
         d, unmatched, key = municipal_table(args.aoi, reg, b)
         rec["register_rows_without_polygon"] = {"n": int(len(unmatched)),
                                                 "mw": round(float(unmatched.truth_kw.sum() / 1e3), 1)}
-        rec.update(br.fit_constant(d))
+        strata = strata_cfg(reg)
+        if strata:
+            name = strata["name"]
+            d[name] = br.strata_of(d[key], strata["key_prefix"])
+            rec.update(br.fit_constant_by(d, name))
+            pooled = br.fit_constant(d)
+            rec["one_constant"] = {k: pooled[k] for k in (
+                "kwp_per_m2", "loo_median_ape", "loo_weighted_ape", "spearman")}
+            for s_name, s_rec in rec["strata"].items():
+                log.info("%s: %.6f kW/m2 over %d municipalities, leave-one-out median %.1f%%",
+                         s_name, s_rec["kwp_per_m2"], s_rec["n_municipalities"],
+                         100 * s_rec["loo_median_ape"])
+        else:
+            rec.update(br.fit_constant(d))
         rec["geography"] = "measured per municipality"
         if args.transfer_from:
             src = json.loads((OUT / f"{args.transfer_from}_fit.json").read_text())
+            if "kwp_per_m2" not in src:
+                raise SystemExit(f"{args.transfer_from}: fitted per region; transfer needs one constant")
             k = float(src["kwp_per_m2"])
             dd = d[(d.band_m2 > 0) & (d.truth_kw > 0)]
             pred = dd.band_m2 * k
@@ -204,10 +235,15 @@ def cmd_build(args) -> int:
     cfg = aoi_cfg(args.aoi)
     fit_path = OUT / f"{args.aoi}_fit.json"
     fit = json.loads(fit_path.read_text()) if fit_path.exists() else {}
+    by = None  # {region: constant} when the fit is per region (`constant_per`)
     if args.kwp_per_m2 is None:
         if not fit:
             raise SystemExit(f"{fit_path}: no fit; run `fit --aoi {args.aoi}` or pass --kwp-per-m2")
-        k, source = float(fit["kwp_per_m2"]), f"results/sub400_band/{args.aoi}_fit.json"
+        source = f"results/sub400_band/{args.aoi}_fit.json"
+        if fit.get("kwp_per_m2_by"):
+            by = {s: float(v) for s, v in fit["kwp_per_m2_by"].items()}
+        else:
+            k = float(fit["kwp_per_m2"])
     else:
         k, source = float(args.kwp_per_m2), "--kwp-per-m2"
     # Provenance for the record beside the cells: the register entry and the fit's own error.
@@ -235,6 +271,28 @@ def cmd_build(args) -> int:
                                cands if cands.exists() else None,
                                osm_rooftop_combined_below_m2=br.BAND_MAX_M2)
     kept = b[keep].reset_index(drop=True)
+    strata_meta = {}
+    if by is not None:
+        # Each roof at its region's constant: the region of the municipality its point lies in.
+        strata = strata_cfg(reg)
+        if not strata or strata["name"] != fit.get("constant_per"):
+            raise SystemExit(f"{fit_path} is fitted per {fit.get('constant_per')}, but the "
+                             f"register entry's `constant_per` is {strata}: refit")
+        munis, key = municipalities(reg)
+        munis[strata["name"]] = br.strata_of(munis[key], strata["key_prefix"]).to_numpy()
+        region, nearest = br.roof_strata(kept, munis, strata["name"])
+        missing = sorted(set(region) - set(by))
+        if missing:
+            raise SystemExit(f"{fit_path}: no constant for {missing}")
+        k = pd.Series(region).map(by).to_numpy(float)
+        strata_meta = {
+            "constant_per": strata["name"], "kwp_per_m2_by": by,
+            "roofs_by_region": {s: int((region == s).sum()) for s in by},
+            "band_km2_by_region": {s: round(float(kept.area_m2[region == s].sum() / 1e6), 3)
+                                   for s in by},
+            "roofs_placed_by_nearest_municipality": nearest}
+        log.info("roofs per region %s; %d outside every municipality took the nearest",
+                 strata_meta["roofs_by_region"], nearest)
     osm_small = br.osm_small_rooftop(osm if osm.exists() else None)
     # The origin density named the cells by: its own record, else recomputed exactly as density
     # does (density._grid_origin snaps the border's lower-left onto `grid_origin`, so the raw
@@ -247,7 +305,8 @@ def cmd_build(args) -> int:
     rows = br.cell_rows(kept, k, origin, osm_small)
     out_dir = Path(args.out_dir or pred_dir / args.aoi / "sub400_band")
     br.write_atlas_inputs(rows, out_dir, {
-        "aoi": args.aoi, "method": "size_band (earthpv.band_roof)", "kwp_per_m2": k,
+        "aoi": args.aoi, "method": "size_band (earthpv.band_roof)",
+        **({"kwp_per_m2": k} if by is None else strata_meta),
         "constant_from": source, "band_m2": [args.min_m2, args.max_m2],
         "register": register,
         "footprints_in_band": int(len(b)), "kept_after_candidate_dedup": int(len(kept)),
@@ -256,10 +315,13 @@ def cmd_build(args) -> int:
         "candidates": str(cands) if cands.exists() else None,
         "grid_origin": list(origin)})
     short = reg.get("short") or reg.get("name") or "a PV register"
+    rate = (f"{k:.5f}" if by is None else
+            "{" + ", ".join(f"{s}: {v:.5f}" for s, v in by.items()) + "}"
+            + f"\n  constant_per: {strata_meta['constant_per']}")
     print(f"\nAdd to configs/atlas/{args.aoi}.yaml before the atlas is built, so the page names "
           "this half by its method (roof area, not roofclf):\n"
           f"small_rooftop:\n  method: roof_area\n  roof_m2: [{args.min_m2:g}, {args.max_m2:g}]\n"
-          f"  kwp_per_m2: {k:.5f}\n  register: {short}")
+          f"  kwp_per_m2: {rate}\n  register: {short}")
     return 0
 
 

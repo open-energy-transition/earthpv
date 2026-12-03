@@ -12,20 +12,116 @@
     "n": 0,
     "mw": 0.0
   },
-  "kwp_per_m2": 0.003446,
-  "kwp_per_m2_ci90": [
-    0.003369,
-    0.003531
-  ],
+  "constant_per": "nation",
+  "kwp_per_m2_by": {
+    "England": 0.003569,
+    "Northern Ireland": 0.001744,
+    "Scotland": 0.002888,
+    "Wales": 0.004008
+  },
+  "kwp_per_m2_ci90_by": {
+    "England": [
+      0.003491,
+      0.003646
+    ],
+    "Northern Ireland": [
+      0.00158,
+      0.00194
+    ],
+    "Scotland": [
+      0.002648,
+      0.003119
+    ],
+    "Wales": [
+      0.003842,
+      0.004193
+    ]
+  },
   "n_municipalities": 650,
   "band_km2": 2085.957,
   "truth_mw": 7188.6,
-  "loo_median_ape": 0.2044,
+  "loo_median_ape": 0.1983,
   "loo_p25_p75_ape": [
-    0.0954,
-    0.4171
+    0.0858,
+    0.3837
   ],
-  "loo_weighted_ape": 0.2472,
-  "spearman": 0.8195,
+  "loo_weighted_ape": 0.2238,
+  "spearman": 0.8465,
+  "strata": {
+    "England": {
+      "kwp_per_m2": 0.003569,
+      "kwp_per_m2_ci90": [
+        0.003491,
+        0.003646
+      ],
+      "n_municipalities": 543,
+      "band_km2": 1664.428,
+      "truth_mw": 5941.1,
+      "loo_median_ape": 0.1969,
+      "loo_p25_p75_ape": [
+        0.0834,
+        0.4032
+      ],
+      "loo_weighted_ape": 0.2269,
+      "spearman": 0.8342
+    },
+    "Northern Ireland": {
+      "kwp_per_m2": 0.001744,
+      "kwp_per_m2_ci90": [
+        0.00158,
+        0.00194
+      ],
+      "n_municipalities": 18,
+      "band_km2": 98.766,
+      "truth_mw": 172.3,
+      "loo_median_ape": 0.2272,
+      "loo_p25_p75_ape": [
+        0.0931,
+        0.3231
+      ],
+      "loo_weighted_ape": 0.2104,
+      "spearman": 0.7379
+    },
+    "Scotland": {
+      "kwp_per_m2": 0.002888,
+      "kwp_per_m2_ci90": [
+        0.002648,
+        0.003119
+      ],
+      "n_municipalities": 57,
+      "band_km2": 195.069,
+      "truth_mw": 563.3,
+      "loo_median_ape": 0.3047,
+      "loo_p25_p75_ape": [
+        0.1471,
+        0.4709
+      ],
+      "loo_weighted_ape": 0.2835,
+      "spearman": 0.8808
+    },
+    "Wales": {
+      "kwp_per_m2": 0.004008,
+      "kwp_per_m2_ci90": [
+        0.003842,
+        0.004193
+      ],
+      "n_municipalities": 32,
+      "band_km2": 127.694,
+      "truth_mw": 511.8,
+      "loo_median_ape": 0.1228,
+      "loo_p25_p75_ape": [
+        0.0519,
+        0.1862
+      ],
+      "loo_weighted_ape": 0.127,
+      "spearman": 0.941
+    }
+  },
+  "one_constant": {
+    "kwp_per_m2": 0.003446,
+    "loo_median_ape": 0.2044,
+    "loo_weighted_ape": 0.2472,
+    "spearman": 0.8195
+  },
   "geography": "measured per municipality"
 }

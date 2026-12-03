@@ -723,6 +723,9 @@ def small_rooftop_json(aoi: str) -> str:
         out.update(roof_m2=list(cfg.small_rooftop_roof_m2),
                    kwp_per_m2=cfg.small_rooftop_kwp_per_m2,
                    register=cfg.small_rooftop_register)
+        if cfg.small_rooftop_constant_per:
+            # kwp_per_m2 is then {region: constant}; the page lists them.
+            out["constant_per"] = cfg.small_rooftop_constant_per
     return json.dumps(out).replace("</", "<\\/")
 
 

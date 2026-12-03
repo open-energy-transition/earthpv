@@ -1500,6 +1500,11 @@ out geom;</div>
   // this is false. check_atlas_templates.py reads this line.
   const SHOW_CAP_UNC = false;
   const roofAreaBand = () => `${fmt(SMALL_ROOF.roof_m2[0])} to ${fmt(SMALL_ROOF.roof_m2[1])} m²`;
+  // One constant per region when the config gives `constant_per` (the United Kingdom's
+  // nations, 2026-12-03): `kwp_per_m2` is then {region: constant}, listed in this order.
+  const ROOF_RATES = SMALL_ROOF.constant_per && SMALL_ROOF.kwp_per_m2
+      && typeof SMALL_ROOF.kwp_per_m2 === "object"
+    ? Object.entries(SMALL_ROOF.kwp_per_m2).map(([r, v]) => `${r} ${v}`).join(", ") : null;
   // Whether roofclf replaces segmentation's rooftop figure for roofs of 400 m2 and more.
   const HAS_GE400 = ((((T.uncertainty || {}).components || {}).ge400_roof || {}).mwp || 0) > 0;
   const HAS_SMALL_ROOF = T.small_rooftop_status
@@ -4017,8 +4022,13 @@ out geom;</div>
         short: ROOF_AREA ? "Rooftop PV below 400 m²"
           : ROOF_FLOOR_UNIFORM ? `Buildings of ${fmt(ROOF_FLOOR)}–400 m²` : "Buildings under 400 m²",
         label: ROOF_AREA
-          ? `The roof area of buildings of ${roofAreaBand()}, at ${SMALL_ROOF.kwp_per_m2} kWp per m² `
-            + `of roof, a constant fitted against ${SMALL_ROOF.register} so that this band stands for `
+          ? `The roof area of buildings of ${roofAreaBand()}, at `
+            + (ROOF_RATES
+              ? `one constant per ${SMALL_ROOF.constant_per} (kWp per m² of roof: ${ROOF_RATES}), `
+                + `each fitted against ${SMALL_ROOF.register}`
+              : `${SMALL_ROOF.kwp_per_m2} kWp per m² of roof, a constant fitted against `
+                + `${SMALL_ROOF.register}`)
+            + ` so that this band stands for `
             + `rooftop PV below 400 m²; roofs already counted from the map or by segmentation are left `
             + `out. No classifier: nothing is observed on any one roof.`
           : "roofclf, rooftops under 400 m²" + byScore("small_central")
@@ -4327,8 +4337,12 @@ out geom;</div>
       `<b>Smaller rooftop arrays, from roof area.</b> Below about 400 m² an array is smaller than `
       + `the pixels it sits in and cannot be outlined. ${SMALL_ROOF.register}, the national register, `
       + `records every installation, so here no classifier is used: the roof area of every building `
-      + `of ${roofAreaBand()} is multiplied by ${SMALL_ROOF.kwp_per_m2} kWp per m² of roof, a constant `
-      + `fitted against the register so that this band stands for the rooftop PV below 400 m². `
+      + `of ${roofAreaBand()} is multiplied by `
+      + (ROOF_RATES
+        ? `a constant for its ${SMALL_ROOF.constant_per} (kWp per m² of roof: ${ROOF_RATES}), each `
+          + `fitted against the register`
+        : `${SMALL_ROOF.kwp_per_m2} kWp per m² of roof, a constant fitted against the register`)
+      + ` so that this band stands for the rooftop PV below 400 m². `
       + `Roofs already counted from the map or by segmentation are left out. Nothing is observed on `
       + `any one roof: the figure says where small rooftop PV is likely, at the register's level, `
       + `not where panels were seen. It is applied in ${fmt(T.n_domain_cells || 0)} of `

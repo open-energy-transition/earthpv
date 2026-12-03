@@ -136,7 +136,8 @@ Country points still in force (write-ups in `docs/results/<country>.md`):
   `switzerland_bfe` now leaves a canton the page does not draw out of the bars and names it in
   `regions_scope`. Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
   half below 400 m2 (`small_rooftop: roof_area`) is on the UK page (DESNZ domestic PV by
-  constituency, roofs 25-400 m², 20.4% median error; Northern Ireland priced 2x its register)
+  constituency, roofs 25-400 m², one constant per nation since 2026-12-03: 19.8% median error,
+  20.4% at one UK constant, which priced Northern Ireland at 2x its register)
   and the Swiss page (BFE units <= 100 kW by commune, 23.0%); Czechia, Slovenia and Croatia
   have national figures only (no page support for an unmeasured geography yet); Hungary's
   settlement register (now joined at 100% on OSM's own border) fits at 87.9% and is held back.

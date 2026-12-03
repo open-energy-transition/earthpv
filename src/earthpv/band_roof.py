@@ -35,7 +35,11 @@ What it produces:
   part of a roof, and in the UK and Switzerland, where 540 and 397 MWp of small rooftop PV
   are mapped as polygons, that would count most of it twice;
 * `fit_constant`: the register fit, a pooled ratio of sums with a municipality bootstrap and
-  its leave-one-out median municipal error (the uncertainty a page must state).
+  its leave-one-out median municipal error (the uncertainty a page must state);
+* `fit_constant_by` and `roof_strata`: one constant per region where one constant is badly
+  off in part of the country (the UK's priced Northern Ireland at twice its register), each
+  municipality left out and predicted from the others in its own region, and each roof
+  priced at its region's constant.
 
 **A national total that agrees is not evidence the geography is right** (Germany: total
 within a few percent, median municipality out by a third). Where a register gives only a
@@ -173,9 +177,10 @@ def _aoi_cell(lon: np.ndarray, lat: np.ndarray, origin) -> np.ndarray:
     return np.array([f"{a:04d}_{c:04d}" for a, c in zip(ix, iy)], dtype=object)
 
 
-def cell_rows(b: pd.DataFrame, kwp_per_m2: float, origin,
+def cell_rows(b: pd.DataFrame, kwp_per_m2: float | np.ndarray, origin,
               osm_small: pd.DataFrame | None = None) -> gpd.GeoDataFrame:
-    """One row per (AOI cell, global cell): `band_kwp` = band roof area x constant,
+    """One row per (AOI cell, global cell): `band_kwp` = band roof area x constant (one
+    number, or one per roof aligned with `b` where the constant differs by region),
     `osm_small_kwp` = the mapped small rooftop PV there (`osm_small_rooftop`), and the
     incremental `est_kwp_sub400` = max(0, band_kwp - osm_small_kwp); with `band_m2`,
     `n_buildings`, positioned on the first roof of the group (a real roof inside both cells,
@@ -185,15 +190,22 @@ def cell_rows(b: pd.DataFrame, kwp_per_m2: float, origin,
                                  "osm_small_kwp": [], "band_m2": [], "n_buildings": []},
                                 geometry=[], crs="EPSG:4326")
     lon, lat = b.lon.to_numpy(), b.lat.to_numpy()
+    per_roof = np.ndim(kwp_per_m2) > 0
+    if per_roof and len(kwp_per_m2) != len(b):
+        raise ValueError(f"{len(kwp_per_m2)} constants for {len(b)} roofs")
     d = pd.DataFrame({
         "cell": _aoi_cell(lon, lat, origin),
         "gcell": global_grid.names_for_points(lon, lat),
         "area": b.area_m2.to_numpy(), "lon": lon, "lat": lat,
     })
+    if per_roof:
+        d["kwp"] = d.area * np.asarray(kwp_per_m2, dtype=float)
     g = d.groupby(["cell", "gcell"], sort=True)
     out = g.agg(band_m2=("area", "sum"), n_buildings=("area", "size"),
-                lon=("lon", "first"), lat=("lat", "first")).reset_index()
-    out["band_kwp"] = out.band_m2 * float(kwp_per_m2)
+                lon=("lon", "first"), lat=("lat", "first"),
+                **({"band_kwp": ("kwp", "sum")} if per_roof else {})).reset_index()
+    if not per_roof:
+        out["band_kwp"] = out.band_m2 * float(kwp_per_m2)
     out["osm_small_kwp"] = 0.0
     if osm_small is not None and len(osm_small):
         o = pd.DataFrame({
@@ -255,6 +267,71 @@ def fit_constant(df: pd.DataFrame, x: str = "band_m2", y: str = "truth_kw",
         "loo_weighted_ape": round(wape, 4),
         "spearman": round(float(spearmanr(X, Y)[0]), 4),
     }
+
+
+def fit_constant_by(df: pd.DataFrame, by: str, x: str = "band_m2", y: str = "truth_kw",
+                    n_boot: int = 500, seed: int = BOOT_SEED) -> dict:
+    """One constant per region (`by`, e.g. the UK's nations), each a `fit_constant` on that
+    region's municipalities, with the country's leave-one-out errors when every municipality
+    is predicted from the others IN ITS OWN REGION: the same test as `fit_constant`, so the
+    two are comparable. One UK constant priced Northern Ireland at twice its register
+    (2026-12-03, docs/results/united-kingdom.md)."""
+    from scipy.stats import spearmanr
+
+    d = df[(df[x] > 0) & (df[y] > 0)].reset_index(drop=True)
+    per, parts = {}, []
+    for s, g in d.groupby(by, sort=True):
+        per[str(s)] = fit_constant(g, x=x, y=y, n_boot=n_boot, seed=seed)
+        X, Y = g[x].to_numpy(float), g[y].to_numpy(float)
+        parts.append(pd.DataFrame({"pred": (Y.sum() - Y) / (X.sum() - X) * X, "y": Y,
+                                   "priced": X * (Y.sum() / X.sum())}))
+    p = pd.concat(parts, ignore_index=True)
+    ape = (p.pred - p.y).abs() / p.y
+    return {
+        "constant_per": by,
+        "kwp_per_m2_by": {s: r["kwp_per_m2"] for s, r in per.items()},
+        "kwp_per_m2_ci90_by": {s: r["kwp_per_m2_ci90"] for s, r in per.items()},
+        "n_municipalities": int(len(d)),
+        "band_km2": round(float(d[x].sum() / 1e6), 3),
+        "truth_mw": round(float(d[y].sum() / 1e3), 1),
+        "loo_median_ape": round(float(ape.median()), 4),
+        "loo_p25_p75_ape": [round(float(ape.quantile(0.25)), 4),
+                            round(float(ape.quantile(0.75)), 4)],
+        "loo_weighted_ape": round(float((p.pred - p.y).abs().sum() / p.y.sum()), 4),
+        "spearman": round(float(spearmanr(p.priced, p.y)[0]), 4),
+        "strata": per,
+    }
+
+
+def strata_of(keys: pd.Series, key_prefix: dict) -> pd.Series:
+    """Each municipality's region from the start of its code (`constant_per.key_prefix` in
+    configs/external/pv_registers.yaml: the UK's E14/W07/S14/N05 constituencies)."""
+    out = pd.Series(pd.NA, index=keys.index, dtype=object)
+    for pre, name in key_prefix.items():
+        out[keys.astype(str).str.startswith(str(pre))] = name
+    if out.isna().any():
+        bad = sorted(keys[out.isna()].astype(str).unique())[:5]
+        raise ValueError(f"{int(out.isna().sum())} municipality codes match no prefix: {bad}")
+    return out
+
+
+def roof_strata(b: pd.DataFrame, munis: gpd.GeoDataFrame, region: str) -> tuple[np.ndarray, int]:
+    """Each roof's region (`munis[region]`): the polygon its point falls in, else the nearest
+    one (a coastal roof outside the boundary set's generalised shoreline). Returns the regions
+    aligned with `b` and how many roofs took the nearest polygon."""
+    import shapely
+
+    m = munis[[region, "geometry"]].to_crs("EPSG:4326").reset_index(drop=True)
+    tree = shapely.STRtree(m.geometry.to_numpy())
+    pts = shapely.points(b.lon.to_numpy(), b.lat.to_numpy())
+    hit = tree.query(pts, predicate="within")
+    poly = np.full(len(b), -1, dtype=np.int64)
+    poly[hit[0]] = hit[1]  # a roof on a shared edge keeps one polygon
+    miss = np.flatnonzero(poly < 0)
+    if len(miss):
+        near = tree.query_nearest(pts[miss], all_matches=False)
+        poly[miss[near[0]]] = near[1]
+    return m[region].to_numpy()[poly], int(len(miss))
 
 
 def choose_band(table: pd.DataFrame) -> tuple[float, float]:

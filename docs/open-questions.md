@@ -761,10 +761,10 @@ scope, the disk, and GPU sharing with the ResNet runs.
 
 Building since 2026-11-25. The register half is on the United Kingdom's and Switzerland's
 pages (2026-12-02, earning Silver under `derive_validation_score` as Germany's half does;
-both still show Bronze by the lead rule). Open: whether a register-priced roof-area half
+both still show Bronze by the lead rule); the United Kingdom's is priced at one constant per
+nation since 2026-12-03 (Northern Ireland had been priced at twice its register). Open: whether a register-priced roof-area half
 should earn Silver at all (owner), its own interval in place of the module constant's spread,
-a constant per UK nation (Northern Ireland priced at 2x its register; measured 2026-12-02, it
-lowers the band from 20.2% to 18.6% per constituency and is not on the page), Hungary's settlement-size
+Hungary's settlement-size
 bias, and a page that can say "geography unmeasured" for national-only registers (Czechia,
 Slovenia, Croatia). Simulated on Switzerland's register (2026-12-02): roofclf trained on the
 most densely mapped OSM boxes, with its level from 40 random completely mapped areas, beats

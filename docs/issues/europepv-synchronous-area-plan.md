@@ -7,6 +7,15 @@
     countries with only a national figure, the estimator to aim for, and high-resolution
     imagery with located datasets such as OpenPVMapper.
 
+!!! note "ONE CONSTANT PER UK NATION (2026-12-03)"
+
+    The United Kingdom's half below 400 m&sup2; is priced at one constant per nation (owner),
+    each fitted on that nation's constituencies: England 0.003569, Wales 0.004008, Scotland
+    0.002888 and Northern Ireland 0.001744 kW/m&sup2;. Leave-one-out median error 19.8%
+    (20.4% at one constant), Northern Ireland 22.7% (111.5%), Scotland 30.5% (39.0%); Best
+    21,228.1 to 21,228.7 MWp. `sub400_band.py` fits per region where the register entry
+    names `constant_per`. Write-up: `docs/results/united-kingdom.md`.
+
 !!! note "REGISTER HALF ON TWO PAGES (2026-12-02)"
 
     The half below 400 m&sup2; is on the United Kingdom's and Switzerland's atlases, roof

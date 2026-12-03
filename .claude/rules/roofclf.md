@@ -45,8 +45,10 @@ areas). `heatmap_quadrat_candidates.py --validate-register` checks dense boxes a
 municipal register by count. The UK, Europe's densest rooftop mapping, trained roofclf on OSM
 labels with DESNZ for the level (`scripts/united_kingdom_roofclf_osm_test.py`): AUC 0.70, but
 22.2% against the band's 20.2% per constituency and a mean score flat against uptake (22 m2
-arrays), so dense OSM is no route where arrays are that small; a constant per UK nation lowers
-the band to 18.6% (not on the page). With neither, build the **segmentation-only atlas** (`earthpv
+arrays), so dense OSM is no route where arrays are that small. The UK band is priced at one
+constant per nation since 2026-12-03 (register entry `constant_per`; `band_roof.fit_constant_by`,
+each municipality left out within its region): 20.4% -> 19.8% over 650 constituencies, Northern
+Ireland 112% -> 23%. With neither, build the **segmentation-only atlas** (`earthpv
 atlas --aoi <aoi> --osm-solar <pull>`, no `--sub400-central-cells`): Best does not reach below the
 floor and the page says "not measured" there. France is in this state because roofclf does not
 transfer to French residential PV. No level without quadrats or a register has held (a past

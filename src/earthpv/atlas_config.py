@@ -171,7 +171,7 @@ _TOP_KEYS = {"title", "composition_page", "cities", "calibration_boxes", "confid
 # `roof_area`, the roof area of a building-size band at a constant fitted against a register,
 # with no classifier (Germany since 2026-09-13, docs/results/germany.md).
 SMALL_ROOFTOP_METHODS = ("roofclf", "roof_area")
-_SMALL_ROOFTOP_KEYS = {"method", "roof_m2", "kwp_per_m2", "register"}
+_SMALL_ROOFTOP_KEYS = {"method", "roof_m2", "kwp_per_m2", "register", "constant_per"}
 # The checks of an atlas's quality checklist (`earthpv.quality.CHECKS`, same ids), which a
 # config's `quality` block may state where no file records them.
 QUALITY_CHECKS = ("model", "imagery", "precision", "plausibility", "osm", "ground_truth",
@@ -241,10 +241,12 @@ class AtlasConfig:
     # `small_rooftop`: how the rooftop estimate below 400 m2 is made. `roof_area` also names
     # the roof band it prices (m2), its kWp per m2 of roof and the register that constant
     # was fitted against; the page and the composition note describe the method from these.
+    # With `constant_per` (the UK's nations) `kwp_per_m2` is {region: constant}.
     small_rooftop_method: str = "roofclf"
     small_rooftop_roof_m2: tuple = ()
-    small_rooftop_kwp_per_m2: float | None = None
+    small_rooftop_kwp_per_m2: float | dict | None = None
     small_rooftop_register: str = ""
+    small_rooftop_constant_per: str = ""
 
     # Kept so a caller can tell "this country has no config" from "this country has a
     # config that supplies nothing", which read the same otherwise and mean different
@@ -304,22 +306,41 @@ def _parse_small_rooftop(aoi: str, raw) -> dict:
         _fail(aoi, f"`small_rooftop.method` must be one of {list(SMALL_ROOFTOP_METHODS)}")
     if method == "roofclf":
         if set(raw) - {"method"}:
-            _fail(aoi, "`small_rooftop` takes `roof_m2`, `kwp_per_m2` and `register` only "
-                       "with `method: roof_area`")
+            _fail(aoi, "`small_rooftop` takes `roof_m2`, `kwp_per_m2`, `register` and "
+                       "`constant_per` only with `method: roof_area`")
         return {}
     band, kwp, register = raw.get("roof_m2"), raw.get("kwp_per_m2"), raw.get("register")
     if (not isinstance(band, list) or len(band) != 2
             or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in band)
             or not 0 <= band[0] < band[1]):
         _fail(aoi, "`small_rooftop.roof_m2` must be [smallest, largest] roof in m2")
-    if isinstance(kwp, bool) or not isinstance(kwp, (int, float)) or not 0 < kwp < 1:
-        _fail(aoi, "`small_rooftop.kwp_per_m2` must be kWp per m2 of roof, between 0 and 1")
+    per = raw.get("constant_per")
+    if per is not None and (not isinstance(per, str) or not per.strip()):
+        _fail(aoi, "`small_rooftop.constant_per` must name the regions the constant varies by")
+
+    def _rate(v) -> bool:
+        return not isinstance(v, bool) and isinstance(v, (int, float)) and 0 < v < 1
+
+    if per:
+        # One constant per region (scripts/sub400_band.py fit with the register entry's
+        # `constant_per`): {region: kWp per m2}.
+        if (not isinstance(kwp, dict) or not kwp
+                or not all(isinstance(k, str) and _rate(v) for k, v in kwp.items())):
+            _fail(aoi, "with `constant_per`, `small_rooftop.kwp_per_m2` must map each region "
+                       "to kWp per m2 of roof, between 0 and 1")
+        kwp = {k: float(v) for k, v in kwp.items()}
+    else:
+        if not _rate(kwp):
+            _fail(aoi, "`small_rooftop.kwp_per_m2` must be kWp per m2 of roof, between 0 and 1 "
+                       "(or a mapping per region with `constant_per`)")
+        kwp = float(kwp)
     if not isinstance(register, str) or not register.strip():
         _fail(aoi, "`small_rooftop.register` must name the register the constant was fitted on")
     return {"small_rooftop_method": method,
             "small_rooftop_roof_m2": (float(band[0]), float(band[1])),
-            "small_rooftop_kwp_per_m2": float(kwp),
-            "small_rooftop_register": register.strip()}
+            "small_rooftop_kwp_per_m2": kwp,
+            "small_rooftop_register": register.strip(),
+            "small_rooftop_constant_per": (per or "").strip()}
 
 
 def _parse_cities(aoi: str, raw) -> tuple:

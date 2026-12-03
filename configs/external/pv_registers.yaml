@@ -75,6 +75,15 @@ united_kingdom:
   # the 200-400 m2 band (leave-one-out median error 20.4% against 25.5%, capacity-weighted
   # 24.7% against 30.6%, Spearman 0.82 against 0.69; results/sub400_band/united_kingdom_bands.csv).
   band_m2: [25, 400]
+  # One constant per nation (owner, 2026-12-03): one UK constant priced Northern Ireland at
+  # twice its register (108% median error there) and Scotland at 52%. Each nation is fitted on
+  # its own constituencies and each constituency is left out within its nation
+  # (band_roof.fit_constant_by); each roof is priced at the constant of the nation its
+  # constituency lies in (band_roof.roof_strata). Measured first in
+  # scripts/united_kingdom_roofclf_osm_test.py `nations` (20.2% -> 18.6% on 619 constituencies).
+  constant_per:
+    name: nation
+    key_prefix: {E: England, W: Wales, S: Scotland, N: Northern Ireland}
 
 czechia:
   short: ERU

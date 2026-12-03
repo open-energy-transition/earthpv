@@ -29,7 +29,7 @@ most of the capacity.
 | Poland | 9,110.2 | 27,105.5 (2026-08) | 34% | not measured | part 2 |
 | Turkey | 17,598.4 | 25,926.7 (2025-12-31) | 68% | not measured | not inventoried |
 | France | 13,447.1 | 24,433.1 (2024-12-31) | 55% | not measured | part 1 first, part 4a |
-| United Kingdom | 21,228.1 | 23,402.1 (2026-09-30) | 91% | roof area, DESNZ | done (per-nation constant open) |
+| United Kingdom | 21,228.7 | 23,402.1 (2026-09-30) | 91% | roof area, DESNZ, per nation | done |
 | Belgium | 970.8 | 12,128.3 (2026-09-30) | 8% | not measured | part 1 |
 | Greece | 7,292.4 | 12,033.0 (2026-08-31) | 61% | not measured | parts 2 and 3 |
 | Austria | 938.2 | 10,885.1 (2026-09-30) | 9% | not measured | part 3, part 4a |
@@ -55,8 +55,8 @@ Bulgaria and Romania are not published from here.
 ## What has been measured (do not re-derive)
 
 - **Roof area priced against a register works where the register exists.** Fitted with each
-  municipality left out, the median error per municipality is 20.4% in the United Kingdom
-  (18.6% with one constant per nation, measured, not on the page), 23.0% in Switzerland and
+  municipality left out, the median error per municipality is 19.8% in the United Kingdom
+  (one constant per nation, on the page since 2026-12-03; 20.4% at one constant), 23.0% in Switzerland and
   31.4% in Germany (35.6% for the half Germany publishes). It fails in Hungary (87.9%): a bias
   with settlement size, villages holding 0.58 of what one constant gives them and towns with
   over 1,000 band roofs 1.35 times, that no roof band or density stratum removes.
@@ -114,8 +114,9 @@ reported per grid operator only), **Czechia** (all PV per kraj, size classes nat
 **Hungary** (the settlement register is on disk but its fit fails).
 
 **Order:** France (largest absolute gap with a register on disk), the Netherlands and Belgium
-(the lowest Best over official: 16% and 8%), Portugal, Sweden, Catalonia, Denmark. Plus the
-United Kingdom's constant per nation, measured (20.2% to 18.6%) and waiting for the owner.
+(the lowest Best over official: 16% and 8%), Portugal, Sweden, Catalonia, Denmark. The
+United Kingdom's constant per nation went on the page on 2026-12-03 (20.4% to 19.8% over 650
+constituencies, Northern Ireland 112% to 23%).
 
 **Gates before a page carries it** (proposed):
 
@@ -427,7 +428,7 @@ with no PV.
 | 1 | 1 | France's register half: ODRÉ below 36 kW per IRIS, footprint check, the gates | 3 to 4 days | nothing |
 | 2 | 4a | OpenPVMapper date-matched against roof area in France | 2 to 3 days | 1 |
 | 3 | 1 | Netherlands, Belgium (Flanders, Wallonia), Portugal, Sweden, Catalonia, Denmark | 1 to 2 days each | nothing |
-| 4 | 1 | The United Kingdom's constant per nation on the page | half a day | owner |
+| 4 | 1 | The United Kingdom's constant per nation on the page | done 2026-12-03 | |
 | 5 | 3 | Germany's roofrank batch 1 (300 roofs) mapped, then `apply` and `gate` | mapper time | owner (mappers, OSM uploads in four Länder) |
 | 6 | 2 | The covariate geography model and its leave-one-country-out test | 1.5 to 2 weeks | 1 and 3, for enough countries |
 | 7 | 2 | The "geography unmeasured" page state; level-only halves for Czechia, Slovenia, Croatia, Poland, Italy | 2 to 3 days | 6, or the owner's call to ship roof area labelled as modelled |
