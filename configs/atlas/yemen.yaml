@@ -82,10 +82,30 @@ validation:
   score: silver
   note: "Farm solar calibrated on seven mapped areas.<br>No rooftop estimate below 400 m&sup2;."
 
-# No star (owner, 2026-10-31): the candidates keep their mapping order, but none is singled
-# out. Ghayl Bawazir, the last star, was mapped with no PV; by the default order the star
-# would have moved to a PV-rich town box, which adds ranking, not the level.
-start_here: none
+# Mapping order (owner asked 2026-12-03 for a suggested start). The household-rooftop level
+# rests on the eight boxes drawn at random by density stratum (2026-10-20), one per stratum,
+# and Huth s1 (stratum 1, 81 buildings, 9 with PV) carries about 84% of its design figure
+# (docs/results/yemen.md, "Household rooftops: what the random boxes say"). What the level
+# needs is more random boxes where its spread lies, not more PV-rich ones, so the second wave
+# (`calib-candidates --wave 2 --per-stratum 4,2,1,1,1,1,1,1`, seed 77123) leads: strata 1
+# and 2 first, cheapest and with the most at stake, in draw order, then one more box in each
+# denser stratum, sparsest first. Stratum 8 came back short (39 draws failed the imagery
+# gate, the rest the spacing, province or window rules). The six random town boxes and the
+# PV-rich town boxes follow by the default ranking. The first box is starred; from
+# 2026-10-31 to 2026-12-03 Yemen had no star (owner), since the default order would have
+# starred a PV-rich box, which adds ranking, not the level.
+mapping_order:
+  - {stem: bani_sa_d_s1w2_calib_2km, why: &s1 "A second-wave box from Yemen's most thinly settled stratum. The one box mapped there so far (Huth, 'Amran: 81 buildings, 9 with solar) carries most of the draft rooftop estimate; four more say whether it was typical. Under 80 buildings."}
+  - {stem: al_jabin_s1w2_calib_2km, why: *s1}
+  - {stem: sirwah_s1w2_calib_2km, why: *s1}
+  - {stem: al_madan_s1w2_calib_2km, why: *s1}
+  - {stem: manakhah_s2w2_calib_2km, why: &s2 "A second-wave box from the next most thinly settled stratum, where only Mayfa'ah (Shabwah) is mapped so far. Under 125 buildings."}
+  - {stem: al_arsh_s2w2_calib_2km, why: *s2}
+  - {stem: maqbanah_s3w2_calib_2km, why: &sk "The second box in its density stratum: with two mapped, the stratum's spread is measured, not assumed."}
+  - {stem: damt_s4w2_calib_2km, why: *sk}
+  - {stem: qafl_shammar_s5w2_calib_2km, why: *sk}
+  - {stem: hobeish_s6w2_calib_2km, why: *sk}
+  - {stem: dhamar_s7w2_calib_2km, why: *sk}
 
 cities:
   - [Sana'a, 44.206, 15.369]

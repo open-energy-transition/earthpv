@@ -39,7 +39,11 @@ Interactive: [Yemen PV evidence atlas](../atlas-yemen.md).
     fourteen farm areas on 2026-10-25 and left off, because only four boxes hold rooftop PV
     and its leads were mostly greenhouses and sheds
     ([below](#rooftop-pv-below-400-m2-borrowing-pakistans-classifier-2026-10-28)), so nothing
-    prices rooftop PV below the 400 m&sup2; segmentation floor. Below that floor only the farm ground-PV detector counts, and only in
+    prices rooftop PV below the 400 m&sup2; segmentation floor. Refitted on 29 areas on
+    2026-11-27, it still ranks roofs without setting a level, and the eight boxes drawn at
+    random put the household figure near 0.5 GWp with one box carrying most of it
+    ([below](#household-rooftops-what-the-random-boxes-say-2026-11-27)); a second wave of
+    random boxes leads the mapping order. Below that floor only the farm ground-PV detector counts, and only in
     the 34 cells whose cropland, buildings and elevation resemble its farm areas
     ([below](#farm-ground-pv-added-2026-10-24)). The segmentation model has no glint sample,
     so `p_unmapped` is 0 and `p_real` collapses to the OpenStreetMap-mapped fraction: 0.13 to
@@ -375,6 +379,85 @@ ratio up. Qa'tabah town is the least affected of the ten (the fewest high-scorin
 20) and still reads 2.5 times. Everything above inferred the level from where the high
 scores land; these two measure it.
 
+## Household rooftops: what the random boxes say (2026-11-27)
+
+With Mayfa'ah registered, every one of the eight density strata `calib-candidates` drew on
+2026-10-20 has its mapped box, so Yemen has a small random sample for the first time.
+`roofclf` was refitted on all 29 areas (14 building boxes, 15 farm areas, parcel label;
+`data/roofclf_yemen_q29`). It ranks roofs within a box (median AUC 0.845 over the eight
+building boxes with PV), but its scores carry no level between boxes: a box's mean score
+and its PV per m&sup2; of roof are unrelated (Spearman -0.05 over the 14 building boxes),
+Ghayl Bawazir, with no PV, scores its household roofs at a mean of 0.204 against 0.0025 to
+0.027 in the five towns with panels, and a score high enough for precision 0.5 flags 20
+calibration roofs, under 1% of those with PV. Priced one box out at a time over the eight
+building boxes with PV (`scripts/roofclf_yemen_pricing.py --fit data/roofclf_yemen_q29`),
+the scores do worse than roof area alone when every building box, the towns or the random
+boxes set the price (median error 0.46 to 0.61 against 0.29 to 0.49), and better only with
+the chain's own selection of areas, where both are poor (0.62 against 0.71); in no set are
+they closer than roof area on more than half the boxes.
+
+**Normalising each feature within its 0.1&deg; cell** (median and spread of every VIDA
+building there, `scripts/roofclf_yemen_cellnorm.py`, features of all 810 cells from
+`scripts/roofclf_yemen_feature_dump.py`) removes most of that: the median AUC stays at 0.833
+and Ghayl Bawazir falls to about 1.5 times the towns' mean score. Fitted on the random boxes
+only, its price is closer than roof area's on 6 of the 8 boxes with PV (median error 0.39
+against 0.49), but part of that is the chain: with Sanhan held out no score cut reaches
+precision 0.5 and Sanhan is priced at zero, and both price Huth s1 at 1 to 4% of its mapped
+PV. Not in `roofclf.py`: deploying it would need the normalisation in `building_table` and in
+national scoring, and a guard that the two agree.
+
+**National, roofs below 400 m&sup2;, level from the eight random boxes**
+(`scripts/roofclf_yemen_national.py`, `scripts/roofclf_yemen_level.py`; 90% intervals by
+resampling the boxes, or, for the design figures, the collapsed-strata bootstrap):
+
+| Estimate | MWp | 90% interval |
+| --- | --- | --- |
+| Roof area alone, priced on the random boxes | 526 | 102 to 1,506 |
+| Cell-normalised `roofclf`, priced on the random boxes | 544 | 0 to 671 |
+| Design-based, PV on the house (roof plus overhang) | 479 | 119 to 839 |
+| Design-based, parcel (roof plus yard) | 824 | 285 to 1,363 |
+
+The design-based figure takes each box's PV per building times its stratum's buildings
+(Hansen-Hurwitz, one building-weighted draw per stratum). Five of the eight strata (3 to 7)
+hold no PV in their box, and **Huth s1, 81 buildings in stratum 1 (Yemen's most thinly
+settled eighth of buildings), carries 404 of the 479 MWp**, about 84%. Held out, every
+estimator prices it at 0 to 4% of its mapped PV: the other boxes say nothing about it. One
+box per stratum gives a level but cannot measure its own spread, so the design intervals
+lean on pairing neighbouring strata. **What limits Yemen's household figure is the
+number of random boxes, not the classifier.** None of these figures is on the atlas;
+household rooftops below 400 m&sup2; stay "not measured" until enough random boxes are
+mapped (open question 20).
+
+**The second wave (drawn 2026-12-03).** `calib-candidates -- --aoi yemen --wave 2
+--per-stratum 4,2,1,1,1,1,1,1` adds boxes to the same eight strata (the grid's band edges
+are unchanged: 25, 39, 52, 68, 88, 129 and 220 buildings per km&sup2; of cell), kept 20 km
+from every registered box, under Esri imagery from 2024-10-01 on, seed 77123 (from the AOI
+name and the wave, no choice made). The allocation was set before the draw, from the first
+wave: four more in stratum 1, where one box carries the estimate and boxes are cheapest
+(49 to 78 buildings each), two in stratum 2, one in each denser stratum, so that every
+stratum holds two. Eleven of twelve were drawn. Stratum 8 came back short after 120 draws:
+39 fell on city cells whose Esri imagery predates 2024-10 (captures from 2019 to early 2024),
+and the rest were skipped before any imagery query, for their distance from registered boxes,
+a province already used, or no window of the cell's density; the six random town boxes sample
+that end. What the
+four stratum-1 boxes find moves the figure most: if none holds PV, stratum 1 falls from 404
+to 81 MWp and, the other strata unchanged, the national design figure from 479 to about 156;
+if they resemble Huth s1 it stays near 479.
+
+| Stratum | Box | Buildings | Esri imagery |
+| --- | --- | --- | --- |
+| 1 | Bani Sa'd, Al Mahwit (`bani_sa_d_s1w2_calib_2km`) | 59 | 2025-06-13 |
+| 1 | Al Jabin, Raymah (`al_jabin_s1w2_calib_2km`) | 78 | 2025-05-24 |
+| 1 | Sirwah, Ma'rib (`sirwah_s1w2_calib_2km`) | 49 | 2025-05-23 |
+| 1 | Al Madan, 'Amran (`al_madan_s1w2_calib_2km`) | 63 | 2025-09-24 |
+| 2 | Manakhah, Sana'a (`manakhah_s2w2_calib_2km`) | 122 | 2025-02-23 |
+| 2 | Al Arsh, Al Bayda' (`al_arsh_s2w2_calib_2km`) | 89 | 2025-07-29 |
+| 3 | Maqbanah, Ta'izz (`maqbanah_s3w2_calib_2km`) | 165 | 2025-05-24 |
+| 4 | Damt, Ad Dali' (`damt_s4w2_calib_2km`) | 303 | 2025-03-06 |
+| 5 | Qafl Shammar, Hajjah (`qafl_shammar_s5w2_calib_2km`) | 251 | 2025-10-11 |
+| 6 | Hobeish, Ibb (`hobeish_s6w2_calib_2km`) | 427 | 2024-12-30 |
+| 7 | Dhamar city (`dhamar_s7w2_calib_2km`) | 932 | 2025-06-21 |
+
 ## Calibration areas
 
 **Ten PV-rich town boxes (candidates, 2026-10-28; Yafi' and Qa'tabah town mapped
@@ -474,15 +557,27 @@ short and was retried.
 
 ## What Yemen needs next
 
-**Map the six town boxes drawn at random, in their order.** `calib-candidates -- --towns`
+**Map the second wave of random boxes first, in the atlas's order** (2026-12-03,
+[above](#household-rooftops-what-the-random-boxes-say-2026-11-27)). The four boxes of
+stratum 1 lead: Bani Sa'd (Al Mahwit, starred on the atlas), Al Jabin (Raymah), Sirwah
+(Ma'rib) and Al Madan ('Amran), 49 to 78 buildings each, then the two of stratum 2, Manakhah
+and Al Arsh, then one box in each denser stratum, sparsest first: Maqbanah, Damt, Qafl
+Shammar, Hobeish and Dhamar city. They are the cheapest boxes Yemen has and they decide the
+household level, because the one stratum-1 box mapped so far carries most of it. Map every
+installation, ground and rooftop, to Rule-1; a box with no solar at all is a result, a
+confirmed zero, and counts as much as one with panels. The order is `mapping_order` in
+`configs/atlas/yemen.yaml`, and each box's popup on the atlas says why it sits where it does.
+
+**Then the six town boxes drawn at random, in their order.** `calib-candidates -- --towns`
 (2026-10-31) drew a building at random from every building in Yemen's density grid and kept
 the 1 km box around it if it holds at least 800 buildings: As Sab'in (Sana'a city), Az
 Zaydiah, Dhamar city, Bani Hushaysh, Al Marawi'ah and Bayt al Faqih, 821 to 2,471 buildings
 each, under Esri imagery from 2025-04 to 2025-12. No classifier score went into the draw, so
 mapped complete they say what Yemen's towns hold, with or without solar; 60 of the 74
 buildings drawn lay outside towns, so about one Yemeni building in five sits in one. They
-lead the atlas's mapping order. As Sab'in's large arrays are mapped (2026-10-31); its roofs
-are not yet.
+follow the second wave in the atlas's mapping order (they led it from 2026-10-31 to
+2026-12-03), and they cost far more per box: 821 to 2,471 buildings against under 130 in
+strata 1 and 2. As Sab'in's large arrays are mapped (2026-10-31); its roofs are not yet.
 
 **The PV-rich town boxes come after them.** Yafi' and Qa'tabah town added
 63 PV roofs to the 132 a `roofclf` fit saw in building boxes (Al Wehdah, Sayun, Bani Al
@@ -563,4 +658,22 @@ pixi run earthpv groundclf-capacity --aoi yemen --osm-solar data/labels/yemen_na
 pixi run earthpv atlas --aoi yemen --osm-solar data/labels/yemen_national_osm_solar.parquet \
   --include-offgrid-osm --imagery-date-range "Oct 2025 - Mar 2026" \
   --ground-cells data/groundclf/yemen/capacity/ground_cells.parquet
+```
+
+The household-rooftop level of 2026-11-27, and the second wave of random boxes (2026-12-03):
+
+```bash
+pixi run earthpv roof-classifier --aoi yemen --composites data/composites/yemen \
+  --labels-dir data/labels/yemen --parcel-label --out-dir data/roofclf_yemen_q29
+pixi run python scripts/roofclf_yemen_level.py data/roofclf_yemen_q29/buildings.geoparquet
+pixi run python scripts/roofclf_yemen_pricing.py data/roofclf_yemen_q29/pricing.csv \
+  --fitted-only --fit data/roofclf_yemen_q29
+pixi run python scripts/roofclf_yemen_feature_dump.py data/roofclf_yemen_features/cells
+pixi run python scripts/roofclf_yemen_cellnorm.py \
+  data/roofclf_yemen_q29/analysis/cellnorm/buildings.geoparquet
+pixi run python scripts/roofclf_yemen_pricing.py data/roofclf_yemen_q29/analysis/pricing_cellnorm.csv \
+  --fitted-only --fit data/roofclf_yemen_q29/analysis/cellnorm
+pixi run python scripts/roofclf_yemen_national.py data/roofclf_yemen_q29/national_b200 200
+pixi run calib-candidates -- --aoi yemen --wave 2 --per-stratum 4,2,1,1,1,1,1,1
+pixi run calib-publish
 ```

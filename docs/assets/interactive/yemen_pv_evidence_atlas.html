@@ -1659,6 +1659,27 @@ out geom;</div>
     ? !!T.small_rooftop_status.measured
     : (T.small_central || 0) > 0;
   T.small_all = HAS_SMALL_ROOF ? (T.small_central || 0) : null;
+  // Roofs below roofclf's size floor are priced nowhere: `sub400-capacity` applies the floor
+  // the country's size-floor test decided (scripts/roofclf_size_floor_test.py, 2026-12-03)
+  // and the builder records it as `small_rooftop_status.size_floor_m2`, one per density band.
+  // Rooftop PV on those roofs is not measured, never 0, on every surface that names the
+  // rooftop estimate. Only a roofclf half carries a floor: a register-priced half's band edge
+  // is a stand-in whose constant carries the roofs below it, so a roof-area page never reads it.
+  const ROOF_FLOORS = HAS_SMALL_ROOF && !ROOF_AREA
+    ? ((T.small_rooftop_status || {}).size_floor_m2 || []).map(Number) : [];
+  const ROOF_FLOOR = Math.max(0, ...ROOF_FLOORS);
+  const ROOF_FLOOR_UNIFORM = ROOF_FLOOR > 0 && ROOF_FLOORS.every(f => f === ROOF_FLOOR);
+  // "roofs under 50 m²", and where, when the density bands carry different floors.
+  function roofFloorText(){
+    if (ROOF_FLOOR_UNIFORM) return `roofs under ${fmt(ROOF_FLOOR)} m²`;
+    const br = (T.small_rooftop_status || {}).size_floor_density_breaks || [];
+    const where = i => i === 0 ? `fewer than ${fmt(br[0])}`
+      : i === ROOF_FLOORS.length - 1 ? `${fmt(br[i - 1])} or more`
+      : `${fmt(br[i - 1])} to ${fmt(br[i])}`;
+    return "roofs " + ROOF_FLOORS.map((f, i) => f > 0
+      ? `under ${fmt(f)} m² in cells with ${where(i)} buildings per km²` : null)
+      .filter(Boolean).join(" and ");
+  }
   // The two model-detection tiles never summed to the headline number on their own --
   // Best also folds in OSM installations the model hadn't already found plus a per-cell
   // floor correction, both literally OSM-sourced capacity, so they are one tile and the
@@ -1685,10 +1706,19 @@ out geom;</div>
   // Sentinel-2's size limits, stated on every atlas (owner, 2026-10-29). Where rooftops
   // below 400 m2 are not measured, the note says what the sensor could reach and that this
   // page does not yet.
-  const SIZE_NOTE = "<b>Size limits:</b> " + (HAS_SMALL_ROOF
+  const SIZE_NOTE = "<b>Size limits:</b> " + (HAS_SMALL_ROOF && ROOF_AREA
+    // Roof area priced against a register registers no installation itself (2026-11-25).
+    ? "Sentinel-2 can register installations down to about 25-50 m², depending on the size "
+      + "of the roof they sit on, but nothing below 400 m² is detected in this atlas: rooftop "
+      + `capacity there is roof area priced against ${SMALL_ROOF.register}, and no `
+      + "installation of that size is seen individually."
+    : HAS_SMALL_ROOF
     ? "the smallest installations this estimate registers are about 25-50 m², depending on "
       + "the size of the roof they sit on, and individual installations are estimated "
       + "precisely only from about 100 m² up."
+      + (ROOF_FLOOR > 0 ? ` Rooftop PV on ${roofFloorText()} is not measured: tested on the `
+        + "calibration areas, each left out in turn, the score prices the panels on such roofs "
+        + "no better than their roof area alone, so the estimate leaves them out." : "")
     : "Sentinel-2 can register installations down to about 25-50 m², depending on the size "
       + "of the roof they sit on, and individual installations precisely from about 100 m² "
       + "up. Rooftop installations below 400 m² are not measured in this atlas yet: areas "
@@ -2084,10 +2114,14 @@ out geom;</div>
     {id: "large", prop: "l", label: "Satellite-detected, ≥ 400 m²",
      desc: "Sentinel-2 segmentation" + (HAS_GE400 ? " and roofclf estimates" : "")
        + " for arrays of 400 m² and larger"},
-    {id: "small", prop: "s", label: "Satellite rooftop, < 400 m²",
+    // A roof-area half is no satellite figure (owner, 2026-11-25: name it correctly).
+    {id: "small", prop: "s",
+     label: ROOF_AREA ? `Roof area priced against ${SMALL_ROOF.register}, < 400 m²`
+       : ROOF_FLOOR_UNIFORM ? `Satellite rooftop, ${fmt(ROOF_FLOOR)}–400 m²` : "Satellite rooftop, < 400 m²",
      desc: ROOF_AREA
        ? `Roof area priced against ${SMALL_ROOF.register} for rooftop PV below the 400 m² segmentation floor, no classifier`
-       : "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"},
+       : "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"
+         + (ROOF_FLOOR > 0 ? `; rooftop PV on ${roofFloorText()} is not measured` : "")},
     {id: "ground", prop: "f", label: "Satellite farm ground, < 400 m²",
      desc: "Farm ground-PV detector: arrays beside fields below 400 m², where it is calibrated"},
     {id: "csp", prop: "t", label: "Solar thermal power (CSP)", unit: "MW",
@@ -2668,7 +2702,9 @@ out geom;</div>
     }
     h += row(VIEW.label, `${fmt5(c[BEST_IDX])} MWp`, def.id === "best" ? "sel" : "");
     h += row("satellite-detected &ge;400 m²", `${fmt5(c[LARGE_IDX])} MWp`);
-    h += row("satellite rooftop &lt;400 m²", HAS_SMALL_ROOF ? `${fmt5(smallTotal)} MWp` : "not measured");
+    h += row(ROOF_FLOOR_UNIFORM ? `satellite rooftop ${fmt(ROOF_FLOOR)}–400 m²` : "satellite rooftop &lt;400 m²",
+      HAS_SMALL_ROOF ? `${fmt5(smallTotal)} MWp` : "not measured");
+    if (ROOF_FLOOR > 0) h += row(esc(roofFloorText()), "not measured");
     if ((c[GROUND_IDX] || 0) > 0) h += row("satellite farm ground &lt;400 m²", `${fmt5(c[GROUND_IDX])} MWp`);
     if (osmOnly > 0.05) h += row("added from OSM mapping", `${fmt5(osmOnly)} MWp`);
     if (cspOf(c) > 0) h += row("solar thermal power (CSP), OSM", `${fmt5(cspOf(c))} MW`);
@@ -3071,7 +3107,8 @@ out geom;</div>
   // where a reviewer saw no solar on those roofs), a farm box (--farmland) its cropland
   // share and cropland stratum, and on an atlas where roofclf or groundclf is unmeasured, or
   // one whose country config names a start_here, every candidate its place in the mapping
-  // order.
+  // order. A box the config's `mapping_order` gives a `why` says it first; on the starred
+  // box it replaces the reason by kind.
   function candSpec(f){
     const p = f.properties, bbox = featureBounds(f), [cx, cy] = centerOf(bbox);
     const stratum = /stratum (\d+ of \d+)/.exec(p.stratum || "");
@@ -3091,7 +3128,8 @@ out geom;</div>
              ...(p.imagery_date ? [["Esri imagery", p.imagery_date]] : []),
              ...(p.priority ? [["Mapping order", `${p.priority} of ${AREAS.nRanked}`]] : []),
              ["Area", `${p.area_km2} km²`]],
-      warn: (!p.start_here ? "" : farm ? "Map this area first: of the farm candidates, it holds "
+      warn: (p.why ? (p.start_here ? "Map this area first. " : "") + esc(p.why) + " "
+          : !p.start_here ? "" : farm ? "Map this area first: of the farm candidates, it holds "
           + "the most cropland, where farm solar is most likely to be found. "
           : falseAlarm ? "Map this area first: it tests where the rooftop classifier goes wrong. "
           : pvRich ? "Map this area first: of the candidates, it shows the "
@@ -3876,6 +3914,15 @@ out geom;</div>
   // installation (farm ground PV; a rooftop half priced per cell), gets a column of its own
   // (`totals.size_unbinned_*_mwp`), not a share of the two bins it cannot be split between.
   const SIZE_UNSPLIT = "<400 m², not split";
+  // Where the rooftop estimate has a size floor (ROOF_FLOOR), the rooftop part of every bin
+  // reaching below it counts larger roofs only: it fades like a missing detector's (roofclf
+  // bins its capacity by the building's roof area).
+  function binLower(label){
+    if (label === SIZE_UNSPLIT || label.startsWith("<")) return 0;
+    const m = /^([\d.]+)(k?)–/.exec(label);
+    return m ? +m[1] * (m[2] ? 1000 : 1) : Infinity;
+  }
+  const roofFloorBin = bin => ROOF_FLOOR > 0 && bin !== SIZE_UNSPLIT && binLower(bin) < ROOF_FLOOR;
   function sizeMissing(){
     return [HAS_SMALL_ROOF ? null : "rooftop", HAS_GROUND ? null : "farm ground"].filter(Boolean);
   }
@@ -3898,6 +3945,7 @@ out geom;</div>
     if (!binBelow400(bin)) return null;
     const ground = part === "Ground-mount";
     if (!ground && !HAS_SMALL_ROOF) return `rooftop PV below 400 m² not measured: ${SIZE_FLOOR_NOTE}`;
+    if (!ground && roofFloorBin(bin)) return `rooftop PV on ${roofFloorText()} not measured`;
     if (ground && !HAS_GROUND) return `farm ground PV not measured: ${SIZE_FLOOR_NOTE}`;
     return null;
   }
@@ -3905,7 +3953,7 @@ out geom;</div>
   // shortest bar and an empty bin included. The unsplit column is never one: its capacity
   // has no size to continue.
   function sizeFadeBins(){
-    if (!sizeMissing().length) return [];
+    if (!sizeMissing().length) return sizeDomain().filter(b => binBelow400(b) && roofFloorBin(b));
     return sizeDomain().filter(b => b !== SIZE_UNSPLIT && binBelow400(b));
   }
   // What is missing below 400 m², then what the bars there hold: read by the chart's aria
@@ -3913,10 +3961,15 @@ out geom;</div>
   // the chart, owner 2026-11-27).
   function sizeHeadLines(){
     const missing = sizeMissing();
-    if (!missing.length) return [];
+    if (!missing.length) return ROOF_FLOOR > 0
+      ? [`Rooftop PV on ${roofFloorText()} not measured`,
+        `The rooftop part of the bins reaching below ${fmt(ROOF_FLOOR)} m² counts larger roofs only`
+        + (sizeFadeBins().length ? "; a fading top means more is missing, by an unknown amount" : "")]
+      : [];
     const what = !HAS_SMALL_ROOF && !HAS_GROUND ? "The bars hold"
       : !HAS_SMALL_ROOF ? "Rooftop here is" : "Ground-mount here is";
-    return [`Below 400 m²: ${missing.join(" and ")} PV not measured`,
+    return [`Below 400 m²: ${missing.join(" and ")} PV not measured`
+      + (ROOF_FLOOR > 0 ? `, nor rooftop PV on ${roofFloorText()}` : ""),
       `${what} only OSM-mapped installations and arrays the model outlines`
       + (sizeFadeBins().length ? "; a fading top means more is missing, by an unknown amount" : "")];
   }
@@ -3980,7 +4033,8 @@ out geom;</div>
     const yTop = Math.max(0, ...totals.map(d => d.total),
       ...fadeBins.map(b => totalOf(b) / (1 - fadeRoom)));
     // Rooftop's colour where rooftop is missing, ground-mount's where only that is.
-    const fadeColour = HAS_SMALL_ROOF ? P.accentDim : P.accent;
+    // (and rooftop's where the rooftop estimate stops at a size floor)
+    const fadeColour = HAS_SMALL_ROOF && !ROOF_FLOOR ? P.accentDim : P.accent;
     const fades = (index, scales) => {
       const g = el("g", {"aria-label": "bars below 400 m² continue by an unknown amount"});
       const defs = el("defs", {});
@@ -4053,7 +4107,8 @@ out geom;</div>
     osm:     { name: "Mapped by hand in OpenStreetMap", cls: "osm", size: "any size" },
     seg:     { name: "Outlined from Sentinel-2 (segmentation)", cls: "seg", size: "≥ 400 m²" },
     roofclf: { name: ROOF_AREA ? `Roof area priced against ${SMALL_ROOF.register}`
-      : "Estimated building by building (roofclf)", cls: "roofclf", size: "any size, where calibrated" },
+      : "Estimated building by building (roofclf)", cls: "roofclf",
+      size: ROOF_FLOOR > 0 ? `any size where calibrated, except ${roofFloorText()}` : "any size, where calibrated" },
     ground:  { name: "Small arrays beside fields, from Sentinel-2", cls: "ground", size: "< 400 m², where calibrated" },
   };
   const COMP_METHOD_ORDER = ["osm", "seg", "roofclf", "ground"];
@@ -4112,7 +4167,8 @@ out geom;</div>
         label: "roofclf, rooftops of 400 m² and more" + byScore("ge400_roof") + converted("")
           + "; replaces the segmentation figure in cells inside the calibrated density range", size: "≥ 400 m²" },
       { key: "small_central", method: "roofclf", placement: "roof", mwp: comp("small_central").mwp, ci: comp("small_central").ci,
-        short: ROOF_AREA ? "Rooftop PV below 400 m²" : "Buildings under 400 m²",
+        short: ROOF_AREA ? "Rooftop PV below 400 m²"
+          : ROOF_FLOOR_UNIFORM ? `Buildings of ${fmt(ROOF_FLOOR)}–400 m²` : "Buildings under 400 m²",
         label: ROOF_AREA
           ? `The roof area of buildings of ${roofAreaBand()}, at ${SMALL_ROOF.kwp_per_m2} kWp per m² `
             + `of roof, a constant fitted against ${SMALL_ROOF.register} so that this band stands for `
@@ -4120,8 +4176,9 @@ out geom;</div>
             + `out. No classifier: nothing is observed on any one roof.`
           : "roofclf, rooftops under 400 m²" + byScore("small_central")
             + converted(" (per building size and density)") + " and scaled up for the panel area the "
-            + "scores miss; cells inside the calibrated density range only",
-        size: "< 400 m²" },
+            + "scores miss; cells inside the calibrated density range only"
+            + (ROOF_FLOOR > 0 ? `; ${roofFloorText()} are left out, not measured` : ""),
+        size: ROOF_FLOOR_UNIFORM ? `${fmt(ROOF_FLOOR)}–400 m²` : "< 400 m²" },
       { key: "small_ground", method: "ground", placement: "ground", mwp: comp("small_ground").mwp, ci: comp("small_ground").ci,
         short: "Arrays under 400 m²",
         label: "Farm ground-PV detector - arrays beside fields, which have no roof to score, below "
@@ -4443,6 +4500,10 @@ out geom;</div>
           + `size and by how densely an area is built up, and how much panel area the scores miss. `
         : `A calibration converts the scores into panel area; the next section says what it `
           + `rests on for this country. `)
+      + (ROOF_FLOOR > 0 ? `Rooftop PV on ${roofFloorText()} is not measured: held out one calibration `
+        + `area at a time, the score prices the panels on such roofs no better than their roof `
+        + `area alone, so they are left out. `
+        : "")
       + `The score responds to panels, but also to the kinds of roofs and neighbourhoods where `
       + `panels are common, so it means something only after this calibration, and only as far `
       + `as the calibration resembles the places it is applied to. `
@@ -4944,6 +5005,9 @@ out geom;</div>
       + "size instead of geography. ";
     h += HAS_SMALL_ROOF
       ? "Rooftop runs across every bin, while ground-mount sits almost entirely at &ge;400 m². "
+        + (ROOF_FLOOR > 0 ? `<b>Rooftop PV on ${roofFloorText()} is not measured</b>: the rooftop `
+          + "estimate leaves those roofs out, so the rooftop part of every bin reaching below "
+          + `${fmt(ROOF_FLOOR)} m² is a floor, not an estimate. ` : "")
       : "<b>Rooftop PV below 400 m² is not measured in this atlas</b>: the rooftop classifier "
         + "that estimates it has not been calibrated for this country, so below 400 m² the "
         + "rooftop bars hold only installations mapped in OpenStreetMap and the few small arrays "
@@ -4961,7 +5025,16 @@ out geom;</div>
 
   countUp("heroNum", T.mwp_best, 700);
   document.getElementById("heroCi").textContent = ciText(T.mwp_best_ci);
-  if (!HAS_SMALL_ROOF) {
+  if (ROOF_FLOOR > 0) {
+    // A rooftop estimate that stops at a size floor: the total leaves those roofs out unless
+    // their panels are mapped by hand, and the mark says so (not measured, never 0).
+    const el = document.getElementById("heroScope");
+    el.textContent = ROOF_FLOOR_UNIFORM ? `no roofs <${fmt(ROOF_FLOOR)} m²` : "some small roofs left out";
+    el.title = `Rooftop PV on ${roofFloorText()} is not measured: tested on the calibration areas, `
+      + "the building score prices it no better than roof area alone, so the total leaves those "
+      + "roofs out unless their panels are mapped by hand in OpenStreetMap. The total is a floor there.";
+    el.hidden = false;
+  } else if (!HAS_SMALL_ROOF) {
     // Where no detector below 400 m2 has been calibrated for rooftops, the total holds only
     // installations of about 400 m2 and up plus what is mapped by hand, and says so beside
     // its label (owner, 2026-11-14). Keyed off the page's own statuses, like "not
@@ -5086,7 +5159,9 @@ out geom;</div>
       + (claims.length ? claims.map(([w, t], i) => `<b>${i ? w : w[0].toUpperCase() + w.slice(1)}</b> ${t}`)
         .join("; ") + ". " : "")
       + (HAS_SMALL_ROOF ? "" : "The rooftop figure leaves out rooftop PV below 400 m², which is not "
-        + "measured here.");
+        + "measured here.")
+      + (ROOF_FLOOR > 0 ? `The rooftop figure leaves out rooftop PV on ${roofFloorText()}, which is `
+        + "not measured here." : "");
     document.getElementById("sizeDesc").innerHTML = sizeDescHtml();
     const head = sizeHeadLines();
     if (head.length){

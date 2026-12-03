@@ -613,6 +613,16 @@ multi-donor `--extra-table` once planned here is not needed.
    PV (`calib-candidates --towns`, six drawn 2026-10-31), so that towns without solar
    are averaged in. More PV-rich
    boxes add ranking, which is not the constraint.
+   **2026-11-27:** with all eight density-stratum boxes mapped, the 29-area refit still
+   carries no level between boxes, and the eight random boxes alone put household PV
+   below 400 m<sup>2</sup> near 0.5 GWp (479 MWp on the house, 90% 119 to 839), 84% of it
+   from Huth s1 ([Yemen's page](results/yemen.md#household-rooftops-what-the-random-boxes-say-2026-11-27)).
+   Within-cell feature normalisation fixes most of the score's level error but is not in
+   `roofclf.py`. **Next (2026-12-03):** map the second wave of random boxes
+   (`calib-candidates --wave 2`, eleven, four of them in stratum 1), which leads the
+   atlas's mapping order ahead of the town boxes; then decide between a design-based figure
+   from the random boxes and cell-normalised roofclf priced on them. Both need the second
+   wave first.
 
 ### 21. Which areas may set Pakistan's roofclf price (2026-11-07)
 
