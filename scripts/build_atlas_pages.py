@@ -350,11 +350,11 @@ CRITERIA = {
          "`atlas.derive_validation_score`"),
         ("Leads mapped to localize the model",
          "The mapping flywheel has turned at least once: people have checked a third of a "
-         "lead file's leads of 1 ha and up and a third of its very large outlines, largest "
-         "first, on the review pages, mapping the real installations in OpenStreetMap and "
-         "judging the rest not solar; and the localized segmentation model has been trained "
-         "again on the country's OpenStreetMap solar, now holding that mapping. Until this is "
-         "recorded the atlas shows Bronze, whatever its calibration earns.",
+         "lead file's leads of 1 ha and up, largest first, reviewing them in JOSM and "
+         "mapping the real installations into OpenStreetMap, and a third of its very large "
+         "outlines, judged on Sentinel-2 or mapped; and the localized segmentation model has "
+         "been trained again on the country's OpenStreetMap solar, now holding that mapping. "
+         "Until this is recorded the atlas shows Bronze, whatever its calibration earns.",
          "`validation.retrained_on_leads` in `configs/atlas/<aoi>.yaml`"),
     ],
     "gold": [
@@ -424,7 +424,7 @@ def quality_page() -> str:
            "criterion it meets.", "",
            "Near its end, below the panel orientation, every atlas also carries a checklist, "
            "*What has been checked so "
-           "far, and what is still open*: each step below and the two review pages, marked "
+           "far, and what is still open*: each step below and the two reviews, marked "
            "done, under way or not yet, with the numbers behind it and the level that needs "
            "it. It is read from the country's records (review verdicts, declarations, the "
            "checks the pipeline ran) and refreshed whenever the page is patched, so it can be "
@@ -439,32 +439,49 @@ def quality_page() -> str:
                 "| --- | --- | --- |"]
         out += [f"| **{n}** | {w} | {where} |" for n, w, where in CRITERIA[tier]]
         out.append("")
+    # Verdicts rest on imagery EarthPV may use for them (owner, 2026-11-20; 7705a24 wrote
+    # this section into the page, here it is the generator's own).
     out += ["## When a lead counts as checked", "",
-            "A lead is checked when a person has looked at it on recent high-resolution "
-            "imagery and either mapped the installation in OpenStreetMap or judged it not "
-            "solar. Rooftop leads in towns and leads beside roads deserve the same look as "
-            "the rest: dark asphalt junctions and shadows are the model's commonest false "
-            "alarms. Leads marked <code>steep_review</code> need a look at the terrain as "
-            "well. A very large outline is checked on the Sentinel-2 imagery the model saw as "
-            "well as on recent high-resolution imagery, since a park built after the "
-            "high-resolution capture shows only there; map the panels or the park's outline, "
-            "not the blob. The largest outlines can be settled before anyone maps them, on the "
-            "country's [review pages](contribute/review.md): an outline judged not solar there "
-            "is checked and is dropped from the lead files, and one judged solar moves to the "
-            "country's confirmed-lead file, the only lead file mappers are offered, and is "
-            "checked once it is mapped. The [lead mapping guide](contribute/leads.md) walks "
-            "through it in JOSM.", "",
+            "A lead is checked when a person has looked at it and either mapped the "
+            "installation in OpenStreetMap or found it not solar. **A check EarthPV uses rests "
+            "on imagery it may use for that**: the Sentinel-2 imagery the model saw, free "
+            "Copernicus data, or the high-resolution imagery of an OpenStreetMap editor used "
+            "for what its licence allows, tracing into OpenStreetMap, so that what EarthPV "
+            "takes from it is the mapped installation. Since 20 November 2026 no verdict on "
+            "EarthPV's own figures is drawn from Google, Bing, Esri or Mapbox imagery; the "
+            "rooftop classifier's random-cell check under Gold still shows Esri and Mapbox and "
+            "has yet to move to imagery or mapping that allows it.", "",
+            "- **The large installations, 1 to 10 ha**, are reviewed in "
+            "[JOSM](contribute/review.md#the-large-installation-review-review-in-josm-while-mapping)"
+            " while mapping: the real ones are mapped into OpenStreetMap and from then on count "
+            "from the map at their real shape; a lead with no solar is marked so it leaves the "
+            "review, and keeps the share its size class turns out real. Rooftop leads in towns "
+            "and leads beside roads deserve the same look as the rest: dark asphalt junctions "
+            "and shadows are the model's commonest false alarms. Leads marked "
+            "<code>steep_review</code> need a look at the terrain as well.",
+            "- **The very large outlines, above 10 ha**, are judged on the country's "
+            "[solar farm review](contribute/review.md#the-solar-farm-review-judge-on-sentinel-2),"
+            " three Sentinel-2 pictures of the imagery the model saw, which also shows a park "
+            "built after any high-resolution capture. One judged not solar is dropped from the "
+            "lead files; one judged solar moves to the country's confirmed-lead file, the only "
+            "lead file mappers are offered, and is mapped from there: map the panels or the "
+            "park's outline, never the blob. What 10 m pixels cannot settle is left unsure, or "
+            "mapped.", "",
+            "Verdicts given on the review pages before 20 November 2026, which showed Esri "
+            "World Imagery beside Sentinel-2, stand as they were given; the checklist on each "
+            "atlas names them as given on the earlier review page. The "
+            "[lead mapping guide](contribute/leads.md) walks through mapping in JOSM.", "",
             "## How much to check: a third of the large leads", "",
             "Only the leads of 1 ha and up count, and the very large outlines above 10 ha: "
-            "they are the outlines of the two review pages, where a person judges each one on "
-            "the imagery the model saw, and the ones judged solar are the only leads mappers "
-            "are offered. Smaller leads reach neither, so they are not counted. Checking "
+            "they are the outlines of the two reviews, the large ones reviewed in JOSM and the "
+            "very large ones judged on Sentinel-2. Smaller leads reach neither, so they are "
+            "not counted. Checking "
             "everything does not pay: where people worked through a whole ranked lead file, "
             "the top third held more than two thirds of the leads they went on to map in "
             "Pakistan (385 of v3's 4,435 leads of July 2026) and nearly nine in ten in Yemen "
             "(246 of 2,259 in a week of October 2026), and below it only 2 to 4% of leads "
             "were real. So a third of the large leads and a third of the very large outlines, "
-            "largest first, with a verdict and the real ones mapped, is what a retrain needs. "
+            "largest first, checked and the real ones mapped, is what a retrain needs. "
             "A maintainer records it as "
             "`validation.retrained_on_leads`, naming the lead file, the shares checked and "
             "the model trained on the result. It needs doing once: it does not lapse when a "
@@ -479,8 +496,8 @@ def quality_page() -> str:
             "OpenStreetMap solar detects arrays from space (station 1), and the atlas is "
             "published with its mapping leads and the areas to map (station 2).",
             "- **Silver: the wheel has turned once.** People check a third of the large leads, "
-            "judging them on the review pages and mapping the real installations "
-            "(station 3), and the model is retrained on what they mapped "
+            "reviewing them in JOSM and mapping the real installations, the very largest "
+            "judged on Sentinel-2 (station 3), and the model is retrained on what they mapped "
             "(station 6), so its next leads come from a model that has learned the country's "
             "own false alarms and missed arrays. The figures are checked against local "
             "ground truth: mapped installations, complete calibration areas (station 4) or a "
