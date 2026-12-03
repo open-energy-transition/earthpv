@@ -24,7 +24,9 @@ Interactive: [United Kingdom under Countries](../atlas-united-kingdom.md).
 | Model | `v49r_resnet50_united_kingdom` epoch 19 at threshold 0.98, a localized ResNet-50 |
 
 !!! warning "Household rooftops are priced, not detected"
-    The United Kingdom has **no calibration quadrats**, so there is no `roofclf` half. Below
+    The United Kingdom has **no calibration quadrats**, so there is no `roofclf` half; one
+    trained on OpenStreetMap's rooftop mapping loses to roof area
+    ([below](#would-roofclf-price-the-rooftops-better-a-test-on-openstreetmaps-labels-2026-12-02)). Below
     the 400 m&sup2; segmentation floor, rooftop capacity is roof area priced against DESNZ's
     domestic PV per constituency: it puts the household fleet where the roofs are, at the
     level the register sets, and cannot see one street's uptake from the next. Best is 7,801.8
@@ -106,6 +108,73 @@ MWp lies in cells that were never imaged and stays off the map: **6,637.1 MWp** 
 Best rises by 6,045.6 MWp, less than that, because in 657 cells the per-cell floor at
 Verified had already lifted Best above the model's own figure.
 
+## Would roofclf price the rooftops better? A test on OpenStreetMap's labels (2026-12-02)
+
+The United Kingdom is the one European country whose OpenStreetMap rooftop mapping looked
+dense enough to train roofclf without calibration areas: the 2019-20 crowd campaign left
+540,733 rooftop solar features. Simulated on Switzerland's register, densely mapped OSM
+trained a ranker as well as the register itself did, as long as something else set the level
+([Switzerland](switzerland.md#calibration-areas-simulated-on-the-register-2026-12-02)). Here
+DESNZ sets it. The handicap is size: DESNZ's domestic mean is 4.05 kW, about 22 m&sup2; of
+module, a fifth of one 10 m pixel (`scripts/united_kingdom_roofclf_osm_test.py`,
+`results/united_kingdom_roofclf_osm_test/`).
+
+**The test.** roofclf's own features, area-weighted as national scoring computes them, for all
+20.2 million footprints in the 3,007 imaged cells (VIDA filled with OSM buildings, the
+footprints the band is fitted on). 512,569 of the 540,733 OSM features the label pull puts on a
+roof go to the footprint holding them or the nearest within 5 m, and 313,666 of the band's 16.9
+million roofs of 25-400 m&sup2; carry one. A logistic roofclf (roof size and 15 spectral
+features) was trained three ways, each roof scored by a model that never saw its 0.4&deg;
+block: on every roof of the other folds (`national`), on the 87 constituencies OSM has mapped
+to at least 30% of DESNZ's count (`dense`), and on the 9 register-checked 1.5 km boxes
+(`box9`, whose 10 constituencies leave the evaluation). Each estimator was summed over the
+band's roofs and priced at one constant against DESNZ, constituencies left out one by one,
+over the 619 constituencies whose band roof area the imaged cells cover to 98%.
+
+**Mapping is thinner per roof than per feature.** Counted by feature, OSM holds 31% of DESNZ's
+domestic installations, the count that picked the 9 boxes; counted by roof it holds 17.6%
+(313,666 of 1.78 million), 15% in the median constituency and 57% at most, because many roofs
+carry several features. Only 2 constituencies reach half.
+
+**The classifier ranks roofs, weakly.** Against OSM's labels the `national` model reaches AUC
+0.700 (folds 0.694 to 0.715) and 0.651 within size bands; roof area alone reaches 0.642.
+Training on the 87 best-mapped constituencies gives the same 0.700 as training on every roof,
+as the Swiss simulation predicted; the 9 boxes, 13,746 roofs, give 0.645. Against labels this
+incomplete an AUC is a floor, since an unmapped PV roof counts as a negative.
+
+| Priced at one constant, 619 constituencies | Median error | Weighted by capacity | Spearman |
+| --- | --- | --- | --- |
+| Number of roofs of 25-400 m&sup2; | 19.9% | 23.8% | 0.83 |
+| Roof size alone, sum of scores | 19.9% | 24.5% | 0.82 |
+| Roof area of 25-400 m&sup2; (the page) | 20.2% | 24.4% | 0.82 |
+| roofclf `national`, sum of scores | 22.2% | 26.1% | 0.81 |
+| roofclf `dense`, sum of scores | 22.4% | 25.8% | 0.81 |
+| roofclf `national`, score x roof area | 22.6% | 26.5% | 0.79 |
+| roofclf `box9`, sum of scores | 24.7% | 30.5% | 0.75 |
+| The roofs OSM has mapped, alone | 55.3% | 53.2% | 0.65 |
+
+**roofclf loses to roof area, however it is trained.** The `national` sum of scores is 2.1
+points worse than the band at the median (90% 0.6 to 4.1, constituencies resampled in pairs;
+0.8 to 2.6 weighted by capacity) and better in 47% of constituencies; `dense` is 2.3 points
+worse (0.6 to 4.1). A constituency's mean score does not follow its uptake: DESNZ kW per
+m&sup2; of band roof and the mean score rank-correlate at -0.08 (Switzerland: 0.21). The
+spectra add rank roof by roof and nothing constituency by constituency, which is what 22
+m&sup2; arrays under a 100 m&sup2; pixel predicted. Counting roofs prices as well as their area
+(19.9% against 20.2%, inside the noise).
+
+**A constant per nation takes away roofclf's only gains and is the band's own fix.** With one
+UK-wide constant, roofclf `national` beats the band only in Scotland (37.7% against 52.3%) and
+Northern Ireland (84% against 108%), where that constant is badly off. With one constant per
+nation, each constituency left out of its own nation's, the band falls to **18.6%** at the
+median (21.9% weighted): England 18.7%, Wales 12.4%, Scotland 23.7%, Northern Ireland 23.0%.
+roofclf `national` stays at 22.2%, now 3.6 points worse (1.5 to 5.0)
+(`results/united_kingdom_roofclf_osm_test/per_nation.json`).
+
+**What this means.** The United Kingdom has Europe's densest rooftop mapping and a register by
+constituency, and roofclf still does not beat roof area there: the arrays are too small for the
+sensor, as in France. The page keeps roof area priced against DESNZ. A constant per nation
+measures better than the one on the page; it is not on the page yet.
+
 ## What the page holds
 
 - **Verified** is 577,096 OpenStreetMap features, 4,123 of them 400 m&sup2; and up holding
@@ -135,9 +204,11 @@ Verified had already lifted Best above the model's own figure.
 - **Plausibility check**: 4 nations fail of 4, on the ground-to-rooftop ratio, which has
   little rooftop capacity to divide by here.
 - **Rooftops below 400 m&sup2;**: the register holds homes only, so small systems on
-  schools, farms and businesses are missing; a constant per nation would remove the
-  nation-level bias above, and is the next fit to try; within a constituency the estimate follows
+  schools, farms and businesses are missing; a constant per nation removes the nation-level
+  bias above (measured on 619 constituencies: 20.2% to 18.6% at the median, Northern Ireland
+  108% to 23%) and is not on the page yet; within a constituency the estimate follows
   roof area, not uptake; and the page's 90% interval for this half borrows the spread of
   the module constant, since no interval of its own (the register fit's is a few percent
   nationally) has been wired into the atlas yet.
-- **Calibration areas**: none drawn yet, so no rooftop classifier below 400 m&sup2;.
+- **Calibration areas**: none drawn. roofclf trained on OpenStreetMap's rooftop mapping
+  instead loses to roof area (above), so there is no rooftop classifier below 400 m&sup2;.

@@ -743,13 +743,17 @@ Building since 2026-11-25. The register half is on the United Kingdom's and Swit
 pages (2026-12-02, earning Silver under `derive_validation_score` as Germany's half does;
 both still show Bronze by the lead rule). Open: whether a register-priced roof-area half
 should earn Silver at all (owner), its own interval in place of the module constant's spread,
-a constant per UK nation (Northern Ireland priced at 2x its register), Hungary's settlement-size
+a constant per UK nation (Northern Ireland priced at 2x its register; measured 2026-12-02, it
+lowers the band from 20.2% to 18.6% per constituency and is not on the page), Hungary's settlement-size
 bias, and a page that can say "geography unmeasured" for national-only registers (Czechia,
 Slovenia, Croatia). Simulated on Switzerland's register (2026-12-02): roofclf trained on the
 most densely mapped OSM boxes, with its level from 40 random completely mapped areas, beats
 the register-priced band (19.9% against 22.1% median commune error); dense boxes alone set
 the level 39-66% too high. For a country with no register, that split (dense mapping to
-train, a random sample to price) is the route; the mapping cost is about Pakistan's.
+train, a random sample to price) is the route; the mapping cost is about Pakistan's. Tried on
+the United Kingdom (2026-12-02), Europe's densest rooftop mapping, with DESNZ for the level:
+roofclf trained on OSM loses to roof area (22.2% against 20.2% per constituency), so the route
+also needs arrays the sensor can see.
 
 ### 24. What a PV map changes in an energy model: two PyPSA studies (scoped 2026-11-20)
 

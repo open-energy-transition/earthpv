@@ -1,0 +1,143 @@
+{
+  "constituencies": 619,
+  "estimators": {
+    "band": {
+      "loo_median_ape": 0.1858,
+      "loo_weighted_ape": 0.2185,
+      "by_nation_median_ape": {
+        "England": 0.1866,
+        "Wales": 0.1237,
+        "Scotland": 0.237,
+        "Northern Ireland": 0.2302
+      }
+    },
+    "count": {
+      "loo_median_ape": 0.1844,
+      "loo_weighted_ape": 0.2099,
+      "by_nation_median_ape": {
+        "England": 0.1903,
+        "Wales": 0.0985,
+        "Scotland": 0.2301,
+        "Northern Ireland": 0.207
+      }
+    },
+    "size_count": {
+      "loo_median_ape": 0.1877,
+      "loo_weighted_ape": 0.2201,
+      "by_nation_median_ape": {
+        "England": 0.1895,
+        "Wales": 0.0946,
+        "Scotland": 0.242,
+        "Northern Ireland": 0.231
+      }
+    },
+    "national_count": {
+      "loo_median_ape": 0.2216,
+      "loo_weighted_ape": 0.243,
+      "by_nation_median_ape": {
+        "England": 0.2242,
+        "Wales": 0.1314,
+        "Scotland": 0.2342,
+        "Northern Ireland": 0.2206
+      }
+    },
+    "dense_count": {
+      "loo_median_ape": 0.2135,
+      "loo_weighted_ape": 0.2379,
+      "by_nation_median_ape": {
+        "England": 0.2212,
+        "Wales": 0.1258,
+        "Scotland": 0.2291,
+        "Northern Ireland": 0.207
+      }
+    },
+    "box9_count": {
+      "loo_median_ape": 0.2331,
+      "loo_weighted_ape": 0.2735,
+      "by_nation_median_ape": {
+        "England": 0.2362,
+        "Wales": 0.1564,
+        "Scotland": 0.2694,
+        "Northern Ireland": 0.2359
+      }
+    },
+    "national_area": {
+      "loo_median_ape": 0.2205,
+      "loo_weighted_ape": 0.2499,
+      "by_nation_median_ape": {
+        "England": 0.228,
+        "Wales": 0.1097,
+        "Scotland": 0.2411,
+        "Northern Ireland": 0.2161
+      }
+    },
+    "dense_area": {
+      "loo_median_ape": 0.2135,
+      "loo_weighted_ape": 0.2428,
+      "by_nation_median_ape": {
+        "England": 0.2212,
+        "Wales": 0.1116,
+        "Scotland": 0.23,
+        "Northern Ireland": 0.2013
+      }
+    }
+  },
+  "paired_vs_band": {
+    "count - band": {
+      "median_ape_diff": -0.0014,
+      "median_ape_diff_ci90": [
+        -0.0174,
+        0.0137
+      ],
+      "share_constituencies_better": 0.595
+    },
+    "size_count - band": {
+      "median_ape_diff": 0.0019,
+      "median_ape_diff_ci90": [
+        -0.0106,
+        0.0083
+      ],
+      "share_constituencies_better": 0.501
+    },
+    "national_count - band": {
+      "median_ape_diff": 0.0358,
+      "median_ape_diff_ci90": [
+        0.0147,
+        0.0504
+      ],
+      "share_constituencies_better": 0.452
+    },
+    "dense_count - band": {
+      "median_ape_diff": 0.0277,
+      "median_ape_diff_ci90": [
+        0.0076,
+        0.044
+      ],
+      "share_constituencies_better": 0.457
+    },
+    "box9_count - band": {
+      "median_ape_diff": 0.0473,
+      "median_ape_diff_ci90": [
+        0.0251,
+        0.0667
+      ],
+      "share_constituencies_better": 0.38
+    },
+    "national_area - band": {
+      "median_ape_diff": 0.0347,
+      "median_ape_diff_ci90": [
+        0.0146,
+        0.0508
+      ],
+      "share_constituencies_better": 0.431
+    },
+    "dense_area - band": {
+      "median_ape_diff": 0.0277,
+      "median_ape_diff_ci90": [
+        0.0068,
+        0.0436
+      ],
+      "share_constituencies_better": 0.418
+    }
+  }
+}

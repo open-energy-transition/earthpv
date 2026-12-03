@@ -44,6 +44,13 @@ results/switzerland_quadrat_simulation/*
 results/*_quadrat_candidates/*
 !results/*_quadrat_candidates/register_validation.json
 !results/*_quadrat_candidates/register_checked_candidates.csv
+# roofclf trained on the UK's OSM rooftop mapping (scripts/united_kingdom_roofclf_osm_test.py),
+# cited by docs/results/united-kingdom.md.
+!results/united_kingdom_roofclf_osm_test/
+results/united_kingdom_roofclf_osm_test/*
+!results/united_kingdom_roofclf_osm_test/summary.json
+!results/united_kingdom_roofclf_osm_test/folds.csv
+!results/united_kingdom_roofclf_osm_test/per_nation.json
 # Preprocessing and temporal-statistics ablations (2026-09-19). Cited by
 # docs/experiments.md, so they are tracked sources like every other number on the site.
 !results/roofclf_temporal_ablation.csv

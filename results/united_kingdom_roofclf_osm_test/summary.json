@@ -1,0 +1,425 @@
+{
+  "band_m2": [
+    25.0,
+    400.0
+  ],
+  "band_roofs": 16926307,
+  "valid": 16926178,
+  "with_osm": 313666,
+  "dense_min": 0.3,
+  "dense_constituencies": 87,
+  "box9_fit": {
+    "buildings": 13746,
+    "with_osm": 1411,
+    "converged": true
+  },
+  "neg_rate": 0.15,
+  "folds": [
+    {
+      "fold": 0,
+      "n_test": 3830068,
+      "n_fit_national": 2161034,
+      "pos_national": 230078,
+      "converged_national": true,
+      "n_fit_dense": 1711598,
+      "pos_dense": 65689,
+      "converged_dense": true,
+      "n_fit_size": 2160757,
+      "pos_size": 230078,
+      "converged_size": true,
+      "auc_national": 0.6935,
+      "auc_dense": 0.6915,
+      "auc_size": 0.6209
+    },
+    {
+      "fold": 1,
+      "n_test": 3684924,
+      "n_fit_national": 2206037,
+      "pos_national": 257625,
+      "converged_national": true,
+      "n_fit_dense": 2119003,
+      "pos_dense": 86912,
+      "converged_dense": true,
+      "n_fit_size": 2203732,
+      "pos_size": 257625,
+      "converged_size": true,
+      "auc_national": 0.6999,
+      "auc_dense": 0.7008,
+      "auc_size": 0.6518
+    },
+    {
+      "fold": 2,
+      "n_test": 3037096,
+      "n_fit_national": 2304808,
+      "pos_national": 263081,
+      "converged_national": true,
+      "n_fit_dense": 2051155,
+      "pos_dense": 85448,
+      "converged_dense": true,
+      "n_fit_size": 2307818,
+      "pos_size": 263081,
+      "converged_size": true,
+      "auc_national": 0.7072,
+      "auc_dense": 0.707,
+      "auc_size": 0.6377
+    },
+    {
+      "fold": 3,
+      "n_test": 3369914,
+      "n_fit_national": 2246335,
+      "pos_national": 252372,
+      "converged_national": true,
+      "n_fit_dense": 1943087,
+      "pos_dense": 81472,
+      "converged_dense": true,
+      "n_fit_size": 2246380,
+      "pos_size": 252372,
+      "converged_size": true,
+      "auc_national": 0.7153,
+      "auc_dense": 0.7145,
+      "auc_size": 0.6522
+    },
+    {
+      "fold": 4,
+      "n_test": 3004176,
+      "n_fit_national": 2302498,
+      "pos_national": 251508,
+      "converged_national": true,
+      "n_fit_dense": 1889109,
+      "pos_dense": 77995,
+      "converged_dense": true,
+      "n_fit_size": 2302459,
+      "pos_size": 251508,
+      "converged_size": true,
+      "auc_national": 0.7121,
+      "auc_dense": 0.7097,
+      "auc_size": 0.6567
+    }
+  ],
+  "auc": {
+    "all": {
+      "buildings": 16912432,
+      "with_osm": 312255,
+      "roof_area_only": 0.642,
+      "national": 0.6997,
+      "national_within_size": 0.6507,
+      "dense": 0.6996,
+      "dense_within_size": 0.6488,
+      "box9": 0.6451,
+      "box9_within_size": 0.6173,
+      "size": 0.6381,
+      "size_within_size": 0.543
+    },
+    "dense_constituencies": {
+      "buildings": 2418105,
+      "with_osm": 98056,
+      "roof_area_only": 0.6385,
+      "national": 0.6919,
+      "national_within_size": 0.6481,
+      "dense": 0.6909,
+      "dense_within_size": 0.6444,
+      "box9": 0.6412,
+      "box9_within_size": 0.6223,
+      "size": 0.6359,
+      "size_within_size": 0.5443
+    }
+  },
+  "constituencies": 619,
+  "min_cover": 0.98,
+  "box9_constituencies_left_out": [
+    "E14001151",
+    "E14001208",
+    "E14001209",
+    "E14001223",
+    "E14001257",
+    "E14001426",
+    "E14001477",
+    "E14001567",
+    "S14000079",
+    "S14000082"
+  ],
+  "estimators": {
+    "band": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.2016,
+      "loo_p25_p75_ape": [
+        0.0917,
+        0.4071
+      ],
+      "loo_weighted_ape": 0.2436,
+      "spearman": 0.8243,
+      "kw_per_unit": 0.003419
+    },
+    "count": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.1989,
+      "loo_p25_p75_ape": [
+        0.0867,
+        0.3652
+      ],
+      "loo_weighted_ape": 0.2379,
+      "spearman": 0.8267,
+      "kw_per_unit": 0.422606
+    },
+    "osm_mapped": {
+      "n_municipalities": 613,
+      "loo_median_ape": 0.553,
+      "loo_p25_p75_ape": [
+        0.2821,
+        0.8288
+      ],
+      "loo_weighted_ape": 0.5319,
+      "spearman": 0.6533,
+      "kw_per_unit": 22.507332
+    },
+    "size_count": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.1985,
+      "loo_p25_p75_ape": [
+        0.0961,
+        0.4163
+      ],
+      "loo_weighted_ape": 0.2453,
+      "spearman": 0.8192,
+      "kw_per_unit": 22.808017
+    },
+    "size_area": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.214,
+      "loo_p25_p75_ape": [
+        0.0995,
+        0.4297
+      ],
+      "loo_weighted_ape": 0.2602,
+      "spearman": 0.795,
+      "kw_per_unit": 0.140648
+    },
+    "national_count": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.2221,
+      "loo_p25_p75_ape": [
+        0.1097,
+        0.4087
+      ],
+      "loo_weighted_ape": 0.2608,
+      "spearman": 0.8079,
+      "kw_per_unit": 22.732059
+    },
+    "national_area": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.2257,
+      "loo_p25_p75_ape": [
+        0.1111,
+        0.4273
+      ],
+      "loo_weighted_ape": 0.2648,
+      "spearman": 0.787,
+      "kw_per_unit": 0.14093
+    },
+    "dense_count": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.2244,
+      "loo_p25_p75_ape": [
+        0.1051,
+        0.4162
+      ],
+      "loo_weighted_ape": 0.2581,
+      "spearman": 0.8138,
+      "kw_per_unit": 10.183527
+    },
+    "dense_area": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.2276,
+      "loo_p25_p75_ape": [
+        0.1093,
+        0.4198
+      ],
+      "loo_weighted_ape": 0.2604,
+      "spearman": 0.7973,
+      "kw_per_unit": 0.0634
+    },
+    "box9_count": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.247,
+      "loo_p25_p75_ape": [
+        0.1191,
+        0.4318
+      ],
+      "loo_weighted_ape": 0.3048,
+      "spearman": 0.7467,
+      "kw_per_unit": 4.401814
+    },
+    "box9_area": {
+      "n_municipalities": 619,
+      "loo_median_ape": 0.2442,
+      "loo_p25_p75_ape": [
+        0.1244,
+        0.443
+      ],
+      "loo_weighted_ape": 0.2946,
+      "spearman": 0.7539,
+      "kw_per_unit": 0.030537
+    }
+  },
+  "paired_vs_band": {
+    "count - band": {
+      "median_ape_diff": -0.0027,
+      "median_ape_diff_ci90": [
+        -0.0149,
+        0.0112
+      ],
+      "weighted_ape_diff_ci90": [
+        -0.0118,
+        0.0008
+      ],
+      "share_constituencies_better": 0.606
+    },
+    "osm_mapped - band": {
+      "median_ape_diff": 0.3556,
+      "median_ape_diff_ci90": [
+        0.3202,
+        0.3959
+      ],
+      "weighted_ape_diff_ci90": [
+        0.2561,
+        0.3223
+      ],
+      "share_constituencies_better": 0.258
+    },
+    "size_count - band": {
+      "median_ape_diff": -0.0031,
+      "median_ape_diff_ci90": [
+        -0.0095,
+        0.0072
+      ],
+      "weighted_ape_diff_ci90": [
+        -0.0005,
+        0.004
+      ],
+      "share_constituencies_better": 0.483
+    },
+    "size_area - band": {
+      "median_ape_diff": 0.0125,
+      "median_ape_diff_ci90": [
+        0.0014,
+        0.026
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0119,
+        0.0216
+      ],
+      "share_constituencies_better": 0.397
+    },
+    "national_count - band": {
+      "median_ape_diff": 0.0205,
+      "median_ape_diff_ci90": [
+        0.0058,
+        0.0407
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0084,
+        0.0263
+      ],
+      "share_constituencies_better": 0.472
+    },
+    "national_area - band": {
+      "median_ape_diff": 0.0241,
+      "median_ape_diff_ci90": [
+        0.0105,
+        0.0423
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0117,
+        0.0313
+      ],
+      "share_constituencies_better": 0.42
+    },
+    "dense_count - band": {
+      "median_ape_diff": 0.0228,
+      "median_ape_diff_ci90": [
+        0.0057,
+        0.0413
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0061,
+        0.0232
+      ],
+      "share_constituencies_better": 0.472
+    },
+    "dense_area - band": {
+      "median_ape_diff": 0.026,
+      "median_ape_diff_ci90": [
+        0.0105,
+        0.0423
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0081,
+        0.0264
+      ],
+      "share_constituencies_better": 0.415
+    },
+    "box9_count - band": {
+      "median_ape_diff": 0.0454,
+      "median_ape_diff_ci90": [
+        0.0272,
+        0.0653
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0469,
+        0.0744
+      ],
+      "share_constituencies_better": 0.402
+    },
+    "box9_area - band": {
+      "median_ape_diff": 0.0426,
+      "median_ape_diff_ci90": [
+        0.0242,
+        0.0647
+      ],
+      "weighted_ape_diff_ci90": [
+        0.0394,
+        0.063
+      ],
+      "share_constituencies_better": 0.389
+    }
+  },
+  "by_nation_median_ape": {
+    "England": {
+      "n": 528,
+      "band": 0.191,
+      "national_count": 0.2189,
+      "dense_count": 0.2172,
+      "box9_count": 0.2414,
+      "size_count": 0.1928
+    },
+    "Wales": {
+      "n": 32,
+      "band": 0.1363,
+      "national_count": 0.1398,
+      "dense_count": 0.1338,
+      "box9_count": 0.1855,
+      "size_count": 0.1303
+    },
+    "Scotland": {
+      "n": 42,
+      "band": 0.5232,
+      "national_count": 0.3767,
+      "dense_count": 0.4216,
+      "box9_count": 0.4565,
+      "size_count": 0.4601
+    },
+    "Northern Ireland": {
+      "n": 17,
+      "band": 1.0804,
+      "national_count": 0.8415,
+      "dense_count": 0.9519,
+      "box9_count": 1.2213,
+      "size_count": 1.074
+    }
+  },
+  "tracking": {
+    "spearman_uptake_vs_mean_p": -0.0764,
+    "spearman_completeness_vs_mean_p": -0.1028,
+    "spearman_uptake_vs_completeness": 0.2348
+  }
+}
