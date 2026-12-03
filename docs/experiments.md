@@ -168,6 +168,7 @@ repository; nothing was deleted on failure.
 | [AlphaEarth change as a ground-mount precision check](#alphaearth-change-finds-unmapped-ground-mount-2026-10-22) | <span class="outcome mixed">partial</span> | 2017-to-2025 change separates real ground arrays from their surroundings at AUC 0.96, and a blind review puts the real share of unmapped ground detections at about 0.15, where the precision table books 0.0. Not applied; needs your review. |
 | [AlphaEarth as a second >= 400 m2 detector](#alphaearth-against-segmentation-a-different-detector-not-a-better-one-2026-10-22) | <span class="outcome mixed">partial</span> | Not better overall: lower precision where PV is mixed with farmland (0.65-0.70 against 0.83-0.88), but equal precision and higher rooftop recall (0.51 against 0.35) on the quadrats, and it finds different arrays: the union lifts quadrat rooftop recall to 0.60. |
 | [Probability-weighted capacity pricing](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome works">shipped</span> | Pricing roof area by score instead of by a flag cuts the per-quadrat PV-area error from 0.386 to 0.094 below 400 m<sup>2</sup> (20 of 29 quadrats). The default since 2026-10-25: Pakistan's Best 24.4 to 34.6 GWp, floor unchanged. Untested in sparse national cells; `--weighting threshold` restores the old count. |
+| [Roofs under 50 m<sup>2</sup> left unpriced, a floor decided per country](#roofs-under-50-m2-carry-no-price-signal-2026-12-03) | <span class="outcome works">shipped</span> | Held out one pricing area at a time, roofclf prices roofs under 50 m<sup>2</sup> no better than roof area alone (10 of 19, p = 0.43) and beats it on every band from 50 to 400 m<sup>2</sup>. `sub400-capacity` now applies the floor `scripts/roofclf_size_floor_test.py` decides per country. Pakistan's Best 34,468.6 to 32,435.8 MWp (2026-12-03). |
 | [Prevalence estimators for prior shift](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome negative">rejected</span> | EM prior adjustment and adjusted counts collapse to zero in most quadrats: they differ by more than their base rate. |
 | [Gradient boosting, priced end to end](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome negative">rejected</span> | Its better per-quadrat adoption rate does not survive the capacity chain: 12 of 29 quadrats closer, p = 0.46. |
 | [The pre-boom epoch already on disk](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome mixed">partial</span> | composite_1 covers 4,467 of 4,473 Pakistani cells, so no download is needed; +0.0024 within size band (20 of 29, p = 0.061) and nothing under probability pricing. Not deployed. |
@@ -1147,6 +1148,95 @@ per-country row in `results/release_model_benchmark_v28.csv`;
 `results/small_array_eval/{isolated_v16_v28,isolated_sa_v14_v28_v41}/`; locally
 `results/fair_score/`, `data/sheet_scan/{south_africa,turkiye}/` and
 `data/predictions_v28/v28_country_test_report.json`.
+
+### Roofs under 50 m² carry no price signal (2026-12-03)
+
+Pakistan's half below 400 m<sup>2</sup> floored the dense density band at 50 m<sup>2</sup> and
+the sparse band not at all (`sub400-capacity --size-floor-m2` default `0,50`). The setting
+dates from 2026-08-10, under threshold weighting, on the argument that it removed 13-14
+thousand noisy flagged roofs for under 0.5% of capacity. Under probability weighting it
+removes 2.8 million roofs and was never re-measured, while the sparse band, which prices 2,937
+of 2,957 in-domain cells, priced its smallest roofs at the largest multiplier: area recall
+0.22-0.26 in the smallest size bin, so x3.8-4.5, against x1.5-1.9 for roofs of 230-440
+m<sup>2</sup>. The argument made for a floor on 2026-10-28, that 83-88% of these roofs'
+summed score sits on roofs without panels, is not one: the coverage ratio is fitted per size
+decile against that decile's own mapped truth and prices that mass out.
+
+**The test** (`scripts/roofclf_size_floor_test.py --aoi <aoi>`, results in
+`results/roofclf_size_floor_test/<aoi>/`). The production calibration table and the
+production pricing functions, called directly; fitted on the pricing areas at the deployment
+threshold they reproduce the published tables exactly. Each pricing area is held out in turn
+(its labels enter neither the threshold, the density band edges nor either table) and priced
+at its own building density, against a null that prices roof area alone through the same
+functions. A band of roofs is measured when at least 10 areas carry mapped PV in it,
+roofclf's per-area |log error| beats the null's (one-sided Wilcoxon p < 0.05), and roofclf's
+pooled ratio lies within 2/3-3/2.
+
+Pakistan's 19 pricing areas, held out in turn:
+
+| Roofs | PV roofs | roofclf closer | Wilcoxon, one-sided | Median \|log error\|, roofclf / roof area | Pooled ratio |
+| --- | --- | --- | --- | --- | --- |
+| Under 25 m<sup>2</sup> | 497 | 8 of 19 | 0.65 | 0.71 / 0.48 | 0.61 |
+| 25-50 m<sup>2</sup> | 1,059 | 12 of 19 | 0.27 | 0.42 / 0.27 | 1.01 |
+| **50-100 m<sup>2</sup>** | **2,154** | **13 of 19** | **0.015** | **0.32 / 0.35** | **1.03** |
+| 100-200 m<sup>2</sup> | 4,128 | 17 of 19 | < 0.001 | 0.19 / 0.47 | 0.98 |
+| 200-400 m<sup>2</sup> | 6,178 | 17 of 19 | < 0.001 | 0.14 / 0.41 | 0.97 |
+| *All under 50 m<sup>2</sup>* | 1,556 | 10 of 19 | 0.43 | 0.49 / 0.51 | 0.89 |
+| *All under 100 m<sup>2</sup>* | 3,710 | 12 of 19 | 0.07 | 0.32 / 0.29 | 0.99 |
+| *50-75 m<sup>2</sup>* | 1,063 | 10 of 19 | 0.15 | 0.35 / 0.37 | 1.07 |
+| *75-100 m<sup>2</sup>* | 1,091 | 12 of 18 | 0.015 | 0.34 / 0.41 | 1.00 |
+
+Every pricing area has mapped PV on a roof under 50 m<sup>2</sup>, and those roofs carry 4.0%
+of the mapped sub-400 m<sup>2</sup> PV area (33,241 of 841,329 m<sup>2</sup>).
+
+**The rule, and how it got there.** The floor is the lowest of 0, 25, 50, 100 and 200
+m<sup>2</sup> from which every band up to 400 m<sup>2</sup> (under 25, 25-50, 50-100,
+100-200, 200-400) is measured, one floor for both density bands; if even 200-400 m<sup>2</sup>
+is not, the country's half below 400 m<sup>2</sup> is not measured (Yemen's case). Pakistan
+reads 50 m<sup>2</sup>. The rule did not start in this form, and the record says so:
+
+1. On 2026-12-02 Pakistan was decided by one question fixed before that run: do roofs under
+   50 m<sup>2</sup> beat roof area? They do not (10 of 19, p 0.43), so 50 m<sup>2</sup>.
+2. The first general form, fixed on 2026-12-03 before it ran, tested *all* roofs under each
+   rung and stopped at the first that passed. On Pakistan it read 100 m<sup>2</sup>: roofs
+   under 100 m<sup>2</sup> as a block do not beat roof area (12 of 19, p 0.07) because the
+   block includes the roofs under 50 m<sup>2</sup> already shown not to, while 50-100
+   m<sup>2</sup> on its own does (13 of 19, p 0.015). At 100 m<sup>2</sup> Best would read
+   27,478.6 MWp (90% 22,572-33,060).
+3. Testing each band on its own was chosen after seeing that result (owner, 2026-12-03). Both
+   earlier decisions are recorded in the summary.
+
+50 m<sup>2</sup> is the generous end of what the data allow: 50-75 m<sup>2</sup> alone does
+not pass (p 0.15), 75-100 m<sup>2</sup> does. A finer ladder would read 75 m<sup>2</sup>.
+
+**Why not price them by roof area instead.** Roof area alone is no better per area, and its
+level comes from the same purposive areas. Yemen set the precedent: where the score does not
+beat roof area, the domain is not measured. A roof-area price for that slice would be a
+separate decision.
+
+**What it changes in Pakistan.** Rerun on the published inputs (a control with `0,50`
+reproduced the published 24,380.9621 MWp, its bootstrap and the published page exactly), the
+floor leaves 40.4 million more of the in-domain roofs unpriced, more than half of them, and
+lowers the sub-400 m<sup>2</sup> component from 24,381.0 to 22,345.8 MWp. **Best 34,468.6 ->
+32,435.8 MWp (90% 26,437-38,530)**, Verified unchanged at 3,637.5. Punjab -1,048 MWp, Khyber
+Pakhtunkhwa -565, Sindh -236, Balochistan -110, every province between 1% and 9%. The
+2026-10-28 estimate of the cut (about 2.8 GWp) read high. Republished 2026-12-03 with a new
+data release (`pakistan-atlas-data-2026-12-03`).
+
+**Every country priced this way runs it now.** `sub400-capacity` applies the decided floor by
+default and refuses to run when the test is missing, was run on another fit (another
+deployment threshold or set of pricing areas), or found nothing below 400 m<sup>2</sup>
+measured; `--size-floor-m2` overrides it for a research run (`0,50` reproduces Pakistan's
+figures published 2026-11-07 to 2026-12-03). The page data records the floor as
+`totals.small_rooftop_status.size_floor_m2`, and every surface that names the rooftop
+estimate says rooftop PV on smaller roofs is not measured. A register-priced half (Germany,
+the UK, Switzerland, `scripts/sub400_band.py`) has no such floor: its band's lower edge is a
+stand-in whose register-fitted constant carries the roofs below it.
+
+Code: `scripts/roofclf_size_floor_test.py`, `sub400_capacity.size_floor_from_test`,
+`sub400-capacity --size-floor-m2`. Results:
+`results/roofclf_size_floor_test/pakistan/{summary.json,by_area.csv}`; the runs (floors
+`0,50`, `50,50`, `100,100`) and their atlases in `/home/tobi/earthpv_data/roofclf_size_floor/`.
 
 ## What did not work
 

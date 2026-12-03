@@ -108,6 +108,8 @@ def build_rows(totals: dict) -> tuple[list[dict], list[dict]]:
     floor_offset = u["best_floor_offset_mwp"]
     best_total = totals["mwp_best"]
     verified_total = totals["mwp_verified"]
+    floor_m2 = max([0.0] + [float(f) for f in
+                            (totals.get("small_rooftop_status") or {}).get("size_floor_m2") or []])
 
     best_keys = ["osm_unmatched_roof", "osm_unmatched_ground", "floor_offset",
                  "seg_roof_outdomain", "seg_ground", "ge400_roof", "small_central"]
@@ -122,8 +124,12 @@ def build_rows(totals: dict) -> tuple[list[dict], list[dict]]:
             continue
         else:
             mwp, ci = comp[k]["mwp"], comp[k]["ci"]
+        label = LABEL[k]
+        if k == "small_central" and floor_m2:
+            # roofclf's size floor (sub400-capacity): rooftop PV under it is not measured
+            label += f"; roofs under {floor_m2:,.0f} m² are left out, not measured"
         best_rows.append({
-            "key": k, "label": LABEL[k], "method": METHOD[k], "placement": PLACEMENT[k],
+            "key": k, "label": label, "method": METHOD[k], "placement": PLACEMENT[k],
             "mwp": mwp, "ci": ci, "pct": 100 * mwp / best_total,
         })
 
@@ -179,6 +185,8 @@ def main() -> None:
         "n_calib_boxes": totals["n_calib_boxes"],
         "n_domain_cells": totals["n_domain_cells"],
         "n_cells": totals["n_cells"],
+        "roof_floor_m2": max([0.0] + [float(f) for f in (totals.get("small_rooftop_status")
+                                                          or {}).get("size_floor_m2") or []]),
     }
 
     print(f"Best estimate {data['mwp_best']:.1f} MWp (90% CI {data['mwp_best_ci'][0]:.1f}-{data['mwp_best_ci'][1]:.1f})")

@@ -1,8 +1,8 @@
-# Pakistan PV evidence atlas: downloadable data (2026-11-13)
+# Pakistan PV evidence atlas: downloadable data (2026-12-03)
 
 This release accompanies the [Pakistan PV evidence atlas](https://open-energy-transition.github.io/earthpv/atlas/)
 built by [`earthpv`](https://github.com/open-energy-transition/earthpv). It reproduces the
-page as published on 2026-11-13: **Best estimate 34,468.6 MWp (90% range 28,626 to 41,308)**
+page as published on 2026-12-03: **Best estimate 32,435.8 MWp (90% range 26,437 to 38,530)**
 and **Verified 3,637.5 MWp (90% range 2,917 to 4,664)**. All geometries are WGS84
 (EPSG:4326); capacity columns named `*_mwp*` are MWp and `*_kwp*` are kWp (DC, peak).
 
@@ -12,6 +12,17 @@ as current. How each figure is derived: `docs/methods/density.md` and
 `docs/methods/roofclf.md` in the repository.
 
 ## What changed since the 2026-10-25 release
+
+- **Roofs under 50 m² are not priced (2026-12-03).** Held out one calibration area at a time,
+  the building score prices the panels on roofs under 50 m² no better than their roof area
+  alone (closer in 10 of 19 areas), while on every band from 50 to 400 m² it beats it
+  (`scripts/roofclf_size_floor_test.py`). roofclf's rooftop estimate below 400 m² now counts
+  roofs of 50 m² and up in every cell (until then only in the 20 densest), so 40.4 million
+  more roofs are left out: rooftop PV on them is not measured, not zero. `small_central`
+  moves from 24,381.0 to 22,345.8 MWp and Best from 34,468.6 to 32,435.8; Verified is
+  unchanged. This pack replaces only the two files that carry it
+  (`pakistan_atlas_capacity_by_cell.parquet`, `pakistan_roofclf_sub400_central_by_cell_and_size.parquet`)
+  and this dictionary; the 2026-11-13 pack it builds on was never released.
 
 - **A new segmentation model, trained on Pakistan's current map (v16).** v14's recipe, with
   Pakistan's training labels rebuilt from the 2026-10-25 OpenStreetMap pull. On held-out
@@ -51,12 +62,12 @@ figures.
 | --- | --- |
 | `lon0`, `lat0` | South-west corner of the cell; `geometry` is the cell polygon |
 | `mwp_best` | Best estimate: `osm_mwp_unmatched + mwp_large + small_central + small_ground`, floored at `mwp_verified` plus any park a person judged solar there |
-| `best_floor_lift` | What that floor added in this cell (255.2 MWp nationally) |
+| `best_floor_lift` | What that floor added in this cell (257.6 MWp nationally) |
 | `mwp_verified` | Verified: `osm_mwp`, the hand-mapped capacity |
 | `osm_mwp`, `osm_n` | Hand-mapped OpenStreetMap capacity and installation count, deduplicated |
 | `osm_mwp_unmatched` | The part of `osm_mwp` the satellite estimate does not already stand in for |
 | `mwp_large` | 400 m² and up: roofclf's rooftop estimate inside the calibrated domain, segmentation's recall-corrected rooftop outside it, plus segmentation's ground-mount everywhere |
-| `small_central` | roofclf alone, rooftop below 400 m², priced by probability, inside the domain |
+| `small_central` | roofclf alone, rooftop on roofs of 50-400 m², priced by probability, inside the domain; roofs under 50 m² are not measured |
 | `small_ground` | Farm ground PV below 400 m²: 0, not measured in Pakistan |
 | `csp_mwp` | Solar thermal power plants from OpenStreetMap, MW, inside `osm_mwp`: 0, none in Pakistan |
 | `in_domain` | 1 inside the density-calibration domain (2,957 cells) |
@@ -64,7 +75,7 @@ figures.
 | `n_pv_buildings` | Segmentation's count of buildings carrying a detection |
 | `potential_gwh`, `potential_mwp` | Rooftop solar potential (free roof area), not installed PV: in no total |
 
-National sums: Best 34,468.6, Verified 3,637.5, `small_central` 24,381.0, `mwp_large`
+National sums: Best 32,435.8, Verified 3,637.5, `small_central` 22,345.8, `mwp_large`
 8,348.9, `osm_mwp` 3,637.5, `osm_mwp_unmatched` 1,483.6 MWp.
 
 ## Segmentation: arrays of 400 m² and up
@@ -103,14 +114,15 @@ converts at 0.18 kWp per m² of module.
 - **`pakistan_roofclf_sub400_central_by_cell_and_size.parquet`** (5,914 rows) and
   **`pakistan_roofclf_ge400_roof_by_cell_and_size.parquet`** (6,033 rows): the two Best
   components, below 400 m² and from 400 m² up, inside the domain. One row per cell
-  (`cell`) and roof-size bin (`size_bin_lo`, the lower edge in m²: 0 and 100 below 400 m²;
-  400, 1,000, 5,000 and 20,000 above). `n_buildings` is the buildings priced in the group
-  (67.7 million and 629 thousand); `sum_p` is the sum of their scores, the expected number of
-  PV-carrying roofs (3.03 million and 153.2 thousand); `roof_area_m2` is the group's
+  (`cell`) and roof-size bin (`size_bin_lo`, the lower edge in m²: 0 and 100 below 400 m²,
+  where the 0 bin holds roofs of 50-100 m² only, roofs under 50 m² being unpriced; 400, 1,000,
+  5,000 and 20,000 above). `n_buildings` is the buildings priced in the group (30.2 million
+  and 629 thousand); `sum_p` is the sum of their scores, the expected number of PV-carrying
+  roofs (2.31 million and 153.2 thousand); `roof_area_m2` is the group's
   capacity-weighted mean roof size; `geometry` is one real building's representative point,
-  not the cell. `est_kwp_sub400`/`est_kwp_ge400_roof` is the capacity (24,381.0 and 7,257.9
+  not the cell. `est_kwp_sub400`/`est_kwp_ge400_roof` is the capacity (22,345.8 and 7,257.9
   MWp in total). `est_kwp_sub400_ground`/`est_kwp_ge400_roof_ground` is the share of it that
-  is ground-placed PV in the building's yard (214.6 and 63.9 MWp), which the atlas books as
+  is ground-placed PV in the building's yard (196.6 and 63.9 MWp), which the atlas books as
   ground-mount.
 - **`pakistan_roofclf_model.json`** and **`pakistan_roofclf_summary.json`**: the fitted
   logistic regression (features, coefficients, zonal convention) and its calibration summary

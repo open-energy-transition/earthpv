@@ -2176,7 +2176,7 @@ def _assert_no_placeholders(html: str, template: str) -> str:
 
 
 def _composition_note(cfg, components: dict, best_floor_offset: float,
-                      total_best: float) -> str:
+                      total_best: float, roof_floor_m2: list[float] | None = None) -> str:
     """The sentence that opens the capacity chart, derived from the chart's own numbers.
 
     It used to be typed into the template: "roofclf alone ... supplies most of Best by
@@ -2196,10 +2196,16 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
     # TerraMind or a ResNet-50 checkpoint, and the page records neither. Where the config
     # says the rooftop half below 400 m2 is roof area priced against a register (Germany),
     # it is not called roofclf: no classifier is involved.
+    # roofclf's size floor (`roof_floor_m2`, one per density band, from `sub400-capacity`):
+    # roofs under it are not measured, so the estimate does not cover rooftops of every size.
+    floors = [float(f) for f in (roof_floor_m2 or [])]
+    sizes = ("rooftops of every size" if not any(floors) else
+             f"rooftops of {max(floors):,.0f} m&sup2; and up" if len(set(floors)) == 1 else
+             "rooftops of every size but the smallest")
     small_roof = (
         f"roof area priced against {cfg.small_rooftop_register} (rooftop PV below "
         "400 m&sup2;, no classifier)" if cfg.small_rooftop_method == "roof_area" else
-        "roofclf's building-by-building estimate (rooftops of every size, in cells inside "
+        f"roofclf's building-by-building estimate ({sizes}, in cells inside "
         "its calibrated density range)")
     methods = [
         (small_roof, total("ge400_roof", "small_central"), False),
@@ -3277,7 +3283,20 @@ def build_evidence_atlas(
             "csp_status": csp_status,
             # Rooftop PV below 400 m2 exists only where a roofclf half ran; without one
             # small_central above is 0.0 by construction, and the page says "not measured".
-            "small_rooftop_status": {"measured": central_buildings_path is not None},
+            # `size_floor_m2` (one per density band, split at `size_floor_density_breaks`
+            # bldg/km2) is the roof size below which roofclf's half prices nothing: not
+            # measured there either (2026-12-02). Only `sub400-capacity` writes it; a
+            # register-priced half (`sub400_band.py`, method "size_band") never does, since
+            # its band's lower edge is a proxy whose constant carries the roofs below it.
+            # Only the finite breaks: the band edges carry +-inf.
+            "small_rooftop_status": {
+                "measured": central_buildings_path is not None,
+                **({"size_floor_m2": [float(f) for f in central_summary["size_floor_m2"]],
+                    "size_floor_density_breaks": [
+                        round(float(e), 1) for e in central_summary["size_floor_band_edges"]
+                        if np.isfinite(e)]}
+                   if central_summary.get("size_floor_applied") else {}),
+            },
             "pv_buildings": int(grid.n_pv_buildings.sum()),
             "n_cells": int(len(grid)),
             # How much of the country was imaged and run, both counted by cell centre inside
@@ -3415,6 +3434,8 @@ def build_evidence_atlas(
         "__COMPOSITION_NOTE__": _composition_note(
             atlas_config.load(aoi), uncertainty["components"],
             uncertainty.get("best_floor_offset_mwp", 0.0), total_best,
+            roof_floor_m2=(central_summary.get("size_floor_m2")
+                           if central_summary.get("size_floor_applied") else None),
         ),
         "__CONFIDENCE_HTML__": _confidence_html(
             atlas_config.load(aoi),
@@ -3920,6 +3941,11 @@ def build_size_distribution_atlas(
         central_buildings_path, ge400_roof_buildings_path,
     )
     data = {"bins": size_data["bins"], "totals": size_data["totals"]}
+    # roofclf's size floor: rooftop PV on roofs under it is not measured (the page says so)
+    central_summary = _capacity_summary_for(central_buildings_path,
+                                            "domain_restricted_sub400_capacity")
+    if central_summary.get("size_floor_applied"):
+        data["size_floor_m2"] = [float(f) for f in central_summary["size_floor_m2"]]
 
     html = SIZE_TEMPLATE.read_text()
     for key, value in {

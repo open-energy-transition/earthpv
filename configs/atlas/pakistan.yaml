@@ -309,18 +309,20 @@ confidence:
       Mapping the randomly drawn areas would measure that (measured 2026-10-28 on rural and
       peri-urban cells with 2021 imagery, 1.8 million buildings).
 
-    # Added 2026-10-28: score signal by footprint size, quadrats and 2021 cells.
+    # Added 2026-10-28: score signal by footprint size, quadrats and 2021 cells. Rewritten
+    # 2026-12-03 when roofs under 50 m2 left the estimate in every cell
+    # (scripts/roofclf_size_floor_test.py, results/roofclf_size_floor_test/pakistan/).
     - >-
-      <b>The smallest buildings are counted mostly from their surroundings.</b> A footprint under
-      50 m&sup2; covers less than half of one 10 m pixel, and the score barely tells such roofs with
-      panels from those without: roofs with mapped panels average a score of 0.07&ndash;0.10,
-      against 0.37 on 200&ndash;400 m&sup2; roofs, and 83&ndash;88% of these buildings' summed
-      score in the calibration areas sits on roofs without panels. They hold under 5% of the mapped
-      small-rooftop panel area in the calibration areas, but about 12% of this page's
-      small-rooftop figure, roughly 2.8 GWp, because rural Pakistan has many small footprints
-      such as sheds and outbuildings. Leaving them out, a 50 m&sup2; floor that already applies in
-      the 20 densest cells, would lower Best by about that much. A blind review of 400 roofs, 121
-      of them under 50 m&sup2;, has been drawn to decide (2026-10-28).
+      <b>Roofs under 50 m&sup2; are not measured.</b> A footprint under 50 m&sup2; covers less
+      than half of one 10 m pixel. Tested on the calibration areas, each held out in turn, the
+      building score prices the panel area on such roofs no better than their roof area alone
+      (closer in 10 of 19 areas), while on every size band from 50 to 400 m&sup2; it does better
+      (on 50&ndash;100 m&sup2; roofs, closer in 13 of 19). So the rooftop figure below 400 m&sup2;
+      counts roofs of 50 m&sup2; and up only. The roofs left out are more than half of the
+      buildings in the calibrated area, mostly rural sheds and outbuildings, and carry 4% of the
+      mapped small-rooftop panel area in the calibration areas; counted by their score, they had
+      added about 2.0 GWp to Best. Whatever panels they carry are not in Best (measured
+      2026-12-03).
 
     # Added 2026-10-28 from an external review: the interval composes measured errors only,
     # and the project's own history shows method choices move Best further than it does.

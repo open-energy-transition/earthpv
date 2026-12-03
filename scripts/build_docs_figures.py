@@ -2244,11 +2244,12 @@ ROOFCLF_STATS = {
     "recall": 0.64,
 }
 # data/roofclf_national_with_sppi/pakistan/density/*_summary.json (probability-weighted,
-# coverage ratio on the 19 pinned areas, 2026-11-07)
+# coverage ratio on the 19 pinned areas, 2026-11-07; roofs under 50 m2 unpriced, 2026-12-03)
 ROOFCLF_CAPACITY = {
     "n_domain_cells": 2957,
     "n_national_cells": 4470,
-    "best_sub400": 24381,
+    "floor_m2": 50,
+    "best_sub400": 22346,
     "best_ge400_roof": 7258,
 }
 
@@ -2355,7 +2356,8 @@ def build_roofclf_svg(t: Theme) -> str:
         ["keep only cells whose building", "density falls in the quadrats'",
          f"own range: {cap['n_domain_cells']:,} of {cap['n_national_cells']:,} cells"], stroke=t.s3)
     box("e2", xe[1], 714, we, 108, "Remove what is already counted",
-        ["drop any building within 30 m", "of an existing detection or", "a mapped OSM installation"], stroke=t.s3)
+        ["drop any building within 30 m", "of an existing detection or a mapped",
+         f"OSM installation, and roofs < {cap['floor_m2']} m2"], stroke=t.s3)
     box("e3", xe[2], 714, we, 108, "Roof area to MWp",
         ["each roof weighted by its score,", "a coverage ratio per size bin and", "density band, the module constant"], stroke=t.s3)
     note("Every roof counts in proportion to its score, not only those above the threshold: "

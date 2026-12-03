@@ -353,12 +353,22 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
     else:
         rows["retrained"] = ("todo", "Comes once the leads are checked.")
 
+    # roofclf's size floor (`sub400-capacity`, scripts/roofclf_size_floor_test.py): rooftop
+    # PV on roofs under it is not measured, so the rooftop half is not whole.
+    floors = [float(f) for f in (T.get("small_rooftop_status") or {}).get("size_floor_m2") or []]
+    floor_note = ("" if not rooftop or not any(floors) else
+                  f" Rooftop PV on roofs under {max(floors):,.0f} m&sup2; is not measured: the "
+                  "building score prices it no better than roof area alone."
+                  if len(set(floors)) == 1 else
+                  f" Rooftop PV on roofs under {max(floors):,.0f} m&sup2; is not measured in "
+                  "the denser cells.")
     if rooftop and ground:
-        rows["small"] = ("done", "Rooftop and farm arrays below 400 m&sup2; are estimated.")
+        rows["small"] = ("partial" if floor_note else "done",
+                         "Rooftop and farm arrays below 400 m&sup2; are estimated." + floor_note)
     elif rooftop or ground:
         have, lack = (("Rooftops", "farm arrays") if rooftop else ("Farm arrays", "rooftops"))
         rows["small"] = ("partial", f"{have} below 400 m&sup2; are estimated; {lack} below "
-                                    "400 m&sup2; are not measured.")
+                                    "400 m&sup2; are not measured." + floor_note)
     else:
         rows["small"] = ("todo", (
             "Not measured: nothing below 400 m&sup2; is estimated yet. Calibration areas "

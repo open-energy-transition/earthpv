@@ -151,6 +151,7 @@
   .tile { background: var(--panel-2); border-radius: 12px; padding: 12px 13px;
     border: 1px solid var(--card-ring); }
   .tile.ground-tile { border-color: var(--large); }
+  .tile .v.nm { font-size: 15px; font-weight: 600; color: var(--muted, #8a8f98); }
   .tile .v { font-size: 22px; font-weight: 740; letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums; }
   .tile.ground-tile .v { color: var(--large); }
@@ -344,7 +345,8 @@
           the scores account for (its installation count is the sum of scores, the expected
           number of PV roofs). Outside it (no calibration quadrat in that density range)
           rooftop PV below 400 m&sup2; is not measured, so those bars hold only the
-          hand-mapped installations and the few small arrays segmentation outlines.</dd>
+          hand-mapped installations and the few small arrays segmentation outlines.<span
+          id="floorNote"></span></dd>
 
           <dt><span class="tag large">Hand-mapped, unmatched</span> OpenStreetMap installations the model missed</dt>
           <dd>Sized by their own real OSM geometry, split rooftop/ground-mount by the
@@ -501,6 +503,19 @@
   document.getElementById("tiles").innerHTML =
     `<div class="tile"><div class="v">${fmt(T.mwp_roof)}</div><div class="k">Rooftop, MWp</div></div>`
     + `<div class="tile ground-tile"><div class="v">${fmt(T.mwp_ground)}</div><div class="k">Ground-mount, MWp</div></div>`;
+  // roofclf's size floor (`sub400-capacity`, scripts/roofclf_size_floor_test.py): rooftop PV
+  // on roofs under it is not measured, never 0 (2026-12-03).
+  const floors = (DATA.size_floor_m2 || []).map(Number), floor = Math.max(0, ...floors);
+  if (floor > 0){
+    const same = floors.every(f => f === floor);
+    const what = `roofs under ${fmt(floor)} m²` + (same ? "" : " in the denser cells");
+    document.getElementById("tiles").innerHTML += `<div class="tile"><div class="v nm">not measured</div>`
+      + `<div class="k">Rooftop PV on ${what}</div></div>`;
+    document.getElementById("floorNote").textContent = ` Rooftop PV on ${what} is not measured: `
+      + "held out one calibration area at a time, the score prices the panels on such roofs no "
+      + "better than their roof area alone, so they are left out, and the rooftop part of every "
+      + `bin reaching below ${fmt(floor)} m² counts larger roofs only.`;
+  }
 
   renderChart();
   drawTable();

@@ -799,7 +799,7 @@ against EarthPV only, to show the sensitivity where it matters.
 
 **Study B, Pakistan: what does unseen PV do to a capacity plan?** A PyPSA-Earth
 capacity-expansion run with and without the PV the operator cannot see: the atlas's Best
-(34.5 GWp) against about 6 GW officially net-metered. Run the low and high ends of Best's 90%
+(32.4 GWp) against about 6 GW officially net-metered. Run the low and high ends of Best's 90%
 interval too, and a variant at the grid-load pilot's 9.4 GWp of grid-displacing PV (18, "Grid
 load as a second, physical measure of the level"), since PV that never displaces grid supply
 changes no plan. Compare firm capacity built or kept, fuel, CO2 and curtailment. Pakistan's

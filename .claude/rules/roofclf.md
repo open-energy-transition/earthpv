@@ -87,6 +87,19 @@ Method: `docs/methods/roofclf.md`.
   density stratum. Coverage ratio and area recall are refit inside the SAME bootstrap
   replicates. `--no-recall-correct` reproduces uncorrected figures; `--coverage-boot N` (default
   200; 0 disables and narrows the interval).
+- **Roofs below a measured size are not priced** (`scripts/roofclf_size_floor_test.py --aoi
+  <aoi>`, `sub400_capacity.size_floor_from_test`, since 2026-12-03). Held out per pricing area
+  against a roof-area null, the floor is the lowest of 0/25/50/100/200 m² from which every band
+  up to 400 m² (under 25, 25-50, 50-100, 100-200, 200-400) beats roof area; one floor for both
+  density bands. `sub400-capacity` applies it by default and **refuses** without a decision on
+  the same fit (deployment threshold and pricing areas), or when nothing below 400 m² is
+  measured; `--size-floor-m2` overrides for research runs (`0,50` reproduces Pakistan's figures
+  of 2026-11-07 to 2026-12-03). **Rerun the test after every refit or new pricing area.**
+  Pakistan: under 50 m² fails (10 of 19, p 0.43), 50-100 passes (13 of 19, p 0.015), floor
+  `50,50`. The rule's first form (all roofs under each rung) read 100 m² on Pakistan; the band
+  form was chosen after seeing that (owner), and the summary records both. The floor is "not
+  measured", never 0: the page data carries `totals.small_rooftop_status.size_floor_m2` and the
+  template keys every surface off it (`ROOF_FLOOR`), never on a register-priced page.
 - **Priced by probability, not a threshold** (`sub400_capacity.WEIGHTINGS`, `--weighting`,
   default `probability`): every in-domain building counts by its `p_roofclf`, with coverage
   ratio and area recall refit on the same weights; output is one row per (cell, size bin) with
@@ -128,9 +141,11 @@ Method: `docs/methods/roofclf.md`.
 MWp (rooftop 1,994.3, ground 1,152.5). roofclf fitted on 41 areas (16 features, parcel label,
 area-weighted zonal means, recall-corrected, probability-weighted), coverage ratio and area
 recall fitted on the **19 pinned areas** (`sub400_capacity.PINNED_COVERAGE_QUADRATS`): sub-400
-central 24,381.0, ≥ 400 m² rooftop replacement 7,257.9. Median LOQO fold AUC 0.8459, deployment
-threshold 0.2470 (precision 0.50, recall 0.642). **Best 34,468.6 MWp (90% 28,626-41,308),
-Verified 3,637.5 (2,917-4,664).** `check-density` passes all 7 regions (Gilgit-Baltistan exempt
+central 22,345.8 (roofs of 50 m² and up, since 2026-12-03; 24,381.0 before), ≥ 400 m² rooftop
+replacement 7,257.9. Median LOQO fold AUC 0.8459, deployment threshold 0.2470 (precision 0.50,
+recall 0.642). **Best 32,435.8 MWp (90% 26,437-38,530), Verified 3,637.5 (2,917-4,664)**;
+data release `pakistan-atlas-data-2026-12-03` (the page's earlier `2026-11-07` link pointed at a
+release never created). `check-density` passes all 7 regions (Gilgit-Baltistan exempt
 from the ratio check). **No random validation cell has been reviewed yet** (every row of
 `results/roofclf_random_validation_log.csv` is blank, five seeds) and neither has the blind
 score-level review (`results/pakistan_roofclf_level_review/`), so the published figure rests on

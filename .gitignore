@@ -26,6 +26,14 @@ results/*
 results/sub400_band/*
 !results/sub400_band/*_fit.json
 !results/sub400_band/*_bands.csv
+# The roof size floor each roofclf country's sub400-capacity applies, read by the CLI
+# (sub400_capacity.size_floor_from_test) and cited by docs/experiments.md.
+!results/roofclf_size_floor_test/
+results/roofclf_size_floor_test/*
+!results/roofclf_size_floor_test/*/
+results/roofclf_size_floor_test/*/*
+!results/roofclf_size_floor_test/*/summary.json
+!results/roofclf_size_floor_test/*/by_area.csv
 # roofclf against the Swiss register (scripts/switzerland_roofclf_register_test.py), cited by
 # docs/results/switzerland.md.
 !results/switzerland_roofclf_register_test/

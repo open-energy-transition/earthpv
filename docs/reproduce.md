@@ -339,7 +339,17 @@ the [experiments register](experiments.md) are optional extras, not alternative 
     in step 14's `ge400_roof_incremental_buildings.parquet` and says so when it is missing.
     `--legacy-seg-dedup` reproduces the earlier figures.
 
+    **Then decide the roof size floor** (since 2026-12-03). Below some roof size the score
+    prices PV no better than the roof's area alone; `scripts/roofclf_size_floor_test.py`
+    finds that size, holding out one pricing area at a time against a roof-area null (the
+    rule is in the script's header), and writes it to
+    `results/roofclf_size_floor_test/<aoi>/summary.json`. This step applies it by default
+    and refuses to run when the test is missing or was run on another fit; roofs under the
+    floor are not priced, and the atlas says "not measured" there. `--size-floor-m2` overrides
+    it for a research run.
+
     ```bash
+    pixi run python scripts/roofclf_size_floor_test.py --aoi pakistan
     pixi run earthpv sub400-capacity --aoi pakistan \
         --osm-solar data/labels/pakistan_overpass_solar.parquet
     ```
@@ -773,6 +783,7 @@ what actually uses it:
 ```bash
 pixi run earthpv roof-classifier --aoi surat_thani
 pixi run earthpv roofclf-score-national --aoi surat_thani     # long: hours at country scale
+pixi run python scripts/roofclf_size_floor_test.py --aoi surat_thani   # the roof size floor
 pixi run earthpv sub400-capacity --aoi surat_thani \
     --osm-solar <national OSM/Overpass solar pull>
 pixi run earthpv atlas --aoi surat_thani \

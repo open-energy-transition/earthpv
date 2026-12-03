@@ -145,7 +145,7 @@ imported later can be on the imagery.
 | Country | Best estimate, photovoltaic (MWp) | Imported from China (MWp) | Period | Best as share of it |
 | --- | ---: | ---: | --- | ---: |
 | Spain | 39,394 | 59,329 | Jan 2017 to Aug 2026 | 66% |
-| Pakistan | 34,469 | 57,609 | Jan 2017 to Jun 2026 | 60% |
+| Pakistan | 32,436 | 57,609 | Jan 2017 to Jun 2026 | 56% |
 | Vietnam | 9,119 | 31,116 | Jan 2017 to Aug 2026 | 29% |
 | South Africa | 9,239 | 18,533 | Jan 2017 to Aug 2026 | 50% |
 | Egypt | 3,810 | 9,106 | Jan 2017 to Aug 2026 | 42% |

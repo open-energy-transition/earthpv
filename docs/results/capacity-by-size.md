@@ -5,12 +5,14 @@ The [capacity map](capacity.md) reports the evidence atlas's Best-estimate total
 size, split rooftop vs ground-mount, instead of by geography. It is not a second
 estimate -- every MWp here comes from the identical components and calibration the
 main atlas uses, re-binned rather than recomputed. The two pages' totals match for the
-same run to within 0.02% (currently 24,438.3 vs 24,441 MWp) -- the residual is a
+same run to within 0.02% (32,436 MWp on both since 2026-12-03) -- the residual is a
 handful of candidates whose location falls just outside every grid cell's polygon and
 so never enters a per-cell total on either page, not an uncounted source of error. Since
 2026-10-30 the re-binning leaves those candidates out too, as the per-cell total does, and
 every country's evidence atlas carries the chart; where a detector below 400 m&sup2; has
-not run, those bins are framed as not measured.
+not run, those bins are framed as not measured. Rooftop PV on Pakistan's roofs under 50
+m&sup2; is not measured either (since 2026-12-03, [roofclf](../methods/roofclf.md#roofs-below-a-measured-size-are-not-priced-2026-12-03)),
+so the rooftop part of the smallest bin counts larger roofs only and fades the same way.
 
 **[Open the size-distribution chart](../assets/interactive/pakistan_size_distribution_atlas.html)**
 (interactive; hover a bar for its exact value and installation count). The geographic view

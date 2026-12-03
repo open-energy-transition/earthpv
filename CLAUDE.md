@@ -76,6 +76,7 @@ earthpv roofclf-score-national --aoi <aoi>          # long: hours at country sca
 pixi run roofclf-review draw --aoi <aoi> --seed <fresh int> [--calib-dir <its fit>]
 
 earthpv ge400-roof-capacity --aoi <aoi> --osm-solar <national OSM solar pull>   # before sub400
+pixi run python scripts/roofclf_size_floor_test.py --aoi <aoi>   # the roof size floor sub400 applies
 earthpv sub400-capacity     --aoi <aoi> --osm-solar <national OSM solar pull>
 earthpv roof-potential --aoi <aoi> --roofclf-dir data/roofclf_national_with_sppi/<aoi>/prob \
   --roof-table <calibration buildings.geoparquet> --osm-solar <national OSM solar pull>
@@ -236,7 +237,10 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   nested pair** (`density.drop_nested_duplicates` tests nesting, not name equality).
 - **roofclf**: run `ge400-roof-capacity` before `sub400-capacity`, with the same
   `--weighting`. There is no global roofclf. **Ranking is not a level**: check a new country's
-  pricing leave-one-box-out against a roof-area-only null, not only its AUC. The
+  pricing leave-one-box-out against a roof-area-only null, not only its AUC, and **by roof
+  size**: `scripts/roofclf_size_floor_test.py --aoi <aoi>` decides the roof size below which
+  roofclf prices no better than roof area, and `sub400-capacity` refuses to run without that
+  decision on the same fit (roofs under the floor are "not measured"). The
   density-calibration domain is a per-AOI building-density band
   (`density.calibrated_density_range`); `--ratio-lo`/`--ratio-hi` do **not** affect it.
 - **Run `earthpv check-density` between `density` and publishing**: docs CI cannot, since

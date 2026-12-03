@@ -36,8 +36,8 @@ shape is gone and colour is all that is left.
 
 ## The flow, end to end
 
-![Flow chart of the roofclf pipeline in six stages. Stage one, inputs per calibration quadrat: a Rule-1 complete mapped boundary, VIDA building footprints, and the 10-band Sentinel-2 dry-season composite. Stage two, one row per building: a has_pv label from 5 percent footprint overlap, and features of log roof area plus 10 band means plus NDVI, NDBI, brightness and two ratios. Stage three, fit and measure: L2 logistic regression, leave-one-quadrat-out over 41 folds at 0.846 AUC and 0.815 within roof-size band, and a deployment threshold of 0.2470 at precision 0.50 and recall 0.64 that sets the leads. Stage four, national scoring of 75.7 million buildings one cell at a time. Stage five, probability to capacity: restrict to 2,957 of 4,470 density-matched cells, remove buildings already counted by a detection or by OpenStreetMap, weight each roof by its score and convert roof area to MWp through a coverage ratio. Stage six, into the evidence atlas: Best estimate combines 24,381 plus 7,258 MWp, both priced by score, floored per cell at the capacity hand-mapped in OSM.](../assets/figures/roofclf_flow.svg#only-light)
-![Flow chart of the roofclf pipeline in six stages. Stage one, inputs per calibration quadrat: a Rule-1 complete mapped boundary, VIDA building footprints, and the 10-band Sentinel-2 dry-season composite. Stage two, one row per building: a has_pv label from 5 percent footprint overlap, and features of log roof area plus 10 band means plus NDVI, NDBI, brightness and two ratios. Stage three, fit and measure: L2 logistic regression, leave-one-quadrat-out over 41 folds at 0.846 AUC and 0.815 within roof-size band, and a deployment threshold of 0.2470 at precision 0.50 and recall 0.64 that sets the leads. Stage four, national scoring of 75.7 million buildings one cell at a time. Stage five, probability to capacity: restrict to 2,957 of 4,470 density-matched cells, remove buildings already counted by a detection or by OpenStreetMap, weight each roof by its score and convert roof area to MWp through a coverage ratio. Stage six, into the evidence atlas: Best estimate combines 24,381 plus 7,258 MWp, both priced by score, floored per cell at the capacity hand-mapped in OSM.](../assets/figures/roofclf_flow.dark.svg#only-dark)
+![Flow chart of the roofclf pipeline in six stages. Stage one, inputs per calibration quadrat: a Rule-1 complete mapped boundary, VIDA building footprints, and the 10-band Sentinel-2 dry-season composite. Stage two, one row per building: a has_pv label from 5 percent footprint overlap, and features of log roof area plus 10 band means plus NDVI, NDBI, brightness and two ratios. Stage three, fit and measure: L2 logistic regression, leave-one-quadrat-out over 41 folds at 0.846 AUC and 0.815 within roof-size band, and a deployment threshold of 0.2470 at precision 0.50 and recall 0.64 that sets the leads. Stage four, national scoring of 75.7 million buildings one cell at a time. Stage five, probability to capacity: restrict to 2,957 of 4,470 density-matched cells, remove buildings already counted by a detection or by OpenStreetMap and roofs under 50 square metres, weight each roof by its score and convert roof area to MWp through a coverage ratio. Stage six, into the evidence atlas: Best estimate combines 22,346 plus 7,258 MWp, both priced by score, floored per cell at the capacity hand-mapped in OSM.](../assets/figures/roofclf_flow.svg#only-light)
+![Flow chart of the roofclf pipeline in six stages. Stage one, inputs per calibration quadrat: a Rule-1 complete mapped boundary, VIDA building footprints, and the 10-band Sentinel-2 dry-season composite. Stage two, one row per building: a has_pv label from 5 percent footprint overlap, and features of log roof area plus 10 band means plus NDVI, NDBI, brightness and two ratios. Stage three, fit and measure: L2 logistic regression, leave-one-quadrat-out over 41 folds at 0.846 AUC and 0.815 within roof-size band, and a deployment threshold of 0.2470 at precision 0.50 and recall 0.64 that sets the leads. Stage four, national scoring of 75.7 million buildings one cell at a time. Stage five, probability to capacity: restrict to 2,957 of 4,470 density-matched cells, remove buildings already counted by a detection or by OpenStreetMap and roofs under 50 square metres, weight each roof by its score and convert roof area to MWp through a coverage ratio. Stage six, into the evidence atlas: Best estimate combines 22,346 plus 7,258 MWp, both priced by score, floored per cell at the capacity hand-mapped in OSM.](../assets/figures/roofclf_flow.dark.svg#only-dark)
 
 The six stages below follow the chart from top to bottom.
 
@@ -544,18 +544,35 @@ Per-cell and per-size-bin sums are exact, and the atlas's size chart counts its 
 objects as the sum of scores, the expected number of PV roofs. The parcel label's
 ground-mount share is measured on the same score weights.
 
+### Roofs below a measured size are not priced (2026-12-03)
+
+A footprint under 50 m<sup>2</sup> covers less than half of one 10 m pixel. Held out one
+pricing area at a time, the score prices the PV on Pakistan's roofs under 50 m<sup>2</sup> no
+better than their roof area alone (closer in 10 of the 19 areas, one-sided Wilcoxon p = 0.43),
+while it beats roof area on every band from 50 to 400 m<sup>2</sup> (50-100 m<sup>2</sup>: 13
+of 19, p = 0.015). `scripts/roofclf_size_floor_test.py --aoi <aoi>` makes that test for any
+country priced this way: the floor is the lowest of 0, 25, 50, 100 and 200 m<sup>2</sup> from
+which every band up to 400 m<sup>2</sup> beats roof area, and `sub400-capacity` applies it by
+default, refusing to run without a decision made on the same fit. Pakistan's floor is 50
+m<sup>2</sup> in both density bands (until 2026-12-03 only the dense band was floored, `0,50`).
+What the floor drops is "not measured", never 0, and every surface of the atlas says so. The
+rule changed form after its first run on Pakistan; the record is in the register,
+[Roofs under 50 m<sup>2</sup> carry no price signal](../experiments.md#roofs-under-50-m2-carry-no-price-signal-2026-12-03).
+
 ## Where the numbers land
 
 | Component | Pricing | Population | MWp |
 | --- | --- | --- | --- |
 | Sub-400 m<sup>2</sup>, roofclf and SPPI agreeing, in domain | thresholded | Not published (dropped 2026-11-13) | 3,501 |
-| Sub-400 m<sup>2</sup>, roofclf alone, in domain | by score | Best estimate | 24,381 |
+| Sub-400 m<sup>2</sup>, roofclf alone, in domain, roofs of 50 m<sup>2</sup> and up | by score | Best estimate | 22,346 |
 | At or above 400 m<sup>2</sup> rooftop, roofclf, in domain | by score | Best estimate | 7,258 |
 | Sub-400 m<sup>2</sup>, roofclf and SPPI agreeing, outside the domain | thresholded | Not published (dropped 2026-08-15) | 174 |
 
 The published atlas total, which also carries hand-mapped OSM and the segmentation model's
-own ground-mount and out-of-domain rooftop estimates, is **Best estimate 34,468.6 MWp (90%
-range 28,626 to 41,308)** -- the second and third rows only. It was 34,470.3 MWp until
+own ground-mount and out-of-domain rooftop estimates, is **Best estimate 32,435.8 MWp (90%
+range 26,437 to 38,530)** -- the second and third rows only. It was 34,468.6 MWp (28,626 to
+41,308) until 2026-12-03, when roofs under 50 m<sup>2</sup> left the estimate in every cell
+(the second row was 24,381), 34,470.3 MWp until
 2026-11-13, when the first row, until then an internal floor under Verified and Best, left the
 atlas (Verified 7,138.3 to 3,637.5 MWp, the hand-mapped capacity alone), 34,142.4 MWp until 2026-11-07,
 when roofclf was refit on 41 areas with its coverage ratio kept on 19

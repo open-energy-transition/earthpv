@@ -62,6 +62,7 @@ exists to avoid, and must not be done.
 
 from __future__ import annotations
 
+import json
 import logging
 from pathlib import Path
 
@@ -489,9 +490,16 @@ def size_floor_by_density_band(
     mainly in dense cells, not sparse ones, the opposite of a flat floor's implicit
     assumption. `floors_m2` of all zeros (the default when this is left unset -- see
     `domain_restricted_capacity`) is a no-op: every building clears a 0 m2 floor, so
-    passing nothing changes no existing production number. This is a prototype gated on
-    only 2 density bands / 13 quadrats -- treat any nonzero floor as a measured lead to
-    evaluate, not a settled calibration.
+    passing nothing changes no existing production number.
+
+    That precision argument was made under threshold weighting. Under probability weighting
+    the question is whether the price of the smallest roofs carries information, and since
+    2026-12-03 the floor is measured per country (`scripts/roofclf_size_floor_test.py`,
+    read by `size_floor_from_test`): held out one pricing area at a time, roofclf must price
+    the roofs below a rung better than roof area alone. In Pakistan roofs under 50 m2 fail
+    (closer in 10 of 19 areas, Wilcoxon p 0.43) while 50-400 m2 passes (18 of 19), so both
+    bands are floored at 50 m2. The floor is a domain boundary: what it drops is "not
+    measured", never 0.
     """
     if len(floors_m2) != len(band_edges) - 1:
         raise ValueError(
@@ -501,6 +509,51 @@ def size_floor_by_density_band(
     band_idx = np.clip(np.searchsorted(band_edges, cell_density_km2, side="right") - 1, 0, len(floors_m2) - 1)
     floor_per_building = np.asarray(floors_m2, dtype=float)[band_idx]
     return roof_area_m2 >= floor_per_building
+
+
+# Where `scripts/roofclf_size_floor_test.py --aoi <aoi>` writes its decision, which
+# `sub400-capacity` applies by default (`size_floor_from_test`).
+SIZE_FLOOR_TEST_DIR = Path("results/roofclf_size_floor_test")
+
+
+class SizeFloorUntested(RuntimeError):
+    """No size-floor decision matches the fit `sub400-capacity` is about to price with."""
+
+
+def size_floor_from_test(aoi: str, threshold: float, pricing_areas: list[str],
+                         test_dir: Path = SIZE_FLOOR_TEST_DIR) -> list[float]:
+    """The per-density-band roof size floor `scripts/roofclf_size_floor_test.py` decided for
+    `aoi`: the roof size below which roofclf prices PV no better than roof area alone, held
+    out one pricing area at a time (rule in the script's header).
+
+    Refuses (`SizeFloorUntested`) when the test has not been run, when it was run on another
+    fit (a different deployment threshold or set of pricing areas: a refit or a new area
+    changes what the floor rests on), and when the test found that roofclf prices nothing
+    below 400 m2 better than roof area (Yemen's case: build the segmentation-only atlas).
+    `sub400-capacity --size-floor-m2` overrides it for research runs.
+    """
+    path = Path(test_dir) / aoi / "summary.json"
+    rerun = f"run `pixi run python scripts/roofclf_size_floor_test.py --aoi {aoi}`"
+    if not path.exists():
+        raise SizeFloorUntested(
+            f"No size-floor decision for {aoi} at {path}: {rerun}, or pass --size-floor-m2 "
+            "for a research run that is not published.")
+    s = json.loads(path.read_text())
+    fp = s["fingerprint"]
+    if abs(float(fp["deployment_threshold"]) - float(threshold)) > 1e-6 \
+            or sorted(fp["pricing_areas"]) != sorted(pricing_areas):
+        raise SizeFloorUntested(
+            f"{path} was decided on another fit (threshold {fp['deployment_threshold']}, "
+            f"{len(fp['pricing_areas'])} pricing areas) than this run's (threshold "
+            f"{threshold}, {len(pricing_areas)} pricing areas): {rerun}.")
+    dec = s["decision"]
+    if not dec["sub400_measured"]:
+        raise SizeFloorUntested(
+            f"{path}: roofclf prices no roofs below 400 m2 in {aoi} better than roof area "
+            "alone, so that half is not measured; build the segmentation-only atlas.")
+    floors = [float(v) for v in dec["size_floor_m2"].split(",")]
+    log.info("Size floor from %s: %s m2 per density band", path, floors)
+    return floors
 
 
 def quadrat_building_density_km2(quadrat_profile_path: Path, quadrats: list[str]) -> pd.Series:
@@ -1301,9 +1354,9 @@ def domain_restricted_capacity(
     tradeoff. Must have exactly `n_density_bands` entries, applied to `incremental`
     AFTER the contamination filter and using the SAME band edges
     `apply_stratified_coverage_ratio` uses, via each building's own national CELL
-    density (not its roof size or quadrat). Still gated on only 2 bands / 13 quadrats --
-    treat any nonzero value as a measured lead, not a settled calibration; not called by
-    the CLI yet.
+    density (not its roof size or quadrat). The CLI passes the floor the country's size-floor
+    test decided (`size_floor_from_test`, since 2026-12-03; Pakistan `[50.0, 50.0]`);
+    `[0.0, 50.0]` reproduces Pakistan's figures published 2026-11-07 to 2026-12-03.
 
     Returns `(incremental_buildings, summary)`. `summary["scope"]` states exactly what
     population this describes -- READ IT before quoting the MWp number. It is a LOCAL

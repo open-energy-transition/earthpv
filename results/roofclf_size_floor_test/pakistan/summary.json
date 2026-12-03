@@ -1,0 +1,1033 @@
+{
+  "aoi": "pakistan",
+  "rule": {
+    "bands_m2": [
+      [
+        0.0,
+        25.0
+      ],
+      [
+        25.0,
+        50.0
+      ],
+      [
+        50.0,
+        100.0
+      ],
+      [
+        100.0,
+        200.0
+      ],
+      [
+        200.0,
+        400.0
+      ]
+    ],
+    "R1_min_areas": 10,
+    "R2_p": 0.05,
+    "R3_band": [
+      0.6667,
+      1.5
+    ]
+  },
+  "fingerprint": {
+    "table": "data/roofclf/buildings.geoparquet",
+    "deployment_threshold": 0.247,
+    "pricing_areas": [
+      "bahawalnagar_rural",
+      "faisalabad",
+      "islamabad_east",
+      "islamabad_north",
+      "islamabad_northeast",
+      "islamabad_south",
+      "islamabad_west",
+      "karachi_coast",
+      "lahore",
+      "layyah_periurban",
+      "lodhran_periurban",
+      "malok",
+      "multan",
+      "peshawar",
+      "peshawar_west",
+      "sanghar",
+      "sialkot",
+      "site_karachi",
+      "sukkur"
+    ],
+    "density_bands": 2
+  },
+  "reproduction_max_abs_diff": 0.0,
+  "areas_without_density_row_left_out": [
+    "badin_f8_farm",
+    "jacobabad_gap",
+    "jhang_f5_farm",
+    "kasur_gap",
+    "lasbela_f1_farm",
+    "mastung_gap",
+    "qambar_shahdadkot_f7_farm",
+    "sahiwal_f6_farm",
+    "swabi_f4_farm",
+    "thatta_f3_farm"
+  ],
+  "decision": {
+    "sub400_measured": true,
+    "size_floor_m2_value": 50.0,
+    "size_floor_m2": "50,50",
+    "bands": [
+      {
+        "band_m2": [
+          0.0,
+          25.0
+        ],
+        "R1_enough_areas": true,
+        "R2_beats_roof_area": false,
+        "R3_pooled_ratio_in_band": false,
+        "measured": false
+      },
+      {
+        "band_m2": [
+          25.0,
+          50.0
+        ],
+        "R1_enough_areas": true,
+        "R2_beats_roof_area": false,
+        "R3_pooled_ratio_in_band": true,
+        "measured": false
+      },
+      {
+        "band_m2": [
+          50.0,
+          100.0
+        ],
+        "R1_enough_areas": true,
+        "R2_beats_roof_area": true,
+        "R3_pooled_ratio_in_band": true,
+        "measured": true
+      },
+      {
+        "band_m2": [
+          100.0,
+          200.0
+        ],
+        "R1_enough_areas": true,
+        "R2_beats_roof_area": true,
+        "R3_pooled_ratio_in_band": true,
+        "measured": true
+      },
+      {
+        "band_m2": [
+          200.0,
+          400.0
+        ],
+        "R1_enough_areas": true,
+        "R2_beats_roof_area": true,
+        "R3_pooled_ratio_in_band": true,
+        "measured": true
+      }
+    ],
+    "kept_roofs_reported": {
+      "from_m2": 50.0,
+      "R1_enough_areas": true,
+      "R2_beats_roof_area": true,
+      "R3_pooled_ratio_in_band": true,
+      "measured": true
+    }
+  },
+  "superseded_first_form_2026_12_03": {
+    "rule": "rung below the first rung whose roofs, all of them under it, are measured",
+    "size_floor_m2": "100,100"
+  },
+  "pricing_areas": {
+    "0to25": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 497,
+      "n_roofs": 17592,
+      "truth_m2": 9804.1,
+      "roofclf": {
+        "median_abs_rel_err": 0.5386,
+        "median_abs_log": 0.7113,
+        "pooled_ratio": 0.6133,
+        "spearman": 0.6842
+      },
+      "null": {
+        "median_abs_rel_err": 0.423,
+        "median_abs_log": 0.478,
+        "pooled_ratio": 0.9968,
+        "spearman": 0.7246
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "8/19",
+        "median_dlog": -0.0289,
+        "wilcoxon_p_one_sided": 0.6457,
+        "sign_p_one_sided": 0.8204
+      }
+    },
+    "0to50": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 1556,
+      "n_roofs": 36463,
+      "truth_m2": 33241.2,
+      "roofclf": {
+        "median_abs_rel_err": 0.4039,
+        "median_abs_log": 0.4889,
+        "pooled_ratio": 0.8936,
+        "spearman": 0.7982
+      },
+      "null": {
+        "median_abs_rel_err": 0.4249,
+        "median_abs_log": 0.5083,
+        "pooled_ratio": 1.0257,
+        "spearman": 0.8018
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "10/19",
+        "median_dlog": 0.0207,
+        "wilcoxon_p_one_sided": 0.4298,
+        "sign_p_one_sided": 0.5
+      }
+    },
+    "0to100": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 3710,
+      "n_roofs": 55489,
+      "truth_m2": 98515.9,
+      "roofclf": {
+        "median_abs_rel_err": 0.2959,
+        "median_abs_log": 0.322,
+        "pooled_ratio": 0.9861,
+        "spearman": 0.8895
+      },
+      "null": {
+        "median_abs_rel_err": 0.2493,
+        "median_abs_log": 0.2868,
+        "pooled_ratio": 1.0335,
+        "spearman": 0.8737
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "12/19",
+        "median_dlog": 0.172,
+        "wilcoxon_p_one_sided": 0.0723,
+        "sign_p_one_sided": 0.1796
+      }
+    },
+    "0to200": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 7838,
+      "n_roofs": 73908,
+      "truth_m2": 313293.7,
+      "roofclf": {
+        "median_abs_rel_err": 0.1783,
+        "median_abs_log": 0.1963,
+        "pooled_ratio": 0.9809,
+        "spearman": 0.893
+      },
+      "null": {
+        "median_abs_rel_err": 0.3358,
+        "median_abs_log": 0.3675,
+        "pooled_ratio": 1.0124,
+        "spearman": 0.8684
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "14/19",
+        "median_dlog": 0.2114,
+        "wilcoxon_p_one_sided": 0.0036,
+        "sign_p_one_sided": 0.0318
+      }
+    },
+    "0to400": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 14016,
+      "n_roofs": 89952,
+      "truth_m2": 841329.2,
+      "roofclf": {
+        "median_abs_rel_err": 0.1169,
+        "median_abs_log": 0.1208,
+        "pooled_ratio": 0.975,
+        "spearman": 0.9614
+      },
+      "null": {
+        "median_abs_rel_err": 0.3885,
+        "median_abs_log": 0.3655,
+        "pooled_ratio": 1.0044,
+        "spearman": 0.8211
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "17/19",
+        "median_dlog": 0.1727,
+        "wilcoxon_p_one_sided": 0.0004,
+        "sign_p_one_sided": 0.0004
+      }
+    },
+    "25to50": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 1059,
+      "n_roofs": 18871,
+      "truth_m2": 23437.1,
+      "roofclf": {
+        "median_abs_rel_err": 0.3408,
+        "median_abs_log": 0.4168,
+        "pooled_ratio": 1.0109,
+        "spearman": 0.7895
+      },
+      "null": {
+        "median_abs_rel_err": 0.3098,
+        "median_abs_log": 0.2698,
+        "pooled_ratio": 1.0378,
+        "spearman": 0.8544
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "12/19",
+        "median_dlog": 0.0427,
+        "wilcoxon_p_one_sided": 0.2706,
+        "sign_p_one_sided": 0.1796
+      }
+    },
+    "25to400": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 13519,
+      "n_roofs": 72360,
+      "truth_m2": 831525.1,
+      "roofclf": {
+        "median_abs_rel_err": 0.1132,
+        "median_abs_log": 0.1201,
+        "pooled_ratio": 0.9793,
+        "spearman": 0.9614
+      },
+      "null": {
+        "median_abs_rel_err": 0.3905,
+        "median_abs_log": 0.3661,
+        "pooled_ratio": 1.0045,
+        "spearman": 0.8211
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "17/19",
+        "median_dlog": 0.1837,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0004
+      }
+    },
+    "50to75": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 1063,
+      "n_roofs": 10937,
+      "truth_m2": 26821.4,
+      "roofclf": {
+        "median_abs_rel_err": 0.2965,
+        "median_abs_log": 0.3517,
+        "pooled_ratio": 1.0747,
+        "spearman": 0.8982
+      },
+      "null": {
+        "median_abs_rel_err": 0.4077,
+        "median_abs_log": 0.3743,
+        "pooled_ratio": 1.0736,
+        "spearman": 0.814
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "10/19",
+        "median_dlog": 0.0141,
+        "wilcoxon_p_one_sided": 0.1467,
+        "sign_p_one_sided": 0.5
+      }
+    },
+    "50to100": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 2154,
+      "n_roofs": 19026,
+      "truth_m2": 65274.7,
+      "roofclf": {
+        "median_abs_rel_err": 0.2732,
+        "median_abs_log": 0.319,
+        "pooled_ratio": 1.0332,
+        "spearman": 0.9018
+      },
+      "null": {
+        "median_abs_rel_err": 0.3484,
+        "median_abs_log": 0.3452,
+        "pooled_ratio": 1.0374,
+        "spearman": 0.807
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "13/19",
+        "median_dlog": 0.216,
+        "wilcoxon_p_one_sided": 0.0145,
+        "sign_p_one_sided": 0.0835
+      }
+    },
+    "50to400": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 12460,
+      "n_roofs": 53489,
+      "truth_m2": 808087.9,
+      "roofclf": {
+        "median_abs_rel_err": 0.1221,
+        "median_abs_log": 0.1302,
+        "pooled_ratio": 0.9784,
+        "spearman": 0.9649
+      },
+      "null": {
+        "median_abs_rel_err": 0.4143,
+        "median_abs_log": 0.3577,
+        "pooled_ratio": 1.0035,
+        "spearman": 0.8053
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "18/19",
+        "median_dlog": 0.2479,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0
+      }
+    },
+    "75to100": {
+      "n_areas_with_pv": 18,
+      "n_areas": 19,
+      "n_pv_roofs": 1091,
+      "n_roofs": 8089,
+      "truth_m2": 38453.2,
+      "roofclf": {
+        "median_abs_rel_err": 0.2869,
+        "median_abs_log": 0.3387,
+        "pooled_ratio": 1.0026,
+        "spearman": 0.8679
+      },
+      "null": {
+        "median_abs_rel_err": 0.3521,
+        "median_abs_log": 0.4068,
+        "pooled_ratio": 1.0073,
+        "spearman": 0.7668
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "12/18",
+        "median_dlog": 0.171,
+        "wilcoxon_p_one_sided": 0.0152,
+        "sign_p_one_sided": 0.1189
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 63.1,
+        "null_est_m2": 186.9
+      }
+    },
+    "100to200": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 4128,
+      "n_roofs": 18419,
+      "truth_m2": 214777.8,
+      "roofclf": {
+        "median_abs_rel_err": 0.1727,
+        "median_abs_log": 0.1869,
+        "pooled_ratio": 0.9785,
+        "spearman": 0.9263
+      },
+      "null": {
+        "median_abs_rel_err": 0.4325,
+        "median_abs_log": 0.4747,
+        "pooled_ratio": 1.0027,
+        "spearman": 0.8246
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "17/19",
+        "median_dlog": 0.2705,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0004
+      }
+    },
+    "100to400": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 10306,
+      "n_roofs": 34463,
+      "truth_m2": 742813.3,
+      "roofclf": {
+        "median_abs_rel_err": 0.1347,
+        "median_abs_log": 0.1264,
+        "pooled_ratio": 0.9735,
+        "spearman": 0.9719
+      },
+      "null": {
+        "median_abs_rel_err": 0.4551,
+        "median_abs_log": 0.3751,
+        "pooled_ratio": 1.0006,
+        "spearman": 0.8579
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "18/19",
+        "median_dlog": 0.235,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0
+      }
+    },
+    "200to400": {
+      "n_areas_with_pv": 19,
+      "n_areas": 19,
+      "n_pv_roofs": 6178,
+      "n_roofs": 16044,
+      "truth_m2": 528035.5,
+      "roofclf": {
+        "median_abs_rel_err": 0.1469,
+        "median_abs_log": 0.1371,
+        "pooled_ratio": 0.9715,
+        "spearman": 0.9737
+      },
+      "null": {
+        "median_abs_rel_err": 0.4821,
+        "median_abs_log": 0.4124,
+        "pooled_ratio": 0.9997,
+        "spearman": 0.9281
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "17/19",
+        "median_dlog": 0.2932,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0004
+      }
+    }
+  },
+  "all_areas": {
+    "0to25": {
+      "n_areas_with_pv": 28,
+      "n_areas": 30,
+      "n_pv_roofs": 637,
+      "n_roofs": 23542,
+      "truth_m2": 12647.0,
+      "roofclf": {
+        "median_abs_rel_err": 0.6107,
+        "median_abs_log": 0.8248,
+        "pooled_ratio": 0.5928,
+        "spearman": 0.52
+      },
+      "null": {
+        "median_abs_rel_err": 0.6451,
+        "median_abs_log": 0.8283,
+        "pooled_ratio": 1.0193,
+        "spearman": 0.4992
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "12/28",
+        "median_dlog": -0.0684,
+        "wilcoxon_p_one_sided": 0.6443,
+        "sign_p_one_sided": 0.8275
+      },
+      "areas_without_pv": {
+        "n": 2,
+        "roofclf_est_m2": 27.7,
+        "null_est_m2": 190.1
+      }
+    },
+    "0to50": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 1972,
+      "n_roofs": 48607,
+      "truth_m2": 42387.0,
+      "roofclf": {
+        "median_abs_rel_err": 0.4326,
+        "median_abs_log": 0.5453,
+        "pooled_ratio": 0.8874,
+        "spearman": 0.7118
+      },
+      "null": {
+        "median_abs_rel_err": 0.5496,
+        "median_abs_log": 0.5443,
+        "pooled_ratio": 1.0641,
+        "spearman": 0.6941
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "14/29",
+        "median_dlog": -0.0126,
+        "wilcoxon_p_one_sided": 0.5424,
+        "sign_p_one_sided": 0.6445
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 43.4,
+        "null_est_m2": 132.3
+      }
+    },
+    "0to100": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 4598,
+      "n_roofs": 73421,
+      "truth_m2": 121425.1,
+      "roofclf": {
+        "median_abs_rel_err": 0.4616,
+        "median_abs_log": 0.4687,
+        "pooled_ratio": 0.9974,
+        "spearman": 0.8222
+      },
+      "null": {
+        "median_abs_rel_err": 0.3359,
+        "median_abs_log": 0.3329,
+        "pooled_ratio": 1.0866,
+        "spearman": 0.832
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "16/29",
+        "median_dlog": 0.087,
+        "wilcoxon_p_one_sided": 0.2274,
+        "sign_p_one_sided": 0.3555
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 65.0,
+        "null_est_m2": 190.9
+      }
+    },
+    "0to200": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 9386,
+      "n_roofs": 95951,
+      "truth_m2": 360017.0,
+      "roofclf": {
+        "median_abs_rel_err": 0.3623,
+        "median_abs_log": 0.3091,
+        "pooled_ratio": 1.0004,
+        "spearman": 0.8857
+      },
+      "null": {
+        "median_abs_rel_err": 0.369,
+        "median_abs_log": 0.4077,
+        "pooled_ratio": 1.0942,
+        "spearman": 0.8828
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "19/29",
+        "median_dlog": 0.1165,
+        "wilcoxon_p_one_sided": 0.0267,
+        "sign_p_one_sided": 0.068
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 119.2,
+        "null_est_m2": 346.9
+      }
+    },
+    "0to400": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 15953,
+      "n_roofs": 113490,
+      "truth_m2": 911980.6,
+      "roofclf": {
+        "median_abs_rel_err": 0.2556,
+        "median_abs_log": 0.2276,
+        "pooled_ratio": 0.988,
+        "spearman": 0.9438
+      },
+      "null": {
+        "median_abs_rel_err": 0.4921,
+        "median_abs_log": 0.444,
+        "pooled_ratio": 1.0681,
+        "spearman": 0.9005
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "21/29",
+        "median_dlog": 0.1714,
+        "wilcoxon_p_one_sided": 0.0012,
+        "sign_p_one_sided": 0.0121
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 128.9,
+        "null_est_m2": 451.9
+      }
+    },
+    "25to50": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 1335,
+      "n_roofs": 25065,
+      "truth_m2": 29740.0,
+      "roofclf": {
+        "median_abs_rel_err": 0.3943,
+        "median_abs_log": 0.4814,
+        "pooled_ratio": 1.0121,
+        "spearman": 0.7227
+      },
+      "null": {
+        "median_abs_rel_err": 0.4339,
+        "median_abs_log": 0.4459,
+        "pooled_ratio": 1.0786,
+        "spearman": 0.7433
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "16/29",
+        "median_dlog": 0.027,
+        "wilcoxon_p_one_sided": 0.4074,
+        "sign_p_one_sided": 0.3555
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 32.5,
+        "null_est_m2": 78.4
+      }
+    },
+    "25to400": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 15316,
+      "n_roofs": 89948,
+      "truth_m2": 899333.5,
+      "roofclf": {
+        "median_abs_rel_err": 0.2629,
+        "median_abs_log": 0.2536,
+        "pooled_ratio": 0.9935,
+        "spearman": 0.9478
+      },
+      "null": {
+        "median_abs_rel_err": 0.5534,
+        "median_abs_log": 0.4583,
+        "pooled_ratio": 1.0687,
+        "spearman": 0.9064
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "22/29",
+        "median_dlog": 0.1718,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0041
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 118.1,
+        "null_est_m2": 398.0
+      }
+    },
+    "50to75": {
+      "n_areas_with_pv": 27,
+      "n_areas": 30,
+      "n_pv_roofs": 1328,
+      "n_roofs": 14437,
+      "truth_m2": 33757.5,
+      "roofclf": {
+        "median_abs_rel_err": 0.4336,
+        "median_abs_log": 0.4547,
+        "pooled_ratio": 1.0683,
+        "spearman": 0.7674
+      },
+      "null": {
+        "median_abs_rel_err": 0.454,
+        "median_abs_log": 0.4962,
+        "pooled_ratio": 1.0957,
+        "spearman": 0.7796
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "13/27",
+        "median_dlog": -0.0094,
+        "wilcoxon_p_one_sided": 0.3308,
+        "sign_p_one_sided": 0.6494
+      },
+      "areas_without_pv": {
+        "n": 3,
+        "roofclf_est_m2": 137.1,
+        "null_est_m2": 399.8
+      }
+    },
+    "50to100": {
+      "n_areas_with_pv": 28,
+      "n_areas": 30,
+      "n_pv_roofs": 2626,
+      "n_roofs": 24814,
+      "truth_m2": 79038.2,
+      "roofclf": {
+        "median_abs_rel_err": 0.4539,
+        "median_abs_log": 0.4688,
+        "pooled_ratio": 1.0547,
+        "spearman": 0.8462
+      },
+      "null": {
+        "median_abs_rel_err": 0.3969,
+        "median_abs_log": 0.426,
+        "pooled_ratio": 1.0936,
+        "spearman": 0.8303
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "18/28",
+        "median_dlog": 0.2242,
+        "wilcoxon_p_one_sided": 0.045,
+        "sign_p_one_sided": 0.0925
+      },
+      "areas_without_pv": {
+        "n": 2,
+        "roofclf_est_m2": 150.3,
+        "null_est_m2": 464.6
+      }
+    },
+    "50to400": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 13981,
+      "n_roofs": 64883,
+      "truth_m2": 869593.6,
+      "roofclf": {
+        "median_abs_rel_err": 0.2613,
+        "median_abs_log": 0.2984,
+        "pooled_ratio": 0.9928,
+        "spearman": 0.9581
+      },
+      "null": {
+        "median_abs_rel_err": 0.5638,
+        "median_abs_log": 0.483,
+        "pooled_ratio": 1.0683,
+        "spearman": 0.9089
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "26/29",
+        "median_dlog": 0.2479,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 85.5,
+        "null_est_m2": 319.6
+      }
+    },
+    "75to100": {
+      "n_areas_with_pv": 26,
+      "n_areas": 30,
+      "n_pv_roofs": 1298,
+      "n_roofs": 10377,
+      "truth_m2": 45280.7,
+      "roofclf": {
+        "median_abs_rel_err": 0.4153,
+        "median_abs_log": 0.4181,
+        "pooled_ratio": 1.0413,
+        "spearman": 0.8352
+      },
+      "null": {
+        "median_abs_rel_err": 0.3908,
+        "median_abs_log": 0.497,
+        "pooled_ratio": 1.0819,
+        "spearman": 0.8017
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "16/26",
+        "median_dlog": 0.171,
+        "wilcoxon_p_one_sided": 0.0315,
+        "sign_p_one_sided": 0.1635
+      },
+      "areas_without_pv": {
+        "n": 4,
+        "roofclf_est_m2": 159.5,
+        "null_est_m2": 518.1
+      }
+    },
+    "100to200": {
+      "n_areas_with_pv": 28,
+      "n_areas": 30,
+      "n_pv_roofs": 4788,
+      "n_roofs": 22530,
+      "truth_m2": 238591.9,
+      "roofclf": {
+        "median_abs_rel_err": 0.286,
+        "median_abs_log": 0.3028,
+        "pooled_ratio": 1.0012,
+        "spearman": 0.9146
+      },
+      "null": {
+        "median_abs_rel_err": 0.5815,
+        "median_abs_log": 0.5575,
+        "pooled_ratio": 1.0951,
+        "spearman": 0.8517
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "23/28",
+        "median_dlog": 0.1952,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0005
+      },
+      "areas_without_pv": {
+        "n": 2,
+        "roofclf_est_m2": 247.2,
+        "null_est_m2": 869.5
+      }
+    },
+    "100to400": {
+      "n_areas_with_pv": 29,
+      "n_areas": 30,
+      "n_pv_roofs": 11355,
+      "n_roofs": 40069,
+      "truth_m2": 790555.4,
+      "roofclf": {
+        "median_abs_rel_err": 0.2118,
+        "median_abs_log": 0.2229,
+        "pooled_ratio": 0.9865,
+        "spearman": 0.9557
+      },
+      "null": {
+        "median_abs_rel_err": 0.6679,
+        "median_abs_log": 0.6019,
+        "pooled_ratio": 1.0653,
+        "spearman": 0.9207
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "27/29",
+        "median_dlog": 0.2536,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0
+      },
+      "areas_without_pv": {
+        "n": 1,
+        "roofclf_est_m2": 63.9,
+        "null_est_m2": 260.9
+      }
+    },
+    "200to400": {
+      "n_areas_with_pv": 28,
+      "n_areas": 30,
+      "n_pv_roofs": 6567,
+      "n_roofs": 17539,
+      "truth_m2": 551963.6,
+      "roofclf": {
+        "median_abs_rel_err": 0.1919,
+        "median_abs_log": 0.2105,
+        "pooled_ratio": 0.9797,
+        "spearman": 0.9491
+      },
+      "null": {
+        "median_abs_rel_err": 0.711,
+        "median_abs_log": 0.5854,
+        "pooled_ratio": 1.0503,
+        "spearman": 0.919
+      },
+      "roofclf_vs_null": {
+        "roofclf_better": "25/28",
+        "median_dlog": 0.3049,
+        "wilcoxon_p_one_sided": 0.0,
+        "sign_p_one_sided": 0.0
+      },
+      "areas_without_pv": {
+        "n": 2,
+        "roofclf_est_m2": 64.6,
+        "null_est_m2": 552.1
+      }
+    }
+  },
+  "pricing_areas_by_density_band": {
+    "0": {
+      "50to100": {
+        "n_areas_with_pv": 10,
+        "n_areas": 10,
+        "n_pv_roofs": 590,
+        "n_roofs": 6236,
+        "truth_m2": 18811.9,
+        "roofclf": {
+          "median_abs_rel_err": 0.2934,
+          "median_abs_log": 0.2994,
+          "pooled_ratio": 1.1102,
+          "spearman": 0.9273
+        },
+        "null": {
+          "median_abs_rel_err": 0.365,
+          "median_abs_log": 0.426,
+          "pooled_ratio": 1.0361,
+          "spearman": 0.903
+        },
+        "roofclf_vs_null": {
+          "roofclf_better": "7/10",
+          "median_dlog": 0.3119,
+          "wilcoxon_p_one_sided": 0.042,
+          "sign_p_one_sided": 0.1719
+        }
+      },
+      "50to400": {
+        "n_areas_with_pv": 10,
+        "n_areas": 10,
+        "n_pv_roofs": 3688,
+        "n_roofs": 17534,
+        "truth_m2": 249827.9,
+        "roofclf": {
+          "median_abs_rel_err": 0.1515,
+          "median_abs_log": 0.1482,
+          "pooled_ratio": 0.9971,
+          "spearman": 0.9394
+        },
+        "null": {
+          "median_abs_rel_err": 0.4544,
+          "median_abs_log": 0.4024,
+          "pooled_ratio": 0.9862,
+          "spearman": 0.9273
+        },
+        "roofclf_vs_null": {
+          "roofclf_better": "9/10",
+          "median_dlog": 0.2214,
+          "wilcoxon_p_one_sided": 0.002,
+          "sign_p_one_sided": 0.0107
+        }
+      }
+    },
+    "1": {
+      "50to100": {
+        "n_areas_with_pv": 9,
+        "n_areas": 9,
+        "n_pv_roofs": 1564,
+        "n_roofs": 12790,
+        "truth_m2": 46462.7,
+        "roofclf": {
+          "median_abs_rel_err": 0.2732,
+          "median_abs_log": 0.319,
+          "pooled_ratio": 1.002,
+          "spearman": 0.65
+        },
+        "null": {
+          "median_abs_rel_err": 0.3115,
+          "median_abs_log": 0.2982,
+          "pooled_ratio": 1.038,
+          "spearman": 0.45
+        },
+        "roofclf_vs_null": {
+          "roofclf_better": "6/9",
+          "median_dlog": 0.0501,
+          "wilcoxon_p_one_sided": 0.1016,
+          "sign_p_one_sided": 0.2539
+        }
+      },
+      "50to400": {
+        "n_areas_with_pv": 9,
+        "n_areas": 9,
+        "n_pv_roofs": 8772,
+        "n_roofs": 35955,
+        "truth_m2": 558260.0,
+        "roofclf": {
+          "median_abs_rel_err": 0.1084,
+          "median_abs_log": 0.1147,
+          "pooled_ratio": 0.97,
+          "spearman": 0.8667
+        },
+        "null": {
+          "median_abs_rel_err": 0.4143,
+          "median_abs_log": 0.3466,
+          "pooled_ratio": 1.0113,
+          "spearman": 0.5667
+        },
+        "roofclf_vs_null": {
+          "roofclf_better": "9/9",
+          "median_dlog": 0.2741,
+          "wilcoxon_p_one_sided": 0.002,
+          "sign_p_one_sided": 0.002
+        }
+      }
+    }
+  },
+  "pakistan_rule_2026_12_02": {
+    "under_m2": 50.0,
+    "R1_enough_areas": true,
+    "R2_beats_roof_area": false,
+    "R3_pooled_ratio_in_band": true,
+    "measured": false,
+    "size_floor_m2": "50,50"
+  }
+}

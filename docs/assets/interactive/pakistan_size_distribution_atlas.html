@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <title>Pakistan Solar PV - Capacity by Installation Size</title>
-<script id="pv" type="application/json">{"bins":[{"label":"<100 m\u00b2","roof_mwp":7056.16,"ground_mwp":62.62,"roof_n":1568287,"ground_n":654},{"label":"100\u2013400 m\u00b2","roof_mwp":17417.98,"ground_mwp":157.29,"roof_n":1483248,"ground_n":1368},{"label":"400\u20131k m\u00b2","roof_mwp":4046.22,"ground_mwp":52.5,"roof_n":128145,"ground_n":1730},{"label":"1k\u20135k m\u00b2","roof_mwp":3038.25,"ground_mwp":109.96,"roof_n":26329,"ground_n":3367},{"label":"5k\u201320k m\u00b2","roof_mwp":937.74,"ground_mwp":147.7,"roof_n":1540,"ground_n":1001},{"label":"20k\u2013100k m\u00b2","roof_mwp":164.01,"ground_mwp":205.12,"roof_n":65,"ground_n":206},{"label":"\u2265100k m\u00b2","roof_mwp":44.06,"ground_mwp":1029.1,"roof_n":2,"ground_n":35}],"totals":{"mwp_best":34468.7,"mwp_roof":32704.4,"mwp_ground":1764.3,"mwp_unbinned_roof":0.0,"mwp_unbinned_ground":0.0,"n_bins":7}}</script>
+<script id="pv" type="application/json">{"bins":[{"label":"<100 m\u00b2","roof_mwp":5038.88,"ground_mwp":44.71,"roof_n":846456,"ground_n":654},{"label":"100\u2013400 m\u00b2","roof_mwp":17417.98,"ground_mwp":157.29,"roof_n":1483248,"ground_n":1368},{"label":"400\u20131k m\u00b2","roof_mwp":4046.22,"ground_mwp":52.5,"roof_n":128145,"ground_n":1730},{"label":"1k\u20135k m\u00b2","roof_mwp":3038.25,"ground_mwp":109.97,"roof_n":26329,"ground_n":3367},{"label":"5k\u201320k m\u00b2","roof_mwp":937.74,"ground_mwp":147.72,"roof_n":1540,"ground_n":1001},{"label":"20k\u2013100k m\u00b2","roof_mwp":164.01,"ground_mwp":205.43,"roof_n":65,"ground_n":206},{"label":"\u2265100k m\u00b2","roof_mwp":44.06,"ground_mwp":1031.15,"roof_n":2,"ground_n":35}],"totals":{"mwp_best":32435.9,"mwp_roof":30687.1,"mwp_ground":1748.8,"mwp_unbinned_roof":0.0,"mwp_unbinned_ground":0.0,"n_bins":7},"size_floor_m2":[50.0,50.0]}</script>
 
 <style>
   :root {
@@ -151,6 +151,7 @@
   .tile { background: var(--panel-2); border-radius: 12px; padding: 12px 13px;
     border: 1px solid var(--card-ring); }
   .tile.ground-tile { border-color: var(--large); }
+  .tile .v.nm { font-size: 15px; font-weight: 600; color: var(--muted, #8a8f98); }
   .tile .v { font-size: 22px; font-weight: 740; letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums; }
   .tile.ground-tile .v { color: var(--large); }
@@ -344,7 +345,8 @@
           the scores account for (its installation count is the sum of scores, the expected
           number of PV roofs). Outside it (no calibration quadrat in that density range)
           rooftop PV below 400 m&sup2; is not measured, so those bars hold only the
-          hand-mapped installations and the few small arrays segmentation outlines.</dd>
+          hand-mapped installations and the few small arrays segmentation outlines.<span
+          id="floorNote"></span></dd>
 
           <dt><span class="tag large">Hand-mapped, unmatched</span> OpenStreetMap installations the model missed</dt>
           <dd>Sized by their own real OSM geometry, split rooftop/ground-mount by the
@@ -501,6 +503,19 @@
   document.getElementById("tiles").innerHTML =
     `<div class="tile"><div class="v">${fmt(T.mwp_roof)}</div><div class="k">Rooftop, MWp</div></div>`
     + `<div class="tile ground-tile"><div class="v">${fmt(T.mwp_ground)}</div><div class="k">Ground-mount, MWp</div></div>`;
+  // roofclf's size floor (`sub400-capacity`, scripts/roofclf_size_floor_test.py): rooftop PV
+  // on roofs under it is not measured, never 0 (2026-12-03).
+  const floors = (DATA.size_floor_m2 || []).map(Number), floor = Math.max(0, ...floors);
+  if (floor > 0){
+    const same = floors.every(f => f === floor);
+    const what = `roofs under ${fmt(floor)} m²` + (same ? "" : " in the denser cells");
+    document.getElementById("tiles").innerHTML += `<div class="tile"><div class="v nm">not measured</div>`
+      + `<div class="k">Rooftop PV on ${what}</div></div>`;
+    document.getElementById("floorNote").textContent = ` Rooftop PV on ${what} is not measured: `
+      + "held out one calibration area at a time, the score prices the panels on such roofs no "
+      + "better than their roof area alone, so they are left out, and the rooftop part of every "
+      + `bin reaching below ${fmt(floor)} m² counts larger roofs only.`;
+  }
 
   renderChart();
   drawTable();
