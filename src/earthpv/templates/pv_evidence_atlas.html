@@ -2954,7 +2954,8 @@ out geom;</div>
   // where a reviewer saw no solar on those roofs), a farm box (--farmland) its cropland
   // share and cropland stratum, and on an atlas where roofclf or groundclf is unmeasured, or
   // one whose country config names a start_here, every candidate its place in the mapping
-  // order.
+  // order. A box the config's `mapping_order` gives a `why` says it first; on the starred
+  // box it replaces the reason by kind.
   function candSpec(f){
     const p = f.properties, bbox = featureBounds(f), [cx, cy] = centerOf(bbox);
     const stratum = /stratum (\d+ of \d+)/.exec(p.stratum || "");
@@ -2974,7 +2975,8 @@ out geom;</div>
              ...(p.imagery_date ? [["Esri imagery", p.imagery_date]] : []),
              ...(p.priority ? [["Mapping order", `${p.priority} of ${AREAS.nRanked}`]] : []),
              ["Area", `${p.area_km2} km²`]],
-      warn: (!p.start_here ? "" : farm ? "Map this area first: of the farm candidates, it holds "
+      warn: (p.why ? (p.start_here ? "Map this area first. " : "") + esc(p.why) + " "
+          : !p.start_here ? "" : farm ? "Map this area first: of the farm candidates, it holds "
           + "the most cropland, where farm solar is most likely to be found. "
           : falseAlarm ? "Map this area first: it tests where the rooftop classifier goes wrong. "
           : pvRich ? "Map this area first: of the candidates, it shows the "

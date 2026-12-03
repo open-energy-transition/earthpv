@@ -42,8 +42,10 @@ star moves on to the next one by itself.
 A country config's `start_here` (`configs/atlas/<aoi>.yaml`) puts that candidate first and
 ranks the country's candidates on any atlas, Bronze or not: which box to map first is then
 a judgement the config records (Yemen: the PV-rich town box with the most panels on Esri
-imagery, 2026-10-29). `start_here: none` keeps the order and stars nothing (Yemen since
-2026-10-31).
+imagery, 2026-10-29). `start_here: none` keeps the order and stars nothing (Yemen from
+2026-10-31 to 2026-12-03). A config's `mapping_order` lists the candidates that lead the
+order (after `start_here`), in its order, each with an optional `why`, the sentence its popup
+gives for its place: Yemen's second wave of random boxes, sparsest first (2026-12-03).
 
 Every feature carries `do_not_upload`, and only whitelisted properties: a boundary's own
 properties include local paths (`source_geojson`, `labels_file`) that do not belong on a
@@ -164,11 +166,14 @@ def _priority_key(f: dict, farm_first: bool = False) -> tuple:
 
 
 def rank_candidates(feats: list[dict], first: str = "", farm_first: bool = False,
-                    star: bool = True) -> list[dict]:
+                    star: bool = True, order: tuple = ()) -> list[dict]:
     """`priority` 1..N on the candidates, `start_here` on the first unless `star` is off,
-    candidates in that order; `first` (a candidate's id) leads whatever the ranking says."""
+    candidates in that order; `first` (a candidate's id) leads whatever the ranking says,
+    then the ids in `order` (a config's `mapping_order`), in that order, then the ranking."""
+    pos = {stem: i for i, stem in enumerate(order)}
     cands = sorted((f for f in feats if f["properties"]["kind"] == "candidate"),
-                   key=lambda f: (f["id"] != first, _priority_key(f, farm_first)))
+                   key=lambda f: (f["id"] != first, pos.get(f["id"], len(pos)),
+                                  _priority_key(f, farm_first)))
     for i, f in enumerate(cands, 1):
         p = f["properties"]
         tail = {k: p.pop(k) for k in ("note", "do_not_upload") if k in p}
@@ -232,6 +237,7 @@ def areas_for(aoi: str, labels_dir: Path = LABELS, configs_dir: Path = CONFIGS,
                                   {"location": p.get("location")}))
 
     rejected = _rejected()
+    why = dict(cfg.mapping_order)
     for path in sorted((home / "candidate_quadrats").glob(f"*{CANDIDATE}")):
         stem = path.name[: -len(CANDIDATE)]
         if stem in registered or stem in SCREENED_OUT or roofclf.quadrat_label(stem) in rejected:
@@ -259,6 +265,8 @@ def areas_for(aoi: str, labels_dir: Path = LABELS, configs_dir: Path = CONFIGS,
                                   "imagery_layer": p.get("imagery_layer"),
                                   "imagery_date": p.get("imagery_date"),
                                   "selection": p.get("selection"),
+                                  # The config's `mapping_order` sentence for this box.
+                                  "why": why.get(stem),
                                   "note": p.get("note")}))
     star = cfg.start_here != atlas_config.NO_STAR
     first = cfg.start_here if star else ""
@@ -266,7 +274,14 @@ def areas_for(aoi: str, labels_dir: Path = LABELS, configs_dir: Path = CONFIGS,
         # Registered since: the star moves on. Anything else is a typo in the config.
         raise SystemExit(f"{aoi}: start_here {first!r} is neither a candidate nor a "
                          f"registered area under {home}")
-    return (rank_candidates(feats, first, farm_first, star) if rank or first else feats)
+    order = tuple(stem for stem, _ in cfg.mapping_order)
+    ids = {f["id"] for f in feats}
+    if missing := [stem for stem in order if stem not in ids]:
+        # Same rule: a registered box drops out of the order by itself.
+        raise SystemExit(f"{aoi}: mapping_order {missing[0]!r} is neither a candidate nor a "
+                         f"registered area under {home}")
+    return (rank_candidates(feats, first, farm_first, star, order)
+            if rank or first or order else feats)
 
 
 def _collection(feats: list[dict], meta: dict) -> str:

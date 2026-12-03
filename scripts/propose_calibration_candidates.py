@@ -57,6 +57,16 @@ lies on a building footprint (2026-10-23). This mode runs the same recipe on far
    100 m, and one whose own cropland share is within 25% of the cell's is drawn at random.
 4. **The same imagery gate.**
 
+**`--wave 2`: more boxes in the same strata, once the first wave is mapped** (2026-12-03).
+One box per band gives a level but no measure of its own spread, and in Yemen one sparse box
+(Huth s1, 81 buildings) carried about 84% of the national design figure. A later wave keeps
+the earlier waves' files, refuses if the grid's band edges have moved since (the waves must
+pool into one stratified sample), keeps clear of every earlier box, draws from its own seed
+(from the AOI name and the wave number) and names its boxes `<place>_s<k>w<n>`.
+`--per-stratum` takes one count per band, so a wave can go where the variance is:
+`--wave 2 --per-stratum 4,2,1,1,1,1,1,1`. The allocation is chosen before the draw, from
+what the earlier wave measured, never after seeing where the boxes land.
+
 **`--towns`: town boxes at random, for the level** (2026-10-31). A building drawn at random
 from every building in the density grid, the 1 km box centred on it kept if it reaches the
 `--pv-rich` town floor (800 bldg/km2), no overlap, the same imagery gate: towns in
@@ -85,6 +95,7 @@ panels rather than enclosures.
     pixi run calib-candidates -- --aoi yemen --false-alarm ghayl_bawazir_pv1 \\
         --score-dir data/roofclf_transfer/yemen_pk/prob    # where roofclf is wrong
     pixi run calib-candidates -- --aoi yemen --towns --dry-run   # towns at random, no PV signal
+    pixi run calib-candidates -- --aoi yemen --wave 2 --per-stratum 4,2,1,1,1,1,1,1
     pixi run calib-candidates -- --aoi pakistan --bright --window-start 2025-11-01 --dry-run
 """
 from __future__ import annotations
@@ -198,6 +209,24 @@ def bronze_aois() -> list[str]:
         if m and 'class="vscore-tier">Bronze<' in p.read_text():
             out.append(m.group(1))
     return out
+
+
+def stratum_counts(args) -> list[int]:
+    """`--per-stratum`: one count for every band, or a comma list with one per band,
+    sparsest first (`4,2,1,1,1,1,1,1`)."""
+    vals = [int(x) for x in str(args.per_stratum).split(",")]
+    if len(vals) == 1:
+        vals = vals * args.strata
+    if len(vals) != args.strata or min(vals) < 0:
+        raise SystemExit(f"--per-stratum {args.per_stratum}: give one count, or {args.strata} "
+                         "(one per stratum), none negative")
+    return vals
+
+
+def wave_of(props: dict) -> int:
+    """The draw a sampled candidate came from: `wave <n>` in its selection, else 1."""
+    m = re.search(r"\bwave (\d+)\b", str(props.get("selection", "")))
+    return int(m.group(1)) if m else 1
 
 
 def strata_edges(cells: pd.DataFrame, k: int, value: str = "bldg_density_km2",
@@ -400,11 +429,14 @@ def propose(aoi: str, args) -> list[dict]:
 
     home = LABELS if aoi == FLAT_AOI else LABELS / aoi
     out_dir = home / "candidate_quadrats"
-    auto = [p for p in sorted(out_dir.glob("*_candidate.geojson"))
-            if SELECTION in json.loads(p.read_text())["features"][0]["properties"].get("selection", "")]
+    wave, counts = args.wave, stratum_counts(args)
+    sampled = {p: json.loads(p.read_text())["features"][0]["properties"]
+               for p in sorted(out_dir.glob("*_candidate.geojson"))}
+    sampled = {p: q for p, q in sampled.items() if SELECTION in q.get("selection", "")}
+    auto = [p for p, q in sampled.items() if wave_of(q) == wave]
     if auto and not args.replace:
-        print(f"{aoi}: {len(auto)} sampled candidates already exist in {out_dir}; "
-              "pass --replace to redraw them")
+        print(f"{aoi}: {len(auto)} sampled candidates of wave {wave} already exist in {out_dir}; "
+              "pass --replace to redraw them" + ("" if wave > 1 else ", or --wave 2 to add more"))
         return []
 
     grid = pd.read_parquet(args.grid or grid_path(aoi),
@@ -412,15 +444,35 @@ def propose(aoi: str, args) -> list[dict]:
     grid = grid[grid["n_buildings"] >= MIN_BOX_BUILDINGS].reset_index(drop=True)
     edges = strata_edges(grid, args.strata)
     grid["stratum"] = np.searchsorted(edges, grid["bldg_density_km2"], side="right") - 1
-    seed = args.seed if args.seed is not None else zlib.crc32(aoi.encode()) % 100_000
+    labels = [f"density stratum {k + 1} of {args.strata}: "
+              + (f"{edges[k]:,.0f}-{edges[k + 1]:,.0f}" if math.isfinite(edges[k + 1])
+                 else f">{edges[k]:,.0f}") + " bldg/km2 (cell)" for k in range(args.strata)]
+    if wave > 1:
+        # A later wave adds boxes to the SAME strata, or the waves do not pool into one
+        # stratified sample. A grid rebuilt since (a widened compose) moves the edges.
+        earlier = {q["stratum"] for p, q in sampled.items() if wave_of(q) < wave}
+        if not earlier:
+            raise SystemExit(f"{aoi}: --wave {wave} needs an earlier wave's sampled candidates "
+                             f"in {out_dir}, whose strata it extends")
+        if moved := sorted(earlier - set(labels)):
+            raise SystemExit(f"{aoi}: the density grid's strata have moved since the earlier "
+                             f"wave ({moved[0]!r} is no longer a band); pass --grid with the "
+                             "grid that wave was drawn from")
+    seed = args.seed if args.seed is not None else zlib.crc32(
+        (aoi if wave == 1 else f"{aoi} wave {wave}").encode()) % 100_000
     rng = np.random.default_rng(seed)
     admin = Admin(aoi)
     taken = existing_boxes(home)
-    # Other candidates (start-here boxes, hand-picked ones) are never overlapped: two boxes
-    # sharing ground would count the same installations twice once both are mapped.
+    # Other candidates (start-here boxes, hand-picked ones, an earlier wave's boxes) are never
+    # overlapped: two boxes sharing ground would count the same installations twice once both
+    # are mapped.
     from earthpv.roofclf import load_boundary
 
     others = [load_boundary(p) for p in sorted(out_dir.glob("*_candidate.geojson")) if p not in auto]
+    # Stems in use: a later wave's box in the same district must not take an earlier one's name.
+    in_use = ({p.name[: -len("_candidate.geojson")] for p in out_dir.glob("*_candidate.geojson")
+               if p not in auto}
+              | {p.name[: -len("_boundary.geojson")] for p in home.glob("*_calib_*_boundary.geojson")})
     used_regions: set = set()
     picked, screened = [], []
     con = duckdb.connect()
@@ -428,12 +480,10 @@ def propose(aoi: str, args) -> list[dict]:
 
     for k in range(args.strata):
         band = grid[grid["stratum"] == k]
-        lo, hi = edges[k], edges[k + 1]
-        label = (f"density stratum {k + 1} of {args.strata}: "
-                 + (f"{lo:,.0f}-{hi:,.0f}" if math.isfinite(hi) else f">{lo:,.0f}") + " bldg/km2 (cell)")
+        label = labels[k]
         got = 0
         for attempt in range(MAX_ATTEMPTS):
-            if got == args.per_stratum or band.empty:
+            if got == counts[k] or band.empty:
                 break
             cell = band.iloc[rng.choice(len(band), p=band["n_buildings"] / band["n_buildings"].sum())]
             # Cheap rejections first, from the cell centre: a province already used is skipped
@@ -490,12 +540,13 @@ def propose(aoi: str, args) -> list[dict]:
             sel = pts[(pts.lon >= w) & (pts.lon <= e) & (pts.lat >= s) & (pts.lat <= n)]
             geo_km2 = abs(GEOD.geometry_area_perimeter(poly)[0]) / 1e6
             tag = f"{int(side // 1000)}km" if side % 1000 == 0 else f"{side:g}m"
-            base = f"{slug(district or region or aoi)}_s{k + 1}"
+            base = f"{slug(district or region or aoi)}_s{k + 1}" + (f"w{wave}" if wave > 1 else "")
             stem = next(f"{base}{x}_calib_{tag}" for x in ("", *"bcdefgh")
-                        if f"{base}{x}_calib_{tag}" not in {c['stem'] for c in picked})
+                        if f"{base}{x}_calib_{tag}" not in {c['stem'] for c in picked} | in_use)
             props = {
                 "quadrat_id": stem,
                 "stratum": label,
+                **({"wave": wave} if wave > 1 else {}),
                 "location": ", ".join(x for x in (district, region, country) if x),
                 "province": region,
                 "size_km2": round(geo_km2, 4),
@@ -509,8 +560,11 @@ def propose(aoi: str, args) -> list[dict]:
                 "own_density_bldg_km2": round(len(sel) / geo_km2, 2),
                 **img,
                 "imagery_checked": True,
-                "selection": f"{SELECTION}, seed {seed}",
-                "note": (f"Drawn by scripts/propose_calibration_candidates.py: a building-weighted "
+                "selection": f"{SELECTION}, " + (f"wave {wave}, " if wave > 1 else "") + f"seed {seed}",
+                "note": ("Drawn by scripts/propose_calibration_candidates.py"
+                         + (f" in wave {wave}, which adds boxes to the strata of the earlier "
+                            "wave(s) and keeps clear of their boxes" if wave > 1 else "")
+                         + f": a building-weighted "
                          f"random cell from {label}, then a {side / 1000:g} km window inside it "
                          f"whose own density ({len(sel) / geo_km2:,.0f} bldg/km2, VIDA) is within "
                          f"25% of the cell's ({cell.bldg_density_km2:,.0f}). Esri imagery here "
@@ -524,8 +578,8 @@ def propose(aoi: str, args) -> list[dict]:
             if region:
                 used_regions.add(region)
             got += 1
-        if got < args.per_stratum:
-            print(f"  {aoi}: stratum {k + 1} short, {got} of {args.per_stratum} after {MAX_ATTEMPTS} draws")
+        if got < counts[k]:
+            print(f"  {aoi}: stratum {k + 1} short, {got} of {counts[k]} after {MAX_ATTEMPTS} draws")
 
     print(f"{aoi}: {len(picked)} candidates, {len(screened)} draws screened out on imagery "
           f"(seed {seed}, imagery no older than {earliest})")
@@ -1502,6 +1556,7 @@ def propose_farmland(aoi: str, args) -> list[dict]:
     # coupling between two draws that should be independent.
     seed = args.seed if args.seed is not None else zlib.crc32(f"{aoi}:farmland".encode()) % 100_000
     rng = np.random.default_rng(seed)
+    counts = stratum_counts(args)
     admin = Admin(aoi)
     taken = existing_boxes(home)
     used_regions: set = set()
@@ -1517,7 +1572,7 @@ def propose_farmland(aoi: str, args) -> list[dict]:
                  + (f"{lo:.1%}-{hi:.1%}" if math.isfinite(hi) else f">{lo:.1%}") + " cropland (cell)")
         got = 0
         for attempt in range(MAX_ATTEMPTS):
-            if got == args.per_stratum or band.empty:
+            if got == counts[k] or band.empty:
                 break
             cell = band.iloc[rng.choice(len(band), p=band["crop_km2"] / band["crop_km2"].sum())]
             ccx, ccy = cell.lon0 + 0.05, cell.lat0 + 0.05
@@ -1606,8 +1661,8 @@ def propose_farmland(aoi: str, args) -> list[dict]:
             if region:
                 used_regions.add(region)
             got += 1
-        if got < args.per_stratum:
-            print(f"  {aoi}: farm stratum {k + 1} short, {got} of {args.per_stratum} after {MAX_ATTEMPTS} draws")
+        if got < counts[k]:
+            print(f"  {aoi}: farm stratum {k + 1} short, {got} of {counts[k]} after {MAX_ATTEMPTS} draws")
 
     print(f"{aoi}: {len(picked)} farm candidates, {len(screened)} draws screened out on imagery "
           f"(seed {seed}, imagery no older than {earliest})")
@@ -1644,7 +1699,14 @@ def main() -> int:
     who.add_argument("--aoi", nargs="+", help="AOI(s) as in configs/aoi.yaml")
     who.add_argument("--bronze", action="store_true", help="every AOI whose atlas is Bronze")
     ap.add_argument("--strata", type=int, default=8, help="density bands of equal building share")
-    ap.add_argument("--per-stratum", type=int, default=1)
+    ap.add_argument("--per-stratum", default="1",
+                    help="boxes per band: one count, or one per band, sparsest first "
+                         "(4,2,1,1,1,1,1,1)")
+    ap.add_argument("--wave", type=int, default=1,
+                    help="sampled boxes: 2 or more ADDS a wave to the earlier waves' strata "
+                         "(same edges, kept clear of their boxes, its own seed, stems "
+                         "<place>_s<k>w<n>) instead of redrawing them; --replace then "
+                         "redraws only that wave")
     ap.add_argument("--side-m", type=float, default=2000.0)
     ap.add_argument("--dense-side-m", type=float, default=1000.0,
                     help=f"box side in cells denser than {DENSE_BLDG_KM2:g} bldg/km2")

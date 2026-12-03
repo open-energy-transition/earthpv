@@ -71,6 +71,9 @@ silently drop the section it was meant to fill):
         date: "2026-11-19"                 # when
         note: "..."                        # optional: which OSM pull, census or sample
     start_here: yafi_pv2_calib_1km         # the candidate to map first, drawn as a star
+    mapping_order:                         # candidates that lead the mapping order, in order
+      - {stem: huth_s1w2_calib_2km, why: "One sentence: why this box comes here."}
+      - al_bayda_s3w2_calib_2km            # a bare stem: placed, no sentence
     map_view: [-9.3, 35.1, 4.4, 43.8]      # [west, south, east, north] the map opens on
 
 `map_view` frames the map where it opens, sets its height, and is where the reset button
@@ -85,6 +88,15 @@ stars it, on any atlas; without it an atlas gets a star, its first by rule, only
 roofclf or groundclf is unmeasured. Once the box is registered the star moves on to the next
 in the ranking by itself. `start_here: none` keeps the mapping order and stars nothing, for
 a country where no box should be singled out (Yemen, owner, 2026-10-31).
+
+`mapping_order` lists candidates that lead the mapping order, in that order, ahead of the
+ranking `scripts/publish_calibration_areas.py` gives the rest (`start_here`, if set, still
+goes first). It records a judgement about what the next mapped boxes should measure, which
+the default ranking (random town boxes, then start-here, then sampled boxes densest first)
+cannot know: Yemen's second wave of random boxes, sparsest first, where the level's spread
+lies (2026-12-03). An entry's `why` is the sentence the area's popup gives for its place;
+on the starred box it replaces the built-in reason. A listed stem since registered drops out
+and the order moves on; a stem that is neither a candidate nor registered is an error.
 
 `validation` exists for the cases `atlas.derive_validation_score` cannot judge from files on
 disk. Gold is one, and can only be set here or by `--validation-score`: it needs people to
@@ -153,7 +165,8 @@ CONFIG_DIR = Path("configs/atlas")
 NO_STAR = "none"
 
 _TOP_KEYS = {"title", "composition_page", "cities", "calibration_boxes", "confidence", "layers",
-             "validation", "start_here", "map_view", "quality", "small_rooftop"}
+             "validation", "start_here", "mapping_order", "map_view", "quality",
+             "small_rooftop"}
 # How the rooftop estimate below 400 m2 is made: roofclf's scores (the default), or
 # `roof_area`, the roof area of a building-size band at a constant fitted against a register,
 # with no classifier (Germany since 2026-09-13, docs/results/germany.md).
@@ -218,6 +231,9 @@ class AtlasConfig:
     glint_date: str = ""
     glint_note: str = ""
     start_here: str = ""
+    # `mapping_order`: (stem, why) pairs that lead the candidates' mapping order, in order;
+    # `why` (may be empty) is the sentence the area's popup gives for its place.
+    mapping_order: tuple = ()
     # `map_view`: [west, south, east, north] the map opens on; empty: the whole country.
     map_view: tuple = ()
     # `quality`: (check, status, note) rows the quality checklist takes from the config.
@@ -251,6 +267,26 @@ def _parse_map_view(aoi: str, raw) -> tuple:
     if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
         _fail(aoi, f"`map_view` {raw} is not a box: need west < east and south < north")
     return (w, s, e, n)
+
+
+def _parse_mapping_order(aoi: str, raw) -> tuple:
+    """`mapping_order` as ((stem, why), ...); each entry a stem or {stem, why}."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        _fail(aoi, "`mapping_order` must be a list of stems or {stem, why} entries")
+    out, seen = [], set()
+    for e in raw:
+        if isinstance(e, str):
+            e = {"stem": e}
+        if not isinstance(e, dict) or not isinstance(e.get("stem"), str) or set(e) - {"stem", "why"}:
+            _fail(aoi, f"`mapping_order` entry {e!r} must be a stem or {{stem, why}}")
+        stem, why = e["stem"].strip(), str(e.get("why") or "").strip()
+        if stem in seen:
+            _fail(aoi, f"`mapping_order` lists {stem!r} twice")
+        seen.add(stem)
+        out.append((stem, " ".join(why.split())))
+    return tuple(out)
 
 
 def _parse_small_rooftop(aoi: str, raw) -> dict:
@@ -534,6 +570,7 @@ def load(aoi: str, config_dir: Path = CONFIG_DIR) -> AtlasConfig:
         glint_date=str(glint.get("date") or "").strip(),
         glint_note=str(glint.get("note") or "").strip(),
         start_here=str(raw.get("start_here") or "").strip(),
+        mapping_order=_parse_mapping_order(aoi, raw.get("mapping_order")),
         map_view=_parse_map_view(aoi, raw.get("map_view")),
         quality=_parse_quality(aoi, raw.get("quality")),
         **_parse_small_rooftop(aoi, raw.get("small_rooftop")),

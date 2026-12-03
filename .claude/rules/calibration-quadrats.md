@@ -70,7 +70,11 @@ spacing, one province each while possible), placed on VIDA footprints (1 km boxe
 bldg/km², 2 km otherwise), behind an **imagery gate** (the oldest Esri capture at centre and
 corners no more than 12 months before `compose_window` start). Output in
 `data/labels/<aoi>/candidate_quadrats/`, failures in `screened_out.csv`; `--replace` redraws only
-sampled candidates; then run `calib-publish`. Other modes: `--bronze --priority` (two purposive
+sampled candidates; then run `calib-publish`. **`--wave 2`** adds boxes to the SAME strata once
+the first wave is mapped (refuses if the grid's band edges moved; own seed; stems
+`<place>_s<k>w<n>`; `--replace` then redraws only that wave), and `--per-stratum` takes one count
+per band (`4,2,1,1,1,1,1,1`), fixed before the draw from what the earlier wave measured. One box
+per stratum gives a level but no spread: Yemen's Huth s1 carried 84% of its design figure. Other modes: `--bronze --priority` (two purposive
 start-here boxes), `--pv-rich --score-dir` (town windows with the most top-5% roofclf roofs from
 a model that has not seen the AOI; review each in `pv_rich_review.csv` before
 `--pv-rich-confirmed-only`), `--false-alarm`, `--towns` (random town boxes), `--bright`
@@ -80,4 +84,8 @@ so the sampler takes `--window-start 2025-11-01` there. Whether purposive boxes 
 false-alarm, bright) enter a coverage ratio is an owner decision. **Stars**: `calib-publish` stars
 the first candidate on every atlas whose own page reports roofclf or groundclf as not measured
 (farm boxes first where only farm ground PV is unmeasured); `start_here: <stem>` in the country
-config picks the star, `start_here: none` stars nothing.
+config picks the star, `start_here: none` stars nothing. **`mapping_order`** in the country config
+lists candidates that lead the order, each with an optional `why` the popup shows (on the star
+it replaces the built-in reason): Yemen's second wave, sparsest strata first (2026-12-03). A
+listed box once registered drops out; a stem that is neither candidate nor registered fails
+`calib-publish`.
