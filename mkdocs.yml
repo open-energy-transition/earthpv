@@ -193,6 +193,8 @@ nav:
   # the old /contribute/ URL, which the atlas popups and the README link to.
   # Ordered by the mapping flywheel's stages (contribute/index.md): check the leads (3),
   # map calibration areas (4), share local data (5), then running the pipeline yourself.
+  # The imagery page, the data registry and the bought-imagery page keep their old URLs
+  # (bought-imagery-calibration.md and data-registry.md sit at the docs root).
   - Contribute:
       - contribute/index.md
       - Check large installations: contribute/review.md
@@ -200,10 +202,13 @@ nav:
       - Map a calibration area: contribute/calibration-areas.md
       - Map with iD: contribute/id.md
       - Map with JOSM: contribute/josm.md
+      - Imagery you may use: contribute/imagery.md
       - Draw your own area: contribute/draw-area.md
       - Report and verify: contribute/report.md
       - Follow area activity: contribute/activity.md
       - Share a local dataset: contribute/local-data.md
+      - Country data registry: data-registry.md
+      - Calibration data from bought imagery: bought-imagery-calibration.md
       - Build an atlas on your PC: contribute/new-atlas.md
       - Register an area (maintainers): contribute/maintainers.md
   # Then how the shipped pipeline actually works, with its reference pages.
@@ -230,8 +235,6 @@ nav:
       - Pretrained model: pretrained-model.md
       - Tutorial: tutorial.md
       - Setup New Country: reproduce.md
-      - Calibration data from bought imagery: bought-imagery-calibration.md
-      - Country data registry: data-registry.md
   # History last: what was tried, and what is still undecided. Every page under
   # Experiments carries a status banner, because several describe a pipeline that has
   # since been replaced.

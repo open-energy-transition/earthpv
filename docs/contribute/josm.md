@@ -60,7 +60,8 @@ stop here and [report it as not mappable](report.md).
 Then add the other layers from the **Imagery** menu: Esri World Imagery, Esri World Imagery
 (Clarity), Bing and Mapbox Satellite at least, plus any national or regional layer the menu
 offers for your area, which is often sharper and more recent than all of them. You will
-switch between them while you map.
+switch between them while you map. [Imagery you may use](imagery.md) lists the local layers
+per country and what each may be used for.
 
 ![The JOSM layer panel showing three background imagery layers stacked and switchable: Esri World Imagery, Mapbox Satellite and Bing aerial imagery. The map below is a 10 kilometre wide view around Lahore with a filter active that has hidden 91,065 objects, leaving only features tagged as solar visible as scattered clusters.](../assets/figures/josm-imagery-layers-filter.jpg)
 

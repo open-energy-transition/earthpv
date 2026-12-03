@@ -69,7 +69,8 @@ feeds the second.
 one current, every country's run sets up two reviews. A verdict EarthPV uses rests on free
 Sentinel-2 imagery or is an installation mapped in OpenStreetMap: the high-resolution
 imagery in Google, Bing, Esri and Mapbox may be used for tracing into OpenStreetMap, not for
-checking EarthPV's figures.
+checking EarthPV's figures. [Imagery you may use](imagery.md) sorts every layer in JOSM's
+list by what its licence allows.
 
 | review | what it holds | how | what it changes |
 |---|---|---|---|

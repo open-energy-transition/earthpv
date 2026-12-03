@@ -300,7 +300,8 @@ licence nor a permission (many Swiss, Polish and French municipal layers). Treat
 tracing only where the OSM wiki records a permission, and otherwise leave them alone until
 the licence has been read.
 
-**What JOSM's list holds.** JOSM's imagery list
+**What JOSM's list holds.** (The published version for mappers is
+[Imagery you may use](../contribute/imagery.md).) JOSM's imagery list
 ([wiki](https://josm.openstreetmap.de/wiki/Maps), read from its machine-readable index on
 2026-12-03) has 582 orthophoto layers, current and historic, for Europe and Pakistan.
 `scripts/josm_imagery_inventory.py` sorts every layer by kind and writes

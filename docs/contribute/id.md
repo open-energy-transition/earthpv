@@ -99,6 +99,7 @@ eye. Then **switch the imagery** (key `B`) and sweep again: Esri World Imagery, 
 Satellite and any regional layer iD lists for the area. A panel invisible on one layer is
 often obvious on the next, because the layers differ in date, sun angle and sharpness.
 Mapping against a single layer is the most common reason a "complete" area is not.
+[Imagery you may use](imagery.md) lists the local layers per country.
 
 ## 5. Save
 

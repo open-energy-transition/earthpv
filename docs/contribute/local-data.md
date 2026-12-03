@@ -10,7 +10,12 @@ nothing but a browser. Useful sources include:
   province or district;
 - a utility's **net-metering** or subsidy records;
 - a **published study**, thesis or report with its own estimate, or local mapping of solar
-  or rooftops.
+  or rooftops;
+- an **orthophoto** (aerial imagery) published under an open licence, or one missing from
+  [Imagery you may use](imagery.md).
+
+What has been found so far, about a hundred datasets across fifty-odd countries, is in the
+[country data registry](../data-registry.md): check it first.
 
 ## What happens to it
 

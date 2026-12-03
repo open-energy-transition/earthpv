@@ -138,12 +138,12 @@ different job: to set the level of the estimate below 400 m², which is most of 
 ### Why Pakistan
 
 - **Most of Best rests on one borrowed ratio.** Of the [Pakistan atlas](atlas.md)'s Best of
-  34,469 MWp (90% interval 28,626 to 41,308), 24,381 MWp is the rooftop classifier's estimate
-  below 400 m², and its level comes from the coverage ratio of 19 calibration areas chosen by
-  hand. Fitted with each area left out in turn, that price errs by a median 10% in areas of
-  1,000 buildings per km² and more, and by 61% below, with the sign changing from place to
-  place (open question 27 in the [open questions](open-questions.md)). 74% of Best sits in
-  cells of 48.5 to 1,000 buildings per km².
+  32,436 MWp (90% interval 26,437 to 38,530), 22,346 MWp is the rooftop classifier's estimate
+  below 400 m² (roofs of 50 m² and up; smaller roofs are not measured since 2026-12-03), and
+  its level comes from the coverage ratio of 19 calibration areas chosen by hand. Fitted with
+  each area left out in turn, that price errs by a median 10% in areas of 1,000 buildings per
+  km² and more, and by 61% below, with the sign changing from place to place (open question
+  27 in the [open questions](open-questions.md)).
 - **More hand-picked areas cannot fix it.** An interval from purposive areas describes the
   kind of place that has been mapped, not the country (open question 5). A level that holds
   in the sparse cells needs areas drawn at random, with known chances of being drawn.
@@ -164,8 +164,8 @@ different job: to set the level of the estimate below 400 m², which is most of 
   sample mapped in OpenStreetMap, but never a detector, a review page or a stored copy.
   OpenAerialMap, whose images are CC BY 4.0, holds one drone flight of about 1 km² in Sindh
   (April 2025). Imagery that may be downloaded and processed outside OpenStreetMap has to be
-  bought. Europe is different: most countries publish orthophotos under open licences (the
-  layer-by-layer list is `results/josm_imagery_licences.csv`).
+  bought. Europe is different: most countries publish orthophotos under open licences (see
+  [Imagery you may use](contribute/imagery.md)).
 
 ### How many sample blocks
 
@@ -193,9 +193,11 @@ half-width h is (1.645 x CV / h)², the same as a building-weighted random draw 
   densest, about 160 on average. But the national draw lands mostly in sparse and middling
   cells, whose spread is nearer the sparse column. Plan on **about 70 to 160 blocks of 500 m
   for ±20%** (about 11,000 to 26,000 roofs), and 260 to 630 for ±10%.
-- **What ±20% buys.** The published interval already spans -17% to +20%. A ±20% sample
-  makes that width design-based, valid in the sparse cells where the borrowed price errs by
-  a median 61%; it does not make it narrower. ±10% does.
+- **What ±20% buys.** The published interval already spans about -18% to +19%. A ±20%
+  sample makes that width design-based, valid in the sparse cells where the borrowed price
+  errs by a median 61%; it does not make it narrower. ±10% does. Because the blocks are
+  mapped whole, the sample also measures the roofs below 50 m² that the atlas now leaves
+  unmeasured. The block counts above were measured on all roofs below 400 m².
 - **The rooftop classifier helps in dense places only.** Used as a helper variable (the
   ratio of mapped PV to the model's price), it cuts the spread between areas to CV 0.37 in
   dense areas, but raises it to 1.34 in sparse ones. Stratify by density band, and use the
