@@ -1,5 +1,12 @@
 # EuropePV: an evidence atlas for the Continental Europe Synchronous Area, plan, 2026-11-12
 
+!!! note "BELOW 400 M&sup2;: A PLAN OF ITS OWN (2026-12-03)"
+
+    Closing the gap below 400 m&sup2; across Europe is ordered in
+    `europepv-below-400-plan.md`: the registers already published but not used, the
+    countries with only a national figure, the estimator to aim for, and high-resolution
+    imagery with located datasets such as OpenPVMapper.
+
 !!! note "REGISTER HALF ON TWO PAGES (2026-12-02)"
 
     The half below 400 m&sup2; is on the United Kingdom's and Switzerland's atlases, roof

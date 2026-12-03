@@ -1,11 +1,13 @@
 # Calibration data from bought imagery
 
-!!! note "PROPOSED (2026-11-27)"
+!!! note "PROPOSED (2026-11-27, Pakistan added 2026-12-03)"
 
     Nothing has been bought and nothing below is built. Prices are UP42's catalogue prices
     as printed on 2026-11-27. Whether the archive holds a clear capture over each area
     inside the compose window has not been checked. Airbus's and Planet's licences were read
-    in full; Vantor's and the licences UP42 shows per product were not.
+    in full; Vantor's and the licences UP42 shows per product were not. The Pakistan section's
+    sample sizes were measured on 2026-12-03 from the mapped calibration areas, which were
+    chosen by hand, so they are indicative.
 
 !!! tip "Recommended: the OpenStreetMap way"
 
@@ -24,7 +26,9 @@ This page describes the alternative for places where the OpenStreetMap way canno
 the country's Sentinel-2 compose window, and have it mapped or judged by people the buyer
 employs or contracts.** For very small regions the place to buy is
 [UP42](https://up42.com/), whose catalogue bills an area by its own size, down to 0.1 to 5 km²
-depending on the product. Nigeria's ten calibration candidates are the worked example.
+depending on the product. Nigeria's ten calibration candidates are the worked example for
+calibration areas; [Pakistan](#pakistan-a-random-sample-for-the-level-below-400-m2) is the
+worked example for a random sample that sets the level of the estimate below 400 m².
 
 !!! warning "The licence must let EarthPV use the data and combine it with other data"
 
@@ -125,6 +129,155 @@ mapping of that many roofs costs well above the imagery. Bought imagery cannot g
 volunteers (below), so a bought area is mapped by the buyer's own people, and it keeps costing:
 when the area is refreshed, someone has to buy a newer capture and update the outlines, work
 OpenStreetMap's mappers would otherwise share.
+
+## Pakistan: a random sample for the level below 400 m²
+
+Nigeria needs bought imagery to finish a few calibration areas. Pakistan needs it for a
+different job: to set the level of the estimate below 400 m², which is most of the atlas.
+
+### Why Pakistan
+
+- **Most of Best rests on one borrowed ratio.** Of the [Pakistan atlas](atlas.md)'s Best of
+  34,469 MWp (90% interval 28,626 to 41,308), 24,381 MWp is the rooftop classifier's estimate
+  below 400 m², and its level comes from the coverage ratio of 19 calibration areas chosen by
+  hand. Fitted with each area left out in turn, that price errs by a median 10% in areas of
+  1,000 buildings per km² and more, and by 61% below, with the sign changing from place to
+  place (open question 27 in the [open questions](open-questions.md)). 74% of Best sits in
+  cells of 48.5 to 1,000 buildings per km².
+- **More hand-picked areas cannot fix it.** An interval from purposive areas describes the
+  kind of place that has been mapped, not the country (open question 5). A level that holds
+  in the sparse cells needs areas drawn at random, with known chances of being drawn.
+- **The free route is open but dated.** The candidate sampler drew eight boxes, one per
+  density band, in October 2026
+  ([Box 21](issues/pakistan-calibration-boxes.md#box-21-eight-sampled-building-boxes-one-per-density-band-2026-10-28-proposed-imagery-screened)).
+  Three are mapped (Qilla Abdullah s6, Sanghar s2, Gujranwala s8); five are not
+  (Dera Ghazi Khan s1, Upper Dir s3, Zhob s4, Azad Kashmir s5, Malakand s7). Five earlier
+  draws failed the Esri date gate before these eight passed. All eight sit on Esri captures
+  from 2025-02-22 to 2025-05-22, 5 to 8 months before the compose window opens on 2025-11-01.
+  In a market growing as fast as Pakistan's, the arrays installed in those months are in
+  the Sentinel-2 composite but not on the map, so a level read from them comes out low by
+  that growth. A capture bought from inside the window removes the gap, and lets a draw that
+  fails the gate stay in the sample.
+- **No imagery of Pakistan may be processed for free.** JOSM's imagery list holds no
+  Pakistani orthophoto, so an OSM editor offers only the worldwide layers: Esri, Bing and
+  Mapbox, whose terms allow tracing into OpenStreetMap and nothing else. They can carry a
+  sample mapped in OpenStreetMap, but never a detector, a review page or a stored copy.
+  OpenAerialMap, whose images are CC BY 4.0, holds one drone flight of about 1 km² in Sindh
+  (April 2025). Imagery that may be downloaded and processed outside OpenStreetMap has to be
+  bought. Europe is different: most countries publish orthophotos under open licences (the
+  layer-by-layer list is `results/josm_imagery_licences.csv`).
+
+### How many sample blocks
+
+Measured on 2026-12-03 from the 30 mapped calibration areas whose building density is
+known: every roof below 400 m² with its mapped PV area, cut into square blocks, and the
+spread of PV area per roof between blocks, with each block weighted by its buildings.
+Blocks with fewer than 20 roofs are left out. The number of blocks for a national 90%
+half-width h is (1.645 x CV / h)², the same as a building-weighted random draw of blocks.
+
+| Block | Between-block CV, all areas | Blocks for ±20% | Roofs for ±20%, blocks as in the mapped areas | Blocks for ±10% | CV, areas below 1,000 bldg/km² | Blocks for ±20% there |
+|---|---:|---:|---:|---:|---:|---:|
+| 250 m | 1.10 | 82 | about 15,000 | 325 | 2.16 | 315 |
+| 500 m | 0.98 | 66 | about 37,000 | 261 | 1.53 | 158 |
+| 1 km | 0.91 | 56 | about 86,000 | 223 | 1.25 | 107 |
+| whole area (1 to 4 km²) | 0.82 | 46 | about 300,000 | 181 | 0.96 | 63 |
+
+- **Map small blocks, not whole calibration areas.** Whole areas need the fewest units but
+  about 20 times the roofs, because neighbouring roofs in a town are alike. For the same
+  precision, 250 to 500 m blocks need about 15,000 to 37,000 roofs mapped.
+- **500 m is the safer size.** In sparse places most 250 m blocks hold no PV at all, so the
+  spread there doubles (CV 2.16 against 1.53).
+- **A national draw differs from the mapped areas in both directions.** Most mapped areas
+  are dense, so their blocks hold more roofs than a national draw's: drawn equally from the
+  eight density bands, a 500 m block holds about 15 roofs in the sparsest band and 750 in the
+  densest, about 160 on average. But the national draw lands mostly in sparse and middling
+  cells, whose spread is nearer the sparse column. Plan on **about 70 to 160 blocks of 500 m
+  for ±20%** (about 11,000 to 26,000 roofs), and 260 to 630 for ±10%.
+- **What ±20% buys.** The published interval already spans -17% to +20%. A ±20% sample
+  makes that width design-based, valid in the sparse cells where the borrowed price errs by
+  a median 61%; it does not make it narrower. ±10% does.
+- **The rooftop classifier helps in dense places only.** Used as a helper variable (the
+  ratio of mapped PV to the model's price), it cuts the spread between areas to CV 0.37 in
+  dense areas, but raises it to 1.34 in sparse ones. Stratify by density band, and use the
+  model ratio only in the dense bands.
+- **For comparison:** in Switzerland, whose register places every small unit on a building,
+  40 random areas of 1.5 km give the national level to ±11% and 80 to ±8%. Places there
+  differ about half as much as in Pakistan (CV 0.44).
+
+The roof-level design in open question 27 (about 2,400 roofs for ±20%, each roof drawn on
+its own) needs fewer roofs, but every roof is then its own imagery order. Blocks keep the
+orders few and the mapping fast.
+
+### What the imagery costs
+
+A 500 m block with the 100 m margin is 0.49 km². At UP42's prices above:
+
+| product | one block | 70 blocks | 160 blocks | 630 blocks |
+|---|---:|---:|---:|---:|
+| Pléiades Neo 30 cm, 10-minute scene (0.1 km² minimum) | €8.80 | €620 | €1,410 | €5,560 |
+| Vantor WorldView Legion or WorldView-3 30 cm (1 km² minimum) | €22 | €1,540 | €3,520 | €13,860 |
+| Pléiades Neo 30 cm, 2-day scene (billed at 5 km²) | €90 | €6,300 | €14,400 | €56,700 |
+
+With the 10-minute or the 1 km² products, even 630 blocks cost under €14,000 in imagery.
+Buy through a catalogue that bills small areas. Reseller price lists that bill 25 km² per area and date
+(for instance Pléiades Neo archive at $22.50 per km² on LandInfo's January 2026 sheet) would
+put each block at about $560, which a sample of hundreds of small blocks cannot afford.
+
+Pakistan's dry season, November to March, is its clearest time of year, so captures inside
+the window are likely over most blocks. That has not been checked against the catalogue.
+Winter smog and fog over the Punjab plains, November to January, is the likeliest gap.
+
+### The mapping is the cost
+
+In the roof-level simulation's national population about 7.75% of roofs below 400 m² carry
+PV, so 160 blocks of about 160 roofs mean about 26,000 roofs inspected and about 2,000 arrays
+traced.
+No mapping rate has been measured; the pilot below measures it. Each array is traced, not
+just counted: borrowing array area from other places errs by a median 37.5% per area.
+
+### Who buys decides who maps
+
+Airbus's Standard licence lets the imagery go only to contractors in the buyer's own territory
+unless Airbus agrees in writing (see [Which licences qualify](#which-licences-qualify)).
+Imagery bought by Open Energy Transition in Germany may not go to mappers in Pakistan without
+that consent. Either a partner established in Pakistan buys it and its people map, or the
+order asks Airbus for consent. The outlines themselves travel freely.
+
+The same blocks can also be mapped in OpenStreetMap from Esri by volunteers. Then the
+difference between the two maps of a block measures the growth between the Esri date and the
+window, a second use of the same sample, and OpenStreetMap keeps a maintained copy.
+
+### How it would run
+
+1. **Pilot, free, now.** Map the five open Box 21 boxes in OpenStreetMap, and record the time
+   per box. The 400-roof blind level review drawn in October 2026
+   (`results/pakistan_roofclf_level_review/`) is a roof-level pilot; under the 2026-11-20
+   rule it is mapped in JOSM, not judged on a yes/no page.
+2. **Draw the frame.** `pixi run calib-candidates -- --aoi pakistan --side-m 500
+   --dense-side-m 500 --per-stratum <k>`, over the eight density bands of equal building
+   share, building-weighted, with a smaller `--min-spacing-km` than the default 20 km. A
+   bought sample needs the Esri gate off (a flag still to add; `--max-imagery-lag-months`
+   only loosens it).
+3. **Pilot purchase.** 20 blocks across the bands (€180 to €1,800). Map them, and measure the
+   time per block, the PV rate and the spread between blocks. These set the full sample: at
+   0.4 times the calibration areas' PV rate the sample more than doubles.
+4. **Full sample** sized from the pilot's spread: about 70 to 160 blocks for ±20%.
+5. **Estimate.** A ratio estimator stratified by density band, with the classifier's price as
+   the helper variable in the dense bands only, and a bootstrap over blocks for the interval.
+   Normal intervals under-cover here (0.84 to 0.89 of a nominal 90% in the roof-level
+   simulation).
+6. **Atlas.** The classifier keeps the geography; the sample sets the level per density band,
+   and its interval replaces the bootstrap over calibration areas for the level. This moves
+   Best and is the owner's decision.
+
+### Decisions for the owner (Pakistan)
+
+1. The rule change in [Decisions for the owner](#decisions-for-the-owner) (verdicts from bought
+   imagery may feed calibration).
+2. Who buys and who maps: a partner in Pakistan, or Open Energy Transition with Airbus's
+   consent for mappers in Pakistan.
+3. The target: ±20% (about 70 to 160 blocks) or ±10% (260 to 630).
+4. Whether the sample's level replaces the pinned coverage ratio on the page.
 
 ## Checks on candidates
 
@@ -240,3 +393,13 @@ Read on 2026-11-27.
 - OSM Foundation, [Licence and Legal FAQ](https://osmfoundation.org/wiki/Licence/Licence_and_Legal_FAQ).
 - Nigeria's candidate areas: `docs/assets/labels/calibration_areas/nigeria.geojson` and
   `data/labels/nigeria/candidate_quadrats/screened_out.csv`.
+- LandInfo, [imagery price sheet, January 2026](https://landinfo.com/wp-content/uploads/Imagery_LandInfo_202601-1.pdf)
+  (read 2026-12-03), for the 25 km² reseller minimum.
+- Pakistan's sample sizes: `scripts/area_sample_size.py` (2026-12-03), from
+  `data/roofclf/buildings.geoparquet`, `results/calibration_quadrats.csv` and
+  `results/roofclf_survey_sim/b_area_populations.csv`; Switzerland's from
+  `data/roofclf_register_test/switzerland/boxes.parquet`.
+- Imagery licences: JOSM's [imagery list](https://josm.openstreetmap.de/wiki/Maps), sorted by
+  `scripts/josm_imagery_inventory.py` into `results/josm_imagery_licences.csv` (2026-12-03);
+  OpenAerialMap's [catalogue API](https://api.openaerialmap.org/meta), queried over Pakistan
+  on 2026-12-03.

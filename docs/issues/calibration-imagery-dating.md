@@ -9,6 +9,12 @@
     [the mapping protocol](../calibration-mapping-protocol.md) was amended to state that a
     completeness declaration holds only as of the mapping imagery's capture date.
 
+    **The costing below is superseded (2026-12-03).** It assumed 25 km² minimum orders. A
+    catalogue that bills small areas (UP42) charges about €20 to €90 for one 30 cm capture of
+    a 1 to 4 km² area, and Airbus's licence allows what EarthPV does with the result while
+    Planet's does not: [Calibration data from bought imagery](../bought-imagery-calibration.md),
+    whose Pakistan section designs a random sample on such captures.
+
 ## The known issue
 
 `docs/calibration-mapping-protocol.md`'s "Imagery and dating (critical)" section already

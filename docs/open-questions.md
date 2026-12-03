@@ -165,7 +165,12 @@ mapper which imagery they used, and re-check its trust if it was older than the 
 years. For the sparse remainder, dated high-resolution imagery: the Maxar Open Data Program
 ([issue #3](https://github.com/open-energy-transition/earthpv/issues/3)), or Planet/NICFI
 monthly basemaps, which reach about 30 degrees north and so cover Sindh but not Punjab.
-[Calibration imagery dating](issues/calibration-imagery-dating.md) has the costing.
+[Calibration data from bought imagery](bought-imagery-calibration.md) has the current
+costing: a catalogue that bills small areas (UP42) charges about €9 to €90 for one 30 cm
+capture of a 500 m block, and its Pakistan section designs a random sample on such
+captures. The 2026-08-01 costing in
+[Calibration imagery dating](issues/calibration-imagery-dating.md) assumed 25 km² minimum
+orders.
 
 ### 5. The calibration quadrats are purposive, not a probability sample
 
@@ -178,11 +183,16 @@ imagery date. **Run for Pakistan 2026-10-28** (seed 24490, against the published
 boxes, one per band, all on Esri imagery from 2025-02 to 2025-05, six of them in the 66-617
 bldg/km&sup2; range where most of Best sits, in Dera Ghazi Khan, Sanghar, Upper Dir, Zhob,
 Azad Kashmir, Qilla Abdullah, Malakand and Gujranwala
-([Calibration boxes](issues/pakistan-calibration-boxes.md), Box 21). None is mapped yet.
+([Calibration boxes](issues/pakistan-calibration-boxes.md), Box 21). Three are mapped
+(Qilla Abdullah s6, Sanghar s2 and Gujranwala s8, 2026-10-29); five are not.
 Mapping them gives quadrats with known inclusion probabilities, and it measures item 1 in
 the bands that matter. A cheaper partial route, untried: model-assisted
 estimation, post-stratifying the existing quadrats on variables known everywhere (building
-density, roof-size mix, region).
+density, roof-size mix, region). **How many random units a design-based level needs**
+(measured 2026-12-03 on the mapped areas cut into blocks, `scripts/area_sample_size.py`):
+about 70 to 160 blocks of 500 m for a national ±20%, 260 to 630 for ±10%; whole 1 to 4 km²
+areas need fewer units but about 20 times the roofs mapped. Design, costs and decisions:
+[Calibration data from bought imagery](bought-imagery-calibration.md#pakistan-a-random-sample-for-the-level-below-400-m2).
 
 No external check of `coverage_ratio` below the floor exists either. France cannot supply
 one, because roofclf flags 16 of its 44,314 hand-mapped-commune buildings at precision 0.5;
@@ -754,6 +764,15 @@ train, a random sample to price) is the route; the mapping cost is about Pakista
 the United Kingdom (2026-12-02), Europe's densest rooftop mapping, with DESNZ for the level:
 roofclf trained on OSM loses to roof area (22.2% against 20.2% per constituency), so the route
 also needs arrays the sensor can see.
+
+**Plan for closing the gap below 400 m² (2026-12-03):** `docs/issues/europepv-below-400-plan.md`,
+in four parts: the registers already published but not used (France, the Netherlands,
+Belgium, Portugal, Sweden, Catalonia, Denmark), countries with only a national figure (Czechia,
+Slovenia, Croatia, and Italy and Poland, whose small PV is not published per municipality), the
+estimator to aim for (registers as totals, a random sample mapped in OSM where none exists),
+and high-resolution imagery with located datasets such as OpenPVMapper. Measured for it:
+OpenPVMapper's area priced against the French register errs by a median 36.2% per commune
+(Spearman 0.79), no better yet than roof area elsewhere.
 
 ### 24. What a PV map changes in an energy model: two PyPSA studies (scoped 2026-11-20)
 

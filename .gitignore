@@ -20,6 +20,9 @@ site/
 # the directory, re-ignores its contents, then names the file.
 results/*
 !results/glint_observability_by_quadrat.csv
+# What each orthophoto layer in JOSM's list allows (scripts/josm_imagery_inventory.py),
+# cited by docs/issues/europepv-below-400-plan.md and docs/bought-imagery-calibration.md.
+!results/josm_imagery_licences.csv
 # Register fits of the roof-area half below 400 m2 (scripts/sub400_band.py fit and bands),
 # read by the quality checklist (earthpv.quality) and cited by the results pages.
 !results/sub400_band/
