@@ -216,6 +216,30 @@
         "osm_solar": "data/labels/egypt_national_osm_solar.parquet"
       }
     },
+    "estonia": {
+      "file": "estonia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/estonia_pv_polygons.parquet",
+      "size_bytes": 730082,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-04",
+      "n_model": 2165,
+      "n_model_leads": 1297,
+      "n_model_reviewed": 0,
+      "n_osm": 4216,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-01",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2174,
+        "n_outside": 9,
+        "pred": "data/predictions/estonia",
+        "raw_osm": [
+          "data/labels/estonia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-01",
+        "osm_solar": "data/labels/estonia_national_osm_solar.parquet"
+      }
+    },
     "france": {
       "file": "france_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/france_pv_polygons.parquet",
@@ -382,6 +406,54 @@
         ],
         "raw_osm_as_of": "2026-11-07",
         "osm_solar": "data/labels/italy_national_osm_solar.parquet"
+      }
+    },
+    "latvia": {
+      "file": "latvia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/latvia_pv_polygons.parquet",
+      "size_bytes": 274604,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-04",
+      "n_model": 705,
+      "n_model_leads": 628,
+      "n_model_reviewed": 0,
+      "n_osm": 537,
+      "n_osm_csp": 1,
+      "osm_as_of": "2026-11-20",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 733,
+        "n_outside": 28,
+        "pred": "data/predictions/latvia",
+        "raw_osm": [
+          "data/labels/latvia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-20",
+        "osm_solar": "data/labels/latvia_national_osm_solar.parquet"
+      }
+    },
+    "lithuania": {
+      "file": "lithuania_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/lithuania_pv_polygons.parquet",
+      "size_bytes": 597148,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-03",
+      "n_model": 1381,
+      "n_model_leads": 1075,
+      "n_model_reviewed": 0,
+      "n_osm": 3291,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-28",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 1391,
+        "n_outside": 10,
+        "pred": "data/predictions/lithuania",
+        "raw_osm": [
+          "data/labels/lithuania_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-28",
+        "osm_solar": "data/labels/lithuania_national_osm_solar.parquet"
       }
     },
     "luxembourg": {

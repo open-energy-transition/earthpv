@@ -3238,6 +3238,12 @@ INTERACTIVE = [
     ("results/slovenia_pv_evidence_atlas.html", "slovenia_pv_evidence_atlas.html"),
     ("results/switzerland_pv_evidence_atlas.html", "switzerland_pv_evidence_atlas.html"),
     ("results/united_kingdom_pv_evidence_atlas.html", "united_kingdom_pv_evidence_atlas.html"),
+    # EuropePV, the Baltics (2026-12-04), first iterations published before their blob and
+    # large-installation reviews: segmentation-only, each on its own localized ResNet-50
+    # (v65r Estonia, v64r Latvia, v63r Lithuania). docs/results/<country>.md explains.
+    ("results/estonia_pv_evidence_atlas.html", "estonia_pv_evidence_atlas.html"),
+    ("results/latvia_pv_evidence_atlas.html", "latvia_pv_evidence_atlas.html"),
+    ("results/lithuania_pv_evidence_atlas.html", "lithuania_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

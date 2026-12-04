@@ -516,6 +516,80 @@ PUBLISHED: dict[str, list[dict]] = {
             "Northern Ireland": 424.8,
         },
     }],
+    # ---- EuropePV, the Baltics (2026-12-02; imagery May-Sep 2026). Each figure was read
+    # from the document `url` names on 2026-12-02; the comment quotes it. None of the three
+    # publishes an official figure by region.
+    "estonia": [{
+        "id": "elering",
+        "name": "Elering",
+        "title": "Elektri tarbimine ja tootmine",
+        "publisher": "Elering (Estonian transmission system operator)",
+        "kind": "statistics",
+        "url": "https://www.elering.ee/elektri-tarbimine-ja-tootmine",
+        "as_of": "2025-01-01",
+        # "Eesti elektrisusteemiga on 2025. aasta alguse seisuga liitunud 695 MW tuuleparke ja
+        # 1210 MW paikeseparke." Read on the live page 2026-12-02; no later official figure.
+        "mw": 1210.0,
+        "scope": "Solar PV connected to the Estonian power system at the start of 2025, from "
+                 "the transmission operator, household systems included. Twenty months before "
+                 "the imagery window ends; no later official figure is published. Given in "
+                 "MW, without saying panel (DC) or inverter (AC).",
+    }, {
+        "id": "etek",
+        "name": "Taastuvenergia Koda",
+        "title": "Taastuvenergia aastaraamat 2025",
+        "publisher": "Eesti Taastuvenergia Koda (Estonian Renewable Energy Chamber)",
+        "kind": "statistics",
+        "url": "https://www.taastuvenergeetika.ee/wp-content/uploads/2026/07/"
+               "ETEK_aastaraamat_2025.pdf",
+        "as_of": "2025-12-31",
+        # Section 3.1.2: "Vorguettevotjatelt parinevate koondandmete jargi on Eesti
+        # elektrivorguga uhendatud paikeseelektrijaamade koguvoimsus 1430 MW ning 2025. aastal
+        # liitus vorguga 105 MW jagu uusi jaamu"; figure 17 source "Elering, Elektrilevi,
+        # Imatra, Viru Elektrivorgud".
+        "mw": 1430.0,
+        "scope": "Grid-connected solar PV at the end of 2025, compiled by the renewable energy "
+                 "chamber from the network operators' data, household systems included; an "
+                 "industry association's figure, not an official one. Nine months before the "
+                 "imagery window ends.",
+    }],
+    "latvia": [{
+        "id": "csp",
+        "name": "CSP",
+        "title": "ENA040, Elektriska jauda un sarazota elektroenergija no atjaunigiem "
+                 "energoresursiem 1990 - 2025",
+        "publisher": "Centrala statistikas parvalde (Central Statistical Bureau of Latvia)",
+        "kind": "statistics",
+        "url": "https://data.stat.gov.lv/pxweb/lv/OSP_PUB/START__NOZ__EN__ENA/ENA040/",
+        "as_of": "2025-12-31",
+        # Row "Saules mikrogeneratori un elektrostacijas", column "Elektriska jauda (MW)", 2025 =
+        # 1242 (2024 = 660, which matches Eurostat's AC figure 660.406). Updated 2026-05-20.
+        "mw": 1242.0,
+        "scope": "Solar PV at the end of 2025 from the statistics bureau, microgenerators "
+                 "(household systems) included. Nine months before the imagery window ends; "
+                 "Latvia added over 0.5 GW of large parks in 2026. Given in MW, without saying "
+                 "panel (DC) or inverter (AC); its 2024 value matches Eurostat's inverter "
+                 "(AC) figure.",
+    }],
+    "lithuania": [{
+        "id": "lea",
+        "name": "Energy Agency",
+        "title": "Nacionaline elektros energijos generacija Lietuvoje, 2026 m. rugsejo men.",
+        "publisher": "Lietuvos energetikos agentura (Lithuanian Energy Agency), data from EPSO-G",
+        "kind": "statistics",
+        "url": "https://www.ena.lt/uploads/NEL-generacija/2026/"
+               "NEL-2026-09-generacija-20261006.pdf",
+        "as_of": "2026-09-30",
+        # "Saules elektriniu irengtoji galia per 2026 m. isaugo 18,8 proc., (602 MW) palyginti
+        # su 2025 metais ir s. m. rugpjuti sieke 3 803 MW", footnote "EPSO-G, 2026-09-30" (the
+        # sentence says August, the footnote and the September report date it 30 September);
+        # prosumers' installations "2026 m. rugsejo men. buvo 2 715 MW".
+        "mw": 3803.0,
+        "scope": "Solar PV at the end of September 2026, the last day of the imagery window, "
+                 "from the energy agency's monthly report on the transmission group's data: "
+                 "power plants and prosumers (2.7 GW of it household and business systems). "
+                 "Given in MW, without saying panel (DC) or inverter (AC).",
+    }],
 }
 
 IRENA_URL = ("https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/"

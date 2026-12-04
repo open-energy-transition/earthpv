@@ -2171,7 +2171,9 @@ def _assert_no_placeholders(html: str, template: str) -> str:
     substitution dict gaining the key, and the failure is silent: the literal `__NAME__`
     ships to readers. This turns that into an exception at build time.
     """
-    left = sorted(set(re.findall(r"__[A-Z0-9_]+__", html)))
+    # A placeholder stands alone: `__NAME__` inside a longer word is data, such as a PxWeb
+    # table path in a statistics URL (Latvia's CSP: .../START__NOZ__EN__ENA/ENA040/).
+    left = sorted(set(re.findall(r"(?<![A-Za-z0-9])__[A-Z0-9_]+__(?![A-Za-z0-9])", html)))
     if left:
         raise ValueError(f"{template}: unsubstituted placeholder(s) {left}. Add them to "
                          f"the substitution dict, or remove them from the template.")

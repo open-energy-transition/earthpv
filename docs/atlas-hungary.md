@@ -22,11 +22,14 @@ hide:
   <a href="../atlas-czechia/">Czechia</a>
   <a href="../atlas-denmark/">Denmark</a>
   <a href="../atlas-egypt/">Egypt</a>
+  <a href="../atlas-estonia/">Estonia</a>
   <a href="../atlas-greece/">Greece</a>
   <span aria-current="page">Hungary</span>
   <a href="../atlas-india/">India</a>
   <a href="../atlas-indonesia/">Indonesia</a>
   <a href="../atlas-italy/">Italy</a>
+  <a href="../atlas-latvia/">Latvia</a>
+  <a href="../atlas-lithuania/">Lithuania</a>
   <a href="../atlas-luxembourg/">Luxembourg</a>
   <a href="../atlas-mexico/">Mexico</a>
   <a href="../atlas-morocco/">Morocco</a>

@@ -192,6 +192,29 @@ aois:
     mw: 3247.0
     scope: National on- and off-grid solar PV at the end of 2025, from an official national source. No
       national register or statistic was found for this country.
+  estonia:
+  - id: elering
+    name: Elering
+    title: Elektri tarbimine ja tootmine
+    publisher: Elering (Estonian transmission system operator)
+    kind: statistics
+    url: https://www.elering.ee/elektri-tarbimine-ja-tootmine
+    as_of: '2025-01-01'
+    mw: 1210.0
+    scope: Solar PV connected to the Estonian power system at the start of 2025, from the transmission
+      operator, household systems included. Twenty months before the imagery window ends; no later official
+      figure is published. Given in MW, without saying panel (DC) or inverter (AC).
+  - id: etek
+    name: Taastuvenergia Koda
+    title: Taastuvenergia aastaraamat 2025
+    publisher: Eesti Taastuvenergia Koda (Estonian Renewable Energy Chamber)
+    kind: statistics
+    url: https://www.taastuvenergeetika.ee/wp-content/uploads/2026/07/ETEK_aastaraamat_2025.pdf
+    as_of: '2025-12-31'
+    mw: 1430.0
+    scope: Grid-connected solar PV at the end of 2025, compiled by the renewable energy chamber from the
+      network operators' data, household systems included; an industry association's figure, not an official
+      one. Nine months before the imagery window ends.
   france:
   - id: odre
     name: ODRE register
@@ -374,6 +397,32 @@ aois:
       Centro: 8326.0
       Sud: 9115.0
       Isole: 5783.0
+  latvia:
+  - id: csp
+    name: CSP
+    title: ENA040, Elektriska jauda un sarazota elektroenergija no atjaunigiem energoresursiem 1990 -
+      2025
+    publisher: Centrala statistikas parvalde (Central Statistical Bureau of Latvia)
+    kind: statistics
+    url: https://data.stat.gov.lv/pxweb/lv/OSP_PUB/START__NOZ__EN__ENA/ENA040/
+    as_of: '2025-12-31'
+    mw: 1242.0
+    scope: Solar PV at the end of 2025 from the statistics bureau, microgenerators (household systems)
+      included. Nine months before the imagery window ends; Latvia added over 0.5 GW of large parks in
+      2026. Given in MW, without saying panel (DC) or inverter (AC); its 2024 value matches Eurostat's
+      inverter (AC) figure.
+  lithuania:
+  - id: lea
+    name: Energy Agency
+    title: Nacionaline elektros energijos generacija Lietuvoje, 2026 m. rugsejo men.
+    publisher: Lietuvos energetikos agentura (Lithuanian Energy Agency), data from EPSO-G
+    kind: statistics
+    url: https://www.ena.lt/uploads/NEL-generacija/2026/NEL-2026-09-generacija-20261006.pdf
+    as_of: '2026-09-30'
+    mw: 3803.0
+    scope: 'Solar PV at the end of September 2026, the last day of the imagery window, from the energy
+      agency''s monthly report on the transmission group''s data: power plants and prosumers (2.7 GW of
+      it household and business systems). Given in MW, without saying panel (DC) or inverter (AC).'
   luxembourg:
   - id: ilr
     name: ILR

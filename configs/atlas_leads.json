@@ -314,6 +314,37 @@
         "blobs": 19
       }
     },
+    "estonia": {
+      "file": "estonia_pv_new_leads.geojson",
+      "n": 1043,
+      "size_bytes": 989087,
+      "osm_as_of": "2026-12-01",
+      "min_distance_m": 100,
+      "made": "2026-12-04",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 1,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 228
+      },
+      "blobs": {
+        "file": "estonia_pv_blob_leads.geojson",
+        "n": 26,
+        "size_bytes": 136725,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "france": {
       "file": "france_pv_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/france-osm-leads-2026-10-22/france_pv_leads.geojson",
@@ -545,6 +576,68 @@
       "judged_not_pv": {
         "leads": 1438,
         "blobs": 79
+      }
+    },
+    "latvia": {
+      "file": "latvia_pv_new_leads.geojson",
+      "n": 524,
+      "size_bytes": 581420,
+      "osm_as_of": "2026-11-20",
+      "min_distance_m": 100,
+      "made": "2026-12-04",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 0,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 61
+      },
+      "blobs": {
+        "file": "latvia_pv_blob_leads.geojson",
+        "n": 43,
+        "size_bytes": 246009,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "lithuania": {
+      "file": "lithuania_pv_new_leads.geojson",
+      "n": 899,
+      "size_bytes": 976318,
+      "osm_as_of": "2026-11-28",
+      "min_distance_m": 100,
+      "made": "2026-12-03",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 0,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 146
+      },
+      "blobs": {
+        "file": "lithuania_pv_blob_leads.geojson",
+        "n": 30,
+        "size_bytes": 128191,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "luxembourg": {

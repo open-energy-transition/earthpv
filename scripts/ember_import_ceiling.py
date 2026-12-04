@@ -110,6 +110,22 @@ NOT_A_CEILING = {
     "united_kingdom": "about half of the United Kingdom's fleet was built before 2017: in "
                       "September 2026 it was nearly one and a half times the panels it "
                       "imported directly from China since 2017",
+    # EuropePV, the Baltics (2026-12-02). Ember panels to the date of the fleet figure in
+    # configs/external/official_capacity.yaml (data through 2026-08).
+    # 1.38 GW to 2025-12 against 1.43 GW (Taastuvenergia Koda, network operators' data, end of
+    # 2025); 1.28 GW to 2024-12 against 1.21 GW (Elering, start of 2025). Close to even.
+    "estonia": "Estonia's fleet at the end of 2025 already matched all the panels it imported "
+               "directly from China since 2017, so part of its supply arrives through other EU "
+               "countries",
+    # 0.96 GW to 2025-12 against 1.24 GW (CSP, 2025).
+    "latvia": "much of Latvia's Chinese supply arrives through other EU countries: its fleet at "
+              "the end of 2025 was about a quarter larger than the panels it imported directly "
+              "from China since 2017",
+    # 3.55 GW to 2026-08 against 3.69 GW (LEA/EPSO-G, 2026-08-27) and 3.80 GW (2026-09-30); at
+    # the end of 2025 imports (3.34 GW) still exceeded the fleet (3.20 GW, revised).
+    "lithuania": "Lithuania's fleet in August 2026 already exceeded all the panels it imported "
+                 "directly from China since 2017, so part of its supply arrives through other "
+                 "EU countries",
 }
 
 
