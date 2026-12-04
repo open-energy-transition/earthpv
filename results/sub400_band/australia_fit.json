@@ -1,0 +1,215 @@
+{
+  "aoi": "australia",
+  "register": "the Clean Energy Regulator's count of small-scale solar by postcode",
+  "vintage": "2026-10-31",
+  "resolution": "postcode",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/run/media/tobi/moreaidata/earthpv/AUS_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "constant_per": "state",
+  "kwp_per_m2_by": {
+    "Australian Capital Territory": 0.031472,
+    "New South Wales": 0.029192,
+    "Northern Territory": 0.01955,
+    "Queensland": 0.029502,
+    "South Australia": 0.032005,
+    "Tasmania": 0.019174,
+    "Victoria": 0.023251,
+    "Western Australia": 0.018941
+  },
+  "kwp_per_m2_ci90_by": {
+    "Australian Capital Territory": [
+      0.029553,
+      0.033716
+    ],
+    "New South Wales": [
+      0.028168,
+      0.030448
+    ],
+    "Northern Territory": [
+      0.01662,
+      0.02248
+    ],
+    "Queensland": [
+      0.028773,
+      0.030296
+    ],
+    "South Australia": [
+      0.030707,
+      0.033379
+    ],
+    "Tasmania": [
+      0.017557,
+      0.020912
+    ],
+    "Victoria": [
+      0.022338,
+      0.024272
+    ],
+    "Western Australia": [
+      0.01807,
+      0.019802
+    ]
+  },
+  "n_municipalities": 2631,
+  "band_km2": 1109.104,
+  "truth_mw": 29209.6,
+  "loo_median_ape": 0.3331,
+  "loo_p25_p75_ape": [
+    0.1474,
+    0.8224
+  ],
+  "loo_weighted_ape": 0.2653,
+  "spearman": 0.9405,
+  "strata": {
+    "Australian Capital Territory": {
+      "kwp_per_m2": 0.031472,
+      "kwp_per_m2_ci90": [
+        0.029553,
+        0.033716
+      ],
+      "n_municipalities": 23,
+      "band_km2": 14.47,
+      "truth_mw": 455.4,
+      "loo_median_ape": 0.151,
+      "loo_p25_p75_ape": [
+        0.0683,
+        0.2677
+      ],
+      "loo_weighted_ape": 0.1535,
+      "spearman": 0.9684
+    },
+    "New South Wales": {
+      "kwp_per_m2": 0.029192,
+      "kwp_per_m2_ci90": [
+        0.028168,
+        0.030448
+      ],
+      "n_municipalities": 615,
+      "band_km2": 284.928,
+      "truth_mw": 8317.7,
+      "loo_median_ape": 0.3331,
+      "loo_p25_p75_ape": [
+        0.1552,
+        0.7008
+      ],
+      "loo_weighted_ape": 0.2956,
+      "spearman": 0.9316
+    },
+    "Northern Territory": {
+      "kwp_per_m2": 0.01955,
+      "kwp_per_m2_ci90": [
+        0.01662,
+        0.02248
+      ],
+      "n_municipalities": 34,
+      "band_km2": 11.224,
+      "truth_mw": 219.4,
+      "loo_median_ape": 0.272,
+      "loo_p25_p75_ape": [
+        0.0955,
+        0.8713
+      ],
+      "loo_weighted_ape": 0.2946,
+      "spearman": 0.8188
+    },
+    "Queensland": {
+      "kwp_per_m2": 0.029502,
+      "kwp_per_m2_ci90": [
+        0.028773,
+        0.030296
+      ],
+      "n_municipalities": 431,
+      "band_km2": 265.422,
+      "truth_mw": 7830.4,
+      "loo_median_ape": 0.3063,
+      "loo_p25_p75_ape": [
+        0.1273,
+        0.7176
+      ],
+      "loo_weighted_ape": 0.2062,
+      "spearman": 0.9546
+    },
+    "South Australia": {
+      "kwp_per_m2": 0.032005,
+      "kwp_per_m2_ci90": [
+        0.030707,
+        0.033379
+      ],
+      "n_municipalities": 341,
+      "band_km2": 92.438,
+      "truth_mw": 2958.5,
+      "loo_median_ape": 0.4149,
+      "loo_p25_p75_ape": [
+        0.1771,
+        1.0667
+      ],
+      "loo_weighted_ape": 0.309,
+      "spearman": 0.9323
+    },
+    "Tasmania": {
+      "kwp_per_m2": 0.019174,
+      "kwp_per_m2_ci90": [
+        0.017557,
+        0.020912
+      ],
+      "n_municipalities": 114,
+      "band_km2": 21.586,
+      "truth_mw": 413.9,
+      "loo_median_ape": 0.3268,
+      "loo_p25_p75_ape": [
+        0.1332,
+        0.5953
+      ],
+      "loo_weighted_ape": 0.3474,
+      "spearman": 0.9426
+    },
+    "Victoria": {
+      "kwp_per_m2": 0.023251,
+      "kwp_per_m2_ci90": [
+        0.022338,
+        0.024272
+      ],
+      "n_municipalities": 693,
+      "band_km2": 249.975,
+      "truth_mw": 5812.2,
+      "loo_median_ape": 0.2758,
+      "loo_p25_p75_ape": [
+        0.1314,
+        0.6048
+      ],
+      "loo_weighted_ape": 0.2759,
+      "spearman": 0.942
+    },
+    "Western Australia": {
+      "kwp_per_m2": 0.018941,
+      "kwp_per_m2_ci90": [
+        0.01807,
+        0.019802
+      ],
+      "n_municipalities": 380,
+      "band_km2": 169.061,
+      "truth_mw": 3202.2,
+      "loo_median_ape": 0.6698,
+      "loo_p25_p75_ape": [
+        0.2051,
+        2.3162
+      ],
+      "loo_weighted_ape": 0.2745,
+      "spearman": 0.9238
+    }
+  },
+  "one_constant": {
+    "kwp_per_m2": 0.026336,
+    "loo_median_ape": 0.3895,
+    "loo_weighted_ape": 0.3055,
+    "spearman": 0.9322
+  },
+  "geography": "measured per municipality"
+}

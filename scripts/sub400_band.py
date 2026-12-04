@@ -89,6 +89,28 @@ def _read_table(spec: dict) -> pd.DataFrame:
     return d
 
 
+def border_of(aoi: str):
+    """The outline the band's roofs are clipped to: a country's ADM1 union (what
+    `band_roof.country_border` gives) inside the AOI's bbox, a state or province's own polygon
+    (California's footprint file also holds Texas). `density.aoi_border` decides both. The
+    bbox matters where the AOI leaves part of the country out: Australia's ADM1 holds
+    Norfolk, Christmas and the Cocos Islands, which no cell of the atlas covers. It clips
+    nothing from the United Kingdom, Switzerland or Hungary (checked 2026-12-04)."""
+    from shapely.geometry import box
+
+    from earthpv.config import Settings
+    from earthpv.density import aoi_border, is_subnational
+
+    settings = Settings.load()
+    cfg = settings.aois[aoi]
+    if not is_subnational(cfg):
+        return br.country_border(iso3_of(aoi)).intersection(box(*cfg["bbox"]))
+    b = aoi_border(aoi, cfg, settings)
+    if b is None:
+        raise SystemExit(f"{aoi}: no boundary for a sub-national AOI")
+    return b
+
+
 def truth_table(aoi: str, reg: dict) -> pd.DataFrame:
     """Per municipality: key, truth_kw (the register's small-rooftop kW)."""
     t = reg["truth"]
@@ -124,8 +146,7 @@ def resolve_band(args, reg: dict) -> None:
 
 def band_for(aoi: str, args) -> pd.DataFrame:
     iso3 = iso3_of(aoi)
-    border = br.country_border(iso3)
-    return br.band_buildings(iso3, args.min_m2, args.max_m2, border=border)
+    return br.band_buildings(iso3, args.min_m2, args.max_m2, border=border_of(aoi))
 
 
 def strata_cfg(reg: dict) -> dict | None:
@@ -158,7 +179,7 @@ def cmd_bands(args) -> int:
     iso3 = iso3_of(args.aoi)
     lo = min(c[0] for c in br.BAND_CANDIDATES)
     hi = max(c[1] for c in br.BAND_CANDIDATES)
-    every = br.band_buildings(iso3, lo, hi, border=br.country_border(iso3))
+    every = br.band_buildings(iso3, lo, hi, border=border_of(args.aoi))
     rows = []
     for mn, mx in br.BAND_CANDIDATES:
         b = every[(every.area_m2 >= mn) & (every.area_m2 < mx)]

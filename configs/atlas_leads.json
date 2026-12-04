@@ -2,28 +2,28 @@
   "aois": {
     "australia": {
       "file": "australia_pv_new_leads.geojson",
-      "n": 10446,
-      "size_bytes": 9258471,
-      "osm_as_of": "2026-11-14",
+      "n": 10014,
+      "size_bytes": 9633074,
+      "osm_as_of": "2026-11-26",
       "min_distance_m": 100,
-      "made": "2026-11-22",
+      "made": "2026-12-04",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
         "cap_deg": 30.0,
-        "dropped": 25,
-        "review": 33,
-        "no_dem": 10
+        "dropped": 51,
+        "review": 58,
+        "no_dem": 24
       },
       "lowconf": {
         "placement": "no_building",
         "max_confidence": 0.9,
-        "dropped": 1631
+        "dropped": 2702
       },
       "blobs": {
         "file": "australia_pv_blob_leads.geojson",
-        "n": 81,
-        "size_bytes": 476328,
+        "n": 745,
+        "size_bytes": 5293038,
         "min_area_m2": 100000.0
       },
       "judged_not_pv": {

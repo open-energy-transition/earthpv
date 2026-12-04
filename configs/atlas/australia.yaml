@@ -3,15 +3,18 @@
 # Australia, national: the six states, the Northern Territory and the Australian Capital
 # Territory, with Tasmania, the Torres Strait islands and Lord Howe Island; the external
 # territories (Norfolk, Christmas and Cocos Islands) and Macquarie Island are left out.
-# Same starting condition as Chile -- no calibration quadrats, no record-level register
-# used -- so the builder's default no-ground-truth text stands. The segmentation is localized
-# on Australia's own OpenStreetMap labels and ships only if it beats the general model on a
-# held-out region; it lost on New South Wales, so the general model (v28) ships
-# (results/australia_checkpoint_decision.json).
+# No calibration quadrats. The half below 400 m2 is roof area priced against the Clean Energy
+# Regulator's small-scale postcode data at one constant per state (`small_rooftop`;
+# configs/external/pv_registers.yaml, scripts/sub400_band.py, fit in
+# results/sub400_band/australia_fit.json), since 2026-12-04, as the United Kingdom's against
+# DESNZ. The segmentation is localized on Australia's own OpenStreetMap labels and ships only
+# if it beats the general model on a held-out region; v46r lost on New South Wales on
+# 2026-11-22, and v62r, rerun after the owner's mapping and with panel rows grouped into
+# installations, won (results/australia_checkpoint_decision.json).
 #
-# Published 2026-11-22 as a first iteration: the blob and large-installation reviews are
-# still open. Numbers belong in docs/results/australia.md; nothing here quotes a figure a
-# rebuild could change.
+# Published 2026-11-22 as a first iteration on v28; updated 2026-12-04 (owner) with v62r and the
+# register half below 400 m2. The blob and large-installation reviews are still open. Numbers
+# belong in docs/results/australia.md; nothing here quotes a figure a rebuild could change.
 
 title: Australia
 
@@ -19,6 +22,15 @@ title: Australia
 # too would add a strip of empty ocean on the east. The island stays on the map and in every
 # total, a pan away. Check against the page's own cells before publishing.
 map_view: [112.9, -43.8, 153.7, -9.1]
+
+small_rooftop:
+  method: roof_area
+  roof_m2: [200, 400]
+  constant_per: state
+  kwp_per_m2: {New South Wales: 0.029192, Victoria: 0.023251, Queensland: 0.029502,
+               South Australia: 0.032005, Western Australia: 0.018941, Tasmania: 0.019174,
+               Northern Territory: 0.01955, Australian Capital Territory: 0.031472}
+  register: CER
 
 cities:
   - [Sydney, 151.209, -33.868]
@@ -45,17 +57,25 @@ cities:
 confidence:
   caveats:
     - >-
-      <b>This page misses most of Australia's solar.</b> Most of Australia's solar capacity
-      sits on the roofs of homes and businesses, in systems far smaller than the roughly
-      400 m&sup2; the model can see. Everything on the map is either hand-mapped in
-      OpenStreetMap or an array the segmentation model outlined directly, so Best counts the
-      parks and the largest roofs. The small rooftop arrays mappers have drawn in
-      OpenStreetMap do count, but they are a small share of the whole, and no area has been
-      mapped panel by panel to calibrate a rooftop classifier against.
+      <b>Household rooftops are estimated from roof area, not detected.</b> No area of
+      Australia has been mapped panel by panel, so no rooftop classifier is calibrated here.
+      Instead the small-scale solar the Clean Energy Regulator has counted is spread over
+      every roof of 200 to 400 m&sup2;, the size band that follows the register most
+      closely, at one constant for each state and territory, fitted so that roof area
+      matches the register in that state's postcodes. The quality checklist below says how
+      far a postcode comes out when it is predicted from the others in its state. Below
+      400 m&sup2; the map therefore shows where the roofs are, scaled to how much small-scale
+      solar each state has; it cannot tell one street's uptake from the next. The register
+      counts every system up to 100 kW on any roof, including some on roofs the model may
+      also outline, and does not subtract systems replaced or removed, so this half reads
+      somewhat high. Small rooftop arrays drawn in OpenStreetMap count from the map, in place
+      of the estimate in their cell, never on top of it. Satellite images were composed only
+      for the most built-up parts of the country, and the roofs of the small towns and farms
+      outside them are not on the map, so Best leaves out part of what the register counts.
     - >-
-      <b>This page runs on the general model.</b> A model trained on Australia's own
-      OpenStreetMap labels found far fewer of the held-out installations in New South Wales
-      than the general model did, so the general model draws the outlines here.
+      <b>This page runs on a model trained on Australia's own map.</b> On the held-out
+      installations in New South Wales it found more of those of 500 m&sup2; and up than the
+      general model did at the same pixel precision, so it draws the outlines here.
     - >-
       <b>Most of the parks are mapped outlines, priced by area.</b> OpenStreetMap mappers
       have outlined most of Australia's solar farms as whole sites. A site's capacity is its
@@ -64,8 +84,8 @@ confidence:
     - >-
       <b>Very large model outlines count only once checked.</b> A model outline above
       100,000 m&sup2; counts only when it is mapped or a person has judged it solar, and
-      Australia has dozens of them waiting, as well as hundreds of large model outlines below
-      that size. None has been checked yet.
+      Australia has hundreds of them waiting, as well as more than a thousand large model
+      outlines below that size. None has been checked yet.
     - >-
       <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
       imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
@@ -73,7 +93,7 @@ confidence:
       on this page. Cells that were not imaged are hatched on the map.
     - >-
       <b>The plausibility check cannot vouch for the state figures here.</b> It compares
-      each state's ground-mounted capacity with its rooftop capacity, and most states fail
-      it. That is expected where rooftop systems are mostly too small for the model to see,
+      each state's ground-mounted capacity with the rooftop capacity the model itself
+      outlined, not with the roof-area estimate, and most states fail it. That is expected where rooftop systems are mostly too small for the model to see,
       since the comparison then has little to divide by. It also means the check says little
       either way about false detections on open ground.

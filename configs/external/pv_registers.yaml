@@ -173,3 +173,62 @@ hungary:
 #     (~1.1 GW, press) are in no register found, so a national constant would be far too low.
 #   bulgaria: SEEA register per unit with settlement codes (11,031 units <= 100 kW, 385.6 MW),
 #     but no licence and household systems look largely missing (Sofia City 5.1 MW).
+
+# ---- Australia (2026-12-04, owner: "implement 1") -------------------------------------------
+# California's register, DGStats (CPUC), was looked at the same day and is NOT used: its terms
+# of use (version 1, 2016-09-01) prohibit use "other than for the purposes of the Net Energy
+# Metering program" and derivative works, and it holds the three investor-owned utilities only.
+
+australia:
+  short: CER
+  name: the Clean Energy Regulator's count of small-scale solar by postcode
+  title: Small-scale installation postcode data, SGU-Solar rated output (current to 31 October 2026)
+  publisher: the Clean Energy Regulator
+  url: https://cer.gov.au/markets/reports-and-data/small-scale-installation-postcode-data
+  licence: >-
+    CC BY 4.0 (based on Clean Energy Regulator material licensed under a Creative Commons
+    Attribution 4.0 licence); postal areas ABS ASGS Edition 3, CC BY 4.0
+  vintage: "2026-10-31"
+  resolution: postcode
+  municipalities: {path: data/registers/australia/municipalities.parquet, key: poa}
+  truth: {path: data/registers/australia/municipal_truth.parquet, key: poa, column: kw_small_scale}
+  # One constant per state, as the United Kingdom's per nation: `pv_register_prep.py
+  # australia` writes each postal area's state into its key ("NSW-2000", the state holding
+  # most of its area). The fit records the single constant beside it (`one_constant`).
+  constant_per:
+    name: state
+    key_prefix: {NSW-: New South Wales, VIC-: Victoria, QLD-: Queensland,
+                 SA-: South Australia, WA-: Western Australia, TAS-: Tasmania,
+                 NT-: Northern Territory, ACT-: Australian Capital Territory}
+  quantity: >-
+    small-scale PV up to 100 kW under the Small-scale Renewable Energy Scheme, any placement
+    (homes, businesses, farms; the register has no placement field), the rated output of every
+    system installed by March 2026 (the end of the imagery window) that created certificates,
+    cumulative: replaced or removed systems are not subtracted
+
+# ---- California (2026-12-04): a level only -----------------------------------------------
+# DGStats (above) is ruled out by its terms, so California has no per-area register this
+# project may use. EIA's state estimate gives the level alone: fitted, NOT ON THE PAGE, as
+# for Czechia, Slovenia and Croatia; whether a level without geography goes on California's
+# page is the owner's call.
+california:
+  short: EIA
+  name: EIA's estimate of residential small-scale solar for the state
+  title: Estimated small-scale solar PV capacity, Form EIA-861M, sheet "Monthly Totals- States"
+  publisher: the U.S. Energy Information Administration
+  url: https://www.eia.gov/electricity/data/eia861m/xls/small_scale_solar_2026.xlsx
+  licence: public domain (U.S. government work; https://www.eia.gov/about/copyrights_reuse.php)
+  vintage: "2026-09-30"
+  resolution: national
+  national:
+    small_rooftop_mw: 17718.1
+    source: >-
+      EIA-861M small-scale solar, California, September 2026 (preliminary), residential
+      14,628.106 MWac, divided by EIA's own DC-to-AC factor of 0.8256: 17,718.1 MWdc.
+      September is the end of the imagery window (May to September 2026). Commercial
+      (4,762.2 MWac) and industrial (1,982.0 MWac) small-scale are left out: they run to
+      1 MW, mostly on roofs above 400 m2, and EIA does not split them by size.
+  quantity: >-
+    residential PV behind the meter (any size, almost all on roofs below 400 m2), statewide
+    level only, an estimate modelled from utility reports rather than a count of systems;
+    small commercial roofs below 400 m2 are not in it

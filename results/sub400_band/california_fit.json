@@ -1,0 +1,16 @@
+{
+  "aoi": "california",
+  "register": "EIA's estimate of residential small-scale solar for the state",
+  "vintage": "2026-09-30",
+  "resolution": "national",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/USA_california_texas_boxes_vida_osmfill.parquet",
+  "kwp_per_m2": 0.013161,
+  "truth_mw": 17718.1,
+  "band_km2": 1346.235,
+  "geography": "unmeasured",
+  "level_from": "EIA-861M small-scale solar, California, September 2026 (preliminary), residential 14,628.106 MWac, divided by EIA's own DC-to-AC factor of 0.8256: 17,718.1 MWdc. September is the end of the imagery window (May to September 2026). Commercial (4,762.2 MWac) and industrial (1,982.0 MWac) small-scale are left out: they run to 1 MW, mostly on roofs above 400 m2, and EIA does not split them by size."
+}

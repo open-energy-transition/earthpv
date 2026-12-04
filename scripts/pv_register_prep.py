@@ -257,7 +257,113 @@ def hungary(raw: str = "raw_20261125") -> dict:
     return meta
 
 
-PREP = {"switzerland": switzerland, "united_kingdom": united_kingdom, "hungary": hungary}
+def australia(raw: str = "raw_20261204", cutoff: str = "2026-03") -> dict:
+    """Clean Energy Regulator, small-scale installation postcode data (current to 31 October
+    2026, CC BY 4.0: "Based on Clean Energy Regulator material licensed under a Creative
+    Commons Attribution 4.0 licence"), SGU-Solar rated output in kW per installation postcode:
+    the 2001-2010 total plus every month from January 2011 to the cut-off, the end of
+    Australia's imagery window (March 2026; a system can be claimed up to twelve months after
+    installation, so the last months before the data date are still filling, which a March
+    cut-off seven months back mostly avoids). Small-scale is up to 100 kW under the Small-scale
+    Renewable Energy Scheme, any placement (no placement field), and the record is cumulative:
+    replaced or removed systems are not subtracted, so the constant converts band roof area
+    into registered small-scale capacity, slightly above what is still on the roofs.
+    Boundaries: ABS ASGS Edition 3 Postal Areas 2021 (CC BY 4.0), POA_CODE21 = the postcode;
+    PO-box and other non-geographic postcodes have no polygon and are counted as unplaced."""
+    d = REG / "australia"
+    r = d / raw
+    c = pd.read_csv(r / "cer" / "sgu-solar-capacity-2011-to-present-and-totals.csv", dtype=str)
+    key = "Small Unit Installation Postcode"
+    months = [col for col in c.columns if col.endswith(" - Rated Power Output in kW")]
+    stamp = {col: pd.Timestamp(col.split(" - ")[0]).strftime("%Y-%m") for col in months}
+    keep = [col for col in months if stamp[col] <= cutoff]
+    hist = "Historic Total Rated Power Output In kW (2001 - 2010)"
+    total = "Total Rated Power Output In kW"
+
+    def kw(df: pd.DataFrame) -> pd.DataFrame:
+        # Values above 999.999 kW are quoted with a thousands separator ("1,234.500").
+        return df.apply(lambda x: pd.to_numeric(x.str.strip().str.replace(",", "", regex=False),
+                                                errors="raise")).fillna(0.0)
+
+    num = kw(c[[hist, *months, total]])
+    # The file's own total must be the historic column plus every month, and the 2001-2010
+    # file's monthly sum the historic column, or a column was misread.
+    if (num[total] - num[hist] - num[months].sum(axis=1)).abs().max() > 0.1:
+        raise SystemExit("CER: a postcode's total is not its historic column plus its months")
+    h = pd.read_csv(r / "cer" / "sgu-solar-capacity-2001-to-2010.csv", dtype=str)
+    h_sum = kw(h.drop(columns=[key])).sum().sum()
+    if abs(h_sum - num[hist].sum()) > 1e-3 * max(h_sum, 1.0):
+        raise SystemExit(f"CER: 2001-2010 file sums to {h_sum:.1f} kW, the historic column "
+                         f"to {num[hist].sum():.1f}")
+    truth = pd.DataFrame({"poa": c[key].str.strip().str.zfill(4),
+                          "kw_small_scale": num[hist] + num[keep].sum(axis=1)})
+    truth = truth.groupby("poa", as_index=False).kw_small_scale.sum()
+
+    m = gpd.read_file(f"zip://{r / 'abs_poa' / 'POA_2021_AUST_GDA2020_SHP.zip'}",
+                      columns=["POA_CODE21"])
+    m = m[m.geometry.notna() & ~m.geometry.is_empty].rename(columns={"POA_CODE21": "poa"})
+    m = m[["poa", "geometry"]].to_crs("EPSG:4326")
+    m["name"] = m.poa
+    # Postal areas the AOI leaves out (Norfolk, Christmas and the Cocos Islands, east or west
+    # of its bbox) are dropped, and their register rows then count as unplaced.
+    from shapely.geometry import box
+
+    sys.path.insert(0, str(REPO / "src"))
+    from earthpv.config import Settings
+    from earthpv.density import fetch_geoboundaries
+
+    inside = m.representative_point().within(box(*Settings.load().aois["australia"]["bbox"]))
+    outside_aoi = sorted(m.poa[~inside])
+    m = m[inside.to_numpy()].reset_index(drop=True)
+    # Each postal area's state, the one holding most of its area (geoBoundaries ADM1, the
+    # outline compose clips to), written into the key as "NSW-2000" so `constant_per` can
+    # select a state by prefix. Postcode digits cannot: the ACT's 2600-2618 and 2900-2920 sit
+    # inside New South Wales's 2xxx, and a few areas straddle a state border.
+    abbr = {"New South Wales": "NSW", "Victoria": "VIC", "Queensland": "QLD",
+            "South Australia": "SA", "Western Australia": "WA", "Tasmania": "TAS",
+            "Northern Territory": "NT", "Australian Capital Territory": "ACT"}
+    adm1 = fetch_geoboundaries("AUS", "ADM1").to_crs("EPSG:3577")
+    adm1["state"] = adm1.name.map(abbr)  # "Other Territories" (Jervis Bay, the islands): none
+    adm1 = adm1[adm1.state.notna()][["state", "geometry"]]
+    if len(adm1) != len(abbr):
+        raise SystemExit(f"geoBoundaries AUS ADM1: expected {sorted(abbr)}, got {sorted(adm1.state)}")
+    parts = gpd.overlay(m[["poa", "geometry"]].to_crs("EPSG:3577"), adm1, how="intersection",
+                        keep_geom_type=True)
+    parts["a"] = parts.area
+    state = parts.sort_values("a").groupby("poa").state.last()
+    if m.poa.map(state).isna().any():
+        raise SystemExit("ABS POA: postal areas overlapping no state: "
+                         f"{sorted(m.poa[m.poa.map(state).isna()])[:10]}")
+    m["state"] = m.poa.map(state)
+    m["poa"] = m.state + "-" + m.poa
+    truth["poa"] = truth.poa.map(dict(zip(m.name, m.poa))).fillna(truth.poa)
+    placed = truth[truth.poa.isin(set(m.poa))]
+    m.to_parquet(d / "municipalities.parquet")
+    placed.to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "Clean Energy Regulator, SRES postcode data, SGU-Solar capacity "
+                    "(current to 2026-10-31)",
+        "raw": str(r.relative_to(REPO)),
+        "boundaries": "ABS ASGS Edition 3 Postal Areas 2021 (POA_CODE21), GDA2020",
+        "filter": f"SGU-Solar rated output, 2001-2010 total plus months to {cutoff}",
+        "cutoff": cutoff,
+        "kw_selected": round(float(truth.kw_small_scale.sum()), 1),
+        "kw_placed": round(float(placed.kw_small_scale.sum()), 1),
+        "kw_register_total_to_data_date": round(float(num[total].sum()), 1),
+        "postcodes": int(len(truth)), "postcodes_placed": int(len(placed)),
+        "unplaced_postcodes": sorted(set(truth.poa) - set(m.poa))[:40],
+        "postal_areas_outside_aoi": outside_aoi,
+        "municipalities": int(len(m)),
+        "municipalities_by_state": {k: int(v) for k, v in m.state.value_counts().items()},
+        "kw_placed_by_state": {k: round(float(v), 1) for k, v in placed.groupby(
+            placed.poa.str.split("-").str[0]).kw_small_scale.sum().items()},
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+PREP = {"switzerland": switzerland, "united_kingdom": united_kingdom, "hungary": hungary,
+        "australia": australia}
 
 
 def main() -> int:

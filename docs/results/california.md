@@ -221,6 +221,20 @@ wait on the review page.
 **A rooftop instrument.** Areas mapped panel by panel would start a small-installation half
 for the 21.2 GW EIA estimates on small systems, the largest gap of any atlas so far.
 
+**A level for the half below 400 m&sup2;, fitted and not on the page (2026-12-04).**
+California's own register of small systems, the CPUC's DGStats, cannot be used: its terms
+allow no use outside the Net Energy Metering program and no derivative works, and it holds
+only the three investor-owned utilities. EIA's state estimate is public domain, so it gives
+the level alone: residential small-scale solar was 14,628.1 MW AC in September 2026, the end
+of the imagery window, or 17,718.1 MW DC at EIA's own factor of 0.8256. Spread over the
+state's 5.1 million roofs of 200 to 400 m&sup2;, that is 0.013161 kW per m&sup2; of roof
+(`results/sub400_band/california_fit.json`, from `configs/external/pv_registers.yaml`).
+Nothing measures where those systems are: the band is the default, untested here, and every
+roof would carry the same share. Commercial and industrial small-scale (6,744.1 MW AC) is
+left out, since it runs to 1 MW and EIA does not split it by size. As with Czechia, Slovenia
+and Croatia, a level without geography stays off the page unless the owner decides it
+belongs there.
+
 **The steps still owed.** Look at a sample of the model's unmapped ground outlines on
 high-resolution imagery, and propose calibration areas.
 

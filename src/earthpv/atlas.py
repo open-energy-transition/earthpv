@@ -3830,8 +3830,16 @@ def _size_distribution_data(
             s, _ = _size_bin_sum(area_v, central_ground_kwp / 1000.0, edges)
             ground_mwp[:] += s
         else:
-            unbinned_roof += float(central_roof_kwp.sum()) / 1000.0
-            unbinned_ground += float(central_ground_kwp.sum()) / 1000.0
+            # Only the rows inside this grid, as the page's own totals count them: a
+            # register-priced half also prices cells that were never imaged (Australia,
+            # 3,311 MWp of them, put the chart 8.5% above the page; 2026-12-04).
+            pts = gpd.GeoDataFrame(
+                {"roof": central_roof_kwp, "ground": central_ground_kwp},
+                geometry=central.geometry.representative_point(), crs=central.crs)
+            inside = gpd.sjoin(pts, grid[["cell", "geometry"]], predicate="within", how="inner")
+            inside = inside[~inside.index.duplicated()]
+            unbinned_roof += float(inside["roof"].sum()) / 1000.0
+            unbinned_ground += float(inside["ground"].sum()) / 1000.0
         central_by_cell = _join_buildings_to_grid_cells(central, "est_kwp_sub400", grid) / 1000.0
 
     # --- hand-mapped OSM: counted feeds Best directly; the rest feeds the floor --------
