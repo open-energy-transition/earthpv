@@ -53,7 +53,11 @@ another US state needs it redone with its box added (`<raw>.json` lists the boxe
 ## Compose stage (imagery for AOIs without local composites)
 
 `compose.py` builds Sentinel-2 composites via Planetary Computer STAC
-(`imagery.annual_composite`: dry-season median of the ~12 least-cloudy scenes per 0.1° cell). It
+(`imagery.annual_composite`: per 0.1° cell, the least-cloudy scenes of the AOI's window,
+reduced per pixel; every composite before 2026-12-04 is a median of at most 12, and a fresh
+AOI since then a trimmed mean of up to 36, `imagery.FRESH_AOI_REDUCER`/`FRESH_AOI_MAX_ITEMS`,
+owner; an AOI with composites inherits their `earthpv_reducer`/`earthpv_max_items` tags,
+untagged meaning median/12, and an AOI on a `source_region` stays median/12). It
 composites **building-populated cells** (prioritized by density) plus label cells
 (`compose._solar_label_cells` covers a mapped park's whole outline). Output mirrors the
 rooftopsenti COG layout (`<cell>/composite_0.tif`) so `CompositeIndex`/`infer` read it

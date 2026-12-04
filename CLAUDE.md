@@ -361,6 +361,12 @@ The queue, `scripts/run_country_compute.sh` and per-country rerun notes are in t
   France, Zambia and Nigeria are `nearest`. `compose` INHERITS an AOI's existing mode
   (`imagery.BAND_RESAMPLING`, `compose --resampling`). Recompose a country wholesale or leave it
   alone. SCL stays nearest always.
+- **A fresh AOI composes a TRIMMED MEAN of up to 36 scenes (owner, 2026-12-04); never mix
+  within an AOI.** Composites carry `earthpv_reducer`/`earthpv_max_items` (absent = median of
+  at most 12, which every composite before is), `compose` inherits both and warns `MIXING
+  SCENE COUNTS` on a mismatch, and an AOI on a `source_region` stays median/12. Every published
+  model trained on median/12; `scripts/compose_reducer_check.py` measures v28 on the new
+  default. A long window now admits off-season scenes the 12-scene cut used to leave out.
 - **roofclf's zonal means are AREA-WEIGHTED, and calibration and national scoring must never
   disagree about that.** `roofclf.area_weighted_zonal_mean` weights each 10 m pixel by the
   fraction of the footprint covering it (`preprocess.coverage_matrix`, subpix 4) instead of

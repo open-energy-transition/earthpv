@@ -615,7 +615,8 @@ prior both fall back to Overture, which undercounts small and informal structure
 to three orders of magnitude in exactly the places rooftop solar is growing fastest. Check
 the code before concluding the country is missing.
 
-**Imagery.** The composite is a median of the least-cloudy scenes in a window, so a wet
+**Imagery.** The composite reduces the least-cloudy scenes in a window per pixel (for a new
+country since 2026-12-04, a trimmed mean of up to 36; before, a median of up to 12), so a wet
 window gives a poor base. The default window tested is the northern dry season; adjust
 `--window` for the southern hemisphere or a monsoon climate. If the check reports no scenes
 under 40 percent cloud, pick a different window before anything else.
@@ -856,9 +857,10 @@ more than the plain pages it replaced.
 ### Things that will differ from Pakistan
 
 **Climate and the composite window.** A dry-season median is the right base in an arid
-climate. In a wet tropical or high-latitude region the least-cloudy twelve scenes may still
-be poor, and snow at high latitudes changes the background entirely. Test with
-`new_region.py check --window` before composing.
+climate. In a wet tropical or high-latitude region the least-cloudy scenes may still be
+poor, and up to 36 of them reach further into the wet or dark season than twelve did. Snow at
+high latitudes changes the background entirely. Test with `new_region.py check --window`
+before composing.
 
 **Roof type.** Pakistan's dominant urban roof is flat concrete, which is why the roof-axis
 orientation prior [failed there](experiments.md) and why fitted panel tilts are bimodal. A

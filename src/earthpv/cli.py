@@ -109,7 +109,15 @@ def compose(
         help="How the scene stack collapses per pixel: 'median' (every composite before "
         "2026-09-20), 'mean' (+0.0286 AUC within size band for roofclf, but a single "
         "unmasked cloud moves a pixel 9x) or 'trimmed' (drops the top and bottom decile "
-        "first). Omit it and an AOI inherits what its existing composites used.",
+        "first; the default for a FRESH AOI since 2026-12-04). Omit it and an AOI inherits "
+        "what its existing composites used.",
+    ),
+    max_scenes: int = typer.Option(
+        None, "--max-scenes",
+        help="At most this many of the least-cloudy scenes in the window per cell: 36 for a "
+        "FRESH AOI since 2026-12-04, 12 for every composite before (about three times the "
+        "download where the scenes exist). Omit it and an AOI inherits what its existing "
+        "composites used.",
     ),
     stats: bool = typer.Option(
         False, "--stats/--no-stats",
@@ -140,7 +148,7 @@ def compose(
     run_compose(aoi=aoi, out_dir=out_dir, min_buildings=min_buildings, limit=limit,
                 window=win, index=index, workers=workers, include_labels=label_cells,
                 use_vida=use_vida, stats=stats, resampling=resampling, reducer=reducer,
-                refresh_cells=refresh_cells, only_cells=only)
+                refresh_cells=refresh_cells, only_cells=only, max_items=max_scenes)
 
 
 @app.command()

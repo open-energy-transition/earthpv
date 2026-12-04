@@ -47,6 +47,7 @@ ES_STAC_URL = "https://earth-search.aws.element84.com/v1"
 # running several workers; the timeout is then still doing its job (catching a cell that
 # is genuinely stuck) without firing on every cell.
 PC_TIMEOUT_S = int(os.environ.get("EARTHPV_PC_TIMEOUT_S", "60"))
+PC_MAX_PATIENCE_S = 1800  # the most `annual_composite` stretches PC_TIMEOUT_S for more scenes
 _PC_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=24, thread_name_prefix="pc-attempt")
 # Escape hatch for a PC outage that lasts longer than a compose run.
 #
@@ -229,14 +230,49 @@ def _resampling_spec(mode: str, es: bool) -> str | dict:
 # mean. The cost is that a mean cannot reject residual cloud SCL missed, which "trimmed"
 # exists for: it drops the top and bottom decile per pixel before averaging.
 #
-# DEFAULT STAYS "median". Changing the reducer changes every composite, exactly like
-# BAND_RESAMPLING, and a model calibrated on medians and scored on means is a domain shift
-# rather than an improvement. `run_compose` inherits an AOI's existing reducer for the same
-# reason. Shipping this nationally means recompositing, which open-questions #18 prices at
-# roughly 2 TB of transfer per country -- so it is free for the NEXT country and expensive
-# for the existing ones.
+# `annual_composite`'s own default stays "median", so every caller that builds a layer for an
+# existing AOI is unchanged: a model calibrated on medians and scored on means is a domain
+# shift rather than an improvement. `run_compose` inherits an AOI's existing reducer for the
+# same reason, and only an AOI with no composites yet gets FRESH_AOI_REDUCER (owner,
+# 2026-12-04: the trimmed mean for every future atlas). Recompositing an existing country costs
+# roughly 2 TB of transfer, so it is free for the NEXT country and expensive for the existing
+# ones.
 REDUCERS = ("median", "mean", "trimmed")
 DEFAULT_REDUCER = "median"
+FRESH_AOI_REDUCER = "trimmed"
+
+# --- How many scenes a composite reduces ------------------------------------------------------
+#
+# The same measurement split frame count from season (full-year stacks, a fixed random 12 of
+# the year against all ~36): tripling the frames is worth +0.0048 AUC within size band, which
+# is what 1/sqrt(N) predicts for estimator variance, and at matched N the season mix did not
+# matter. So a fresh AOI takes up to FRESH_AOI_MAX_ITEMS of the least-cloudy scenes inside its
+# own `compose_window` rather than a calendar year: a European winter adds low sun and snow
+# that the Pakistani measurement never saw. Where the window holds fewer usable scenes, the
+# composite simply uses what there is. The cost is download: about three times the COG reads
+# per cell where the scenes exist. Inherited per AOI like the reducer (`earthpv_max_items`; a
+# composite without the tag was built from at most DEFAULT_MAX_ITEMS).
+DEFAULT_MAX_ITEMS = 12
+FRESH_AOI_MAX_ITEMS = 36
+
+
+def _trimmed_band(st: np.ndarray) -> np.ndarray:
+    """Trimmed mean of one band's (time, y, x) float32 stack, NaN where nothing was observed.
+
+    `preprocess.trimmed_mean_stack` is the implementation the register measured. It keeps the
+    values between the per-pixel 10th and 90th percentiles, which for a pixel seen exactly twice
+    keeps neither (both lie outside the interpolated bracket) and returns NaN, a hole in the
+    composite that the model would read as dark ground. Those pixels take the mean of their two
+    observations, which is also their median.
+    """
+    from earthpv.preprocess import trimmed_mean_stack
+
+    out = trimmed_mean_stack(st)
+    n = np.sum(~np.isnan(st), axis=0)
+    hole = np.isnan(out) & (n > 0)
+    if hole.any():
+        out[hole] = np.nanmean(st[:, hole], axis=0)
+    return out
 
 
 def _reduce_stack(masked, reducer: str):
@@ -246,9 +282,17 @@ def _reduce_stack(masked, reducer: str):
     if reducer == "mean":
         return masked.mean(dim="time", skipna=True)
     if reducer == "trimmed":
-        lo = masked.quantile(0.10, dim="time", skipna=True).drop_vars("quantile")
-        hi = masked.quantile(0.90, dim="time", skipna=True).drop_vars("quantile")
-        return masked.where((masked >= lo) & (masked <= hi)).mean(dim="time", skipna=True)
+        # Band by band through numpy. The first version used xarray's `quantile`, which on a
+        # lazy stack needs the time axis in one chunk and then takes numpy's per-pixel NaN
+        # loop, so it never ran at country scale. One band at a time also bounds memory: a
+        # 36-scene band of a 0.1 degree cell is about 160 MB as float32, where all ten bands
+        # at once would be about 1.6 GB per compose worker before any copy.
+        first = masked.isel(time=0, drop=True)
+        out = {}
+        for b in masked.data_vars:
+            st = np.asarray(masked[b].transpose("time", ...).astype("float32").values)
+            out[b] = first[b].copy(data=_trimmed_band(st))
+        return xr.Dataset(out, attrs=masked.attrs)
     raise ValueError(f"unknown reducer {reducer!r}; expected one of {REDUCERS}")
 
 
@@ -369,6 +413,10 @@ def _annual_composite_via(
     if es:
         ds = ds.rename({_ES_BAND_FOR[b]: b for b in [*bands, "SCL"]})
     valid = ds["SCL"].isin(_SCL_VALID)
+    if reducer == "trimmed" and not with_stats:
+        # The trimmed reducer computes one band at a time (`_reduce_stack`): read the scene
+        # classification once here, or every band would download it again.
+        valid = valid.compute()
     masked = ds[bands].where(valid)
     if es:
         # Earth Search bakes the baseline->=04.00 BOA offset into its COGs
@@ -428,7 +476,7 @@ def annual_composite(
     bbox: tuple[float, float, float, float],
     date_range: tuple[str, str] = ("2025-11-01", "2026-03-15"),
     max_cloud: int = 30,
-    max_items: int = 12,
+    max_items: int = DEFAULT_MAX_ITEMS,
     geobox=None,
     with_stats: bool = False,
     resampling: str = DEFAULT_RESAMPLING,
@@ -453,7 +501,9 @@ def annual_composite(
     Pakistani cells.
 
     Uses the ~`max_items` least-cloudy scenes in `date_range` (default: Punjab dry
-    season) to bound the download while keeping a clean median. Returns
+    season) to bound the download while keeping a clean median (see `FRESH_AOI_MAX_ITEMS`
+    for what more scenes buy; the Planetary Computer patience grows with `max_items`, since
+    a cell's download does). Returns
     (array[10,H,W] uint16, transform, crs) in the bbox's UTM zone, or None if no
     usable scenes. Mirrors the rooftopsenti composite layout for downstream reuse.
 
@@ -481,14 +531,22 @@ def annual_composite(
         _annual_composite_via, "planetary-computer", bbox, date_range, max_cloud, max_items,
         geobox, with_stats, resampling, reducer,
     )
+    # PC_TIMEOUT_S is set for a composite of DEFAULT_MAX_ITEMS scenes. A cell's download
+    # grows with its scene count, and a patience that does not would hand every healthy
+    # 36-scene cell to Earth Search and download it twice (the default 60 s becomes 180 s).
+    # Never stretched past PC_MAX_PATIENCE_S, nor below what was configured: a Planetary
+    # Computer that accepts connections and never answers holds a cell for the whole patience,
+    # and the queue's 1800 s already covers a 36-scene cell under four workers.
+    patience = max(PC_TIMEOUT_S, min(PC_TIMEOUT_S * max_items / DEFAULT_MAX_ITEMS,
+                                     PC_MAX_PATIENCE_S))
     try:
-        result = fut.result(timeout=PC_TIMEOUT_S)
+        result = fut.result(timeout=patience)
     except concurrent.futures.TimeoutError:
         log.warning(
             "Planetary Computer exceeded %ds for bbox=%s (struggling); handing off to "
             "Earth Search without waiting further (the PC attempt is abandoned, not "
             "killed, and will finish in the background)",
-            PC_TIMEOUT_S, bbox,
+            patience, bbox,
         )
         return _annual_composite_via(
             "earth-search", bbox, date_range, max_cloud, max_items, geobox, with_stats,

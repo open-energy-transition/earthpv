@@ -146,7 +146,7 @@ repository; nothing was deleted on failure.
 | [Local-contrast brightness (`plus_local_contrast`)](#spectral-coherence-and-where-transferability-lives-2026-09-19) | <span class="outcome negative">rejected</span> | Unmeasurable since 2026-08-09 through a NaN bug; fixed and measured at +0.0000 AUC, 13 of 30 folds. |
 | [Cell-level brightness as a feature](#the-level-half-of-brightness-does-not-transfer-2026-09-20) | <span class="outcome negative">rejected</span> | Predicted to help calibration; makes it significantly WORSE, closer in 7 of 29 quadrats, p=0.008. |
 | [Snow-covered roofs in Germany](#snow-in-germany-the-opportunity-is-real-the-contrast-is-not-concludable-2026-09-20) | <span class="outcome mixed">partial</span> | Answers France's opportunity objection at a 10.3% scene rate; the contrast itself is 6 scenes, bimodal, p=0.39. |
-| [The composite reducer: mean, not median](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome works">shipped-pending</span> | +0.0286 AUC within size band, 25 of 30 folds, p=0.0001. Larger than every feature block in this register combined. |
+| [The composite reducer: trimmed mean of up to 36 scenes, not median of 12](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome works">shipped</span> | +0.0286 AUC within size band, 25 of 30 folds, p=0.0001. Larger than every feature block in this register combined. The compose default for every new country since 2026-12-04 (owner); countries already composed keep their medians of 12. |
 | [Multi-frame super-resolution](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | Sub-pixel diversity is 1.3 m, a quarter of what fusion needs; applying the shifts is WORSE than not. |
 | [SEN2SR single-image super-resolution](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | -0.0367 AUC within size band, 6 of 30 folds. Invented texture dilutes real contrast. |
 | [GlobalBuildingAtlas building height](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | d'=+0.651 alone and +0.0006 on top of the model: height is a proxy for footprint area. |
@@ -2269,6 +2269,21 @@ re-run for each variant:
 true PV roofs captured.** That is the number to quote, because it is the population the
 capacity chain is fitted on. The two free changes alone -- trimmed mean and area-weighted
 zonal -- deliver +5.3 points of it; the remaining +1.1 costs three times the download.
+
+**Shipped for new countries (owner, 2026-12-04).** A country composed from then on takes a
+trimmed mean of up to 36 of the least-cloudy scenes in its own `compose_window`
+(`imagery.FRESH_AOI_REDUCER`, `FRESH_AOI_MAX_ITEMS`). The window replaces the calendar year of
+the measurement above, because a European winter adds low sun and snow that the Pakistani
+stacks never held; where a window has fewer usable scenes, the composite uses what there is.
+A country with composites keeps their reducer and scene count (`earthpv_reducer` and
+`earthpv_max_items` tags; untagged means a median of at most 12), and so does one that reads a
+`source_region`, so nothing published is recomposed. Compose's `trimmed` option used to run
+through xarray's `quantile`, which never finished at country scale; it now reduces each band
+through `preprocess.trimmed_mean_stack`, and a pixel seen exactly twice takes the mean of its
+two values instead of leaving a hole. On the first 8 Greek cells of a
+48-cell check, 36 scenes took 1.2 times as long as 12 while another country composed
+alongside. Every published segmentation model was trained on medians of 12;
+`scripts/compose_reducer_check.py` measures what the new composites do to `v28` on those cells.
 
 ### One threshold is already the right one (2026-09-20)
 

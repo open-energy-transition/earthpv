@@ -22,8 +22,11 @@ from tqdm import tqdm
 
 from earthpv.config import Settings
 from earthpv.imagery import (
+    DEFAULT_MAX_ITEMS,
     DEFAULT_REDUCER,
     DEFAULT_RESAMPLING,
+    FRESH_AOI_MAX_ITEMS,
+    FRESH_AOI_REDUCER,
     TEMPORAL_STAT_BLOCKS,
     annual_composite,
     temporal_stat_band_names,
@@ -624,6 +627,23 @@ def existing_reducer(out_dir: Path) -> str | None:
     return None
 
 
+def existing_max_items(out_dir: Path) -> int | None:
+    """How many scenes an AOI's existing composites were reduced from at most, or None if
+    there are none.
+
+    A composite written before 2026-12-04 carries no `earthpv_max_items` tag and was built
+    from `imagery.DEFAULT_MAX_ITEMS`. Inherited for the reason the reducer is: a corpus built
+    half from twelve scenes and half from thirty-six differs in noise from cell to cell.
+    """
+    for tif in sorted(out_dir.glob("*/composite_0.tif"))[:1]:
+        try:
+            with rasterio.open(tif) as src:
+                return int(src.tags().get("earthpv_max_items", DEFAULT_MAX_ITEMS))
+        except rasterio.errors.RasterioIOError:
+            return None
+    return None
+
+
 def existing_resampling(out_dir: Path) -> str | None:
     """The resampling an AOI's existing composites were built with, or None if there are none.
 
@@ -757,6 +777,7 @@ def run_compose(
     reducer: str | None = None,
     refresh_cells: bool = False,
     only_cells: set[str] | None = None,
+    max_items: int | None = None,
 ) -> Path:
     """`window`/`index` build an extra seasonal layer (`composite_<index>.tif`, e.g.
     a post-monsoon contrast season) into the same cell dirs as the base run.
@@ -773,6 +794,12 @@ def run_compose(
     docstring warning would have prevented -- `compose` is re-invoked in a restart loop
     for a country-scale run, so the FIRST pass after a default changes is where it would
     have happened. An explicit value overrides the inheritance and warns if it conflicts.
+
+    `reducer` and `max_items` (how many of the least-cloudy scenes a composite reduces) are
+    inherited the same way. A fresh AOI gets `imagery.FRESH_AOI_REDUCER` and
+    `imagery.FRESH_AOI_MAX_ITEMS` (owner, 2026-12-04), unless it reads its imagery from a
+    `source_region`: those composites are untagged medians of twelve scenes, and a top-up
+    compose must match them.
 
     `stats` also writes `temporal_stats_<index>.tif` per cell (see `write_temporal_stats`).
     Two consequences worth knowing before running it at scale. It roughly quadruples
@@ -804,16 +831,37 @@ def run_compose(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     found_red = existing_reducer(out_dir)
+    found_items = existing_max_items(out_dir)
+    # An AOI whose cells come from a `source_region` (Pakistan's and Germany's sub-areas,
+    # Punjab) is not fresh even with an empty directory of its own: inference mixes the two.
+    borrowed = found_red is None and bool(cfg.get("source_region"))
     if reducer is None:
-        reducer = found_red or DEFAULT_REDUCER
+        reducer = found_red or (DEFAULT_REDUCER if borrowed else FRESH_AOI_REDUCER)
         if found_red:
             log.info("Inheriting reducer=%s from the composites already in %s",
                      reducer, out_dir)
+        else:
+            log.info("%s: using reducer=%s", "Composites borrowed from source_region "
+                     f"{cfg.get('source_region')}" if borrowed else "Fresh AOI", reducer)
     elif found_red and found_red != reducer:
         log.warning(
             "MIXING REDUCERS: %s already holds composites built with %r and this run was "
             "told %r. Recompose the AOI wholesale or pass --reducer %s.",
             out_dir, found_red, reducer, found_red)
+
+    if max_items is None:
+        max_items = found_items or (DEFAULT_MAX_ITEMS if borrowed else FRESH_AOI_MAX_ITEMS)
+        if found_items:
+            log.info("Inheriting max_items=%d from the composites already in %s",
+                     max_items, out_dir)
+        else:
+            log.info("Using max_items=%d (up to that many least-cloudy scenes per cell)",
+                     max_items)
+    elif found_items and found_items != max_items:
+        log.warning(
+            "MIXING SCENE COUNTS: %s already holds composites of at most %d scenes and this "
+            "run was told %d. Recompose the AOI wholesale or pass --max-scenes %d.",
+            out_dir, found_items, max_items, found_items)
 
     found = existing_resampling(out_dir)
     if resampling is None:
@@ -865,7 +913,8 @@ def run_compose(
 
                 with rasterio.open(tif) as b:
                     gbox = GeoBox((b.height, b.width), b.transform, b.crs)
-                kw = dict(geobox=gbox, with_stats=True, resampling=resampling, reducer=reducer)
+                kw = dict(geobox=gbox, with_stats=True, resampling=resampling, reducer=reducer,
+                          max_items=max_items)
                 if window:
                     kw["date_range"] = window
                 if index > 0:
@@ -889,9 +938,10 @@ def run_compose(
                     gbox = GeoBox((b.height, b.width), b.transform, b.crs)
                 res = annual_composite(bbox, date_range=window, geobox=gbox, max_cloud=60,
                                        with_stats=stats, resampling=resampling,
-                                       reducer=reducer)
+                                       reducer=reducer, max_items=max_items)
             else:
-                kw = dict(with_stats=stats, resampling=resampling, reducer=reducer)
+                kw = dict(with_stats=stats, resampling=resampling, reducer=reducer,
+                          max_items=max_items)
                 if window:
                     kw["date_range"] = window
                 res = annual_composite(bbox, **kw)
@@ -919,8 +969,10 @@ def run_compose(
                 ["B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B11", "B12"]
             )
             # Which resampling built this cell. A composite with no such tag predates
-            # 2026-09-19 and is "nearest".
+            # 2026-09-19 and is "nearest"; one with no `earthpv_max_items` reduced at most
+            # DEFAULT_MAX_ITEMS scenes.
             dst.update_tags(earthpv_resampling=resampling, earthpv_reducer=reducer,
+                            earthpv_max_items=str(max_items),
                             earthpv_window=":".join(window) if window else "default")
         tmp.rename(tif)
         if stats_arr is not None:
