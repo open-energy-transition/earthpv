@@ -3677,8 +3677,7 @@ km<sup>2</sup>) and 1,193, and the lead file holds 4,989 leads against 9,400. Th
 check calls 12 of 34 provinces suspect, none failing (nine before). v60r (v48r's recipe plus
 the same corpus) finished training and was not scored. A localized model fine-tuned from v28
 may be the better default for new countries than training from the SSL4EO weights; untested
-elsewhere. `init_from` and v28's recipe (EMA, warmup-cosine) are `train.py` options not yet
-on main.
+elsewhere. `init_from` and v28's recipe (EMA, warmup-cosine) are `train.py` options.
 
 Code: `scripts/osm_changeset_labels.py` (labels from changesets when Overpass is down),
 `scripts/landcover_hard_negatives.py`, `scripts/indonesia_false_objects.py`. Results:

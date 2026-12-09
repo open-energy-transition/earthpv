@@ -29,9 +29,9 @@ def _allow_custom_losses() -> None:
     checkpoints pickle their criterion into hparams, and it must be a known-safe global."""
     import torch
 
-    from earthpv.losses import TargetWeightedMSE
+    from earthpv.losses import SizeWeightedTversky, TargetWeightedMSE
 
-    globals_ = [TargetWeightedMSE]
+    globals_ = [TargetWeightedMSE, SizeWeightedTversky]
     try:
         import segmentation_models_pytorch as smp
 
@@ -83,7 +83,7 @@ def load_model(checkpoint: Path, task_type: str = "auto"):
     import torch
 
     _allow_custom_losses()
-    from earthpv import attention, terramind_backbone, thor_backbone
+    from earthpv import attention, fullres, terramind_backbone, thor_backbone
 
     model_args = _model_args(checkpoint)
     thor = thor_backbone.uses_thor(model_args)
@@ -93,6 +93,8 @@ def load_model(checkpoint: Path, task_type: str = "auto"):
         thor_backbone.register()
     if terramind_backbone.uses_standardized_terramind(model_args):
         terramind_backbone.register()
+    if fullres.uses_fullres(model_args):
+        fullres.register()
     if task_type == "auto":
         task_type = _sniff_task_type(checkpoint)
     if task_type == "regression":

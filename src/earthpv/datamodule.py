@@ -10,7 +10,7 @@ import pandas as pd
 import rasterio
 import torch
 from lightning import LightningDataModule
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
 # Chips store reflectance DN (x10000); we feed reflectance in [0, ~1.5]. TerraTorch's
 # TerraMind backbones do NOT apply TerraMind's pretraining standardisation: a backbone that
@@ -35,10 +35,15 @@ def _drop_from_page_cache(path: str) -> None:
 
 
 class PVChipDataset(Dataset):
-    def __init__(self, index: pd.DataFrame, augment: bool = False, target: str = "class"):
+    def __init__(self, index: pd.DataFrame, augment: bool = False, target: str = "class",
+                 jitter: dict | None = None):
         self.index = index.reset_index(drop=True)
         self.augment = augment
         self.target = target
+        # Radiometric jitter (training only): with probability `p`, each band x a gain drawn
+        # from 1 +/- `gain`, plus one offset from +/- `offset` (reflectance) for all bands.
+        # Composites differ between countries (resampling, compose defects, scene choice).
+        self.jitter = jitter
 
     def __len__(self) -> int:
         return len(self.index)
@@ -58,6 +63,11 @@ class PVChipDataset(Dataset):
             img, mask = np.rot90(img, k, (1, 2)).copy(), np.rot90(mask, k, (0, 1)).copy()
             if np.random.rand() < 0.5:
                 img, mask = img[:, :, ::-1].copy(), mask[:, ::-1].copy()
+            j = self.jitter
+            if j and np.random.rand() < j.get("p", 0.5):
+                g, o = float(j.get("gain", 0.0)), float(j.get("offset", 0.0))
+                gain = np.random.uniform(1 - g, 1 + g, (img.shape[0], 1, 1))
+                img = (img * gain + np.random.uniform(-o, o)).astype("float32")
         return {"image": torch.from_numpy(img), "mask": torch.from_numpy(mask)}
 
 
@@ -69,6 +79,8 @@ class PVDataModule(LightningDataModule):
         num_workers: int = 4,
         min_val_chips: int = 8,
         target: str = "class",
+        jitter: dict | None = None,
+        samples_per_epoch: int | None = None,
     ):
         super().__init__()
         self.index_path = Path(index_path)
@@ -76,6 +88,12 @@ class PVDataModule(LightningDataModule):
         self.num_workers = num_workers
         self.min_val_chips = min_val_chips
         self.target = target
+        self.jitter = jitter
+        # Weighted sampling: each epoch draws `samples_per_epoch` training rows with
+        # replacement, by the index's `weight` column (uniform without one), instead of one
+        # pass over every row. A pooled corpus sets a source's share by weight, not by
+        # repeating its rows. Unset: one shuffled pass, as every run up to v22.
+        self.samples_per_epoch = samples_per_epoch
 
     def setup(self, stage: str | None = None) -> None:
         index = pd.read_parquet(self.index_path)
@@ -85,10 +103,17 @@ class PVDataModule(LightningDataModule):
             # Smoke tests / small AOIs without held-out regions: random 20% split
             val = train.sample(frac=0.2, random_state=42)
             train = train.drop(val.index)
-        self.train_ds = PVChipDataset(train, augment=True, target=self.target)
+        self.train_ds = PVChipDataset(train, augment=True, target=self.target, jitter=self.jitter)
+        self.train_weights = (train["weight"].to_numpy("float64") if "weight" in train.columns
+                              else np.ones(len(train)))
         self.val_ds = PVChipDataset(val, target=self.target)
 
     def train_dataloader(self) -> DataLoader:
+        if self.samples_per_epoch:
+            sampler = WeightedRandomSampler(torch.tensor(self.train_weights),
+                                            int(self.samples_per_epoch), replacement=True)
+            return DataLoader(self.train_ds, batch_size=self.batch_size, sampler=sampler,
+                              num_workers=self.num_workers, pin_memory=True)
         return DataLoader(
             self.train_ds, batch_size=self.batch_size, shuffle=True,
             num_workers=self.num_workers, pin_memory=True,
