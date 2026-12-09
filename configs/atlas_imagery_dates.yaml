@@ -45,6 +45,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1304
     made: '2026-11-09'
+  bulgaria:
+    median: '2026-08-12'
+    p25: '2026-07-26'
+    p75: '2026-08-25'
+    first: '2026-05-04'
+    last: '2026-09-21'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 1051
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 1254
+    made: '2026-12-09'
   california:
     median: '2026-07-29'
     p25: '2026-06-21'

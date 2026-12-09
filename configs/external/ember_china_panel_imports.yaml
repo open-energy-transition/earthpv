@@ -26,6 +26,15 @@ aois:
     to: 2026-08
     mwp: 25440.0
     ceiling: true
+  bulgaria:
+    ember_area: Bulgaria
+    from: 2017-01
+    to: 2026-08
+    mwp: 3486.3
+    ceiling: false
+    why_not: 'about 1 GW of Bulgaria''s fleet was built before 2017, and much of its Chinese supply arrives
+      through other EU countries: its fleet at the end of 2025 was nearly twice the panels it imported
+      directly from China since 2017'
   chile:
     ember_area: Chile
     from: 2017-01

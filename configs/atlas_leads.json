@@ -103,6 +103,37 @@
         "blobs": 0
       }
     },
+    "bulgaria": {
+      "file": "bulgaria_pv_new_leads.geojson",
+      "n": 5178,
+      "size_bytes": 4978492,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-12-09",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 72,
+        "review": 127,
+        "no_dem": 3
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 103
+      },
+      "blobs": {
+        "file": "bulgaria_pv_blob_leads.geojson",
+        "n": 70,
+        "size_bytes": 423749,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "california": {
       "file": "california_pv_new_leads.geojson",
       "n": 2220,

@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 40
+n_atlases: 41
 search:
   exclude: true
 ---
@@ -13,6 +13,7 @@ search:
 - [Australia](atlas-australia.md){ data-iso="AUS" }
 - [Austria](atlas-austria.md){ data-iso="AUT" }
 - [Belgium](atlas-belgium.md){ data-iso="BEL" }
+- [Bulgaria](atlas-bulgaria.md){ data-iso="BGR" }
 - [California](atlas-california.md){ data-iso="USA" }
 - [Chile](atlas-chile.md){ data-iso="CHL" }
 - [Croatia](atlas-croatia.md){ data-iso="HRV" }

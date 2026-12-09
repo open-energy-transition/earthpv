@@ -72,6 +72,30 @@
         "osm_solar": "data/labels/belgium_national_osm_solar.parquet"
       }
     },
+    "bulgaria": {
+      "file": "bulgaria_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/bulgaria_pv_polygons.parquet",
+      "size_bytes": 1394844,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-09",
+      "n_model": 6290,
+      "n_model_leads": 5423,
+      "n_model_reviewed": 0,
+      "n_osm": 2929,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 6368,
+        "n_outside": 78,
+        "pred": "data/predictions/bulgaria",
+        "raw_osm": [
+          "data/labels/bulgaria_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-24",
+        "osm_solar": "data/labels/bulgaria_national_osm_solar.parquet"
+      }
+    },
     "california": {
       "file": "california_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/california_pv_polygons.parquet",

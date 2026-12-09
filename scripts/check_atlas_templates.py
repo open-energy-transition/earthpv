@@ -126,6 +126,7 @@ PUBLISHED = {
     "estonia_pv_evidence_atlas.html": ("estonia", "Estonia"),
     "latvia_pv_evidence_atlas.html": ("latvia", "Latvia"),
     "lithuania_pv_evidence_atlas.html": ("lithuania", "Lithuania"),
+    "bulgaria_pv_evidence_atlas.html": ("bulgaria", "Bulgaria"),
 }
 
 

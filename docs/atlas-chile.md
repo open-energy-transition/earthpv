@@ -16,6 +16,7 @@ hide:
   <a href="../atlas-australia/">Australia</a>
   <a href="../atlas-austria/">Austria</a>
   <a href="../atlas-belgium/">Belgium</a>
+  <a href="../atlas-bulgaria/">Bulgaria</a>
   <a href="../atlas-california/">California</a>
   <span aria-current="page">Chile</span>
   <a href="../atlas-croatia/">Croatia</a>

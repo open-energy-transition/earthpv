@@ -492,6 +492,22 @@ PUBLISHED: dict[str, list[dict]] = {
                  "in it. Given in MW, without saying whether panel (DC) or inverter (AC) "
                  "capacity.",
     }],
+    "bulgaria": [{
+        "id": "eso",
+        "name": "ESO",
+        "title": "Statisticheska knizhka 2025",
+        "publisher": "Elektroenergien sistemen operator (transmission operator)",
+        "kind": "statistics",
+        "url": "https://www.eso.bg/fileObj.php?oid=5908",
+        "as_of": "2025-12-31",
+        # Table "INSTALIRANI MOSHTNOSTI 2025": "FETs 6 104 MW" (+33.6% on 2024). No official
+        # 2026 figure found.
+        "mw": 6104.0,
+        "scope": "Installed solar PV at the end of 2025 from the transmission operator's "
+                 "statistical yearbook. Nine months before the imagery window ends. Given in "
+                 "MW, without saying whether panel (DC) or inverter (AC) capacity, or whether "
+                 "household systems are all included.",
+    }],
     "united_kingdom": [{
         "id": "desnz",
         "name": "DESNZ",

@@ -1,0 +1,73 @@
+# Bulgaria's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Bulgaria, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Bulgaria's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/bulgaria_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/bulgaria.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-09 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Bulgaria
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Sofia", 23.322, 42.698]
+  - ["Varna", 27.917, 43.207]
+  - ["Plovdiv", 24.75, 42.142]
+  - ["Burgas", 27.472, 42.494]
+  - ["Ruse", 25.954, 43.848]
+  - ["Stara Zagora", 25.626, 42.425]
+  - ["Pleven", 24.618, 43.409]
+  - ["Dobrich", 27.83, 43.569]
+  - ["Shumen", 26.925, 43.27]
+  - ["Pernik", 23.031, 42.609]
+  - ["Sliven", 26.315, 42.682]
+  - ["Yambol", 26.511, 42.484]
+  - ["Haskovo", 25.556, 41.935]
+  - ["Blagoevgrad", 23.091, 42.011]
+  - ["Veliko Tarnovo", 25.632, 43.082]
+  - ["Vratsa", 23.548, 43.203]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Bulgaria's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Bulgaria has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up.
+      Bulgaria's household and small business systems on roofs are below that size and almost
+      all missing from Best, except the ones mappers have drawn in OpenStreetMap.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Bulgaria's large solar parks as whole sites. A site's capacity is
+      its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single site can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Bulgaria has 70
+      of them waiting, together about a fifth of all the area the model outlined, as well as
+      about 600 large model outlines below that size. None has been checked yet, so real
+      installations among them are missing from Best, and some of what the model outlined will
+      turn out not to be solar.
+    - >-
+      <b>Some installations the model can see are still missed.</b> On the held-out Haskovo
+      province, the model trained on Bulgaria's own map found about nine in ten of the mapped
+      installations of 500 m&sup2; and up, and the general model about eight in ten. The
+      mapped ones count anyway; the unmapped ones it misses are missing from Best.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map. In Bulgaria that leaves
+      about one cell in six unimaged.
+    - >-
+      <b>The plausibility check cannot vouch for the province figures here.</b> It compares
+      each province's ground-mounted capacity with its rooftop capacity, and most provinces
+      with a park fail it. That is expected where rooftop systems are mostly too small for the
+      model to see, since the comparison then has little to divide by. It also means the check
+      says little either way about false detections on open ground.

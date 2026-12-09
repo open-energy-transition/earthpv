@@ -106,6 +106,10 @@ NOT_A_CEILING = {
     "slovenia": "Slovenia's port of Koper is an entry point for central Europe: since 2017 it "
                 "has imported about thirteen times its installed fleet, most of it passed on "
                 "to other countries",
+    # 3.49 GW against 6.10 GW (ESO, end of 2025); ~1 GW was built before 2017.
+    "bulgaria": "about 1 GW of Bulgaria's fleet was built before 2017, and much of its Chinese "
+                "supply arrives through other EU countries: its fleet at the end of 2025 was "
+                "nearly twice the panels it imported directly from China since 2017",
     # 16.3 GW against 23.4 GW (DESNZ, 2026-09); ~12 GW was built before 2017.
     "united_kingdom": "about half of the United Kingdom's fleet was built before 2017: in "
                       "September 2026 it was nearly one and a half times the panels it "

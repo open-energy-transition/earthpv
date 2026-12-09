@@ -2,7 +2,7 @@
 
 Moved from CLAUDE.md. Per-country write-ups are in `docs/results/<country>.md`.
 
-Shipped checkpoints as of 2026-12-04. `results/<aoi>_checkpoint_decision.json` is authoritative
+Shipped checkpoints as of 2026-12-09. `results/<aoi>_checkpoint_decision.json` is authoritative
 where it exists; Pakistan, Germany, France and Zambia predate it. Published totals are not kept
 here: read each page's `totals` (`docs/assets/landing/earth.json` collects every Best). Queue
 counts for the reviews come from `pixi run blob-review status` / `large-review status`.
@@ -48,6 +48,7 @@ counts for the reviews come from `pixi run blob-review status` / `large-review s
 | Lithuania | `v63r_resnet50_lithuania` ep 11 at 0.3 | first iteration (2026-12-04), reviews open; found 0.65 of Vilnius County's 229 installations of 500 m² and up, 0.51 of those of 1,000 m² and up |
 | Latvia | `v64r_resnet50_latvia` ep 5 at 0.3 | first iteration (2026-12-04), reviews open; thin Bauska holdout (10 installations); 43 blobs hold half the model's area; Salaspils heating plant counted as 1.8 MW CSP (OSM tag) |
 | Estonia | `v65r_resnet50_estonia` ep 31 at 0.3 | first iteration (2026-12-04), reviews open; holdout precision 0.51 on Tartu County |
+| Bulgaria | `v58r_resnet50_bulgaria` average of ep 24 + 32 at 0.8 | first iteration (2026-12-09), reviews open; found 0.90 of Haskovo's 152 installations of 500 m² and up (v28 0.83); cells 0035_0009 and 0035_0010 inferred on the CPU after the disk filled on 2026-11-30 |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that
@@ -137,7 +138,10 @@ Country points still in force (write-ups in `docs/results/<country>.md`):
   and passed when re-run with `CPL_TMPDIR` on aidisc: no CSP. Switzerland's atlas step had
   failed on Basel-Stadt, which holds no cell centre and so has no row on the page;
   `switzerland_bfe` now leaves a canton the page does not draw out of the bars and names it in
-  `regions_scope`. Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
+  `regions_scope`. Bulgaria's postprocess had failed on two empty probability rasters (the disk
+  filled during inference, 2026-11-30); both cells were inferred again on the CPU and it was
+  published 2026-12-09 (ESO 6,104 MW at the end of 2025; Ember not a ceiling). Romania (not
+  composed) is not published. The register
   half below 400 m2 (`small_rooftop: roof_area`) is on the UK page (DESNZ domestic PV by
   constituency, roofs 25-400 m², one constant per nation since 2026-12-03: 19.8% median error,
   20.4% at one UK constant, which priced Northern Ireland at 2x its register)
