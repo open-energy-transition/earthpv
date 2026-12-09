@@ -245,10 +245,29 @@ gpu() {
     fi
     rm -f "$prio.wants"   # the watcher went away: take the lock as usual
   fi
+  # The busy test counts numeric rows only and fails the step when nvidia-smi itself fails.
+  # NVML errors ("Failed to initialize NVML: Driver/library version mismatch") are printed on
+  # stdout, and awk compared "Failed" > 1024 as strings: after the driver upgrade of 2026-12-04
+  # a step read that as a busy GPU and held the lock for five days instead of failing.
   flock "$GPU_LOCK" bash -c '
-    while nvidia-smi --query-compute-apps=used_memory --format=csv,noheader,nounits 2>/dev/null \
-          | awk "\$1 > 1024 {f=1} END {exit !f}"; do
-      echo "$(date "+%F %T") GPU busy with a foreign job; waiting" >&2; sleep 300
+    fails=0
+    while command -v nvidia-smi >/dev/null; do   # no nvidia-smi: no NVIDIA card to wait for
+      if out=$(nvidia-smi --query-compute-apps=used_memory --format=csv,noheader,nounits 2>&1); then
+        fails=0
+        printf "%s\n" "$out" | awk "\$1 ~ /^[0-9]+\$/ && \$1 + 0 > 1024 {f=1} END {exit !f}" \
+          || break
+        echo "$(date "+%F %T") GPU busy with a foreign job; waiting" >&2; sleep 300
+      else
+        case $out in *"No devices were found"*) break ;; esac   # a machine without a card
+        fails=$((fails + 1))
+        echo "$(date "+%F %T") nvidia-smi failed ($fails of 3): $out" >&2
+        if [ "$fails" -ge 3 ]; then
+          echo "$(date "+%F %T") GPU unusable (a driver/library mismatch needs a reboot):" \
+               "failing this step and releasing the GPU lock" >&2
+          exit 1
+        fi
+        sleep 60
+      fi
     done
     exec "$@"' _ "$@"
 }
