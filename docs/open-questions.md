@@ -215,6 +215,16 @@ More human-verified Pakistani installations, retrain, measure. In-domain trainin
 tripled large-array recall (0.18 to 0.55 at or above 1,000 m&sup2; in Punjab), and no
 architectural change has come close. For roofclf the equivalent is item 1's quadrats.
 
+**The large review's queue order costs mappers time (measured 2026-12-04,
+[register](experiments.md#sppi-three-more-ways-2026-12-04)).** `write_josm` lists open leads
+largest first. Against Switzerland's register, size order is the worst ordering measured on
+leads of 10,000 m&sup2; and up (AUC 0.37, against 0.82 for the run's `rank_score`): finding 80%
+of the real parks among 131 large ground leads takes 90% of the queue in size order and 22% in
+`rank_score` order; averaging the percentile of `rank_score` with SPPI's 90th percentile in
+the outline reaches 0.93. **Next step:** order the JOSM layer by `rank_score` (an ordering, no
+verdict and no capacity changes), and repeat the measure in an arid country, where SPPI is
+known to fire on bare ground.
+
 ### 9. Small ground-mounted installations have no calibrated instrument
 
 Both sub-400 m&sup2; instruments score building footprints, and a small free-standing array
@@ -480,6 +490,21 @@ ratio where the verdicts are, by re-tracing the model's outline of mapped large 
 per m&sup2; of model outline from MaStR; where mappers outline whole roofs, the OSM route
 reads low. Pakistan's ground outlines of 5k-50k m&sup2; measure 2.56 times the mapped site,
 so whole ground leads lean high.
+
+**Measured where the verdicts are (2026-12-04,
+[register](experiments.md#sppi-three-more-ways-2026-12-04)).** `scripts/sppi_outline_share.py`
+re-traces each run's outlines from its shipped probability rasters and matches them to the
+dissolved OSM pull. Rooftop outline over mapped array, outlines of 10,000 m&sup2; and up:
+South Africa 1.55 (459), the Netherlands 1.13 (43); over all matched roof outlines, too few to
+split, Belgium 1.52 (44) and Portugal 0.80 (38). The same model family differs: on Pakistan,
+v28 reads 1.80 (957) where v16, which Pakistan's atlas runs, read 2.52. So 1/2.5 fits Pakistan
+and prices a judged roof lead 1.6 times low in South Africa and Belgium and 2.2 times in the
+Netherlands. Portugal's ratio is below 1, which `density._lead_verdicts` refuses, and is the
+case where mappers outline whole roofs. Pricing each outline by its own pixels (SPPI relative
+to its ring) helps inside Pakistan, 1.33 to 1.28 times median error, but does not carry across
+countries. **Next step,
+for the owner:** price judged roof leads at each run's measured ratio, floored at 1, where at
+least about 40 roof outlines match; this changes published Best in the four countries above.
 
 ### 18. Grid load as a second, physical measure of the level (scoped 2026-10-28)
 

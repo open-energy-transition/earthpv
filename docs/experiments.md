@@ -164,6 +164,9 @@ repository; nothing was deleted on failure.
 | [Pakistan's roofclf on 41 areas, priced on 19](#pakistans-roofclf-on-41-areas-priced-on-the-19-it-had-2026-11-07) | <span class="outcome works">shipped</span> | Eleven more areas train the ranking (Best +328 MWp); letting the selection rule also hand them the price gives +3,314 MWp and a 90% interval to 82 GWp, from farm-yard ground arrays the label calls rooftop. |
 | Yard feature block in the roofclf model | <span class="outcome negative">rejected</span> | Loses to roof-only features even against the parcel label it was built for: 0.8712 against 0.8734. |
 | SPPI as a roofclf input feature | <span class="outcome negative">rejected</span> | 0.8736 to 0.8734 AUC. It helps by disagreeing, not by being a column. |
+| [SPPI prices an outline by its own pixels](#sppi-three-more-ways-2026-12-04) | <span class="outcome mixed">partial</span> | In Pakistan it cuts the error per roof outline of 1 ha and up from 1.33x to 1.28x; across countries it fixes the Netherlands, not Portugal or South Africa. The outline-to-array ratio runs 0.8 to 2.5 by country and model. |
+| [SPPI orders a review queue](#sppi-three-more-ways-2026-12-04) | <span class="outcome mixed">partial</span> | Against Switzerland's register, `rank_score` and SPPI together lift lead AUC from 0.65 to 0.70; ordering large leads largest first, as the JOSM layer does, scores 0.37. |
+| [A pre-boom level from SPPI](#sppi-three-more-ways-2026-12-04) | <span class="outcome negative">rejected</span> | SPPI from 2016-19 predicts today's PV at 0.64, less than roofclf, but roofs without PV drift too: the adjusted count errs 2x per area against roofclf's 1.25x. |
 | Glint-date imagery as a roofclf feature | <span class="outcome negative">rejected</span> | Only 7-24% of rooftops can ever glint into a near-nadir view; size-controlled AUC moves 0.7875 to 0.7879. |
 | Opportunity-normalised glint sensitivity | <span class="outcome works">shipped</span> | Sensitivity varies ~2x with opportunity inside a size bin; now modelled per target instead of pooled. |
 | Glint-mined roofclf hard negatives | <span class="outcome negative">rejected</span> | 126 negatives at 1.2% contamination moved held-out AUC by 0.0003. Quantity, not quality, is the binding constraint. |
@@ -3629,6 +3632,105 @@ on main.
 Code: `scripts/osm_changeset_labels.py` (labels from changesets when Overpass is down),
 `scripts/landcover_hard_negatives.py`, `scripts/indonesia_false_objects.py`. Results:
 `results/indonesia_model_comparison/`, `data/sheet_scan/indonesia/`.
+
+### SPPI three more ways (2026-12-04)
+
+SPPI has been in no atlas since 2026-11-13. The owner asked whether it could still improve the
+pipeline, and three uses the register had not measured were tested. No atlas or published
+figure changed.
+
+**1. Pricing an outline by its own pixels ([open question 17](open-questions.md)).** A judged
+roof lead counts 1/2.5 of its outline, a ratio measured on Pakistan's v16. Can the pixels
+inside each outline say how much of it is panel? `scripts/sppi_outline_share.py` rebuilds the
+model outlines from the shipped probability rasters (4-connected, at the run's threshold),
+matches them to the dissolved OSM installations as `candidate_area_bias.py` does, and prices
+each matched outline's array area out of fold (0.5 degree blocks). Every estimator is scaled
+per outline-size class, so a gain has to come from inside the outline, not from its size. On
+Pakistan's v28 (3,801 matched rooftop outlines):
+
+| Rooftop, Pakistan v28 | median abs log2 error, outlines of 10,000 m<sup>2</sup> and up | sum over the Rule-1 areas, estimate / mapped |
+| --- | ---: | ---: |
+| One ratio (the 1/2.5 rule, refitted) | 0.409 | 1.21 |
+| One ratio per size class | 0.410 | 1.21 |
+| Pixels above a stricter probability | 0.410 | 1.21 |
+| Pixels whose SPPI exceeds the 30 m ring's median by d | 0.356 | 1.11 |
+| Ridge on SPPI features | 0.356 | 1.10 |
+
+(Pakistan's atlas runs v16, whose rasters are no longer on disk; v28 is the released model
+re-run on Pakistan.) SPPI cuts the median error per large outline from a factor of 1.33 to
+1.28 (paired cluster
+bootstrap of the difference -0.069 to -0.031) and halves the over-pricing inside the complete
+calibration areas. The model's own probability adds nothing.
+
+**The ratio itself is not a constant.** Outline over mapped array for matched rooftop outlines
+of 10,000 m<sup>2</sup> and up: Pakistan v16 2.52 (5,000 to 50,000 m<sup>2</sup>, open
+question 17), Pakistan v28 1.80 (957 outlines), South Africa (v14) 1.55 (459), the Netherlands
+(v5 at 0.98) 1.13 (43). Belgium (v31) and Portugal (v30) match too few to split by size; over
+all their matched roof outlines they read 1.52 (44) and 0.80 (38). At 1/2.5 a judged roof lead
+in the Netherlands is priced 2.2 times low and in Portugal 3.1 times. Where mappers outline a
+whole roof the mapped area reads high, so these ratios lean low (a ratio below 1 says the
+mapped outline is the larger one).
+
+**SPPI does not carry the correction across countries.** Fitted in Pakistan and applied
+elsewhere, the SPPI ridge brings the Netherlands' sum from 0.60 to 1.03 of mapped and its
+per-outline error from 0.85 to 0.45 (difference -0.55 to -0.29), no better than the
+Netherlands' own one ratio fitted out of fold (0.47, sum 0.98), changes nothing in Belgium,
+is worse in Portugal, and mixed in South Africa (1,296 outlines: the ring-relative cut slightly
+better, the ridge worse). Verdict: partial. The dependable fix is the run's own ratio, which the
+same script measures wherever OSM has outlined arrays.
+
+**2. Ordering a review queue.** The truth could not be a review verdict: every blob and
+large-review verdict on disk was made on the pages before 2026-11-20, which showed Esri, and no
+new study may rest on them (owner, 2026-11-20). MaStR's database is no longer on this machine
+and the UK and Australian registers are area totals, so Switzerland's BFE register, which
+locates every unit, is the only truth available. `scripts/sppi_lead_ranking.py` takes the 8,520
+Swiss leads (v28 at 0.98: model outlines of 400 m<sup>2</sup> and up that the run did not match
+to OSM). A lead is real if the register has at least 100 kW of PV within 20 m of the outline;
+the same outlines displaced 0.5 to 1 km reach that by chance 1% of the time (6% at
+10,000 m<sup>2</sup> and up). AUC:
+
+| Order | All leads | Rooftop, 400-1,000 m<sup>2</sup> | All, 10,000 m<sup>2</sup> and up | Ground, 10,000 m<sup>2</sup> and up |
+| --- | ---: | ---: | ---: | ---: |
+| Largest first | 0.624 | 0.540 | 0.368 | 0.301 |
+| `rank_score` (the run's own) | 0.653 | 0.524 | 0.823 | 0.862 |
+| Peak probability | 0.584 | 0.508 | 0.538 | 0.545 |
+| SPPI, 90th percentile inside | 0.646 | 0.641 | 0.738 | 0.841 |
+| NDVI, lowest first | 0.592 | 0.618 | 0.735 | 0.834 |
+| `rank_score` and SPPI, mean percentile (no training) | 0.695 | 0.619 | 0.816 | 0.925 |
+| Logistic fitted on the register (an upper bound) | 0.676 | 0.687 | 0.790 | 0.880 |
+
+The larger finding is not SPPI's. The JOSM layer of the large review lists open leads largest
+first, and that is the worst order measured: among the 131 large ground leads, finding 80% of
+the 20 real parks takes 90% of the queue in size order and 22% in `rank_score` order. SPPI adds
+to `rank_score` over all leads (difference 0.033 to 0.051) and on small roofs, ties NDVI on
+large ground leads, and adds nothing on large leads overall; large roof leads are 78% real and
+nothing separates them. Verdict: partial, on one country that is not arid, so SPPI's known
+failure on bare ground is untested here; never a veto.
+
+**3. A level from a pre-boom epoch ([the past-epoch
+route](#a-sub-400-m2-level-without-quadrats-from-osm-and-a-past-epoch-2026-10-20)).** The route closed
+because roofclf's score in an old epoch predicts today's PV almost as well as today's does.
+SPPI is a fixed physical index, and differencing a roof against its own past would cancel the
+18x place-to-place scale. `scripts/sppi_epoch_level.py` reads 30 calibration areas (123,886
+roofs) from the 2016-19 scenes and the year before each area's label date that
+`scripts/pv_onset_series.py` fetched, one radiometric pipeline for both, not `composite_1`.
+Median over the 27 areas with at least 10 PV roofs, AUC for today's PV (within roof-size
+bands in brackets): SPPI now 0.755 (0.722), SPPI 2016-19 0.636 (0.586), their difference
+0.652 (0.653), brightness 2016-19 0.543 (0.521), roofclf today 0.868 (0.813). SPPI carries
+less of the adopter-roof signal than roofclf, whose score on genuine 2021 imagery still reached
+0.785 to 0.822 (the 2026-10-28 check on the cells whose composite_1 is not 2025 imagery), but
+about half of SPPI's ranking above chance is there before the boom.
+
+The level fails anyway. Priced leave one area out, roofs below 400 m<sup>2</sup>, median
+absolute log2 error per area: roofclf 0.32, roof area alone 0.71, roof area above an SPPI cut
+0.75, roof area whose SPPI rose 0.81, the adjusted count 1.04 (its sum 2.26 times mapped). The
+adjusted count assumes a roof without PV flags as often in both epochs; it flags a median 3.2
+times as often now (its SPPI rose +0.008, a third of a PV roof's +0.026), as re-roofing, new
+buildings or a processing change between the eras would make it. Verdict: rejected.
+
+Code: `scripts/sppi_outline_share.py`, `scripts/sppi_lead_ranking.py`,
+`scripts/sppi_epoch_level.py`. Results: `results/sppi_tests/`; pixel tables in
+`data/sppi_tests/` (SD card).
 
 ## The partial result worth watching
 
