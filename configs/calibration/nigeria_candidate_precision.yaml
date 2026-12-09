@@ -380,6 +380,18 @@ lead_review:
   n_judged: 513
   n_pv: 18
   n_not_pv: 495
+  rooftop_outline_ratio_measured:
+    file: results/lead_roof_ratio/nigeria.json
+    derived: '2026-12-09'
+    run: data/predictions_nigeria_20261114/nigeria
+    threshold: 0.3
+    n_rooftop_matched: 21
+    measured: 1.252
+    ci90:
+    - 1.038
+    - 1.5
+    rule: the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines
+      of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)
 oversize_review:
   derived: '2026-11-19'
   reviewer: 'owner, 2026-11-19, every queued outline on the disk review page (stated

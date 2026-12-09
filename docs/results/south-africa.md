@@ -16,10 +16,19 @@ Interactive: [South Africa PV evidence atlas](../atlas-south-africa.md).
 | | |
 | --- | --- |
 | Verified | **9,322.7 MWp** (90% 7,189 to 12,416) |
-| Best estimate | **10,075.9 MWp** (90% 9,181 to 12,665) |
+| Best estimate | **10,050.6 MWp** (90% 9,157 to 12,661) |
 | Grid | 3,647 cells of 0.1&deg;, 9 provinces (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, April to September 2026 |
 | Model | `v14_combined_south_africa` epoch 41, localized (beat `v5_combined_france` on the held-out Western Cape; see below) |
+
+!!! note "Revised on 9 December: this run's own roof outline ratio"
+    Until 9 December this page read Best 10,075.9 MWp (90% 9,181 to 12,665). A roof lead judged
+    solar counted 1/2.5 of its outline, the ratio of a model outline to the array it found
+    in Pakistan. This run's own roof outlines of 1 to 10 ha, re-drawn from its rasters and
+    matched to the arrays mapped in OpenStreetMap, cover 2.77 times the mapped array
+    (391 outlines, 90% 2.62 to 2.94), so a judged roof lead now counts 1/2.77 of its outline (owner,
+    9 December; [register](../experiments.md#each-runs-own-roof-outline-ratio-2026-12-09)). Best falls by 25.3 MWp, all of it rooftop;
+    Verified did not move.
 
 !!! note "Revised on 10 November: large installations judged"
     Until 10 November this page read Best 9,839.0 MWp (90% 8,953 to 12,585). On 10 November the

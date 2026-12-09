@@ -153,7 +153,11 @@ clean worktree the records under `data/` and untracked `results/` are missing an
 to "Not yet", so link `data`, copy the records, or put each page's published `#quality` section
 back for a template-only change. Single-purpose patchers (`scripts/patch_atlas_*.py`: leads, polygons, sizes, references,
 generation, coverage, view, pose, potential, drop_sppi) change one section of a published page
-without a rebuild.
+without a rebuild. **A pricing change (a verdict, a measured ratio) reaches a published page
+through `scripts/patch_atlas_figures.py`**: build the country twice from one tree, a control as
+published and the new pricing; it requires the published `pv` block to equal the control's,
+swaps in the new block and the builder prose that differs, and replaces the per-cell parquet,
+so the page keeps its later template work.
 
 **Re-template the SYNC SOURCES too, not only `docs/assets/interactive/`.** Most published
 atlases are copies `build_docs_figures.sync_interactive` makes from

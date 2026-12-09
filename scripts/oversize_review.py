@@ -535,11 +535,15 @@ def _apply_large(a, rev, gone, prior: dict) -> int:
                       "mapped solar within min_distance_m of them (export.new_lead_mask), inside "
                       "the atlas's regions and through the lead screens",
         "pricing": "a pv verdict sets the lead's P(real) to 1 on the ground and to "
-                   "1/rooftop_outline_ratio on a roof (the model's roof outline is about that "
-                   "many times its array), not_pv to 0; its size bin's recall still applies; "
+                   "1/rooftop_outline_ratio on a roof (the model's roof outline is that many "
+                   "times its array: the run's own ratio where scripts/lead_roof_ratio.py "
+                   "measured it, else 2.5), not_pv to 0; its size bin's recall still applies; "
                    "unsure or blank keeps the bin's P(real)",
         "rooftop_outline_ratio": float(prior.get("rooftop_outline_ratio")
                                        or cc.LEAD_ROOF_OUTLINE_RATIO),
+        # the run's measured ratio, if any, stays with the block (scripts/lead_roof_ratio.py)
+        **({cc.LEAD_ROOF_RATIO_SOURCE_KEY: prior[cc.LEAD_ROOF_RATIO_SOURCE_KEY]}
+           if prior.get(cc.LEAD_ROOF_RATIO_SOURCE_KEY) else {}),
         "min_area_m2": float(a.min_area_m2),
         "max_candidate_m2": float(MAX_CANDIDATE_M2),
         "min_distance_m": float(a.min_distance_m),

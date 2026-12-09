@@ -100,6 +100,7 @@ results/united_kingdom_roofclf_osm_test/*
 !results/roofclf_stratified_threshold.json
 !results/roofclf_dispersion_*.json
 !results/roofclf_dispersion_*_folds.csv
+!results/lead_roof_ratio/
 !results/roofclf_epoch_difference.json
 !results/roofclf_epoch_difference_folds.csv
 !results/roofclf_epoch_mechanism.json

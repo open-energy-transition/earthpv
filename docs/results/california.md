@@ -16,17 +16,27 @@ Interactive: [California under Countries](../atlas-california.md).
 | | |
 | --- | --- |
 | Verified | **27,118.1 MWp** (90% 19,382 to 38,488) |
-| Best estimate | **32,198.9 MWp** (90% 26,394 to 42,625) |
-| Generation | 59.9 TWh/yr from Best (90% 49.1 to 79.3), 1,861 kWh/kWp |
+| Best estimate | **32,426.9 MWp** (90% 26,619 to 42,832) |
+| Generation | 60.3 TWh/yr from Best (90% 49.5 to 79.7), 1,861 kWh/kWp |
 | Grid | 1,405 imaged cells of 0.1&deg;, of the 4,203 that cover the state; 57 of its 58 counties hold an imaged cell (not Alpine) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 29 July |
 | Model | `v38_combined_california`, the average of epochs 32 and 40, at threshold 0.95, localized (see below) |
+
+!!! note "Revised on 9 December: this run's own roof outline ratio"
+    Until 9 December this page read Best 32,198.9 MWp (90% 26,394 to 42,625). A roof lead judged
+    solar counted 1/2.5 of its outline, the ratio of a model outline to the array it found
+    in Pakistan. This run's own roof outlines of 1 to 10 ha, re-drawn from its rasters and
+    matched to the arrays mapped in OpenStreetMap, cover 0.90 times the mapped array
+    (57 outlines, 90% 0.80 to 1.02), so a judged roof lead now counts whole, the floor (below 1, the mapped
+    outline is the larger one) (owner,
+    9 December; [register](../experiments.md#each-runs-own-roof-outline-ratio-2026-12-09)). Best rises by 228.0 MWp, all of it rooftop;
+    Verified did not move.
 
 !!! warning "A map of the parks, in panel capacity"
     California has **no calibration quadrats**, so there is no `roofclf` half and no
     instrument below the 400 m&sup2; segmentation floor, and recall was not corrected
     (`--recall-reference none`). Best is 31,147.0 MWp ground (concentrated solar power
-    included) and 1,051.9 MWp rooftop, 883.6 MWp of it hand-mapped: the small-scale systems
+    included) and 1,279.9 MWp rooftop, 883.6 MWp of it hand-mapped: the small-scale systems
     the U.S. Energy Information Administration estimates at **21,240.1 MW**, close to half of
     the state's solar, are almost all missing. EIA counts **46,334.9 MW** of solar power in
     California at the end of August 2026: 24,177.0 MW of utility-scale PV, 917.8 MW of solar
@@ -36,15 +46,15 @@ Interactive: [California under Countries](../atlas-california.md).
     end of September ([EIA-860M](https://www.eia.gov/electricity/data/eia860m/)). Those are
     **inverter (AC)** figures; this page counts **panels (DC)**, and where EIA-860M reports
     both, California's PV plants carry 1.275 times as much panel as inverter capacity (941
-    of 984 plants), about 32 GW DC for the utility-scale fleet. Best is 69% of EIA's total
+    of 984 plants), about 32 GW DC for the utility-scale fleet. Best is 70% of EIA's total
     and about the size of the utility-scale fleet in DC terms (0.99).
 
 The page compares the state total with both EIA figures, and the counties with EIA-860M's
 utility-scale plants summed by county (44 counties; EIA writes one Kern County row as KERN,
 matched to Kern). Over those 44 counties Best and EIA rank the counties at Spearman 0.89.
 Best is 0.6 to 1.8 times EIA's AC figure in the ten counties with the most capacity: high in
-San Luis Obispo (1.78), Kern (1.47), Kings (1.42) and Los Angeles (1.30), low in the
-desert counties, Imperial (0.61), San Bernardino (0.75) and Riverside (0.85, up from 0.57
+San Luis Obispo (1.78), Kern (1.47), Kings (1.42) and Los Angeles (1.32), low in the
+desert counties, Imperial (0.61), San Bernardino (0.78) and Riverside (0.86, up from 0.57
 with the 26.1 km&sup2; of Riverside parks judged on 18 November, below). None of these figures is
 ground truth for this map. Ember's customs data are national, so this page has no import
 ceiling.
@@ -188,7 +198,7 @@ the EIA comparison above is their only check.
   922.0 MW: Mojave Solar (280), Genesis (250) and Ivanpah 1 to 3 (126, 133, 133). EIA-860M
   lists the same seven generators at 922.8 MW nameplate (917.8 MW net summer). No PV outline
   lies inside a plant's mirror field.
-- **Model:** 5,308 candidates. Best adds 5,080.8 MWp over Verified: in 596 cells the model's
+- **Model:** 5,308 candidates. Best adds 5,308.8 MWp over Verified: in 596 cells the model's
   priced figure fell below the mapped capacity and Best is floored at Verified. Of the 188
   outlines above the 100,000 m&sup2; merge cap (35.5% of candidate area), the 70 judged solar
   count whole; the other 118 (22.9%, the largest 19.5 km&sup2;) stay out of capacity, 54
@@ -202,7 +212,8 @@ the EIA comparison above is their only check.
   26.1 km&sup2;); 54 are not. 28 of the 29 blobs within 500 m of an EIA-860M solar plant
   were judged parks, against 42 of the 95 elsewhere. Of the 1,176 leads from 1 ha up to the
   cap (29.7 km&sup2;), 1,148 are judged: 823 solar (19.91 km&sup2; of outline,
-  18.65 km&sup2; credited, roofs at 1/2.5; 86 of 98 judged roof leads) and 325 not
+  19.91 km&sup2; credited, roofs whole since 9 December and at 1/2.5 before; 86 of 98 judged
+  roof leads) and 325 not
   (9.29 km&sup2;, 11 of them bright roofs), which now count nothing; 28 left unsure keep
   their size bin's price.
 - **Mapping leads and polygons:** 3,368 leads and 124 blobs in release

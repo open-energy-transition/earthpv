@@ -380,3 +380,15 @@ lead_review:
   n_judged: 252
   n_pv: 224
   n_not_pv: 28
+  rooftop_outline_ratio_measured:
+    file: results/lead_roof_ratio/belgium.json
+    derived: '2026-12-09'
+    run: data/predictions/belgium
+    threshold: 0.3
+    n_rooftop_matched: 21
+    measured: 2.113
+    ci90:
+    - 1.719
+    - 3.015
+    rule: the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines
+      of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)

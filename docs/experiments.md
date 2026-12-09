@@ -166,6 +166,7 @@ repository; nothing was deleted on failure.
 | SPPI as a roofclf input feature | <span class="outcome negative">rejected</span> | 0.8736 to 0.8734 AUC. It helps by disagreeing, not by being a column. |
 | [SPPI prices an outline by its own pixels](#sppi-three-more-ways-2026-12-04) | <span class="outcome mixed">partial</span> | In Pakistan it cuts the error per roof outline of 1 ha and up from 1.33x to 1.28x; across countries it fixes the Netherlands, not Portugal or South Africa. The outline-to-array ratio runs 0.8 to 2.5 by country and model. |
 | [SPPI orders a review queue](#sppi-three-more-ways-2026-12-04) | <span class="outcome works">shipped</span> | Against Switzerland's register, `rank_score` and SPPI together lift lead AUC from 0.65 to 0.70; ordering large leads largest first, as the JOSM layer did, scores 0.37. The review pages and layers take that order since 2026-12-09. |
+| [Each run's own roof outline ratio](#each-runs-own-roof-outline-ratio-2026-12-09) | <span class="outcome works">shipped</span> | A judged roof lead counts 1/(its run's measured ratio) where 40 roof outlines match: the Netherlands 1.17, Italy 1.50, California 1 (the floor), South Africa 2.77. Best +1,418 MWp over four atlases, all rooftop. |
 | [A pre-boom level from SPPI](#sppi-three-more-ways-2026-12-04) | <span class="outcome negative">rejected</span> | SPPI from 2016-19 predicts today's PV at 0.64, less than roofclf, but roofs without PV drift too: the adjusted count errs 2x per area against roofclf's 1.25x. |
 | Glint-date imagery as a roofclf feature | <span class="outcome negative">rejected</span> | Only 7-24% of rooftops can ever glint into a near-nadir view; size-controlled AUC moves 0.7875 to 0.7879. |
 | Opportunity-normalised glint sensitivity | <span class="outcome works">shipped</span> | Sensitivity varies ~2x with opportunity inside a size bin; now modelled per target instead of pooled. |
@@ -1245,6 +1246,56 @@ Code: `scripts/roofclf_size_floor_test.py`, `sub400_capacity.size_floor_from_tes
 `sub400-capacity --size-floor-m2`. Results:
 `results/roofclf_size_floor_test/pakistan/{summary.json,by_area.csv}`; the runs (floors
 `0,50`, `50,50`, `100,100`) and their atlases in `/home/tobi/earthpv_data/roofclf_size_floor/`.
+
+### Each run's own roof outline ratio (2026-12-09)
+
+A lead a person judged solar on a roof counted 1/2.5 of its model outline, a ratio measured
+on Pakistan's v16, and [SPPI three more ways](#sppi-three-more-ways-2026-12-04) found that
+the ratio differs by run. The owner chose to price each run at its own ratio where it can be
+measured (2026-12-09). `scripts/lead_roof_ratio.py measure` takes the run whose leads were
+judged (its probability rasters, its density threshold and its candidate file, which the
+review must name), re-draws the model's outlines as `postprocess.polygonize_chips` does in
+every raster holding mapped solar and in its neighbours, gives each outline its placement with
+the pipeline's own building join, and matches the dissolved installations of the review's
+mapped reference to them, each to the outline overlapping it most. The ratio is the summed
+outline over the summed mapped array for roof outlines of the review's own sizes,
+10,000 m<sup>2</sup> up to the cap, with a cluster bootstrap by 0.1 degree cell. It checks
+itself: in all eleven runs the re-drawn outlines reproduce every model outline the candidate
+file holds in the rasters they cover, area for area, and its placement for 99 to 100% of them
+(Texas's footprint file has changed since its run). `apply` prices the review block at the
+ratio, floored at 1 (`density` refuses less), where at least 40 roof outlines matched, and
+keeps 1/2.5 elsewhere; the block records the measurement either way
+(`rooftop_outline_ratio_measured`).
+
+| Run | Roof outlines matched | Outline / mapped array (90%) | Priced at | Best before (MWp) | Best after (MWp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Netherlands (v5 at 0.98) | 40 | 1.17 (1.05 to 1.38) | 1/1.17 | 4,567.3 | 5,161.4 |
+| Italy (v34 at 0.7) | 55 | 1.50 (1.32 to 1.72) | 1/1.50 | 19,972.6 | 20,594.2 |
+| California (v38 at 0.95) | 57 | 0.90 (0.80 to 1.02) | 1 (the floor) | 32,198.9 | 32,426.9 |
+| South Africa (v14 at 0.3) | 391 | 2.77 (2.62 to 2.94) | 1/2.77 | 10,075.9 | 10,050.6 |
+| Belgium (v31 at 0.3) | 21 | 2.11 (1.72 to 3.02) | 1/2.5 | | unchanged |
+| Nigeria (v45r at 0.3) | 21 | 1.25 (1.04 to 1.50) | 1/2.5 | | unchanged |
+| Portugal (v30 at 0.3) | 10 | 2.01 (1.43 to 4.28) | 1/2.5 | | unchanged |
+| Yemen (v25 at 0.3) | 10 | 2.20 (1.95 to 2.61) | 1/2.5 | | unchanged |
+| Namibia (v17 at 0.3) | 8 | 2.87 (2.18 to 4.87) | 1/2.5 | | unchanged |
+| Egypt (v12 at 0.3) | 4 | 1.09 | 1/2.5 | | unchanged |
+| Texas (v39r at 0.3) | 4 | 1.25 | 1/2.5 | | unchanged |
+
+Verified and every ground figure stay as they were, since only roof leads move. The four
+pages were built twice from the same tree, once as published (a control that reproduced each
+published data block exactly) and once at the new ratio, and `scripts/patch_atlas_figures.py`
+carried the difference onto the published pages, so their later template work stays. The
+plausibility check improves where rooftop grows: the Netherlands from 8 failing provinces to
+6 and 1 suspect, Italy's Nord-Est from fail to suspect and Nord-Ovest from suspect to pass.
+
+The ratio follows the threshold: v5 at 0.98 and v38 at 0.95 draw tight outlines, v14 at 0.3
+wide ones. Six of the seven runs left at 1/2.5 read below it, so their judged roof leads lean
+low until more of their large roofs are mapped. Where mappers outline a whole roof the
+mapped area reads high and the ratio low, and below 1 the mapped outline is the larger one.
+The ratio's own uncertainty is not drawn in the 90% interval, as 2.5's was not.
+
+Code: `scripts/lead_roof_ratio.py`, `scripts/patch_atlas_figures.py`. Results:
+`results/lead_roof_ratio/<aoi>.json`.
 
 ## What did not work
 
@@ -3670,6 +3721,14 @@ all their matched roof outlines they read 1.52 (44) and 0.80 (38). At 1/2.5 a ju
 in the Netherlands is priced 2.2 times low and in Portugal 3.1 times. Where mappers outline a
 whole roof the mapped area reads high, so these ratios lean low (a ratio below 1 says the
 mapped outline is the larger one).
+
+**Correction (2026-12-09).** Those per-country ratios were not the ones a judged lead needs.
+South Africa's 1.55 included roof outlines above the 100,000 m<sup>2</sup> cap, which no
+review prices, and Belgium's and Portugal's spanned all sizes, where small outlines read low.
+Measured over the review's own pool with the pipeline's own outlines and placement, South
+Africa reads 2.77, the Netherlands 1.17, and Belgium and Portugal match too few roof outlines
+to price ([each run's own roof outline ratio](#each-runs-own-roof-outline-ratio-2026-12-09)).
+The ratio is still not a constant.
 
 **SPPI does not carry the correction across countries.** Fitted in Pakistan and applied
 elsewhere, the SPPI ridge brings the Netherlands' sum from 0.60 to 1.03 of mapped and its

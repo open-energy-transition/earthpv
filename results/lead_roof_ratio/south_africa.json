@@ -1,0 +1,43 @@
+{
+ "aoi": "south_africa",
+ "derived": "2026-12-09",
+ "run": "data/predictions/south_africa",
+ "threshold": 0.3,
+ "mapped_reference": "data/labels/south_africa_overpass_solar.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 391,
+   "outline_m2": 8096294,
+   "mapped_m2": 2920906,
+   "ratio": 2.772,
+   "ci90": [
+    2.622,
+    2.942
+   ],
+   "median_outline_over_mapped": 2.872
+  },
+  "ground": {
+   "n": 286,
+   "outline_m2": 6901749,
+   "mapped_m2": 4460297,
+   "ratio": 1.547,
+   "ci90": [
+    1.463,
+    1.645
+   ],
+   "median_outline_over_mapped": 1.535
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 449,
+  "reproduced": 1.0,
+  "placement_agrees": 1.0
+ },
+ "priced_ratio": 2.772,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}

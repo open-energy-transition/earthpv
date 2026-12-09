@@ -1,0 +1,43 @@
+{
+ "aoi": "namibia",
+ "derived": "2026-12-09",
+ "run": "data/predictions/namibia",
+ "threshold": 0.3,
+ "mapped_reference": "data/labels/namibia_overpass_solar.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 8,
+   "outline_m2": 148516,
+   "mapped_m2": 51792,
+   "ratio": 2.868,
+   "ci90": [
+    2.178,
+    4.873
+   ],
+   "median_outline_over_mapped": 3.084
+  },
+  "ground": {
+   "n": 8,
+   "outline_m2": 204058,
+   "mapped_m2": 245852,
+   "ratio": 0.83,
+   "ci90": [
+    0.465,
+    1.766
+   ],
+   "median_outline_over_mapped": 1.277
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 25,
+  "reproduced": 1.0,
+  "placement_agrees": 1.0
+ },
+ "priced_ratio": 2.5,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}

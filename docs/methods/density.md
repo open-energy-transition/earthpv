@@ -111,7 +111,7 @@ while a lead found not solar there keeps its bin's P(real). Above the cap, an ou
 capacity only once a person judges it solar, whole and at the land constant. From
 10,000 m<sup>2</sup> up to the cap, an unmapped lead is already counted at its size bin's
 P(real); a verdict replaces that probability for its own lead, 0 for not solar and for
-solar 1 on the ground or 1/2.5 on a roof (below), and leaves everything else as it was
+solar 1 on the ground or a measured share on a roof (below), and leaves everything else as it was
 (2026-11-10). The lead keeps its placement and
 its kWp constant, and it keeps its size bin's **recall**: it is one of the installations the
 recall was measured on, so it still stands in for those of its size the model missed. A
@@ -124,7 +124,7 @@ drawn. Best's per-cell floor is Verified plus every outline a person judged sola
 leads alike, each at its verdict's share and its own placement's constant. A lead mapped in
 OpenStreetMap after it was judged is counted from the map, and its verdict rests.
 
-**A roof lead judged solar counts 1/2.5 of its outline (owner, 2026-11-10).** The model's
+**A roof lead judged solar counts a share of its outline (owner, 2026-11-10 and 2026-12-09).** The model's
 outline is larger than the array it finds. Measured in Pakistan on candidates that found a
 mapped installation, a roof outline of 5,000 to 50,000 m<sup>2</sup> covers 2.52 times the
 mapped array (90% interval 2.43 to 2.61), and one above 50,000 m<sup>2</sup> 2.54 times. A size
@@ -133,9 +133,18 @@ bin's P(real) happens to absorb that (the precision-weighted area of candidates 
 not, so a judged roof lead is priced at 1/2.5. A ground lead counts whole, as a judged solar
 park does: the land constant is already a price per m<sup>2</sup> of site outline, about 3.6
 times below the panel constant. Pakistan's ground outlines of 5,000 to 50,000 m<sup>2</sup>
-measure 2.56 times the mapped site, so whole ground leads lean high. The ratio is measured in
-one country only; the calibration table records the ratio each review was priced at
-(`rooftop_outline_ratio`).
+measure 2.56 times the mapped site, so whole ground leads lean high.
+
+**Since 2026-12-09 (owner) each run is priced at its own ratio where it can be measured.**
+The ratio differs by run: tight thresholds draw tight outlines. `scripts/lead_roof_ratio.py`
+re-draws the model outlines of the run whose leads were judged, as `postprocess` draws them,
+and divides the roof outlines of the review's own sizes, 10,000 m<sup>2</sup> up to the cap,
+by the arrays mapped in OpenStreetMap they found. Where at least 40 matched, a judged roof
+lead counts 1/(that ratio), floored at 1: the Netherlands 1.17, Italy 1.50, California 1
+(it measures 0.90) and South Africa 2.77. Elsewhere 1/2.5 stays. The calibration table
+records the ratio each review is priced at (`rooftop_outline_ratio`) and the measurement
+(`rooftop_outline_ratio_measured`); the [register](../experiments.md#each-runs-own-roof-outline-ratio-2026-12-09) has the
+figures for every run.
 
 ## The recall curve
 

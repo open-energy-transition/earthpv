@@ -392,3 +392,15 @@ lead_review:
   n_judged: 105
   n_pv: 10
   n_not_pv: 95
+  rooftop_outline_ratio_measured:
+    file: results/lead_roof_ratio/namibia.json
+    derived: '2026-12-09'
+    run: data/predictions/namibia
+    threshold: 0.3
+    n_rooftop_matched: 8
+    measured: 2.868
+    ci90:
+    - 2.178
+    - 4.873
+    rule: the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines
+      of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)

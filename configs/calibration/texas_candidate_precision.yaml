@@ -395,3 +395,13 @@ lead_review:
   n_judged: 190
   n_pv: 48
   n_not_pv: 142
+  rooftop_outline_ratio_measured:
+    file: results/lead_roof_ratio/texas.json
+    derived: '2026-12-09'
+    run: data/predictions_resnet_20261119/texas
+    threshold: 0.3
+    n_rooftop_matched: 4
+    measured: 1.249
+    ci90: null
+    rule: the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines
+      of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)

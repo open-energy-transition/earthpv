@@ -928,6 +928,14 @@ LEAD_REVIEW_KEY = "lead_review"
 # m2 of site outline. The block records the ratio it was priced at (`rooftop_outline_ratio`);
 # a block without one takes this.
 LEAD_ROOF_OUTLINE_RATIO = 2.5
+# **Each run's own ratio where it can be measured (owner, 2026-12-09).** The ratio differs by
+# run (docs/experiments.md, "SPPI three more ways"), so `scripts/lead_roof_ratio.py` measures
+# it on the run whose leads were judged, over the review's own pool (rooftop model outlines
+# from `min_area_m2` up to the cap, matched to mapped arrays), and `apply` prices the block at
+# it, floored at 1, where at least 40 roof outlines matched; with fewer the block keeps
+# LEAD_ROOF_OUTLINE_RATIO. The measurement is recorded in the block under this key, and
+# `oversize_review.py apply` keeps it.
+LEAD_ROOF_RATIO_SOURCE_KEY = "rooftop_outline_ratio_measured"
 
 
 def oversize_review_p_real(block: dict) -> dict[str, float]:

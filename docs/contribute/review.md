@@ -176,8 +176,9 @@ For each lead the Todo list zooms to, switch between the imagery layers as in
 Where 10 m pixels can settle a lead, mostly a park on open ground, the large installations
 can also be judged on a page like the solar farm one: `pixi run large-review package --aoi
 YOUR_AOI --page` draws it into `data/large_review/YOUR_AOI/index.html`. A verdict there
-replaces the lead's share for that lead alone: solar counts it as real (on a roof, 1/2.5 of
-the outline, since the model draws a roof array about 2.5 times its size), not solar counts
+replaces the lead's share for that lead alone: solar counts it as real (on a roof, a share of
+the outline, since the model draws a roof outline larger than its array: 1/2.5, or the ratio
+measured on that country's model run), not solar counts
 it as nothing. Leave a roof you cannot tell at 10 m unsure, and the JOSM review takes it up.
 Apply the export with `--verdicts YOUR_AOI_large_verdicts.csv` in place of `--josm`.
 

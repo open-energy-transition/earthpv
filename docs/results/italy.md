@@ -13,11 +13,20 @@ Interactive: [Italy under Countries](../atlas-italy.md).
 | | |
 | --- | --- |
 | Verified | **12,175.7 MWp** (90% 8,653 to 17,396) |
-| Best estimate | **19,972.6 MWp** (90% 16,017 to 25,645) |
-| Generation | 29.6 TWh/yr from Best (90% 23.7 to 38.0), 1,481 kWh/kWp |
+| Best estimate | **20,594.2 MWp** (90% 16,656 to 26,305) |
+| Generation | 30.4 TWh/yr from Best (90% 24.6 to 38.9), 1,477 kWh/kWp |
 | Grid | 3,193 imaged cells of 0.1&deg;, of the 3,551 that cover the country; 5 macro-regions (geoBoundaries ADM1) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 2 August |
 | Model | `v34_combined_italy`, the average of epochs 21 and 29, at threshold 0.7, localized (see below) |
+
+!!! note "Revised on 9 December: this run's own roof outline ratio"
+    Until 9 December this page read Best 19,972.6 MWp (90% 16,017 to 25,645). A roof lead judged
+    solar counted 1/2.5 of its outline, the ratio of a model outline to the array it found
+    in Pakistan. This run's own roof outlines of 1 to 10 ha, re-drawn from its rasters and
+    matched to the arrays mapped in OpenStreetMap, cover 1.50 times the mapped array
+    (55 outlines, 90% 1.32 to 1.72), so a judged roof lead now counts 1/1.50 of its outline (owner,
+    9 December; [register](../experiments.md#each-runs-own-roof-outline-ratio-2026-12-09)). Best rises by 621.6 MWp, all of it rooftop;
+    Verified did not move.
 
 !!! warning "A map of the parks, blind to Italy's rooftops"
     Italy has **no calibration quadrats**, so there is no `roofclf` half and no instrument below
@@ -25,9 +34,9 @@ Interactive: [Italy under Countries](../atlas-italy.md).
     (`--recall-reference none`). The energy services operator, GSE, counts **43,687 MW** of
     panels in operation at the end of 2025
     ([Rapporto Statistico 2025](https://www.gse.it/documenti_site/Documenti%20GSE/Rapporti%20statistici/Solare%20Fotovoltaico%20-%20Rapporto%20Statistico%202025.pdf)),
-    so Best is about 46% of the fleet. Two thirds of that fleet (29,391 MW) is on buildings,
-    greenhouses and canopies, and the model outlines little of it: Best is 1,612 MWp rooftop
-    (908 MWp more since the large roof leads were judged) and 18,360 MWp ground. GSE's
+    so Best is about 47% of the fleet. Two thirds of that fleet (29,391 MW) is on buildings,
+    greenhouses and canopies, and the model outlines little of it: Best is 2,234 MWp rooftop
+    (1,530 MWp more since the large roof leads were judged) and 18,360 MWp ground. GSE's
     ground-mounted part, **14,296 MW**, is the figure to read this page against: Best's
     ground-mount is 128% of it. Read it as a map of Italy's ground-mounted solar and of what
     is mapped. Panels imported directly from China, 17.4 GW from January 2017 to August 2026
@@ -43,19 +52,19 @@ region's ground-mounted share, which the last column applies, rounded as GSE pri
 
 | Macro-region | Verified (MWp) | Best (MWp) | GSE, end of 2025 (MW) | GSE ground-mounted (MW, approx.) | Best as a share of GSE ground |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Sud | 3,789.3 | 5,590.6 | 9,115 | 4,056 | 138% |
-| Centro | 3,058.9 | 4,350.8 | 8,326 | 3,713 | 117% |
-| Isole | 2,054.5 | 3,723.9 | 5,783 | 3,139 | 119% |
-| Nord-Est | 1,777.3 | 3,286.9 | 10,769 | 1,988 | 165% |
-| Nord-Ovest | 1,270.7 | 2,641.9 | 9,695 | 1,353 | 195% |
+| Sud | 3,789.3 | 5,661.7 | 9,115 | 4,056 | 140% |
+| Centro | 3,058.9 | 4,416.7 | 8,326 | 3,713 | 119% |
+| Isole | 2,054.5 | 3,779.6 | 5,783 | 3,139 | 120% |
+| Nord-Est | 1,777.3 | 3,497.6 | 10,769 | 1,988 | 176% |
+| Nord-Ovest | 1,270.7 | 2,843.1 | 9,695 | 1,353 | 210% |
 
 Against GSE's totals the ranking runs backwards (Spearman's rho -0.5 on the page): the
 north, where 82 to 86% of capacity is on buildings, leads GSE's table and trails this one.
 Against the ground-mounted part the order is the same in all five, and Best lies above it
-in each, by 17% (Centro) to 95% (Nord-Ovest), since the 297 parks judged on 18 November and
+in each, by 19% (Centro) to 110% (Nord-Ovest), since the 297 parks judged on 18 November and
 the 2,978 large installations judged solar on 19 November (below) count; it was 75% to 121%
 before them. GSE's figures end in December 2025 and the imagery runs to September 2026.
-Best also carries 1,612 MWp of rooftop, hand-mapped or judged on the review page, which
+Best also carries 2,234 MWp of rooftop, hand-mapped or judged on the review page, which
 weighs most against the ground figure in the north. None of these figures is ground truth
 for this map.
 
@@ -104,7 +113,7 @@ two review pages (below); below 1 ha, the agreement with GSE's ground-mounted fi
   11,292 rooftop and 3,016 unknown; after the solar thermal filter and the dissolve 27,703
   remain, 9,340 of them 400 m&sup2; and up holding 12,040.9 MWp. Verified is all mapped
   capacity.
-- **Model:** 18,644 candidates. Best adds 7,796.9 MWp over Verified. Of the 405 outlines
+- **Model:** 18,644 candidates. Best adds 8,418.5 MWp over Verified. Of the 405 outlines
   above the 100,000 m&sup2; merge cap (19.1% of candidate area), the 297 judged solar count
   whole; the other 108 (5.4%, the largest 1.13 km&sup2;) stay out of capacity, 79 judged not
   solar, 1 left unsure and 28 never on the review page (near mapped solar, or left out by
@@ -114,8 +123,8 @@ two review pages (below); below 1 ha, the agreement with GSE's ground-mounted fi
   the 377 outlines above the cap (76.9 km&sup2;): **297 are parks**, 58.8 km&sup2;, and
   each counts whole as ground; 79 are not (one a bright roof), and 1 left unsure stays out
   and stays on the page. On 19 November, 4,416 of the 4,586 leads from 1 ha up to the cap
-  (129.1 km&sup2;): **2,978 solar** (86.2 km&sup2; of outline, 78.4 km&sup2; credited,
-  roofs at 1/2.5) and 1,438 not (39.2 km&sup2;, 29 of them bright roofs), which now count
+  (129.1 km&sup2;): **2,978 solar** (86.2 km&sup2; of outline, 81.9 km&sup2; credited,
+  roofs at 1/1.50 since 9 December and at 1/2.5 before) and 1,438 not (39.2 km&sup2;, 29 of them bright roofs), which now count
   nothing; 170 left unsure keep their size bin's price. Roof leads were mostly solar (680 of
   754), leads beside buildings mostly so (1,666 of 2,339), leads on open ground about half
   (632 of 1,323); by macro-region the solar share ran from 59% (Isole) to 75% (Nord-Ovest).

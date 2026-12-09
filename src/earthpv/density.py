@@ -365,8 +365,9 @@ def _lead_verdicts(aoi: str, cands: gpd.GeoDataFrame, table: dict | None,
     counts it, its candidate is priced by its bin again, and its verdict rests. A verdict
     naming an outline these candidates do not hold at that area is an error, as for blobs.
     An unsure or blank verdict changes nothing. A `pv` lead on a roof is priced at
-    1/`rooftop_outline_ratio` (the model's roof outline is about 2.5 times its array), on the
-    ground at 1; `not_pv` at 0."""
+    1/`rooftop_outline_ratio` (the model's roof outline over its array: the run's own ratio
+    where `scripts/lead_roof_ratio.py` measured it, else 2.5), on the ground at 1; `not_pv`
+    at 0."""
     from earthpv import capacity_calibration as cc
 
     block = (table or {}).get(cc.LEAD_REVIEW_KEY)

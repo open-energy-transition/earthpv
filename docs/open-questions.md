@@ -493,20 +493,33 @@ per m&sup2; of model outline from MaStR; where mappers outline whole roofs, the 
 reads low. Pakistan's ground outlines of 5k-50k m&sup2; measure 2.56 times the mapped site,
 so whole ground leads lean high.
 
-**Measured where the verdicts are (2026-12-04,
-[register](experiments.md#sppi-three-more-ways-2026-12-04)).** `scripts/sppi_outline_share.py`
-re-traces each run's outlines from its shipped probability rasters and matches them to the
-dissolved OSM pull. Rooftop outline over mapped array, outlines of 10,000 m&sup2; and up:
-South Africa 1.55 (459), the Netherlands 1.13 (43); over all matched roof outlines, too few to
-split, Belgium 1.52 (44) and Portugal 0.80 (38). The same model family differs: on Pakistan,
-v28 reads 1.80 (957) where v16, which Pakistan's atlas runs, read 2.52. So 1/2.5 fits Pakistan
-and prices a judged roof lead 1.6 times low in South Africa and Belgium and 2.2 times in the
-Netherlands. Portugal's ratio is below 1, which `density._lead_verdicts` refuses, and is the
-case where mappers outline whole roofs. Pricing each outline by its own pixels (SPPI relative
-to its ring) helps inside Pakistan, 1.33 to 1.28 times median error, but does not carry across
-countries. **Next step,
-for the owner:** price judged roof leads at each run's measured ratio, floored at 1, where at
-least about 40 roof outlines match; this changes published Best in the four countries above.
+**Measured where the verdicts are, and priced so (2026-12-04 and 2026-12-09,
+[register](experiments.md#each-runs-own-roof-outline-ratio-2026-12-09)).** A first measurement with
+`scripts/sppi_outline_share.py` read South Africa at 1.55, Belgium 1.52 and Portugal 0.80,
+but over the wrong outlines for pricing a lead: South Africa's included roof outlines above
+the 100,000 m&sup2; cap, which no review prices, and Belgium's and Portugal's spanned all
+sizes, where small outlines read low. `scripts/lead_roof_ratio.py` measures exactly the
+review's pool: each run's roof outlines from 10,000 m&sup2; up to the cap, re-drawn from its
+probability rasters as `postprocess` draws them (it reproduces every run's own outlines and
+their placement), against the dissolved OSM installations they found. **Owner decision,
+2026-12-09:** a judged roof lead counts 1/(its run's ratio), floored at 1, where at least 40
+roof outlines matched; elsewhere 1/2.5 stays.
+
+| Run | Roof outlines matched | Outline / mapped array (90%) | A judged roof lead counts |
+| --- | ---: | ---: | ---: |
+| Netherlands (v5 at 0.98) | 40 | 1.17 (1.05 to 1.38) | 1/1.17 |
+| Italy (v34 at 0.7) | 55 | 1.50 (1.32 to 1.72) | 1/1.50 |
+| California (v38 at 0.95) | 57 | 0.90 (0.80 to 1.02) | whole (the floor) |
+| South Africa (v14 at 0.3) | 391 | 2.77 (2.62 to 2.94) | 1/2.77 |
+| Belgium, Nigeria, Portugal, Yemen, Namibia, Egypt, Texas | 4 to 21 each | 1.09 to 2.87 | 1/2.5 |
+
+Best moved in four atlases, all of it rooftop: the Netherlands 4,567.3 to 5,161.4 MWp, Italy
+19,972.6 to 20,594.2, California 32,198.9 to 32,426.9, South Africa 10,075.9 to 10,050.6.
+**Still open:** six of the seven runs left at 1/2.5 read below it (1.09 to 2.20), so their
+judged roof leads lean low until more of their large roofs are mapped; the ratio's own
+uncertainty is not in the 90% interval, as 2.5's was not; and a ratio below 1, as
+California's, says the mapped outline is the larger one, which whole-roof mapping also
+produces.
 
 ### 18. Grid load as a second, physical measure of the level (scoped 2026-10-28)
 

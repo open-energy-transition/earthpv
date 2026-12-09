@@ -1,0 +1,43 @@
+{
+ "aoi": "italy",
+ "derived": "2026-12-09",
+ "run": "data/predictions/italy",
+ "threshold": 0.7,
+ "mapped_reference": "data/labels/italy_overpass_solar.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 55,
+   "outline_m2": 1387681,
+   "mapped_m2": 924043,
+   "ratio": 1.502,
+   "ci90": [
+    1.322,
+    1.715
+   ],
+   "median_outline_over_mapped": 1.741
+  },
+  "ground": {
+   "n": 4057,
+   "outline_m2": 141651925,
+   "mapped_m2": 105281247,
+   "ratio": 1.345,
+   "ci90": [
+    1.331,
+    1.36
+   ],
+   "median_outline_over_mapped": 1.386
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 4184,
+  "reproduced": 1.0,
+  "placement_agrees": 1.0
+ },
+ "priced_ratio": 1.502,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}
