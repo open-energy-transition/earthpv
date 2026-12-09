@@ -46,6 +46,16 @@ Detail on the blob, large-installation and roofclf random-cell review pages and 
   `spain_greenhouse_check.py`, `osm_sweep_completeness_review.py`; `label_audit.py review`
   now refuses); docs/open-questions.md 26.
   Never build a new review whose verdicts rest on commercial imagery.
+- **Review order: most likely solar first (owner, 2026-12-09).** `package` (and so `draw`)
+  orders the open outlines of the page, the JOSM layer and the glint pull by
+  `oversize_review.review_order`: the mean of two percentiles among the open outlines, the
+  run's `rank_score` and `earthpv.sppi.outline_sppi_p90` (SPPI's 90th percentile inside the
+  outline on composite_0, cell found by grid name; cached in `<package>/order_sppi.csv`, cleared
+  by `--redraw`). Codes stay largest first and the draw id is unchanged, so saved page progress
+  (keyed by code) and JOSM layers stay valid. Justified on Switzerland's BFE register only
+  (large ground leads: 0.93 against 0.30 largest first). It may only ORDER: never drop, hide or
+  price an outline by it (SPPI is in no atlas, owner 2026-11-13; arid bare ground is untested
+  on licence-clean truth), and the guides say the order is no evidence.
 - **roofclf random-cell review, after every national scoring pass (2026-11-19).** The
   calibration quadrats are curated and industrial-leaning; scoring well there is not evidence
   roofclf works on the rest of the country. `pixi run roofclf-review draw --aoi <aoi> --seed S`
@@ -89,8 +99,9 @@ Detail on the blob, large-installation and roofclf random-cell review pages and 
   from `LARGE_MIN_M2` (10,000 m²) up to the cap, rooftop and ground (`pixi run large-review`,
   `scripts/oversize_review.py --kind large`; `results/<aoi>_large_review/`, packages in
   `data/large_review/` -> /home), drawn after the blob page. `draw` writes the JOSM layer
-  `data/large_review/<aoi>/<aoi>_large_review.osm` (`write_josm`: open leads largest first,
-  `upload="never" download="never"`, tags `earthpv:code`/`earthpv:review=todo`/`earthpv:draw`)
+  `data/large_review/<aoi>/<aoi>_large_review.osm` (`write_josm`: open leads most likely
+  solar first, `upload="never" download="never"`, tags
+  `earthpv:code`/`earthpv:order`/`earthpv:review=todo`/`earthpv:draw`)
   and no page. The reviewer maps the solar that is there into OSM (Todo list + continuous
   download, `docs/contribute/review.md`) and marks a lead with none `earthpv:review=not_pv`;
   `apply --josm <saved layer>` writes review.csv's `josm`/`josm_reviewer` columns and never
@@ -116,7 +127,7 @@ Detail on the blob, large-installation and roofclf random-cell review pages and 
   so `S2_ONLY` holds; the export's `imagery_date` adds `; glint scene <day>` and `apply` writes
   review.csv's `glint` column. Off by default (owner: only when the resources are there): it
   pulls 10-40 MB per outline and skips the pull while a compose or glint pull runs or < 5 GB
-  free unless `--glint-ignore-busy`, at most `--glint-max` (100) outlines a run, largest first.
+  free unless `--glint-ignore-busy`, at most `--glint-max` (100) outlines a run, in the page's order.
   The guide says a missing fourth panel is no evidence against PV.
 - **Review imagery is never saved (2026-11-19).** Esri's Master Agreement (3.2(c)) allows no
   scraping, downloading or storing of its Data, and its services need a licence; Mapbox's

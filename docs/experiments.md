@@ -165,7 +165,7 @@ repository; nothing was deleted on failure.
 | Yard feature block in the roofclf model | <span class="outcome negative">rejected</span> | Loses to roof-only features even against the parcel label it was built for: 0.8712 against 0.8734. |
 | SPPI as a roofclf input feature | <span class="outcome negative">rejected</span> | 0.8736 to 0.8734 AUC. It helps by disagreeing, not by being a column. |
 | [SPPI prices an outline by its own pixels](#sppi-three-more-ways-2026-12-04) | <span class="outcome mixed">partial</span> | In Pakistan it cuts the error per roof outline of 1 ha and up from 1.33x to 1.28x; across countries it fixes the Netherlands, not Portugal or South Africa. The outline-to-array ratio runs 0.8 to 2.5 by country and model. |
-| [SPPI orders a review queue](#sppi-three-more-ways-2026-12-04) | <span class="outcome mixed">partial</span> | Against Switzerland's register, `rank_score` and SPPI together lift lead AUC from 0.65 to 0.70; ordering large leads largest first, as the JOSM layer does, scores 0.37. |
+| [SPPI orders a review queue](#sppi-three-more-ways-2026-12-04) | <span class="outcome works">shipped</span> | Against Switzerland's register, `rank_score` and SPPI together lift lead AUC from 0.65 to 0.70; ordering large leads largest first, as the JOSM layer did, scores 0.37. The review pages and layers take that order since 2026-12-09. |
 | [A pre-boom level from SPPI](#sppi-three-more-ways-2026-12-04) | <span class="outcome negative">rejected</span> | SPPI from 2016-19 predicts today's PV at 0.64, less than roofclf, but roofs without PV drift too: the adjusted count errs 2x per area against roofclf's 1.25x. |
 | Glint-date imagery as a roofclf feature | <span class="outcome negative">rejected</span> | Only 7-24% of rooftops can ever glint into a near-nadir view; size-controlled AUC moves 0.7875 to 0.7879. |
 | Opportunity-normalised glint sensitivity | <span class="outcome works">shipped</span> | Sensitivity varies ~2x with opportunity inside a size bin; now modelled per target instead of pooled. |
@@ -3705,7 +3705,11 @@ the 20 real parks takes 90% of the queue in size order and 22% in `rank_score` o
 to `rank_score` over all leads (difference 0.033 to 0.051) and on small roofs, ties NDVI on
 large ground leads, and adds nothing on large leads overall; large roof leads are 78% real and
 nothing separates them. Verdict: partial, on one country that is not arid, so SPPI's known
-failure on bare ground is untested here; never a veto.
+failure on bare ground is untested here; never a veto. **Adopted as an order (owner,
+2026-12-09):** the solar farm page, the large review's JOSM layer and the glint pull take the
+open outlines by the mean of the two percentiles, most likely solar first
+(`oversize_review.review_order`, `earthpv.sppi.outline_sppi_p90`). It removes nothing and
+prices nothing, and the page tells the reviewer the order is no evidence.
 
 **3. A level from a pre-boom epoch ([the past-epoch
 route](#a-sub-400-m2-level-without-quadrats-from-osm-and-a-past-epoch-2026-10-20)).** The route closed

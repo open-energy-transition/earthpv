@@ -216,14 +216,16 @@ tripled large-array recall (0.18 to 0.55 at or above 1,000 m&sup2; in Punjab), a
 architectural change has come close. For roofclf the equivalent is item 1's quadrats.
 
 **The large review's queue order costs mappers time (measured 2026-12-04,
-[register](experiments.md#sppi-three-more-ways-2026-12-04)).** `write_josm` lists open leads
+[register](experiments.md#sppi-three-more-ways-2026-12-04)).** `write_josm` listed open leads
 largest first. Against Switzerland's register, size order is the worst ordering measured on
 leads of 10,000 m&sup2; and up (AUC 0.37, against 0.82 for the run's `rank_score`): finding 80%
 of the real parks among 131 large ground leads takes 90% of the queue in size order and 22% in
 `rank_score` order; averaging the percentile of `rank_score` with SPPI's 90th percentile in
-the outline reaches 0.93. **Next step:** order the JOSM layer by `rank_score` (an ordering, no
-verdict and no capacity changes), and repeat the measure in an arid country, where SPPI is
-known to fire on bare ground.
+the outline reaches 0.93. **Done 2026-12-09 (owner):** the solar farm page, the JOSM layer and
+the glint pull now take the open outlines in that order, most likely solar first
+(`oversize_review.review_order`); nothing is removed or priced by it. **Next step:** measure
+the order in an arid country, where SPPI is known to fire on bare ground, against truth the
+project may use (a register, or verdicts from the Sentinel-2-only page).
 
 ### 9. Small ground-mounted installations have no calibrated instrument
 

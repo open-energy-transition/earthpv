@@ -93,7 +93,7 @@ the calibration table; `density.load_oversize_admission` admits exactly the new-
 `reviewed`), placed as ground, recall 1. One judged and later mapped is counted from the map; a
 verdict naming an outline the candidates no longer hold at that area is an error (a new model
 run needs `draw --redraw`, which also clears the crops). `draw` queues every blob (stratum
-`queue`, largest first); `apply` takes partial exports, keeps earlier verdicts, reports
+`queue`, codes largest first, shown most likely solar first: `review_order`); `apply` takes partial exports, keeps earlier verdicts, reports
 agreement with them, and refuses unsure census/sample rows unless `--unsure-as`; a blank or
 unsure queue outline stays out and returns on the next page; `excluded_regions` no longer
 filters (a verdict outranks it). The queue is the published blob

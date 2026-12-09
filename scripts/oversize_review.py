@@ -14,14 +14,23 @@ one. Large parks are also the fastest capacity to verify: one look per outline.
     pixi run earthpv density --aoi india --districts    # no --force: the cells stay valid
     # then rebuild the atlas as usual; `status` prints each country's share of its blobs
 
-**The queue is the published blob file's population, largest first**: model-drawn outlines
+**The queue is the published blob file's population**: model-drawn outlines
 above the cap that are new leads (`export.new_lead_mask`, no mapped solar within
 `--min-distance-m`), inside the regions the atlas draws, through the lead screens
 (`export.steep_lead_screen`, `low_confidence_lead_screen`, and `water_lead_screen` where a
 country switches it on), so nobody judges what the leads already leave out. A country's
 candidates and mapped reference are the run behind its published atlas (`run_source`). `draw`
 on an existing review.csv appends outlines it does not hold and keeps every verdict; `--redraw`
-starts again. Sittings can be partial: `apply` takes any export and keeps earlier verdicts, an
+starts again. Codes run largest first (q0000 is the largest), but the page, the JOSM layer and
+the glint pull take the open outlines **most likely solar first** (2026-12-09, `review_order`):
+the mean of two percentiles among them, the run's `rank_score` and SPPI's 90th percentile
+inside the outline (`earthpv.sppi.outline_sppi_p90`, cached in `<package>/order_sppi.csv`).
+Against Switzerland's BFE register largest first ranked real large ground leads at AUC 0.30
+and the mean of the two at 0.93 (docs/experiments.md, "SPPI three more ways"). It only orders:
+every outline stays on the page, nothing is priced as a share of what was judged, so judging
+the likely ones first biases no estimate, and the guide tells the reviewer the order is no
+evidence. SPPI enters no capacity (owner, 2026-11-13).
+Sittings can be partial: `apply` takes any export and keeps earlier verdicts, an
 outline left blank or unsure stays out of capacity and returns on the next page, and an outline
 already judged leaves the page when it is next packaged (`--include-judged` keeps it).
 
@@ -52,7 +61,8 @@ it in `--reviewer`.
 
 **JOSM: review while mapping into OpenStreetMap (owner, 2026-11-20).** `package` also writes
 `<packages>/<aoi>/<aoi><suffix>.osm`, the open outlines as a JOSM layer that refuses upload
-(`write_josm`), largest first, each tagged `earthpv:code`, its size, placement and region, and
+(`write_josm`), most likely solar first, each tagged `earthpv:code`, `earthpv:order` (1 first),
+its size, placement and region, and
 `earthpv:review=todo`; it refuses download as well, so JOSM's continuous download cannot fill
 it. A reviewer opens it beside the OpenStreetMap data (docs/contribute/review.md: the Todo list
 and continuous download, as for the confirmed leads), looks at each outline on the imagery JOSM
@@ -83,7 +93,8 @@ attach themselves to the new outlines.
 **`--kind large`: the large installation review (owner, 2026-11-10), a default step too.** The
 same review for the leads BELOW the cap, from `LARGE_MIN_M2` (10,000 m2, `--min-area-m2`) up to
 it: model-drawn new leads through the same regions and screens, rooftop and ground alike,
-largest first, in `results/<aoi>_large_review/` and `data/large_review/` (on /home). These
+most likely solar first, in `results/<aoi>_large_review/` and `data/large_review/` (on
+/home). These
 leads are already in capacity, each at its size bin's P(real). **It is done in JOSM, mapping
 the real installations into OpenStreetMap (owner, 2026-11-20)**: `draw` writes the JOSM layer
 and no page. A lead mapped counts from the map once the country's solar is pulled again (its
@@ -122,7 +133,7 @@ evidence, never a verdict, and most real parks never flash in a year, so an outl
 fourth panel says nothing (the guide says so). It reads Sentinel-2 over the network, about
 10 to 40 MB an outline, so it runs only when the machine has room: it skips the pull while a
 compose or another glint pull runs or under 5 GB free (`glint_pixels.busy_reasons`;
-`--glint-ignore-busy` overrides), checks at most `--glint-max` outlines a run, largest first,
+`--glint-ignore-busy` overrides), checks at most `--glint-max` outlines a run, in the page's order,
 and caches every result in `crops/<code>_glint.json` (`--glint-refresh` looks again).
 
     pixi run blob-review package --aoi india --glint-flash      # when no compose runs
@@ -333,6 +344,7 @@ def cmd_draw(a) -> int:
     out.to_csv(path, index=False)
     # The crops are named by code, and a new draw reuses the codes.
     shutil.rmtree(K.packages / a.aoi / "crops", ignore_errors=True)
+    (K.packages / a.aoi / ORDER_CACHE).unlink(missing_ok=True)
     _queue_rest(path, queue)
     return cmd_package(a)
 
@@ -587,6 +599,57 @@ def _open_rows(rev):
             & ~_text(rev, "osm").eq("mapped"))
 
 
+ORDER_CACHE = "order_sppi.csv"  # <package>/order_sppi.csv: each outline's SPPI, read once
+
+
+def review_order(rev, geoms, show, aoi: str, comp: Path, origin, pkg: Path, workers: int):
+    """Positions of `rev`'s rows in the order the page, the JOSM layer and the glint pull take
+    them (2026-12-09): the open outlines most likely solar first, then the rest as review.csv
+    holds them. Likely means the mean of two percentiles taken among the open outlines: the
+    run's `rank_score` and SPPI's 90th percentile inside the outline
+    (`earthpv.sppi.outline_sppi_p90`), either alone where the other is missing, largest first
+    among outlines with neither. Largest first carries no information (AUC 0.30 on large
+    ground leads against Switzerland's register, where the mean of the two reached 0.93). It
+    orders and nothing else: every outline stays on the page and in the layer, codes and
+    draw are unchanged, and nothing is priced as a share of what was judged, so judging the
+    likely ones first biases no estimate. Each outline's SPPI is cached in the package
+    directory by candidate and area."""
+    import numpy as np
+    import pandas as pd
+    import pyarrow.parquet as pq
+
+    from earthpv.sppi import outline_sppi_p90
+
+    idx = np.flatnonzero(show)
+    key = (rev["candidate_index"].astype("int64").astype(str) + ":"
+           + rev["area_m2"].round(0).astype("int64").astype(str)).to_numpy()
+    cache_path = pkg / ORDER_CACHE
+    known = (dict(zip(*pd.read_csv(cache_path, dtype={"key": str})[["key", "sppi_p90"]]
+                      .to_numpy().T)) if cache_path.exists() else {})
+    need = [i for i in idx if key[i] not in known]
+    if need:
+        print(f"ordering: SPPI of {len(need)} outlines", flush=True)
+        vals = outline_sppi_p90(geoms[need], comp, origin, workers=workers)
+        # Only scores are kept: an outline unscored now (its composite on an unmounted drive)
+        # is read again next time.
+        known.update((k, v) for k, v in zip(key[need], vals) if np.isfinite(v))
+        tmp = cache_path.with_suffix(".tmp")
+        pd.DataFrame({"key": list(known), "sppi_p90": list(known.values())}).to_csv(tmp, index=False)
+        tmp.replace(cache_path)
+    sppi = np.array([known.get(k, np.nan) for k in key], dtype=float)
+    cpath = candidates_path(aoi)
+    rank = np.full(len(rev), np.nan)
+    if "rank_score" in pq.read_schema(cpath).names:
+        r = pd.read_parquet(cpath, columns=["rank_score"])["rank_score"]
+        rank = r.reindex(rev["candidate_index"]).to_numpy(dtype=float)
+    pct = np.vstack([pd.Series(x[idx]).rank(pct=True).to_numpy() for x in (rank, sppi)])
+    n_ok = np.isfinite(pct).sum(axis=0)
+    score = np.where(n_ok > 0, np.nansum(pct, axis=0) / np.maximum(n_ok, 1), np.nan)
+    area = rev["area_m2"].to_numpy(dtype=float)[idx]
+    first = idx[np.lexsort((-area, np.where(np.isfinite(score), -score, np.inf)))]
+    return np.concatenate([first, np.flatnonzero(~show)]).astype(int)
+
+
 def _share_row(aoi: str, path: Path) -> dict:
     import pandas as pd
 
@@ -666,6 +729,9 @@ GUIDE = r"""      <p><b>Judge on these three Sentinel-2 panels alone.</b> They a
         see a park being built. Keys: <kbd>1</kbd> PV, <kbd>2</kbd> Not PV,
         <kbd>3</kbd> unsure, <kbd>4</kbd> bright roof, <kbd>&larr;</kbd> <kbd>&rarr;</kbd>
         step, <kbd>n</kbd> note.</p>
+      <p>Outlines come most likely solar first, by the model's own rank and a spectral index
+        of the composite. The order only saves time and is no evidence: judge each outline
+        on its panels.</p>
       <p>Stop whenever you like: progress stays in this browser, and any export can be
         applied, however partial. An outline left blank or unsure stays out of capacity and
         comes back on the next page. Export, then run
@@ -697,6 +763,9 @@ GUIDE_LARGE = r"""      <p><b>Judge on these three Sentinel-2 panels alone.</b> 
         not solar counts it as nothing. A flat grey block is a cell nobody imaged. Keys:
         <kbd>1</kbd> PV, <kbd>2</kbd> Not PV, <kbd>3</kbd> unsure, <kbd>4</kbd> bright roof,
         <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step, <kbd>n</kbd> note.</p>
+      <p>Outlines come most likely solar first, by the model's own rank and a spectral index
+        of the composite. The order only saves time and is no evidence: judge each outline
+        on its panels.</p>
       <p>Stop whenever you like: progress stays in this browser, and any export can be
         applied, however partial. Export, then run
         <code>pixi run large-review apply --aoi __AOI__ --reviewer "&lt;name&gt;"
@@ -770,13 +839,14 @@ def _glint_one(job: tuple) -> tuple[str, str]:
 
 
 def _glint_flash(a, rev, geoms, show, pkg: Path) -> None:
-    """`--glint-flash`: look for the glint scene of the open outlines not looked at yet,
-    largest first, at most `--glint-max`, unless the machine is busy (module doc)."""
+    """`--glint-flash`: look for the glint scene of the open outlines not looked at yet, in
+    the page's order (`review_order`, most likely solar first; `rev`, `geoms` and `show` come
+    in that order), at most `--glint-max`, unless the machine is busy (module doc)."""
     from concurrent.futures import ThreadPoolExecutor
 
     from earthpv import glint_pixels as gp
 
-    order = rev.assign(outline_=list(geoms), on_page_=show).sort_values("area_m2", ascending=False)
+    order = rev.assign(outline_=list(geoms), on_page_=show)
     todo = [(r.code, r.outline_) for r in order.itertuples() if r.on_page_
             and (a.glint_refresh or _glint_info(pkg, r.code) is None)]
     if not todo:
@@ -824,7 +894,8 @@ def _s2_job(job: tuple) -> tuple[str, bool]:
 
 def write_josm(rev, geoms, path: Path, draw_id: str) -> int:
     """The outlines of `rev` as a JOSM layer that refuses upload (`upload="never"` on the root
-    element, which JOSM honours and a GeoJSON opened as data is not given), largest first.
+    element, which JOSM honours and a GeoJSON opened as data is not given), in the order given
+    (`review_order`: most likely solar first), each numbered in `earthpv:order` from 1.
     Each polygon part is a closed way (holes left out: it marks where to look and is never
     uploaded) carrying the outline's tags; the reviewer sets `earthpv:review`. Returns how many
     outlines it holds."""
@@ -834,13 +905,13 @@ def write_josm(rev, geoms, path: Path, draw_id: str) -> int:
            '<osm version="0.6" generator="earthpv oversize_review" upload="never" '
            'download="never">']
     ways, nid, wid, n = [], 0, 0, 0
-    order = rev.assign(outline_=list(geoms)).sort_values("area_m2", ascending=False)
+    order = rev.assign(outline_=list(geoms))
     for r in order.itertuples():
         g = r.outline_.simplify(1e-5, preserve_topology=True)
         place = PLACES.get(str(getattr(r, "placement", "") or ""), "")
         size = f"{r.area_m2 / 1e4:,.1f} ha" if r.area_m2 >= 1e4 else f"{r.area_m2:,.0f} m²"
         tags = {"name": f"{r.code} {size}" + (f" {place}" if place else ""),
-                "earthpv:code": r.code, "earthpv:review": "todo",
+                "earthpv:code": r.code, "earthpv:order": str(n + 1), "earthpv:review": "todo",
                 "earthpv:area_m2": f"{r.area_m2:.0f}",
                 **({"earthpv:placement": str(r.placement)} if place else {}),
                 **({"earthpv:region": r.region} if isinstance(r.region, str) else {}),
@@ -965,11 +1036,15 @@ def cmd_package(a) -> int:
     (pkg / "crops").mkdir(parents=True, exist_ok=True)
     comp = REPO / f"data/composites/{a.aoi}/composites"
     show = (_open_rows(rev) | a.include_judged).to_numpy()
+    # Most likely solar first (`review_order`), for the layer, the page and the glint pull.
+    order = review_order(rev, geoms, show, a.aoi, comp, origin, pkg, a.workers)
+    ordered = rev.iloc[order]
     # The JOSM layer: every open outline, no imagery.
     layer = pkg / f"{name}{K.suffix}.osm"
     if show.any():
-        n = write_josm(rev[show], geoms[show], layer, _draw_id(rev))
-        print(f"JOSM layer, {n} outlines, refuses upload -> {layer}")
+        on = show[order]
+        n = write_josm(ordered[on], geoms[order][on], layer, _draw_id(rev))
+        print(f"JOSM layer, {n} outlines, most likely solar first, refuses upload -> {layer}")
     else:
         layer.unlink(missing_ok=True)
     # Pages before 2026-11-20 showed Esri World Imagery; nothing of it is kept. The four-panel
@@ -1008,9 +1083,9 @@ def cmd_package(a) -> int:
         # The optional fourth panel (`--glint-flash`, off by default): it reads Sentinel-2
         # over the network. Panels found on earlier runs are shown either way.
         if getattr(a, "glint_flash", False):
-            _glint_flash(a, rev, geoms, show, pkg)
+            _glint_flash(a, ordered, geoms[order], show[order], pkg)
         items = []
-        for r, g, on_page in zip(rev.itertuples(), geoms, show):
+        for r, g, on_page in zip(ordered.itertuples(), geoms[order], show[order]):
             if not on_page:
                 continue
             if not all(o.exists() for o in _s2_files(pkg, r.code)):
@@ -1086,8 +1161,8 @@ HUB_INTRO = {
 its native pixels and its false colour, all free Copernicus data. An outline counts towards
 capacity only once a person judges it solar on that page or it is mapped in OpenStreetMap.
 What 10 m pixels cannot settle is left unsure, and mapping it is how it then counts: each
-country's JOSM layer holds the same outlines, ready to map from. Largest first within each
-country.""",
+country's JOSM layer holds the same outlines, ready to map from. Most likely solar first
+within each country (the model's rank and a spectral index; the order is no evidence).""",
     "large": """The model's large leads below the solar farm cap, from 10,000 m&sup2;, on roofs and on the
 ground. They are reviewed in JOSM while mapping: open a country's layer beside the
 OpenStreetMap data, look at each lead on the imagery JOSM offers for mapping and map the solar
@@ -1096,7 +1171,8 @@ lead mapped counts from the map once the country's solar is pulled again. They a
 each at the share its size class is usually right, and a lead found not solar in JOSM keeps
 that share: a judgement on imagery licensed for mapping prices nothing. Where a country has
 a Sentinel-2 page (<code>--page</code>), a verdict given there on 10 m pixels alone replaces the
-share. Largest first within each country. The
+share. Most likely solar first within each country (the model's rank and a spectral index;
+the order is no evidence). The
 <a href="../oversize_review/index.html">solar farm review</a> has the outlines above the cap.""",
 }
 HUB = """<!doctype html>
@@ -1433,7 +1509,7 @@ def main() -> int:
                             "(off by default: reads Sentinel-2 over the network, and waits "
                             "while a compose or glint pull runs or disk is short)")
         q.add_argument("--glint-max", type=int, default=100,
-                       help="--glint-flash: outlines looked at per run, largest first")
+                       help="--glint-flash: outlines looked at per run, in the page's order")
         q.add_argument("--glint-scenes", type=int, default=12,
                        help="--glint-flash: acquisitions read per outline, the likeliest to "
                             "glint for a common pose (0: every acquisition in the window)")
