@@ -202,7 +202,40 @@ case "$AOI" in
     # an area scan of a 46 x 17 degree bbox does not answer (Texas's 2026-11-13 precedent).
     CSP_ARGS="--pbf $(ls /home/tobi/earthpv_data/geofabrik/indonesia_*/indonesia-*.osm.pbf 2>/dev/null | tail -1)"
     INCREMENTAL=0 ;;
-  *) echo "unknown AOI $AOI"; exit 2 ;;
+  # 2026-11-25 (owner: "Please create a PV atlas for UK"): the United Kingdom, its own queue
+  # instance, March to October 2026.
+  united_kingdom)
+    MODEL_TAG=v49r_resnet50_united_kingdom; CONFIG=configs/terramind_pv_v49r_resnet50_united_kingdom.yaml
+    BASE_CORPUS="germany punjab pakistan gujarat france south_africa"
+    BASELINE=$V28
+    DATE_RANGE="Mar - Oct 2026"
+    START_MARKER=$QMARK/united_kingdom_compose_done
+    # CSP from the Geofabrik extract, as Indonesia: a 10 x 11 degree area scan is Chile's size.
+    CSP_ARGS="--pbf $(ls /home/tobi/earthpv_data/geofabrik/united_kingdom_*/united-kingdom-*.osm.pbf 2>/dev/null | tail -1)"
+    INCREMENTAL=0 ;;
+  # Any other AOI (2026-11-25, EuropePV): a country set up by scripts/regional_atlas.py setup,
+  # which writes the localized-ResNet config configs/terramind_pv_v<NN>r_resnet50_<aoi>.yaml
+  # (the United Kingdom's recipe). Everything a case above spells out is derived instead: the
+  # model tag from that file's name, the imagery dates from the AOI's compose_window, the CSP
+  # scan from the Geofabrik extract prepare_country_vida.sh fetched (an area scan of a whole
+  # country is what failed for Texas, Chile and Indonesia).
+  *)
+    CONFIG=$(ls configs/terramind_pv_v*r_resnet50_${AOI}.yaml 2>/dev/null | tail -1)
+    [ -n "$CONFIG" ] || { echo "unknown AOI $AOI (no case and no configs/terramind_pv_v*r_resnet50_${AOI}.yaml)"; exit 2; }
+    MODEL_TAG=$(basename "$CONFIG" .yaml); MODEL_TAG=${MODEL_TAG#terramind_pv_}
+    BASE_CORPUS="germany punjab pakistan gujarat france south_africa"
+    BASELINE=$V28
+    DATE_RANGE=$($PY -c "
+import pandas as pd
+from earthpv.config import Settings
+w = Settings.load().aois['$AOI'].get('compose_window')
+a, b = (pd.Timestamp(x) for x in w)
+print(f\"{a:%b} - {b:%b %Y}\" if a.year == b.year else f\"{a:%b %Y} - {b:%b %Y}\")")
+    [ -n "$DATE_RANGE" ] || { echo "$AOI: no compose_window in configs/aoi.yaml"; exit 2; }
+    START_MARKER=$QMARK/${AOI}_compose_done
+    _pbf=$(ls ${HOME_DATA:-/home/tobi/earthpv_data}/geofabrik/${AOI}_*/*.osm.pbf 2>/dev/null | tail -1)
+    [ -n "$_pbf" ] && CSP_ARGS="--pbf $_pbf"
+    INCREMENTAL=0 ;;
 esac
 # The general model the localized one must beat on the holdout: v5 for the TerraMind countries,
 # v28 for the ResNet ones. compare_local_vs_v5.py keeps calling that side "v5" in its record;

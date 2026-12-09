@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Morocco, Egypt, Yemen, South Africa: the unattended queue behind the 2026-10-10 run
-# (Poland added 2026-10-19, Namibia 2026-10-28, Türkiye 2026-10-29, Spain 2026-11-02).
+# (Poland added 2026-10-19, Namibia 2026-10-28, Türkiye 2026-10-29, Spain 2026-11-02,
+# Portugal, Belgium, the Netherlands, Luxembourg and Italy 2026-11-07, Denmark 2026-11-08,
+# California, Texas and Mexico 2026-11-10; the two states share data/vida/USA.parquet;
+# Chile 2026-11-13, behind Mexico; Australia 2026-11-14, behind Chile; Indonesia
+# 2026-11-20, behind Australia; the United Kingdom 2026-11-25).
 #
 # Generalises scripts/run_vn_in_queue.sh from two hard-wired countries to an ordered list.
 # This script owns the NETWORK LANE -- label pulls and compose, one country at a time in
@@ -22,7 +26,8 @@ mkdir -p "$QMARK"
 say() { echo "$(date '+%F %T') QUEUE: $*" | tee -a "$LOG"; }
 
 # aoi | bbox for the Overpass pull | ISO3 | Overpass tile grid | optional building floor per
-# cell (default MIN_BUILDINGS). Order = priority.
+# cell (default MIN_BUILDINGS) | optional AOI whose compose must be done before this one's
+# starts (labels may pull earlier). Order = priority.
 COUNTRIES="
 morocco|-13.2,27.6,-1.0,35.95|MAR|4x3
 egypt|24.7,22.0,36.9,31.7|EGY|4x4
@@ -32,7 +37,29 @@ poland|14.0,49.0,24.2,54.9|POL|5x4
 namibia|11.7,-29.0,25.3,-16.9|NAM|4x4
 turkiye|25.6,35.8,44.9,42.2|TUR|10x4
 spain|-18.2,27.6,4.4,43.9|ESP|12x9|1
+portugal|-31.4,30.0,-6.1,42.2|PRT|12x6
+belgium|2.5,49.4,6.5,51.6|BEL|6x4
+netherlands|3.3,50.7,7.3,53.6|NLD|8x6
+luxembourg|5.7,49.4,6.6,50.2|LUX|2x2
+italy|6.6,35.4,18.6,47.1|ITA|10x10
+denmark|8.0,54.5,15.3,57.8|DNK|8x4
+california|-124.5,32.5,-114.1,42.1|USA|10x10
+texas|-106.7,25.8,-93.4,36.6|USA|12x10
+mexico|-118.5,14.5,-86.6,32.8|MEX|16x10
+chile|-109.5,-56.6,-66.4,-17.4|CHL|10x20||mexico
+australia|112.9,-43.8,159.2,-9.1|AUS|24x18||chile
+indonesia|95.0,-11.1,141.1,6.0|IDN|23x9||australia
+united_kingdom|-8.7,49.8,1.8,60.9|GBR|20x20
 "
+# Rows written by a regional campaign (scripts/regional_atlas.py setup, 2026-11-25: EuropePV)
+# live in configs/queue/<region>.rows, same fields plus a seventh: the country's Geofabrik
+# region(s), comma-separated. A row with one takes its labels from that extract
+# (scripts/labels_from_pbf.py) instead of Overpass: prepare_country_vida.sh has already
+# downloaded it for the building fill, and on 2026-11-25 every Overpass mirror failed.
+for _rows in configs/queue/*.rows; do
+  [ -f "$_rows" ] && COUNTRIES="$COUNTRIES$(grep -vE '^[[:space:]]*(#|$)' "$_rows")
+"
+done
 AOIS=$(echo "$COUNTRIES" | awk -F'|' 'NF {print $1}')
 # QUEUE_ONLY="<aoi> ..." limits this instance to those countries, so a new country can run
 # beside a queue already working through the others without restarting it. Launch guards
@@ -56,8 +83,25 @@ MAX_UNPRODUCTIVE=6
 ROUND_PROGRESS_MIN=10
 ROUND_WAIT=3600
 DISK_MIN_HOME_GB=${DISK_MIN_HOME_GB:-5}   # owner 2026-11-22: 5 GB for every country (was 120)
-DISK_MIN_AIDISC_GB=6
+DISK_MIN_AIDISC_GB=${DISK_MIN_AIDISC_GB:-5}   # owner 2026-11-26: 5 GB on every drive (was 6)
+# Mexico, Chile and Australia keep their data on the moreaidata partition (owner,
+# 2026-11-11), which the two checks above never saw: a compose there would fill it to
+# zero and take the chains writing chips and predictions there with it.
+MORE=/run/media/tobi/moreaidata
+DISK_MIN_MORE_GB=${DISK_MIN_MORE_GB:-5}   # owner 2026-11-26: 5 GB on every drive (was 15)
+# New datasets go on the SD card (owner, 2026-12-02; EuropePV wave 2 from Norway, Finland and
+# the Baltics on). It is removable and mounted by udisks only: unmounted, its links dangle and
+# a compose there fails every cell, which the round book-keeping below would read as
+# unproductive rounds and accept as a shortfall. So an instance whose countries keep their
+# composites there reads an unmounted card as full; an instance with none never looks at it.
+SD=/run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238
+DISK_MIN_SD_GB=${DISK_MIN_SD_GB:-5}
 COMPUTE_MAX_FAILS=3
+# Countries whose solar-thermal check looks the label elements up by OSM id instead of scanning
+# the bbox (drop_solar_thermal.py --by-id: the same droppable set, and the one that answers at
+# India's size). Indonesia's bbox is 46 x 17 degrees; Chile's area scan failed on every mirror
+# for a day (2026-11-20).
+THERMAL_BY_ID=${THERMAL_BY_ID:-indonesia united_kingdom}
 MAX_COMPUTE_UNITS=2      # two chains may overlap (one training, one on CPU); RAM is 30 GB
 
 unit_active() { systemctl --user is-active --quiet "$1"; }
@@ -73,6 +117,10 @@ compose_active() {
 }
 n_compute_active() {
   systemctl --user list-units --type=service --state=active --no-legend 'earthpv-*-compute.service' 2>/dev/null | wc -l
+}
+uses_sd() {
+  local a; for a in $AOIS; do case "$(readlink "data/composites/$a")" in "$SD"/*) return 0 ;; esac; done
+  return 1
 }
 val_empty() {
   $PY -c "
@@ -93,6 +141,23 @@ launch_labels() {  # full pull (placement needs the VIDA file); cached tiles are
   [ $(( $(date +%s) - last )) -lt 1800 ] && return 0
   [ "$n" -ge 4 ] && return 0
   echo $((n + 1)) > "$QMARK/${aoi}_labels_launches"
+  local gf pbfs r f
+  gf=$(field "$aoi" 7)
+  if [ -n "$gf" ]; then
+    # Labels from the Geofabrik extract(s) prepare_country_vida.sh fetched (md5-checked: `.ok`).
+    pbfs=""
+    for r in ${gf//,/ }; do
+      f=$(ls ${HOME_DATA:-/home/tobi/earthpv_data}/geofabrik/${aoi}_*/"$(basename "$r")"-*.osm.pbf.ok 2>/dev/null | tail -1)
+      [ -n "$f" ] && pbfs="$pbfs ${f%.ok}"
+    done
+    if [ -z "$pbfs" ]; then say "$aoi: no Geofabrik extract on disk yet for $gf"; return 0; fi
+    say "launching $aoi labels from the Geofabrik extract (attempt $((n + 1))):$pbfs"
+    systemd-run --user --collect --unit="earthpv-$aoi-labels" -p WorkingDirectory="$PWD" \
+      -p MemoryMax=10G bash -c "$PY scripts/labels_from_pbf.py --aoi $aoi --iso3 $(field "$aoi" 3) \
+        --pbf $pbfs --thermal-marker $QMARK/${aoi}_thermal_checked \
+        >> data/${aoi}_labels.log 2>&1" >/dev/null
+    return 0
+  fi
   say "launching $aoi labels pull (attempt $((n + 1)))"
   systemd-run --user --collect --unit="earthpv-$aoi-labels" -p WorkingDirectory="$PWD" \
     -p MemoryMax=10G bash -c "$PY scripts/overpass_labels_chunked.py --bbox=$(field "$aoi" 2) \
@@ -167,6 +232,7 @@ maybe_compute() {
   systemd-run --user --collect --unit="earthpv-$aoi-compute" -p WorkingDirectory="$PWD" \
     -p LimitNOFILE=65536:65536 -p MemoryMax=14G \
     --setenv=QMARK=$QMARK --setenv=SKIP_DIAGNOSTIC=1 \
+    --setenv=HOME_DATA="${HOME_DATA:-/home/tobi/earthpv_data}" \
     bash scripts/run_country_compute.sh "$aoi" >/dev/null
 }
 
@@ -180,7 +246,8 @@ while true; do
   # Morocco 2026-10-10: 1,697 of 3,440 features, 20.2 km2, were Noor Ouarzazate 1-3 CSP.
   for a in $AOIS; do
     if labels_ok "$a" && [ ! -f "$QMARK/${a}_thermal_checked" ] && ! unit_active "earthpv-$a-labels"; then
-      if $PY scripts/drop_solar_thermal.py --aoi "$a" >> "$LOG" 2>&1; then
+      byid=""; case " $THERMAL_BY_ID " in *" $a "*) byid="--by-id" ;; esac
+      if $PY scripts/drop_solar_thermal.py --aoi "$a" $byid >> "$LOG" 2>&1; then
         touch "$QMARK/${a}_thermal_checked"; say "$a solar-thermal check done"
       else say "$a solar-thermal check failed (Overpass?); retried next tick"; fi
     fi
@@ -188,8 +255,12 @@ while true; do
 
   # ---- disk guard -----------------------------------------------------------------------
   hf=$(free_gb /); af=$(free_gb /run/media/tobi/aidisc)
-  if [ "$hf" -lt "$DISK_MIN_HOME_GB" ] || [ "$af" -lt "$DISK_MIN_AIDISC_GB" ]; then
-    say "DISK GUARD: / ${hf}G free, aidisc ${af}G free -- stopping compose until space returns"
+  if mountpoint -q "$MORE"; then mf=$(free_gb "$MORE"); else mf=9999; fi   # unmounted: links dangle anyway
+  if ! uses_sd; then sf=9999; elif mountpoint -q "$SD"; then sf=$(free_gb "$SD"); else sf=0; fi
+  if [ "$hf" -lt "$DISK_MIN_HOME_GB" ] || [ "$af" -lt "$DISK_MIN_AIDISC_GB" ] || [ "$mf" -lt "$DISK_MIN_MORE_GB" ] \
+     || [ "$sf" -lt "$DISK_MIN_SD_GB" ]; then
+    say "DISK GUARD: / ${hf}G free, aidisc ${af}G free, moreaidata ${mf}G free, SD card $( [ "$sf" = 9999 ] && echo unused || { mountpoint -q "$SD" && echo "${sf}G free" || echo UNMOUNTED; })" \
+      "-- stopping compose until space returns"
     for a in $AOIS; do unit_active "earthpv-compose-$a" && systemctl --user stop "earthpv-compose-$a"; done
     sleep 1800; continue
   fi
@@ -200,6 +271,8 @@ while true; do
     for a in $AOIS; do
       [ -f "$QMARK/${a}_compose_done" ] && continue
       vida_ok "$a" && labels_ok "$a" || continue
+      after=$(field "$a" 6)   # owner: Chile after Mexico (2026-11-13), Australia after Chile (11-14)
+      [ -n "$after" ] && [ ! -f "$QMARK/${after}_compose_done" ] && continue
       cd_file="$QMARK/${a}_cooldown"
       if [ -f "$cd_file" ] && [ $(( $(date +%s) - $(stat -c %Y "$cd_file") )) -lt $ROUND_WAIT ]; then
         continue   # cooling down after an unproductive round; let the next country use the link
