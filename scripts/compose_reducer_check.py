@@ -209,21 +209,28 @@ def cmd_compose(a) -> None:
 
 
 def cmd_infer(a) -> None:
-    py = REPO / ".pixi/envs/ml/bin/python"
+    import os
+
+    py = a.envs / "ml/bin/python"
+    env = {**os.environ, "PYTHONPATH": str(REPO / "src")}
+    # --cpu: no GPU lock and no CUDA (every variant on the same device, so the comparison holds;
+    # used 2026-12-09 while a driver/library mismatch kept every new CUDA process from starting)
+    lock = [] if a.cpu else ["flock", str(REPO / "data/.gpu.lock")]
+    if a.cpu:
+        env["CUDA_VISIBLE_DEVICES"] = ""
     for aoi in a.aoi:
         tiles = ",".join((a.out / f"cells_{aoi}.txt").read_text().split())
         for v in ("prod", *VARIANTS):
             cwd = REPO if v == "prod" else a.out / v
             cmd = [str(py), "-m", "earthpv.cli", "infer", "--aoi", aoi, "--checkpoint", str(V28),
                    "--out-dir", str(a.out / "prob" / v), "--tiles", tiles]
-            print(f"cd {cwd} && flock {REPO / 'data/.gpu.lock'} " + " ".join(cmd))
+            print(f"cd {cwd} && " + " ".join(lock + cmd), flush=True)
             if a.run:
-                subprocess.run(["flock", str(REPO / "data/.gpu.lock"), *cmd], cwd=cwd, check=True,
-                               env={**__import__("os").environ, "PYTHONPATH": str(REPO / "src")})
+                subprocess.run(lock + cmd, cwd=cwd, check=True, env=env)
 
 
 def cmd_curve(a) -> None:
-    py = REPO / ".pixi/envs/default/bin/python"
+    py = a.envs / "default/bin/python"
     for aoi in a.aoi:
         models = [f"cmp_{v}={a.out / 'prob' / v / aoi / 'prob'}" for v in ("median12", "trim12",
                                                                          "trim36", "prod")]
@@ -243,12 +250,15 @@ def main() -> int:
         s = sub.add_parser(name)
         s.add_argument("--aoi", action="append", required=True)
         s.add_argument("--out", type=Path, default=OUT)
+        s.add_argument("--envs", type=Path, default=REPO / ".pixi/envs",
+                       help="pixi envs directory (a worktree without .pixi: the main tree's)")
         if name == "sample":
             s.add_argument("--n", type=int, default=24)
         if name == "compose":
             s.add_argument("--workers", type=int, default=2)
         if name == "infer":
             s.add_argument("--run", action="store_true", help="run them (takes the GPU lock)")
+            s.add_argument("--cpu", action="store_true", help="on the CPU, without the GPU lock")
     a = ap.parse_args()
     {"sample": cmd_sample, "compose": cmd_compose, "infer": cmd_infer, "curve": cmd_curve}[a.cmd](a)
     return 0

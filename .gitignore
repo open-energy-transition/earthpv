@@ -243,3 +243,8 @@ results/pakistan_roofclf_osm_positive_check/*
 !results/pakistan_roofclf_osm_positive_check/by_size.csv
 !results/pakistan_roofclf_osm_positive_check/selection.csv
 !results/pakistan_roofclf_osm_positive_check/summary.json
+# The compose reducer check (scripts/compose_reducer_check.py), cited by docs/experiments.md
+# and imagery._mask_valid.
+!results/compose_reducer_check/
+results/compose_reducer_check/*
+!results/compose_reducer_check/README.md

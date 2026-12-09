@@ -149,7 +149,7 @@ repository; nothing was deleted on failure.
 | [Local-contrast brightness (`plus_local_contrast`)](#spectral-coherence-and-where-transferability-lives-2026-09-19) | <span class="outcome negative">rejected</span> | Unmeasurable since 2026-08-09 through a NaN bug; fixed and measured at +0.0000 AUC, 13 of 30 folds. |
 | [Cell-level brightness as a feature](#the-level-half-of-brightness-does-not-transfer-2026-09-20) | <span class="outcome negative">rejected</span> | Predicted to help calibration; makes it significantly WORSE, closer in 7 of 29 quadrats, p=0.008. |
 | [Snow-covered roofs in Germany](#snow-in-germany-the-opportunity-is-real-the-contrast-is-not-concludable-2026-09-20) | <span class="outcome mixed">partial</span> | Answers France's opportunity objection at a 10.3% scene rate; the contrast itself is 6 scenes, bimodal, p=0.39. |
-| [The composite reducer: trimmed mean of up to 36 scenes, not median of 12](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome works">shipped</span> | +0.0286 AUC within size band, 25 of 30 folds, p=0.0001. Larger than every feature block in this register combined. The compose default for every new country since 2026-12-04 (owner); countries already composed keep their medians of 12. |
+| [The composite reducer: trimmed mean of up to 36 scenes, not median of 12](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome works">shipped</span> | +0.0286 AUC within size band, 25 of 30 folds, p=0.0001. Larger than every feature block in this register combined. The compose default for every new country since 2026-12-04 (owner); countries already composed keep their medians of 12. For `v28` on clean reads: no loss, Greek ground-mount recall +1.8 points; 3.1x the compose time; failed band reads darkened twice as many 36-scene cells, masked since 2026-12-09. |
 | [Multi-frame super-resolution](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | Sub-pixel diversity is 1.3 m, a quarter of what fusion needs; applying the shifts is WORSE than not. |
 | [SEN2SR single-image super-resolution](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | -0.0367 AUC within size band, 6 of 30 folds. Invented texture dilutes real contrast. |
 | [GlobalBuildingAtlas building height](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | d'=+0.651 alone and +0.0006 on top of the model: height is a proxy for footprint area. |
@@ -2283,10 +2283,28 @@ A country with composites keeps their reducer and scene count (`earthpv_reducer`
 `source_region`, so nothing published is recomposed. Compose's `trimmed` option used to run
 through xarray's `quantile`, which never finished at country scale; it now reduces each band
 through `preprocess.trimmed_mean_stack`, and a pixel seen exactly twice takes the mean of its
-two values instead of leaving a hole. On the first 8 Greek cells of a
-48-cell check, 36 scenes took 1.2 times as long as 12 while another country composed
-alongside. Every published segmentation model was trained on medians of 12;
-`scripts/compose_reducer_check.py` measures what the new composites do to `v28` on those cells.
+two values instead of leaving a hole. Every published segmentation model was trained on
+medians of 12; `scripts/compose_reducer_check.py` measured what the new composites do to `v28`
+(`results/compose_reducer_check/README.md`, 2026-12-09), on the 47 Greek and Czech cells
+holding the most mapped arrays:
+
+- **Cost: 3.1 times the wall time of 12 scenes** over 44 cells timed both ways (median per
+  cell 3.6x), so about three times the compose time per country. File size does not change.
+- **On cells where every variant read cleanly, `v28` does no worse and finds more Greek
+  ground-mount:** 0.749 of 1,603 mapped installations against 0.731 at threshold 0.3 (+39 /
+  -11, p = 9e-5), and 0.714 against 0.681 at 0.97, with unmapped objects at 128 against 119
+  and 105 against 102 per 1,000 km2. Czech rooftop and ground recall do not move. A trimmed
+  mean of 12 is indistinguishable from the median of 12.
+- **Failed band reads darken whole bands, and more scenes mean more of them.** A band read
+  that fails becomes 0 (`fail_on_error=False`) and passes the scene-classification mask, so
+  a few such scenes pull B04 to B12 (or one band alone: B8A 64% low in Greek cell 0032_0054)
+  35% to 76% below their true level without emptying any band, which the band-dropout guard
+  would catch. The 12-scene stacks were hit in 4 of 47 cells and the 36-scene stacks in 8;
+  over all 47 cells the trimmed mean of 36 therefore lost (Greek ground 0.686 against 0.714,
+  Czech rooftops 0.895 against 0.951). Since 2026-12-09 `imagery._mask_valid` masks DN 0
+  with the scene classification (owner). Composites made before keep their dark bands until
+  recomposed; `scripts/composite_band_audit.py` finds them against their neighbours (Greece:
+  28 of 1,394 published cells, Czechia none of 968).
 
 ### One threshold is already the right one (2026-09-20)
 

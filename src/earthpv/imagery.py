@@ -72,7 +72,7 @@ MAX_CLOUD = 60  # scene-level filter; per-pixel SCL masking below
 FULL_COVERAGE = 0.99
 # Reject a composite when one band is empty (0) over this much more of the cell than
 # another. SCL masking empties every band together, so a healthy composite sits at ~0; a
-# band whose reads all failed (`fail_on_error=False` turns them into NaN -> 0) does not.
+# band whose reads all failed (masked by `_mask_valid`, so NaN -> 0) does not.
 BAND_DROPOUT_MAX = 0.02
 
 # Earth Search serves the same COG assets keyed by common band name; the rest of
@@ -82,6 +82,24 @@ _ES_BAND_FOR = {
     "B06": "rededge2", "B07": "rededge3", "B08": "nir", "B8A": "nir08",
     "B11": "swir16", "B12": "swir22", "SCL": "scl",
 }
+
+
+def _mask_valid(ds: xr.Dataset, bands, valid: xr.DataArray) -> xr.Dataset:
+    """The bands where the scene classification is clear AND the DN is not 0.
+
+    `odc.stac.load(..., fail_on_error=False)` fills a band read that failed with the band's
+    nodata value, 0, and leaves it unmasked; the SCL test does not catch it either, as that
+    scene's SCL may well have loaded. A few such scenes darkened B04-B12 (or B8A alone) by
+    35% to 76% without emptying any band, so BAND_DROPOUT_MAX never fired: 4 of 47 cells read
+    with 12 scenes, 8 with 36, and 28 of Greece's 1,394 published composites
+    (results/compose_reducer_check/README.md, 2026-12-09). 0 is the declared nodata of both
+    providers' assets: with the baseline >= 04.00 offset no valid Planetary Computer pixel
+    reads 0, and Earth Search, which removes the offset itself, clamps its darkest pixels at 1
+    (red and NIR over the Aegean, four scenes, no 0 among SCL-valid pixels). So this changes a
+    composite only where a failed read had leaked in.
+    """
+    sub = ds[bands]
+    return sub.where((sub > 0) & valid)
 
 
 @lru_cache(maxsize=1)
@@ -116,7 +134,7 @@ def _season_median(
         fail_on_error=False,
     )
     valid = ds["SCL"].isin(_SCL_VALID)
-    masked = ds[S2_BANDS].where(valid)
+    masked = _mask_valid(ds, S2_BANDS, valid)
     return masked.median(dim="time", skipna=True)
 
 
@@ -417,7 +435,7 @@ def _annual_composite_via(
         # The trimmed reducer computes one band at a time (`_reduce_stack`): read the scene
         # classification once here, or every band would download it again.
         valid = valid.compute()
-    masked = ds[bands].where(valid)
+    masked = _mask_valid(ds, bands, valid)
     if es:
         # Earth Search bakes the baseline->=04.00 BOA offset into its COGs
         # (earthsearch:boa_offset_applied); PC serves raw DNs, which is what the
@@ -788,7 +806,7 @@ def scene_stack(
         chunks={"x": 2048, "y": 2048}, fail_on_error=False,
         resampling=_resampling_spec(resampling, es=True), **grid,
     ).rename({_ES_BAND_FOR[b]: b for b in [*bands, "SCL"]})
-    masked = ds[bands].where(ds["SCL"].isin(_SCL_VALID)).astype("float32")
+    masked = _mask_valid(ds, bands, ds["SCL"].isin(_SCL_VALID)).astype("float32")
     # Same baseline-offset correction as the composite path: Earth Search bakes the
     # >=04.00 BOA offset into its COGs, Planetary Computer does not, and the model is
     # calibrated to raw DNs.

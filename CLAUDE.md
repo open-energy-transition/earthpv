@@ -365,8 +365,15 @@ The queue, `scripts/run_country_compute.sh` and per-country rerun notes are in t
   within an AOI.** Composites carry `earthpv_reducer`/`earthpv_max_items` (absent = median of
   at most 12, which every composite before is), `compose` inherits both and warns `MIXING
   SCENE COUNTS` on a mismatch, and an AOI on a `source_region` stays median/12. Every published
-  model trained on median/12; `scripts/compose_reducer_check.py` measures v28 on the new
-  default. A long window now admits off-season scenes the 12-scene cut used to leave out.
+  model trained on median/12; on clean reads v28 loses nothing on the new default (Greek
+  ground-mount +1.8 points) at 3.1x the compose time (`results/compose_reducer_check/`). A long
+  window now admits off-season scenes the 12-scene cut used to leave out.
+- **A failed band read used to become 0 and pass the SCL mask** (`odc.stac.load(...,
+  fail_on_error=False)`), darkening a band 35-76% without emptying it, so the band-dropout guard
+  missed it; 36-scene stacks were hit twice as often as 12-scene ones (8 vs 4 of 47 cells).
+  `imagery._mask_valid` masks DN 0 since 2026-12-09 (owner); composites made before keep dark
+  bands until recomposed: `scripts/composite_band_audit.py` finds them against their neighbours
+  (Greece 28 of 1,394 published cells). Keep `_mask_valid` in any new `odc.stac` loader.
 - **roofclf's zonal means are AREA-WEIGHTED, and calibration and national scoring must never
   disagree about that.** `roofclf.area_weighted_zonal_mean` weights each 10 m pixel by the
   fraction of the footprint covering it (`preprocess.coverage_matrix`, subpix 4) instead of
