@@ -142,6 +142,9 @@ blob-review = "python scripts/oversize_review.py"
 # The same review for the large leads below the cap (10,000 m2 up to it), done in JOSM while
 # mapping them into OpenStreetMap (`apply --josm`). A step of every country's run too.
 large-review = "python scripts/oversize_review.py --kind large"
+# Flag mapped solar polygons whose Sentinel-2 glint reaches well beyond them: run|report. Not a
+# pipeline step; waits while a compose runs. See docs/methods/glint.md.
+glint-extent = "python scripts/glint_extent_check.py"
 # Regenerate every figure and interactive page the docs site and README embed.
 docs-figures = "python scripts/build_docs_figures.py"
 # Re-capture the interactive HTML pages as PNGs for the README (needs firefox).

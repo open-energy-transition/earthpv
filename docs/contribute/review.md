@@ -67,7 +67,19 @@ for a note.
   reflective coating). It counts exactly as Not PV, but `apply` keeps the label apart
   (`flag` in the country's `review.csv`), so these false alarms can be gathered and studied.
 
-Judge on the three panels alone. The links under them open only free data: Sentinel-2 on
+Some pages show a **fourth panel**: one Sentinel-2 scene from a day the outline glinted.
+Panels that face the right way reflect the sun straight into the satellite on a few days a
+year, and a park then shows bright white in its own shape. It is free Copernicus data too, so
+you may judge on it, but read it with the other three: greenhouses, metal roofs, rippled
+water and small clouds flash as well. Most real parks never glint in a year, so an outline
+without a fourth panel is no evidence against PV. Whoever draws the page adds it with
+`--glint-flash` (it downloads Sentinel-2 scenes, so it is off by default):
+
+```bash
+pixi run blob-review package --aoi YOUR_AOI --glint-flash
+```
+
+Judge on these panels alone. The links under them open only free data: Sentinel-2 on
 other dates in the Copernicus Browser, to watch a park being built, and the OpenStreetMap map.
 A flat grey block is a cell nobody imaged, and a black block that reads dark red in the false
 colour is a cell that lost bands; neither is ground.

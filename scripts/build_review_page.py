@@ -145,7 +145,9 @@ def write_page(out: Path, name: str, items: list[dict], guide: str | None = None
     carry `draw`, `[class, svg path]` pairs in a 480 x 480 frame drawn over the image:
     `outline`, `ring` (dashed) or `corner`; key `o` hides them. `credits` adds lines to the
     imagery credits under the panels. `links` replaces the links under each item
-    (LINKS_DEFAULT; a page whose verdicts must rest on free imagery alone passes LINKS_FREE)."""
+    (LINKS_DEFAULT; a page whose verdicts must rest on free imagery alone passes LINKS_FREE).
+    An item's own `links` ([label, URL] pairs) follow them, e.g. Sentinel-2 on the day its
+    glint panel shows."""
     import html as _html
 
     lines = list(credits or [])
@@ -354,7 +356,7 @@ __GUIDE__
     if (it.lat === undefined) return "";
     const [w, s, e, n] = it.bbox;
     const at = {lat: it.lat, lon: it.lon, w, s, e, n, code: encodeURIComponent(it.code)};
-    return LINKS.map(([t, u]) => `<a href="${u.replace(/\{(\w+)\}/g, (m, k) => k in at ? at[k] : m)}"`
+    return LINKS.concat(it.links || []).map(([t, u]) => `<a href="${u.replace(/\{(\w+)\}/g, (m, k) => k in at ? at[k] : m)}"`
       + ` target="_blank" rel="noopener">${t}</a>`).join("");
   }
 

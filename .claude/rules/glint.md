@@ -32,3 +32,15 @@ Sentinel-2's specular glint is a secondary, corroborating signal, not a standalo
   `parts-analyze`: 100 m cells grouped into orientations). Every pose point carries OSM id,
   coordinates, admin-1 and cached OSM `name`/`operator`. `scripts/patch_atlas_pose.py` replaces
   only a page's pose section.
+- **Per-pixel glint (`glint_pixels.py`, 2026-12-04)**: a pixel is lit when green AND NIR rise
+  >= 5 robust sigmas, >= 0.05 and to 1.5x its baseline, by about as much (NIR/green rise
+  0.5-2); a target glints on a scene only with >= 2 lit pixels at >= 0.40 in both bands
+  (France's 1,921 consistent spike dates: p98 green >= 0.42 on 95%; a bare-soil field reached
+  0.31 and fooled the first version), and a pixel lit on > 20% of the other dates never counts.
+  Scenes are ranked with REAL view angles (one MTD_TL per relative orbit and tile): a nadir
+  view ranked known glint days 32nd-92nd of ~170. Users: the review pages' opt-in fourth panel
+  (`oversize_review.py package --glint-flash`, never default) and
+  `scripts/glint_extent_check.py` (flags mapped polygons whose glint is >= 1.5x their area,
+  >= 2,000 m2 of it beyond any mapped solar and above 5x the window's chance rate). Both wait
+  while a compose or glint pull runs or < 5 GB free (`busy_reasons`); a person decides, and
+  no flash or a dark result is no evidence against PV.

@@ -110,6 +110,14 @@ Detail on the blob, large-installation and roofclf random-cell review pages and 
   review.geojson, a `status` column) so the false alarm can be studied
   (`build_review_page.write_page(bright_roof=True)`; other pages on that builder keep three
   keys, since their joins know only those).
+- **Glint panel, opt-in (2026-12-04).** `package --glint-flash` (blob and large pages) adds a
+  fourth panel, the Sentinel-2 scene the outline glinted in (`glint_pixels.find_flash`), saved
+  as `crops/<code>_glint.jpg` with its search cached in `<code>_glint.json`. It is Sentinel-2,
+  so `S2_ONLY` holds; the export's `imagery_date` adds `; glint scene <day>` and `apply` writes
+  review.csv's `glint` column. Off by default (owner: only when the resources are there): it
+  pulls 10-40 MB per outline and skips the pull while a compose or glint pull runs or < 5 GB
+  free unless `--glint-ignore-busy`, at most `--glint-max` (100) outlines a run, largest first.
+  The guide says a missing fourth panel is no evidence against PV.
 - **Review imagery is never saved (2026-11-19).** Esri's Master Agreement (3.2(c)) allows no
   scraping, downloading or storing of its Data, and its services need a licence; Mapbox's
   product terms (1.9) likewise. The blob and large pages show Sentinel-2 alone since 2026-11-20
