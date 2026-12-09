@@ -212,6 +212,10 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   after the first compose**: it renames every cell. `scripts/new_region.py` is the front door.
 - **`data/vida/USA.parquet` holds California's and Texas's footprints only**: another US state
   needs it redone with its box added (`scripts/vida_subset.py`).
+- **`data/vida/CHN.parquet` is CMAB, not VIDA (owner, 2026-12-04)**: VIDA has no footprints in
+  Jiangsu, Shandong, Xinjiang or Inner Mongolia. `scripts/footprints_cmab.py` converts the whole
+  CC BY 4.0 archive (29.5M roofs, natural cities only), filled from OSM where it has none. A
+  VIDA subset linked over it selects no Chinese cells.
 
 ### Capacity rules that hold everywhere
 
