@@ -240,6 +240,19 @@ def prepare(aoi: str, out: Path, rooftop_max_m2: float = ROOFTOP_MAX_M2,
     from earthpv.labels import panel_traced
 
     ref["panel_traced"] = panel_traced(ref, aoi)
+    # Rows and tables mapped one way each are panel area too (labels.row_traced), where the AOI
+    # groups rows (`osm_row_cluster_m`). Rows inside a plant were merged into it by the
+    # dissolve above and stay a site; a wide member near rows stays a site as well.
+    from earthpv.labels import row_cluster_m, row_traced
+
+    rows_m = row_cluster_m(aoi)
+    if rows_m:
+        rows = row_traced(ref, rows_m)
+        t = rows & (ref["placement"].to_numpy() != "rooftop")
+        log.info("%d polygons are rows of an installation mapped row by row (within %g m; "
+                 "%d ground, %.0f m2 now priced as panels)", int(rows.sum()), rows_m,
+                 int(t.sum()), float(ref["area_m2"].to_numpy()[t].sum()))
+        ref["panel_traced"] = ref["panel_traced"].to_numpy(bool) | rows
     if ref["panel_traced"].any():
         t = ref["panel_traced"].to_numpy() & (ref["placement"].to_numpy() != "rooftop")
         log.info("%d polygons traced around their panels (%d ground, %.0f m2)",

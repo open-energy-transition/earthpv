@@ -1158,6 +1158,11 @@ aois:
     # the north (Darwin 44) but puts the south under a winter sun (Hobart 16).
     compose_window: ["2025-09-01", "2026-03-31"]
     cell_selection: duckdb
+    # Mappers here trace panel rows and tables as separate `power=generator` ways with no
+    # perimeter: features within 5 m are one installation for training masks, the holdout's
+    # installation recall and row pricing (labels.group_installations / row_traced; owner,
+    # 2026-11-26). The v46r decision counted two plants' rows as ~3,600 installations.
+    osm_row_cluster_m: 5
     # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
     # Val holdout = New South Wales (geoBoundaries ADM1), 440 cells, chosen by
     # scripts/pick_val_region.py from the label map before training: 149 of
