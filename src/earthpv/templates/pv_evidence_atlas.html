@@ -1365,6 +1365,14 @@
       </div>
       <div class="dl-link" id="polygonsLink"></div>
     </div>
+
+    <div class="dl-item leads-item" id="groundItem" hidden>
+      <div class="dl-main">
+        <div class="dl-name">Ground-mounted solar only: OpenStreetMap's installations and the model's outlines, each with a spectral check</div>
+        <div class="dl-note" id="groundNote"></div>
+      </div>
+      <div class="dl-link" id="groundLink"></div>
+    </div>
     </div>
 
     <details class="xdetails" id="dlDetails">
@@ -4757,6 +4765,38 @@ out geom;</div>
     document.getElementById("polygonsItem").hidden = false;
   }
 
+  // The ground-mounted installations on their own, one GeoParquet: OpenStreetMap's
+  // ground-mount outlines, model outlines a person judged solar and unchecked model outlines
+  // on the ground, each with SPPI's value and a pass or flag against a threshold set on the
+  // country's own mapped parks (scripts/release_ground_pv.py; owner, 2026-12-09 and
+  // 2026-12-10). SPPI flags, it never removes a row. A page whose AOI has none shows no card.
+  function renderGround(G){
+    const day = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB",
+      {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
+    const n = G.n_osm + G.n_judged + G.n_detected + (G.n_unjudged_above_cap || 0);
+    document.getElementById("groundNote").innerHTML =
+      `The ${fmt(G.n_osm)} ground-mount installations in OpenStreetMap`
+      + (G.osm_as_of ? ` as of ${day(G.osm_as_of)}` : ``)
+      + `, ${fmt(G.n_judged)} model outline${G.n_judged === 1 ? "" : "s"} a person judged solar`
+      + (G.n_unjudged_above_cap ? `, ${fmt(G.n_unjudged_above_cap)} above the merge cap not yet `
+        + `judged` : ``)
+      + ` and ${fmt(G.n_detected)} model outlines on the ground that no one has checked, in one `
+      + `file; the column <code>status</code> tells them apart, and rooftop PV is left out. `
+      + `Each outline carries SPPI, a spectral index of solar panels read on the Sentinel-2 `
+      + `composite the model saw, against a threshold set on this country's own mapped parks to `
+      + `keep ${Math.round((G.sppi_sensitivity || 0.95) * 100)}% of them: of the model outlines, `
+      + `${fmt(G.n_sppi_pass)} pass and ${fmt(G.n_sppi_flagged)} are flagged`
+      + (G.n_sppi_unscored ? ` (${fmt(G.n_sppi_unscored)} could not be read)` : ``)
+      + `. A flag is not a rejection and a pass is not a verdict: no row is removed, and an `
+      + `unchecked outline is not ready to map. GeoParquet opens in QGIS 3.36 and later, DuckDB `
+      + `and GeoPandas; the release notes give the check's limits and every column.`;
+    document.getElementById("groundLink").innerHTML =
+      `<a href="${esc(G.url)}" target="_blank" rel="noopener">${esc(G.file)}</a>`
+      + `<span class="dl-size">GeoParquet · ${fmt(n)} outlines · ${fmtBytes(G.size_bytes)}</span>`
+      + (G.release_url ? `<a href="${esc(G.release_url)}" target="_blank" rel="noopener">release notes</a>` : "");
+    document.getElementById("groundItem").hidden = false;
+  }
+
   function countUp(id, target, dur){
     const e = document.getElementById(id);
     if (REDUCED){ e.textContent = fmt(target); return; }
@@ -5356,12 +5396,14 @@ out geom;</div>
   // Only checked leads are offered (renderLeads); the unchecked files are counted, not linked.
   const hasLeads = !!(T.leads && T.leads.confirmed && T.leads.confirmed.url);
   const hasPolygons = !!(T.polygons && T.polygons.url);
+  const hasGround = !!(T.ground_pv && T.ground_pv.url);
   const downloadsSection = document.getElementById("downloads");
   if (hasDownloads) renderDownloads();
   else document.getElementById("dlDetails").hidden = true;
   if (hasLeads) renderLeads(T.leads.confirmed, T.leads);
   if (hasPolygons) renderPolygons(T.polygons);
-  if (!hasDownloads && !hasLeads && !hasPolygons && downloadsSection)
+  if (hasGround) renderGround(T.ground_pv);
+  if (!hasDownloads && !hasLeads && !hasPolygons && !hasGround && downloadsSection)
     downloadsSection.style.display = "none";
 
   const hasPose = !!DATA.pose;

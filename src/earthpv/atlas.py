@@ -102,6 +102,7 @@ VALIDATION_TIERS = {
 EMBER_IMPORTS = Path(__file__).resolve().parents[2] / "configs" / "external" / "ember_china_panel_imports.yaml"
 LEADS_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_leads.json"
 POLYGONS_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_polygons.json"
+GROUND_PV_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_ground_pv.json"
 
 
 def generation_totals(data: dict, probes: pd.DataFrame) -> dict | None:
@@ -440,6 +441,24 @@ def polygons_release(aoi: str, path: Path = POLYGONS_MANIFEST) -> dict | None:
     return {k: e[k] for k in ("url", "file", "size_bytes", "format", "made", "n_model",
                               "n_model_leads", "n_model_reviewed", "n_osm", "n_osm_csp",
                               "osm_as_of", "min_distance_m") if k in e}
+
+
+def ground_pv_release(aoi: str, path: Path = GROUND_PV_MANIFEST) -> dict | None:
+    """`totals.ground_pv`: the AOI's ground-mounted PV installations on their own, one
+    GeoParquet with OpenStreetMap's ground-mount outlines, the model outlines a person judged
+    solar and the unchecked model outlines on the ground, each with an SPPI check
+    (scripts/release_ground_pv.py, which writes the manifest; owner, 2026-12-09). The
+    Downloads section links it after the polygon file (owner, 2026-12-10). None when the AOI
+    has none."""
+    if not path.exists():
+        return None
+    e = (json.loads(path.read_text()).get("aois") or {}).get(aoi)
+    if not e:
+        return None
+    return {k: e[k] for k in ("url", "file", "release_url", "size_bytes", "format", "made",
+                              "level", "n_osm", "n_judged", "n_detected",
+                              "n_unjudged_above_cap", "n_sppi_pass", "n_sppi_flagged",
+                              "n_sppi_unscored", "sppi_sensitivity", "osm_as_of") if k in e}
 
 
 def derive_validation_score(aoi: str, has_sub400: bool,
@@ -3364,6 +3383,9 @@ def build_evidence_atlas(
     polygons = polygons_release(aoi)
     if polygons:
         data["totals"]["polygons"] = polygons
+    ground_pv = ground_pv_release(aoi)
+    if ground_pv:
+        data["totals"]["ground_pv"] = ground_pv
 
     if downloads and data_release_url:
         base = data_release_url.rstrip("/")

@@ -4,10 +4,13 @@ paths:
   - "scripts/release_polygons.py"
   - "scripts/patch_atlas_leads.py"
   - "scripts/patch_atlas_polygons.py"
+  - "scripts/release_ground_pv.py"
+  - "scripts/patch_atlas_ground_pv.py"
   - "src/earthpv/export.py"
   - "src/earthpv/surface_water.py"
   - "configs/atlas_leads.json"
   - "configs/atlas_polygons.json"
+  - "configs/atlas_ground_pv.json"
   - "docs/results/leads.md"
 ---
 
@@ -50,6 +53,17 @@ Detail on the leads and polygon releases and the lead screens, moved verbatim fr
   `configs/atlas_polygons.json` feeds `atlas.polygons_release`; `scripts/patch_atlas_polygons.py`
   adds the card. The OSM rows come from `evidence_atlas_inputs.json`, else `ATLAS_OSM_SOLAR`,
   else the national file. An outline invalid as mapped in OSM is kept as is, never repaired.
+- **Ground-mount PV on its own** (India only, owner 2026-12-09; not a chain step):
+  `scripts/release_ground_pv.py build|upload|manifest --aoi <aoi>` writes
+  `<aoi>_ground_pv_<level>.parquet` to its own release `<aoi>-ground-pv-<date>` (not Latest):
+  OSM ground-mount outlines (`mapped`), model ground outlines (`no_building`,
+  `ground_adjacent`) more than 100 m from mapped solar after the lead screens, judged `pv`
+  (`judged_solar`) or unchecked (`detected`), each with `sppi_p90` and `sppi_pass` against a
+  per-size-band threshold keeping 95% of the model outlines on mapped parks. **SPPI flags,
+  never drops** (it may not veto). The review GeoJSONs stay local (confirmed-leads rule).
+  `manifest` writes `configs/atlas_ground_pv.json` (read by `atlas.ground_pv_release`, size
+  checked against the release asset); `scripts/patch_atlas_ground_pv.py` adds the card after
+  the polygon file's on a published page (owner, 2026-12-10).
 - **Lead screens** (one rule per screen, used by `release_leads.py` and `earthpv export`'s
   new-leads file): `export.steep_rule` drops a lead under `STEEP_MAX_AREA_M2` (1,000 m²) whose
   GLO-90 slope exceeds `STEEP_SLOPE_DEG` (15°) and any lead above `STEEP_CAP_DEG` (30°), and keeps

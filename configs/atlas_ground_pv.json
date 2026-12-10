@@ -1,0 +1,30 @@
+{
+ "aois": {
+  "india": {
+   "file": "india_ground_pv_bronze.parquet",
+   "url": "https://github.com/open-energy-transition/earthpv/releases/download/india-ground-pv-2026-12-09/india_ground_pv_bronze.parquet",
+   "release_url": "https://github.com/open-energy-transition/earthpv/releases/tag/india-ground-pv-2026-12-09",
+   "size_bytes": 8804748,
+   "format": "GeoParquet 1.1, zstd",
+   "made": "2026-12-09",
+   "level": "Bronze",
+   "n_osm": 3464,
+   "n_judged": 1396,
+   "n_detected": 30373,
+   "n_unjudged_above_cap": 0,
+   "n_sppi_pass": 20232,
+   "n_sppi_flagged": 11410,
+   "n_sppi_unscored": 127,
+   "sppi_sensitivity": 0.95,
+   "osm_as_of": "2026-09-22",
+   "sources": {
+    "pred": "data/predictions/india",
+    "osm_solar": "data/labels/india_national_osm_solar.parquet",
+    "composite_window": [
+     "2025-11-01",
+     "2026-03-15"
+    ]
+   }
+  }
+ }
+}
