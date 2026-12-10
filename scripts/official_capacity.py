@@ -606,6 +606,51 @@ PUBLISHED: dict[str, list[dict]] = {
                  "power plants and prosumers (2.7 GW of it household and business systems). "
                  "Given in MW, without saying panel (DC) or inverter (AC).",
     }],
+    # ---- EuropePV, Finland (2026-12-10; imagery May-Sep 2026). Read on 2026-12-09 and
+    # 2026-12-10 from the documents `url` names; the comments quote them. No official figure
+    # by region: the industry association's maakunta shares cover only its plants of 1 MW and
+    # over, so they are left out.
+    "finland": [{
+        "id": "energiavirasto",
+        "name": "Energiavirasto",
+        "title": "Aurinkosahkon tuotantokapasiteetti kasvoi yli neljanneksen vuonna 2025 - "
+                 "eniten kasvua teollisessa mittaluokassa",
+        "publisher": "Energiavirasto (Finnish Energy Authority)",
+        "kind": "statistics",
+        "url": "https://energiavirasto.fi/-/aurinkosahkon-tuotantokapasiteetti-kasvoi-yli-"
+               "neljanneksen-vuonna-2025-eniten-kasvua-teollisessa-mittaluokassa",
+        "as_of": "2025-12-31",
+        # Press release of 11 June 2026: "Energiaviraston alustavien tietojen mukaan vuoden 2025
+        # lopussa Suomessa oli asennettua aurinkosahkokapasiteettia noin 1600 megawattia, josta
+        # sahkoverkkoon kytkettya pientuotantoa oli 1251 megawattia ja teollisen kokoluokan
+        # laitosten kapasiteettia 326 megawattia. Verkkoon kytkematonta kapasiteettia oli
+        # arviolta noin 24 megawattia." Plants over 1 MW: "aurinkosahkokapasiteetti on
+        # ilmoitettu invertteri- eli AC-tehona"; the off-grid systems are "asennettu
+        # erityisesti vapaa-ajan asuntoihin". energiavirasto.fi sits behind a bot check; the
+        # text was read from the agency's copy of the release on ePressi.
+        "mw": 1600.0,
+        "scope": "All solar PV at the end of 2025 from the energy authority's preliminary "
+                 "figures: 1,251 MW of grid-connected systems under 1 MW (household rooftops "
+                 "included), 326 MW of plants over 1 MW as inverter (AC) capacity, and an "
+                 "estimated 24 MW off-grid, mostly on holiday cabins. Nine months before the "
+                 "imagery window ends.",
+    }, {
+        "id": "suomen-uusiutuvat",
+        "name": "Suomen Uusiutuvat",
+        "title": "Aurinkovoimatilasto, vahintaan 1 MW:n aurinkovoimalat, 30.6.2026",
+        "publisher": "Suomen Uusiutuvat ry (Finnish renewable energy association)",
+        "kind": "statistics",
+        "url": "https://suomenuusiutuvat.fi/media/aurinkovoima-30.6.2026.pdf",
+        "as_of": "2026-06-30",
+        # Summary page "Yhteenveto, 30.6.2026": "Kapasiteetti - kumulatiivinen (MW) 842 MW",
+        # 45 parks of at least 1 MW, rated power of the installed panels ("nimellisteho"). It
+        # puts the end of 2025 at 364 MW, against the energy authority's 326 MW (AC).
+        "mw": 842.0,
+        "scope": "Solar parks of 1 MW and over only, at the end of June 2026, three months "
+                 "before the imagery window ends, from the renewable energy industry "
+                 "association's own survey, not an official figure. Rated power of the "
+                 "installed panels (DC). Smaller plants and household rooftops are not in it.",
+    }],
 }
 
 IRENA_URL = ("https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/"

@@ -24,6 +24,7 @@ hide:
   <a href="../atlas-denmark/">Denmark</a>
   <a href="../atlas-egypt/">Egypt</a>
   <span aria-current="page">Estonia</span>
+  <a href="../atlas-finland/">Finland</a>
   <a href="../atlas-greece/">Greece</a>
   <a href="../atlas-hungary/">Hungary</a>
   <a href="../atlas-india/">India</a>

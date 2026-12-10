@@ -110,6 +110,12 @@ NOT_A_CEILING = {
     "bulgaria": "about 1 GW of Bulgaria's fleet was built before 2017, and much of its Chinese "
                 "supply arrives through other EU countries: its fleet at the end of 2025 was "
                 "nearly twice the panels it imported directly from China since 2017",
+    # 1.28 GW to 2025-12 against 1.60 GW (Energiavirasto, end of 2025); 1.32 GW to 2026-06
+    # against about 2.1 GW once the 0.48 GW of parks added in the first half of 2026 are in
+    # (Suomen Uusiutuvat, 2026-06-30). Little was built before 2017.
+    "finland": "much of Finland's Chinese supply arrives through other EU countries: its fleet "
+               "at the end of 2025 was a quarter larger than the panels it imported directly "
+               "from China since 2017",
     # 16.3 GW against 23.4 GW (DESNZ, 2026-09); ~12 GW was built before 2017.
     "united_kingdom": "about half of the United Kingdom's fleet was built before 2017: in "
                       "September 2026 it was nearly one and a half times the panels it "

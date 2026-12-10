@@ -2,7 +2,7 @@
 
 Moved from CLAUDE.md. Per-country write-ups are in `docs/results/<country>.md`.
 
-Shipped checkpoints as of 2026-12-09. `results/<aoi>_checkpoint_decision.json` is authoritative
+Shipped checkpoints as of 2026-12-10. `results/<aoi>_checkpoint_decision.json` is authoritative
 where it exists; Pakistan, Germany, France and Zambia predate it. Published totals are not kept
 here: read each page's `totals` (`docs/assets/landing/earth.json` collects every Best). Queue
 counts for the reviews come from `pixi run blob-review status` / `large-review status`.
@@ -49,6 +49,7 @@ counts for the reviews come from `pixi run blob-review status` / `large-review s
 | Latvia | `v64r_resnet50_latvia` ep 5 at 0.3 | first iteration (2026-12-04), reviews open; thin Bauska holdout (10 installations); 43 blobs hold half the model's area; Salaspils heating plant counted as 1.8 MW CSP (OSM tag) |
 | Estonia | `v65r_resnet50_estonia` ep 31 at 0.3 | first iteration (2026-12-04), reviews open; holdout precision 0.51 on Tartu County |
 | Bulgaria | `v58r_resnet50_bulgaria` average of ep 24 + 32 at 0.8 | first iteration (2026-12-09), reviews open; found 0.90 of Haskovo's 152 installations of 500 m² and up (v28 0.83); cells 0035_0009 and 0035_0010 inferred on the CPU after the disk filled on 2026-11-30 |
+| Finland | `v28_resnet50_south_africa` (general) at 0.3 | first iteration (2026-12-10), reviews open; local v66r (ep 14) lost on Päijät-Häme, 40 of 61 installations of 500 m² and up against v28's 42, both at pixel precision 0.79; about three cells in four unimaged |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that

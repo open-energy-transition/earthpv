@@ -264,6 +264,30 @@
         "osm_solar": "data/labels/estonia_national_osm_solar.parquet"
       }
     },
+    "finland": {
+      "file": "finland_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/finland_pv_polygons.parquet",
+      "size_bytes": 591868,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-10",
+      "n_model": 2082,
+      "n_model_leads": 1932,
+      "n_model_reviewed": 0,
+      "n_osm": 1936,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-29",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2089,
+        "n_outside": 7,
+        "pred": "data/predictions/finland",
+        "raw_osm": [
+          "data/labels/finland_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-29",
+        "osm_solar": "data/labels/finland_national_osm_solar.parquet"
+      }
+    },
     "france": {
       "file": "france_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/france_pv_polygons.parquet",

@@ -157,6 +157,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1179
     made: '2026-12-04'
+  finland:
+    median: '2026-07-16'
+    p25: '2026-05-30'
+    p75: '2026-08-28'
+    first: '2026-05-01'
+    last: '2026-09-30'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 1449
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 1141
+    made: '2026-12-10'
   france:
     median: '2024-07-31'
     p25: '2024-07-03'

@@ -77,6 +77,7 @@ ATLASES = [
     ("atlas-denmark", "Denmark", "denmark_pv_evidence_atlas.html", None),
     ("atlas-egypt", "Egypt", "egypt_pv_evidence_atlas.html", None),
     ("atlas-estonia", "Estonia", "estonia_pv_evidence_atlas.html", None),
+    ("atlas-finland", "Finland", "finland_pv_evidence_atlas.html", None),
     ("atlas-greece", "Greece", "greece_pv_evidence_atlas.html", None),
     ("atlas-hungary", "Hungary", "hungary_pv_evidence_atlas.html", None),
     ("atlas-india", "India", "india_pv_evidence_atlas.html", None),

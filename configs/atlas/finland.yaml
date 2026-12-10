@@ -1,0 +1,76 @@
+# Finland's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Finland, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-12-02 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Finland's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/finland_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/finland.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-10 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Finland
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Helsinki", 24.944, 60.167]
+  - ["Espoo", 24.656, 60.205]
+  - ["Tampere", 23.762, 61.498]
+  - ["Vantaa", 25.044, 60.293]
+  - ["Oulu", 25.47, 65.012]
+  - ["Turku", 22.267, 60.452]
+  - ["Jyväskylä", 25.75, 62.242]
+  - ["Kuopio", 27.678, 62.892]
+  - ["Lahti", 25.661, 60.983]
+  - ["Pori", 21.797, 61.487]
+  - ["Joensuu", 29.762, 62.601]
+  - ["Kouvola", 26.704, 60.868]
+  - ["Lappeenranta", 28.186, 61.058]
+  - ["Vaasa", 21.616, 63.096]
+  - ["Hämeenlinna", 24.465, 60.997]
+  - ["Seinäjoki", 22.84, 62.791]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Finland's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Finland has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Most of
+      Finland's solar capacity is household and business systems on roofs, below that size,
+      and almost all of it is missing from Best, except the systems mappers have drawn in
+      OpenStreetMap.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined many of Finland's solar parks as whole sites. A site's capacity is its area
+      times a fixed density of panels per square metre of site, measured on parks elsewhere,
+      so a single site can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Finland has 25 of
+      them waiting, together almost a third of all the area the model outlined, as well as
+      about 170 large model outlines below that size. Finland built most of its large parks in
+      2025 and 2026, so many of them are likely real parks nobody has mapped yet. None has been
+      checked, so they are missing from Best, and some of what the model outlined will turn
+      out not to be solar.
+    - >-
+      <b>This page runs on the general model, and it still misses installations.</b> On the
+      held-out Päijät-Häme region, a model trained on Finland's own OpenStreetMap labels found
+      about two thirds of the mapped installations of 500 m&sup2; and up, the general model
+      seven in ten, so the general model draws the outlines here. The mapped installations
+      count anyway; the unmapped ones it misses are missing from Best.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map. In Finland that leaves
+      about three cells in four unimaged, most of the north and the forests among them.
+    - >-
+      <b>The plausibility check cannot vouch for the region figures here.</b> It compares
+      each region's ground-mounted capacity with its rooftop capacity, and most regions with a
+      park are flagged. That is expected where rooftop systems are mostly too small for the
+      model to see, since the comparison then has little to divide by. It also means the check
+      says little either way about false detections on open ground.

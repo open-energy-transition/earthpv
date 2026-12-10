@@ -1739,6 +1739,34 @@ aois:
       "0040_0006", "0040_0007", "0040_0008", "0040_0009", "0041_0007", "0041_0008", "0041_0009",
     ]
 
+  # 2026-12-02 (europe regional atlas, scripts/regional_atlas.py setup): Finland, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v66r_resnet50_finland). bbox from
+  # geoBoundaries FIN ADM1; labels from the Geofabrik extract (europe/finland).
+  finland:
+    bbox: [19.4, 59.8, 31.6, 70.1]
+    division: { name: Finland, country: FI, subtype: country, iso3: FIN }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [19.4, 59.8]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Päijät-Häme (geoBoundaries ADM1), 57 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 40 of
+    # 224 dissolved >= 400 m2 positives (17.9%); the largest
+    # region (Uusimaa, 63) is never the holdout.
+    val_tiles: [
+      "0056_0011", "0057_0010", "0057_0011", "0057_0012", "0057_0016", "0058_0010", "0058_0011", "0058_0012",
+      "0058_0015", "0059_0010", "0059_0011", "0059_0012", "0059_0013", "0059_0014", "0060_0010", "0060_0011",
+      "0060_0012", "0060_0013", "0060_0014", "0061_0009", "0061_0011", "0061_0012", "0061_0013", "0062_0009",
+      "0062_0010", "0062_0011", "0062_0012", "0062_0013", "0062_0014", "0062_0016", "0062_0017", "0063_0009",
+      "0063_0010", "0063_0011", "0063_0012", "0063_0017", "0064_0009", "0064_0010", "0064_0011", "0064_0012",
+      "0065_0009", "0065_0011", "0065_0012", "0065_0013", "0065_0017", "0066_0009", "0066_0010", "0066_0011",
+      "0066_0012", "0066_0013", "0066_0014", "0066_0017", "0067_0012", "0069_0010", "0069_0011", "0070_0010",
+      "0070_0011",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

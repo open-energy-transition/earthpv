@@ -79,6 +79,14 @@ aois:
     ceiling: false
     why_not: Estonia's fleet at the end of 2025 already matched all the panels it imported directly from
       China since 2017, so part of its supply arrives through other EU countries
+  finland:
+    ember_area: Finland
+    from: 2017-01
+    to: 2026-08
+    mwp: 1319.6
+    ceiling: false
+    why_not: 'much of Finland''s Chinese supply arrives through other EU countries: its fleet at the end
+      of 2025 was a quarter larger than the panels it imported directly from China since 2017'
   france:
     ember_area: France
     from: 2017-01

@@ -3248,6 +3248,10 @@ INTERACTIVE = [
     # and large-installation reviews: segmentation-only, on its own localized ResNet-50
     # (v58r). docs/results/bulgaria.md explains.
     ("results/bulgaria_pv_evidence_atlas.html", "bulgaria_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Finland (2026-12-10), a first iteration published before its blob
+    # and large-installation reviews: segmentation-only, on the general v28 (its localized
+    # v66r lost on the holdout). docs/results/finland.md explains.
+    ("results/finland_pv_evidence_atlas.html", "finland_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

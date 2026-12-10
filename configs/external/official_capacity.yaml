@@ -227,6 +227,31 @@ aois:
     scope: Grid-connected solar PV at the end of 2025, compiled by the renewable energy chamber from the
       network operators' data, household systems included; an industry association's figure, not an official
       one. Nine months before the imagery window ends.
+  finland:
+  - id: energiavirasto
+    name: Energiavirasto
+    title: Aurinkosahkon tuotantokapasiteetti kasvoi yli neljanneksen vuonna 2025 - eniten kasvua teollisessa
+      mittaluokassa
+    publisher: Energiavirasto (Finnish Energy Authority)
+    kind: statistics
+    url: https://energiavirasto.fi/-/aurinkosahkon-tuotantokapasiteetti-kasvoi-yli-neljanneksen-vuonna-2025-eniten-kasvua-teollisessa-mittaluokassa
+    as_of: '2025-12-31'
+    mw: 1600.0
+    scope: 'All solar PV at the end of 2025 from the energy authority''s preliminary figures: 1,251 MW
+      of grid-connected systems under 1 MW (household rooftops included), 326 MW of plants over 1 MW as
+      inverter (AC) capacity, and an estimated 24 MW off-grid, mostly on holiday cabins. Nine months before
+      the imagery window ends.'
+  - id: suomen-uusiutuvat
+    name: Suomen Uusiutuvat
+    title: Aurinkovoimatilasto, vahintaan 1 MW:n aurinkovoimalat, 30.6.2026
+    publisher: Suomen Uusiutuvat ry (Finnish renewable energy association)
+    kind: statistics
+    url: https://suomenuusiutuvat.fi/media/aurinkovoima-30.6.2026.pdf
+    as_of: '2026-06-30'
+    mw: 842.0
+    scope: Solar parks of 1 MW and over only, at the end of June 2026, three months before the imagery
+      window ends, from the renewable energy industry association's own survey, not an official figure.
+      Rated power of the installed panels (DC). Smaller plants and household rooftops are not in it.
   france:
   - id: odre
     name: ODRE register

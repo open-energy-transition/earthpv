@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 41
+n_atlases: 42
 search:
   exclude: true
 ---
@@ -21,6 +21,7 @@ search:
 - [Denmark](atlas-denmark.md){ data-iso="DNK" }
 - [Egypt](atlas-egypt.md){ data-iso="EGY" }
 - [Estonia](atlas-estonia.md){ data-iso="EST" }
+- [Finland](atlas-finland.md){ data-iso="FIN" }
 - [France](atlas-france.md){ data-iso="FRA" }
 - [Germany](atlas-germany.md){ data-iso="DEU" }
 - [Greece](atlas-greece.md){ data-iso="GRC" }
