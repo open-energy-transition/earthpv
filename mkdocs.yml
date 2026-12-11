@@ -219,6 +219,7 @@ nav:
   # Then how the shipped pipeline actually works, with its reference pages.
   - How it works:
       - how-it-works.md
+      - The pipeline, step by step: pipeline-diagram.md
       - Keeping PV data current: maintenance.md
       - Detection model: methods/detection.md
       - Segmentation & the building map: methods/segmentation.md

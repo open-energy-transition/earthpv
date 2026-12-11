@@ -101,7 +101,8 @@ training data, and each round starts from a better map than the last.
 [Keeping PV data current](maintenance.md) describes one round.
 
 Full detail, including panel orientation from glint and growth since 2021/22:
-[How it works](how-it-works.md).
+[How it works](how-it-works.md). Every step a country run takes, with its command, inputs and
+outputs, is drawn in [The pipeline, step by step](pipeline-diagram.md).
 
 ## How small an installation does it find?
 

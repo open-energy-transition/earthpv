@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<!-- The EarthPV default pipeline, drawn step by step. Hand-written source, embedded by
+     docs/pipeline-diagram.md: edit this file, then `pixi run docs-figures` copies it to
+     docs/assets/interactive/earthpv_pipeline_diagram.html (scripts/build_docs_figures.py,
+     INTERACTIVE). The site's own fonts load from ../fonts/, so it is served from that folder. -->
+<html lang="en">
+<head>
+<script>if(window.self!==window.top)document.documentElement.classList.add("framed")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EarthPV default pipeline</title>
+<meta name="description" content="The EarthPV default pipeline as one country runs it: 28 numbered steps from Sentinel-2 imagery and OpenStreetMap labels to a published evidence atlas, with the command, inputs and outputs of each, the review pages people work through and the mapping flywheel.">
+<style>
+@font-face{font-family:"Source Sans 3 Atlas";font-style:normal;font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:url("../fonts/source-sans-3-latin-wght-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"Source Sans 3 Atlas";font-style:normal;font-weight:200 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;src:url("../fonts/source-sans-3-latin-ext-wght-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"Source Serif 4 Atlas";font-style:normal;font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:url("../fonts/source-serif-4-latin-opsz-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"Source Serif 4 Atlas";font-style:normal;font-weight:200 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;src:url("../fonts/source-serif-4-latin-ext-opsz-normal.woff2") format("woff2-variations")}
+/* VOICE work: an engineering diagram for colleagues, dense, ordered, every label true to the code
+   IDEA the project's own "night lights" atlas pages: warm cream and burnt orange by day, near-black and amber at night
+   PICTURE one bold amber route through 28 numbered steps; open data enters from the left, people and outputs sit on the right, the flywheel loop wraps the whole drawing
+   COLOUR cream #f1ebdd / #100d09 ground, ink #2a2216 / #f7f1e6, amber route; lanes blue network, violet GPU, teal CPU, rose people, gold publish
+   TYPE Source Serif 4 for headings, Source Sans 3 for text, system mono for commands
+   LAYOUT title and key across the top, route overview full width, then the diagram at 1:1 in its own scroller with a sticky phase bar; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1ebdd,#100d09);--panel:light-dark(#faf6ec,#1a160f);--land:light-dark(#e6dcc7,#262017);
+--ink:light-dark(#2a2216,#f7f1e6);--ink2:light-dark(#5f5540,#c9bda4);--muted:light-dark(#7d7259,#93866c);--hair:light-dark(rgba(120,80,20,.2),rgba(247,183,51,.16));
+--acc:light-dark(#b8560e,#f5a623);--net:light-dark(#1c6fa8,#4fb2e8);--gpu:light-dark(#6146b0,#b9a4ff);--cpu:light-dark(#13786a,#2fd9c4);
+--ppl:light-dark(#b3305e,#ff7aa2);--pub:light-dark(#8a6700,#e2bf4f);--once:light-dark(#5f5540,#c9bda4);
+--sans:"Source Sans 3 Atlas","Source Sans 3","Source Sans Pro",system-ui,sans-serif;--serif:"Source Serif 4 Atlas","Source Serif 4",Georgia,serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{padding-block:clamp(28px,4vw,52px) 10px}
+h1{font:600 clamp(34px,4.6vw,52px)/1.05 var(--serif);letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h2{font:600 clamp(24px,2.6vw,30px)/1.1 var(--serif);letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.lede{font-size:17px;max-width:68ch;margin:0 0 10px}
+.lede.sub{color:var(--ink2)}
+.top{display:grid;gap:24px}
+@media(min-width:960px){.top{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:end}}
+.key{background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.4;display:grid;gap:10px}
+.key .row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.key .it{display:inline-flex;gap:7px;align-items:center}
+.key svg{flex:none}
+.pill{display:inline-block;font:600 12.5px/1 var(--sans);padding:5px 9px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.c-once{color:var(--once)}.c-net{color:var(--net)}.c-gpu{color:var(--gpu)}.c-cpu{color:var(--cpu)}.c-ppl{color:var(--ppl)}.c-pub{color:var(--pub)}
+.k-once{fill:var(--once)}.k-net{fill:var(--net)}.k-gpu{fill:var(--gpu)}.k-cpu{fill:var(--cpu)}.k-ppl{fill:var(--ppl)}.k-pub{fill:var(--pub)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--ink2);margin-top:8px;max-width:90ch}
+.ovsec{padding-block:18px 30px}
+#ov{display:block;width:100%}
+.ovs{cursor:pointer;outline:none}
+.ovs .hit{fill:transparent;stroke:none;rx:10px}
+.ovs:hover .hit{fill:color-mix(in srgb,var(--acc) 8%,transparent)}
+.ovs:focus-visible .hit{stroke:var(--acc);stroke-width:2px}
+.dgsec{border-top:1px solid var(--hair);padding-top:26px}
+.dghead{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+.dghead h2{margin:0}
+.pnav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--hair);z-index:5;scrollbar-width:thin}
+@media(min-width:900px){.pnav{position:sticky;top:0}}
+.pn,#fit{flex:none;font:600 14px/1 var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:99px;padding:0 13px;min-height:40px;cursor:pointer}
+.pn b{color:var(--acc);margin-right:3px}
+.pn:hover,#fit:hover{border-color:var(--acc)}
+.pn:focus-visible,#fit:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#fit{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#dgwrap{overflow-x:auto;margin-top:14px;border-radius:10px}
+#dg{display:block;width:100%;min-width:1000px;max-width:1200px;height:auto;margin-inline:auto}
+#dgwrap.fit #dg{min-width:0}
+.ft{fill:var(--ink)}.fn{fill:var(--acc)}.fc{fill:var(--ink)}.fd{fill:var(--ink2)}.fw{fill:var(--muted)}.fh{fill:var(--ink2)}.fr{fill:var(--ink2)}.fo{fill:var(--bg)}
+.fl{fill:var(--ppl);paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
+.bx{fill:var(--panel);stroke:var(--hair);stroke-width:1}
+.bx.in{fill:var(--land);stroke:var(--muted);stroke-dasharray:4 3}
+.bx.ppl{fill:color-mix(in srgb,var(--ppl) 9%,var(--panel));stroke:color-mix(in srgb,var(--ppl) 55%,transparent)}
+.bx.note{fill:color-mix(in srgb,var(--panel) 45%,transparent);stroke:var(--muted);stroke-dasharray:1.5 3}
+.bx.out{stroke:var(--muted)}
+.bx.dec{stroke:var(--acc);stroke-width:1.5;stroke-dasharray:7 4}
+.bA{fill:transparent}.bB{fill:color-mix(in srgb,var(--panel) 60%,var(--bg))}.brule{stroke:var(--hair)}
+.e-sp{stroke:var(--acc);stroke-width:3;fill:none}
+.e-in{stroke:var(--muted);stroke-width:1.3;fill:none}
+.e-pp{stroke:var(--ppl);stroke-width:1.6;fill:none;stroke-dasharray:6 4}
+.e-loop{stroke:var(--ppl);stroke-width:2.2;fill:none;stroke-dasharray:9 6}
+.mk-a{fill:var(--acc)}.mk-m{fill:var(--muted)}.mk-p{fill:var(--ppl)}
+.two{display:grid;gap:28px;padding-block:40px 20px}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
+.two ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.two li{padding-left:14px;border-left:2px solid var(--hair)}
+.two li b{font-weight:600}
+code{font:13.5px var(--mono);overflow-wrap:anywhere;color:var(--ink)}
+footer{padding-block:10px 48px;color:var(--ink2);font-size:14px;border-top:1px solid var(--hair);margin-top:12px}
+footer p{max-width:100ch;margin:12px 0 0}
+.framed header{padding-top:4px}
+.framed .intro{display:none}
+.framed .top{display:block}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div class="intro">
+      <h1>EarthPV default pipeline</h1>
+      <p class="lede">EarthPV turns free Sentinel-2 imagery and OpenStreetMap solar mapping into a per-country evidence atlas of installed PV. This is the default pipeline as one country runs it: 28 numbered steps, the review pages people work through between them, and the loop that brings their mapping back as training labels.</p>
+      <p class="lede sub">Two detectors share the work at 400 m². A localized segmentation model outlines arrays above that size and every ground-mounted plant. Below it, roofs are priced from a per-building classifier or a register where that evidence exists, and read “not measured” where it does not.</p>
+    </div>
+    <div class="key" aria-label="Key to the diagram">
+      <div class="row"><span class="pill c-once">once</span><span class="pill c-net">network</span><span class="pill c-gpu">GPU</span><span class="pill c-cpu">CPU</span><span class="pill c-ppl">people</span><span class="pill c-pub">publish</span><span>where a step runs</span></div>
+      <div class="row">
+        <span class="it"><svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="e-sp"/></svg>the order a country runs in</span>
+        <span class="it"><svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="e-in"/></svg>reads or writes</span>
+        <span class="it"><svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="e-pp"/></svg>verdicts and the flywheel</span>
+      </div>
+      <div class="row">
+        <span class="it"><svg width="26" height="18" aria-hidden="true"><rect x="1" y="1" width="24" height="16" rx="4" class="bx in"/></svg>open data in</span>
+        <span class="it"><svg width="26" height="18" aria-hidden="true"><rect x="1" y="1" width="24" height="16" rx="4" class="bx"/></svg>step: command, what it does, → what it writes</span>
+        <span class="it"><svg width="26" height="18" aria-hidden="true"><rect x="1" y="1" width="24" height="16" rx="4" class="bx ppl"/></svg>work only people do</span>
+        <span class="it"><svg width="26" height="18" aria-hidden="true"><rect x="1" y="1" width="24" height="16" rx="4" class="bx note"/></svg>note</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap ovsec">
+  <figure>
+    <svg id="ov" role="img" aria-label="Overview: nine phases in order, from setting up a country to publishing its atlas, with a loop from people's mapping back to the label pull. Select a phase to jump to it in the full diagram."></svg>
+    <figcaption>The nine phases in order. Select one to jump to its steps in the full diagram below.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap dgsec" id="dgsec">
+  <div class="dghead"><h2>Every step, what it reads and what it writes</h2><button id="fit" type="button" aria-pressed="false">Fit to width</button></div>
+  <nav class="pnav" aria-label="Jump to a phase"><span id="pbtns" style="display:contents"></span></nav>
+  <figure>
+    <div id="dgwrap"><svg id="dg" role="img" aria-label="Full pipeline diagram: numbered steps run top to bottom along an amber route, open data sources enter from the left, review pages, people and outputs sit on the right, and a dashed loop returns what people map in OpenStreetMap to the label pull at step 3."></svg></div>
+    <figcaption>Steps 3 to 27 run unattended as two systemd units, the country queue (3 to 6) and the compute chain (7 to 27), each step behind a marker so a killed run resumes; steps 1, 2 and 28 are started by hand. In a narrow window the diagram scrolls sideways; “Fit to width” shrinks all of it into view.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap two">
+  <div>
+    <h2>Outside the default chain</h2>
+    <ul>
+      <li><b>Glint corroboration</b> (<code>postprocess --check-glint</code>): specular flashes from one panel plane can only raise <code>rank_score</code>. A Gold atlas needs a glint survey of its large installations.</li>
+      <li><b>Pre-boom epoch and vegetation veto</b> (<code>export --epoch-clean --veg-max-ndvi 0.35</code>): demotes candidates already bright in 2021 imagery and moves crop cycles into a separate clean file.</li>
+      <li><b>Fraction head</b>: a per-pixel coverage-fraction checkpoint; it appears only in the growth map.</li>
+      <li><b>SPPI</b>: still computed per building during national scoring, in no atlas since 13 Nov 2026.</li>
+      <li><b>groundclf</b>: a pixel detector for small ground arrays beside fields, where farm areas calibrate it.</li>
+      <li><b>Rooftop potential</b> (<code>roof-potential</code>): a map layer in no total.</li>
+      <li><b>Manual precision sample</b> (<code>calibrate-sample</code>, then <code>calibrate-candidates --manual-reviews</code>): an optional upgrade for the bins below 1,000 m².</li>
+      <li><b>Losing-checkpoint diagnostic</b>: run over the whole country after the atlas; queue runs defer it with <code>SKIP_DIAGNOSTIC=1</code>.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Rules every step keeps</h2>
+    <ul>
+      <li><b>One set of rasters, two accountings.</b> Leads run hot, since a false positive costs a mapper seconds; capacity weights every candidate by a measured P(real).</li>
+      <li><b>Two area constants, split by placement.</b> 0.18 kWp/m² of module on roofs, 0.05 kWp/m² of site on the ground.</li>
+      <li><b>The merge cap.</b> Outlines over 100,000 m² stay out of capacity until a person judges them solar or they are mapped.</li>
+      <li><b>Combine, never add.</b> A recall-corrected total already stands in for the mapped installations the model missed; the 90% interval checks that its parts sum to Best.</li>
+      <li><b>Not measured is never 0</b>, on every surface of every page.</li>
+      <li><b>Verdicts rest on Sentinel-2 or on an installation mapped in OSM</b>, never on commercial imagery. Agents prepare reviews and never judge them.</li>
+      <li><b>The checked-in calibration table</b> refuses a downgrade unless <code>--allow-downgrade</code> is passed.</li>
+      <li><b>A grid_origin never moves</b> after the first compose: it names every cell on the global 0.1° lattice.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>Drawn from the repository at 01905fa (10 Dec 2026): <code>CLAUDE.md</code>, <code>docs/how-it-works.md</code>, <code>docs/reproduce.md</code>, <code>scripts/run_country_queue.sh</code>, <code>scripts/run_country_compute.sh</code>, <code>scripts/regional_atlas.py</code>, the training config of a new country and the rules in <code>.claude/rules/</code>. Paths use <code>&lt;aoi&gt;</code> for the country’s area name and <code>&lt;NN&gt;</code> for its model version.</p>
+</footer>
+
+<script>
+{
+const FAM_S='"Source Sans 3 Atlas","Source Sans 3","Source Sans Pro",system-ui,sans-serif',FAM_R='"Source Serif 4 Atlas","Source Serif 4",Georgia,serif',FAM_M='ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace';
+const FS={n:`700 15px ${FAM_S}`,t:`600 15px ${FAM_S}`,c:`12.5px ${FAM_M}`,d:`13px ${FAM_S}`,w:`12px ${FAM_M}`,p:`600 12px ${FAM_S}`,rn:`600 30px ${FAM_R}`,rt:`600 17px ${FAM_R}`,rl:`13px ${FAM_S}`,h:`600 13px ${FAM_S}`,on:`600 14px ${FAM_S}`,od:`13px ${FAM_S}`,fl:`600 14px ${FAM_S}`};
+const TAG={once:{l:'once',v:'--once'},net:{l:'network',v:'--net'},gpu:{l:'GPU',v:'--gpu'},cpu:{l:'CPU',v:'--cpu'},ppl:{l:'people',v:'--ppl'},pub:{l:'publish',v:'--pub'}};
+
+const PH=[
+{id:'p1',name:'Set up the country',short:'Set up',ess:'AOI block, configs, VIDA buildings',lane:'Once per country, started by hand',tag:'once',
+ steps:[
+  {id:'setup',n:1,tag:'once',t:'Register the area',c:'regional_atlas.py setup <region> · new_region.py check | add | plan',d:'AOI block with bbox, grid_origin snapped to the global 0.1° lattice, division.iso3 and compose_window; the localized ResNet config and the atlas config.',w:'configs/aoi.yaml · configs/terramind_pv_v<NN>r_resnet50_<aoi>.yaml · configs/atlas/<aoi>.yaml'},
+  {id:'prep',n:2,tag:'net',t:'Buildings and the OSM extract',c:'prepare_country_vida.sh (regional_atlas.py prep)',d:'VIDA footprints for the ISO3 with holes filled from OSM buildings, the Geofabrik extract, and building counts per cell.',w:'data/vida/<ISO3>.parquet · Geofabrik .osm.pbf'}],
+ A:[{at:'setup',kind:'in',t:'geoBoundaries ADM0/1/2',d:'bbox, compose clip, provinces and districts'},
+    {at:'prep',kind:'in',t:'VIDA Open Buildings',d:'Google and Microsoft footprints via source.coop, small roofs OSM lacks'},
+    {at:'prep',kind:'in',t:'Geofabrik extract',d:'the country’s OpenStreetMap PBF'}]},
+{id:'p2',name:'Labels and imagery',short:'Labels and imagery',ess:'OSM labels, thermal filter, compose, holdout',lane:'Network lane: run_country_queue.sh, one compose at a time',tag:'net',
+ steps:[
+  {id:'labels',n:3,tag:'net',t:'Pull the OSM solar labels',c:'labels_from_pbf.py · overpass_labels_chunked.py',d:'Every mapped PV generator and plant outline: from the extract when the queue row names a Geofabrik region, otherwise chunked Overpass.',w:'data/labels/<aoi>_overpass_solar.parquet'},
+  {id:'thermal',n:4,tag:'cpu',t:'Drop solar thermal from the labels',c:'drop_solar_thermal.py --aoi <aoi>',d:'CSP mirror fields and water heaters carry the same solar tag; they leave before anything trains on them.',w:'backup <aoi>_solar_labels_with_thermal.parquet'},
+  {id:'compose',n:5,tag:'net',t:'Compose Sentinel-2',c:'compose_loop.sh → earthpv compose',d:'Each 0.1° cell with at least 1,000 buildings, plus every label cell: a trimmed mean of up to 36 least-cloudy scenes in the compose window, 10 bands, 20 m bands resampled bilinear. Restart loop capped by wall clock.',w:'data/composites/<aoi>/<cell>/composite_0.tif, linked to a bulk disk'},
+  {id:'holdout',n:6,tag:'cpu',t:'Pick the held-out region',c:'pick_val_region.py --write',d:'Chosen from the label map before any training; the ship rule is decided there.',w:'val_tiles in configs/aoi.yaml'}],
+ A:[{at:'labels',id:'osm',kind:'in',t:'OpenStreetMap',d:'solar mapped by people: the hub the flywheel returns to'},
+    {at:'compose',kind:'in',t:'Sentinel-2 L2A',d:'Planetary Computer STAC, Earth Search on a 403; about 290 MB per cell'}],
+ C:[{at:'holdout',kind:'note',link:true,t:'Hand-off to the compute unit',d:'The queue starts earthpv-<aoi>-compute (run_country_compute.sh). Each step below leaves a marker in data/<aoi>_pipeline_markers/, so a killed run resumes where it stopped.'}]},
+{id:'p3',name:'Localize the detector',short:'Localize the model',ess:'Chips, ResNet-50, pick, ship rule',lane:'GPU lane: run_country_compute.sh; GPU steps take turns on data/.gpu.lock',tag:'gpu',
+ steps:[
+  {id:'chips',n:7,tag:'cpu',t:'Cut training chips',c:'earthpv chips --aoi <aoi>',d:'224 px (2.24 km) windows; positives jittered ±900 m so arrays are never centred; arrays under 400 m² are burned as ignore (−1), not as negatives.',w:'data/chips/<aoi>/index.parquet'},
+  {id:'buffer',n:8,tag:'cpu',t:'Guard the holdout',c:'mark_val_buffer.py + chips_checked',d:'Train chips in the one-cell ring around the holdout become buffer; a holdout too small to score stops the run.'},
+  {id:'merge',n:9,tag:'cpu',t:'Merge the training corpus',c:'merge_chip_index.py --out data/chips/combined_<aoi>/index.parquet',d:'v28’s corpus (v5’s plus South Africa) and the country’s own chips, repeated to about a quarter of the rows, at most ×8.'},
+  {id:'train',n:10,tag:'gpu',t:'Train a localized ResNet-50',c:'earthpv train --config configs/terramind_pv_v<NN>r_resnet50_<aoi>.yaml',d:'SSL4EO-S12 MoCo ResNet-50 with a UNet decoder (TerraTorch); Tversky loss α 0.3, β 0.7; AdamW at 1e-4; up to 60 epochs, patience 8 on val/mIoU; the last 12 epochs kept as snapshots.',w:'data/models/v<NN>r_resnet50_<aoi>/resnet50-pv-epoch=*.ckpt'},
+  {id:'pick',n:11,tag:'gpu',t:'Pick the checkpoint by recall',c:'pick_checkpoint_by_recall.py (else pick_best_checkpoint.py at 0.3)',d:'Installation recall at the val/mIoU pick’s pixel precision, selected on half the val chips and confirmed on the other, with a false-alarm guard.',w:'marker pick: checkpoint and its threshold'},
+  {id:'decide',n:12,tag:'gpu',t:'Ship rule: local against v28',c:'compare_local_vs_v5.py --local <ckpt> (BASELINE = v28)',d:'Both checkpoints scored on the held-out region at the same pixel precision. The better one ships; a tie goes to the local model.',w:'results/<aoi>_checkpoint_decision.json'}],
+ A:[{at:'merge',kind:'in',t:'v28 training corpus',d:'chips of the countries v28 learned from'},
+    {at:'decide',kind:'in',t:'Released v28 checkpoint',d:'the general ResNet-50, run zero-shot as the baseline'}]},
+{id:'p4',name:'Detect and outline',short:'Detect and outline',ess:'Infer, polygonize, export leads',lane:'GPU, then CPU, over every composited cell',tag:'gpu',
+ steps:[
+  {id:'infer',n:13,tag:'gpu',t:'Infer probability rasters',c:'earthpv infer --aoi <aoi> --checkpoint <chosen>',d:'224 px windows at a 104 px stride, not a multiple of the 16 px patch, blended with a 2D Hann taper into one seamless raster per cell.',w:'data/predictions/<aoi>/prob/ (uint8 per cell)'},
+  {id:'post',n:14,tag:'cpu',t:'Polygonize, place and rank',c:'earthpv postprocess --threshold <matched> --building-buffer-m 500 --stream-buildings',d:'Threshold and polygonize; join footprints per 0.25° chunk for a placement (rooftop, ground_adjacent, no_building) and rank_score = confidence × building prior. A matching OSM outline replaces the model’s.',w:'data/predictions/<aoi>/candidates.parquet'},
+  {id:'thermal2',n:15,tag:'cpu',t:'Drop thermal candidates',c:'drop_solar_thermal.py --aoi <aoi> --candidates',d:'Candidates lying at least half inside a dropped thermal polygon.'},
+  {id:'export',n:16,tag:'cpu',t:'Export ranked leads',c:'earthpv export --exclude-mapped --min-distance-m 100',d:'Sorted by rank_score. Leads are outlines more than 100 m from mapped solar, screened for steep slopes, low-confidence open ground and, per country, water.'}],
+ A:[{at:'post',kind:'in',t:'VIDA footprints',d:'from step 2: placement and the building prior'},
+    {at:'export',kind:'in',t:'GLO-90 DEM, JRC surface water',d:'the slope and water lead screens'}],
+ C:[{at:'export',kind:'out',link:true,t:'Candidates and new leads',d:'GeoParquet, GeoJSON and a MapRoulette challenge'}]},
+{id:'p5',name:'Queue the largest for people',short:'Queue for people',ess:'Blob and large reviews, ground screen',lane:'Review pages: an agent draws them and never judges',tag:'ppl',
+ steps:[
+  {id:'blob',n:17,tag:'cpu',t:'Solar farm (blob) review',c:'oversize_review.py draw --aoi <aoi>',d:'Every model outline above the 100,000 m² merge cap with no mapped solar nearby, largest first: three Sentinel-2 panels each, a review page and a JOSM layer.',w:'data/oversize_review/index.html'},
+  {id:'large',n:18,tag:'cpu',t:'Large installation review',c:'oversize_review.py --kind large draw --aoi <aoi>',d:'Leads from 10,000 m² up to the cap, on roofs and on the ground, as a JOSM layer.',w:'data/large_review/<aoi>/<aoi>_large_review.osm'},
+  {id:'screen',n:19,tag:'cpu',t:'Screen OSM ground perimeters',c:'screen_osm_ground_perimeters.py --aoi <aoi>',d:'How much of each large mapped power=plant the model lights up. Review material only, never applied automatically.',w:'results/<aoi>_osm_ground_screen/screen_full.csv'}],
+ C:[{at:'blob',id:'pblob',kind:'ppl',tag:'ppl',link:true,t:'Judge each outline on Sentinel-2',c:'blob-review apply --reviewer <name>',d:'A blob counts only once judged solar or mapped; a park judged solar that OSM lacks becomes a confirmed lead.'},
+    {at:'large',id:'plarge',kind:'ppl',tag:'ppl',link:true,t:'Map the real ones in JOSM',c:'large-review apply --josm <layer>',d:'A mapped lead counts from the map after the next pull; a verdict replaces its size bin’s P(real).'}]},
+{id:'p6',name:'Price capacity ≥ 400 m²',short:'Price ≥ 400 m²',ess:'Calibrate, density, gate, OSM file',lane:'CPU: reuses the rasters, no GPU',tag:'cpu',
+ steps:[
+  {id:'calib',n:20,tag:'cpu',t:'Calibrate the candidates',c:'earthpv calibrate-candidates --recall-reference none',d:'P(real) by size and placement and recall per size class, split rooftop and ground. Without quadrats or a register: a precision-honest floor, recall not corrected.',w:'configs/calibration/<aoi>_candidate_precision.yaml'},
+  {id:'density',n:21,tag:'cpu',t:'Capacity density',c:'earthpv density --aoi <aoi> --districts --threshold <matched>',d:'Per building, 0.1° cell and region: _det, _exp, _cal and the recall-corrected est_mwp_rc. Outlines over the cap stay out unless judged. Roofs at 0.18 kWp/m² of module, ground at 0.05 kWp/m² of site.',w:'density/grid.geoparquet · buildings.geoparquet · meta.json'},
+  {id:'check',n:22,tag:'cpu',t:'Plausibility gate',c:'earthpv check-density --aoi <aoi>',d:'Per region: the ground-mount to rooftop ratio, and any one cell above 25% of its region. Exit 1 is a finding to read, not a stop.'},
+  {id:'osmfile',n:23,tag:'cpu',t:'National OSM solar file',c:'prepare_national_osm_solar.py --keep-detected-screen <screen_full.csv>',d:'Clipped to the ADM1 union; small → rooftop; rooftop above the cap → ground; ground above 5 km² kept only where the screen shows the model sees it.',w:'the atlas’s --osm-solar input'},
+  {id:'csp',n:24,tag:'cpu',t:'Solar thermal plants',c:'solar_thermal_plants.py --osm-solar <file>',d:'CSP plants counted at their electric rating; PV-preset rows drawn inside one are dropped. Never fatal.',w:'data/labels/<aoi>_csp_plants.parquet'}],
+ A:[{at:'osmfile',kind:'in',t:'Labels from step 3',d:'the country’s own pull, pinned with --labels'}],
+ C:[{at:'density',kind:'out',link:true,t:'PyPSA-Earth grid CSV',d:'a by-product: every candidate weighted by its measured P(real)'}]},
+{id:'p7',name:'Small rooftops < 400 m²',short:'Small rooftops',ess:'roofclf, a register band, or “not measured”',lane:'Three routes, chosen by the evidence a country holds',tag:'cpu',
+ heads:{A:'Calibration areas mapped (Pakistan)',B:'Neither: the default for a new country',C:'A register by municipality (UK, Switzerland)'},
+ steps:[{id:'segonly',kind:'dec',t:'Segmentation-only atlas',c:'earthpv atlas without --sub400-central-cells',d:'Best stops at the 400 m² floor and every surface says “not measured” below it, never 0. France is here too: roofclf does not transfer to its small arrays.'}],
+ RA:[
+  {kind:'ppl',tag:'ppl',t:'Map calibration areas completely',d:'1–3 km boxes drawn at random across the building-density range; every panel traced in OSM'},
+  {tag:'cpu',t:'Fit roofclf',c:'earthpv roof-classifier',d:'a logistic regression on about 17 area-weighted features per footprint, skill measured leave-one-area-out'},
+  {tag:'cpu',t:'Score every building',c:'earthpv roofclf-score-national',d:'every VIDA building; hours at country scale, resumable per cell'},
+  {kind:'ppl',tag:'ppl',t:'Random-cell review',c:'roofclf-review draw --seed <fresh>',d:'20 random in-domain cells judged by people after every scoring pass'},
+  {tag:'cpu',t:'Rooftop ≥ 400 m²',c:'earthpv ge400-roof-capacity',d:'replaces segmentation’s rooftop figure inside the density-calibrated domain'},
+  {tag:'cpu',t:'Rooftop < 400 m²',c:'roofclf_size_floor_test.py → sub400-capacity',d:'density-matched cells only; every roof priced by its score through the coverage ratio'}],
+ RC:[
+  {kind:'in',t:'Register by municipality',d:'listed in configs/external/pv_registers.yaml'},
+  {tag:'cpu',t:'Roof-area band',c:'pv_register_prep.py → sub400_band.py bands | fit | build',d:'roof area in a size band priced against the register, never roofclf; mapped OSM combined per cell'},
+  {kind:'note',nochain:true,t:'A complete register',d:'With one (Germany’s MaStR) the capacity half is fitted against the register instead of quadrats.'}]},
+{id:'p8',name:'Evidence atlas',short:'Evidence atlas',ess:'Verified, Best and its 90% interval',lane:'CPU: one template, one config per country',tag:'cpu',
+ steps:[{id:'atlas',n:25,tag:'cpu',t:'Build the evidence atlas',c:'earthpv atlas --osm-solar <file> --include-offgrid-osm --imagery-date-range <window>',d:'The shared template plus configs/atlas/<aoi>.yaml, per cell, province and country. With quadrats it adds --ge400-roof-cells and --sub400-central-cells; with a register, --sub400-central-cells of roof area.',w:'results/<aoi>_pv_evidence_atlas.html · evidence_atlas_inputs.json'}],
+ C:[{at:'atlas',kind:'note',t:'What the page reports',d:['Verified: hand-mapped OSM capacity, plus CSP at its rating.','Best: OSM + segmentation’s ground-mount + rooftop ≥ 400 m² (roofclf in its domain, segmentation recall-corrected elsewhere) + the < 400 m² route, combined rather than added, floored per cell at Verified plus what people judged solar.','A 90% credible interval around Best; official figures and the Ember import ceiling as context, never as a judge.']},
+    {at:'atlas',kind:'note',t:'Quality tier',d:'Bronze when first published. Silver and Gold also need verdicts on a third of the leads of 1 ha and up and of the blobs, and the model retrained on that mapping; Gold adds roofclf checked by people and a glint survey.'}]},
+{id:'p9',name:'Release and publish',short:'Release and publish',ess:'Leads, polygons, docs site',lane:'Uploads to GitHub releases, then a person publishes',tag:'pub',
+ steps:[
+  {id:'leads',n:26,tag:'pub',t:'Release the confirmed leads',c:'release_leads.py --upload → patch_atlas_leads.py',d:'Screened leads, with blobs above 100,000 m² in their own file. Only the confirmed file, outlines judged solar that OSM still lacks, is uploaded and offered to mappers.',w:'configs/atlas_leads.json'},
+  {id:'polys',n:27,tag:'pub',t:'Release every outline',c:'release_polygons.py --upload → patch_atlas_polygons.py',d:'Model outlines in the page’s regions with any verdict, plus the OSM rows and CSP plants the atlas counts, in one GeoParquet. The log then reads ATLAS DONE.',w:'<aoi>_pv_polygons.parquet · configs/atlas_polygons.json'},
+  {id:'publish',n:28,tag:'pub',t:'Publish on the docs site',c:'scripts/build_atlas_pages.py → push to main',d:'The page is copied to docs/assets/interactive/; atlas-<country>.md and the landing globe are generated, never edited by hand. A push to main rebuilds the site.',w:'open-energy-transition.github.io/earthpv/atlas-<country>/'}],
+ C:[{at:'leads',id:'mappers',kind:'ppl',tag:'ppl',link:true,t:'Mappers trace the confirmed leads',d:'on high-resolution layers inside the OSM editor, adding what only locals know'},
+    {at:'publish',kind:'out',link:true,t:'Regional atlas',c:'earthpv combine-atlas --config configs/combined/europe.yaml',d:'members summed on the global 0.1° grid with one joint 90% interval'}]}
+];
+PH.forEach((p,i)=>{p.n=i+1;const ns=p.steps.filter(s=>s.n).map(s=>s.n);p.range=ns.length>1?`steps ${ns[0]}–${ns[ns.length-1]}`:ns.length?`step ${ns[0]}`:'a branch'});
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const cv=document.createElement('canvas').getContext('2d');
+const tw=(s,f)=>{cv.font=f;return cv.measureText(s).width};
+function wrap(s,f,mw){
+  const out=[];let cur='';
+  s=String(s).replace(/([≥<×]) (\d)/g,'$1\u00a0$2').replace(/(\d) (m²|km²|kWp|MB|px|m|km|epochs)(?=[ ,.;)]|$)/g,'$1\u00a0$2');
+  for(const word of s.split(/[ \t\n]+/).filter(Boolean)){
+    const t=cur?cur+' '+word:word;
+    if(tw(t,f)<=mw){cur=t;continue}
+    if(cur)out.push(cur);
+    cur=word;
+    while(tw(cur,f)>mw&&cur.length>2){
+      let k=cur.length-1;while(k>1&&tw(cur.slice(0,k),f)>mw)k--;
+      const seg=cur.slice(0,k);const m=Math.max(seg.lastIndexOf('/'),seg.lastIndexOf('_'),seg.lastIndexOf('.'),seg.lastIndexOf('-'));
+      if(m>k*0.4)k=m+1;
+      out.push(cur.slice(0,k));cur=cur.slice(k);
+    }
+  }
+  if(cur)out.push(cur);
+  return out;
+}
+const T=(x,y,f,cls,txt,extra='')=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" class="${cls}" style='font:${f}'${extra}>${esc(txt)}</text>`;
+const P=(d,cls,mk)=>`<path d="${d}" class="${cls}"${mk?` marker-end="url(#${mk})"`:''}/>`;
+const mk=(id,cls,sz)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${sz}" markerHeight="${sz}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" class="${cls}"/></marker>`;
+
+const PAD=12;
+function boxSvg(it,x,y,w){
+  const iw=w-2*PAD;let s='';let base=y+PAD+13;let tx=x+PAD,tmax=iw;
+  if(it.n!=null){const nt=String(it.n);s+=T(tx,base,FS.n,'fn',nt);const nw=tw(nt,FS.n)+7;tx+=nw;tmax-=nw}
+  const tag=it.tag&&TAG[it.tag];
+  if(tag){const pw=tw(tag.l,FS.p)+14,px=x+w-PAD-pw;s+=`<rect x="${px.toFixed(1)}" y="${base-13}" width="${pw.toFixed(1)}" height="18" rx="9" style="fill:color-mix(in srgb,var(${tag.v}) 16%,transparent)"/>`+T(px+pw/2,base,FS.p,`k-${it.tag}`,tag.l,' text-anchor="middle"');tmax-=pw+8}
+  const tl=wrap(it.t,FS.t,tmax);
+  tl.forEach((L,i)=>{s+=T(tx,base+i*19,FS.t,'ft',L)});base+=(tl.length-1)*19;
+  const sec=(txt,f,cls,lh,lead)=>{if(!txt)return;const aw=lead?tw(lead+' ',f):0;(Array.isArray(txt)?txt:[txt]).forEach((par,pi)=>{base+=pi?6:4;wrap(par,f,iw-aw).forEach((L,li)=>{base+=lh;if(lead&&!li)s+=T(x+PAD,base,f,cls,lead);s+=T(x+PAD+aw,base,f,cls,L)})})};
+  sec(it.c,FS.c,'fc',17,'');sec(it.d,FS.d,'fd',17.5,'');sec(it.w,FS.w,'fw',16,'→');
+  const h=base+PAD+4-y;
+  return {h,s:`<rect x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" rx="8" class="bx ${it.kind||''}"/>`+s};
+}
+
+const W=1200,RX=12,RW=134,LX=157,COL={A:{x:170,w:250},B:{x:470,w:362},C:{x:882,w:306}},CAB=445,CBC=857,CBK=869,GAP=26,BT=26,BB=26,SG=12,BCX=COL.B.x+COL.B.w/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const elbow=(x1,y1,xm,y2,x2)=>Math.abs(y1-y2)<0.5?`M${x1},${y1}H${x2}`:`M${x1},${y1}H${xm}V${y2}H${x2}`;
+const dg=$('#dg');
+
+function render(){
+  const bands=[],rail=[],edges=[],boxes=[],over=[];const pos={};let y=10;
+  const put=(it,col,yy)=>{const c=COL[col];const b=boxSvg(it,c.x,yy,c.w);boxes.push(b.s);const r={x:c.x,y:yy,w:c.w,h:b.h};if(it.id)pos[it.id]=r;it._r=r;return r};
+  PH.forEach((p,pi)=>{
+    p.y=y;let yb=y+BT;
+    let ry=y+BT+24;let rs=T(RX,ry,FS.rn,'fn',String(p.n));ry+=8;
+    wrap(p.name,FS.rt,RW).forEach(L=>{ry+=21;rs+=T(RX,ry,FS.rt,'ft',L)});ry+=6;
+    wrap(p.lane,FS.rl,RW).forEach(L=>{ry+=17;rs+=T(RX,ry,FS.rl,'fr',L)});
+    rail.push(rs);let bottom=ry+6;
+    if(p.heads){let hh=0;for(const k of ['A','B','C']){const ls=wrap(p.heads[k],FS.h,COL[k].w);ls.forEach((L,i)=>rail.push(T(COL[k].x,yb+13+i*17,FS.h,'fh',L)));hh=Math.max(hh,ls.length*17)}yb+=hh+10}
+    for(const [k,arr] of [['A',p.RA],['C',p.RC]]){
+      if(!arr)continue;let yy=yb,prev=null;
+      for(const it of arr){const r=put(it,k,yy);if(prev&&!it.nochain)edges.push(P(`M${r.x+r.w/2},${prev.y+prev.h}V${r.y-1}`,'e-in','mm'));prev=r;yy=r.y+r.h+22}
+      bottom=Math.max(bottom,yy-22);
+    }
+    const cur={A:yb,C:yb};
+    for(const s of p.steps){
+      const r=put(s,'B',yb);let bot=r.y+r.h;
+      for(const k of ['A','C']){
+        for(const it of (p[k]||[]).filter(i=>i.at===s.id)){
+          const ir=put(it,k,Math.max(r.y,cur[k]));cur[k]=ir.y+ir.h+SG;bot=Math.max(bot,ir.y+ir.h);
+          if(k==='A'){const sy=ir.y+20,ty=clamp(sy,r.y+14,r.y+r.h-14);edges.push(P(elbow(COL.A.x+COL.A.w,sy,CAB,ty,COL.B.x-1),'e-in','mm'))}
+          else if(it.link){const ty=ir.y+20,sy=clamp(ty,r.y+14,r.y+r.h-14);edges.push(P(elbow(COL.B.x+COL.B.w,sy,CBC,ty,COL.C.x-1),'e-in','mm'))}
+        }
+      }
+      yb=bot+GAP;
+    }
+    bottom=Math.max(bottom,yb-GAP);
+    p.h=bottom+BB-p.y;
+    bands.push(`<rect id="band-${p.id}" x="0" y="${p.y}" width="${W}" height="${p.h.toFixed(1)}" class="${pi%2?'bB':'bA'}"/><line x1="0" x2="${W}" y1="${p.y+.5}" y2="${p.y+.5}" class="brule"/>`);
+    y=p.y+p.h;
+  });
+  const all=PH.flatMap(p=>p.steps);
+  for(let i=0;i<all.length-1;i++){const a=all[i]._r,b=all[i+1]._r;edges.unshift(P(`M${BCX},${a.y+a.h}V${b.y-1}`,'e-sp','ma'))}
+  const d=pos.density;
+  for(const id of ['pblob','plarge']){const r=pos[id];edges.push(P(`M${COL.C.x},${r.y+r.h-14}H${CBK}V${d.y+d.h-16}H${COL.B.x+COL.B.w+1}`,'e-pp','mp'))}
+  const at=pos.atlas,p7=PH.find(p=>p.RA);
+  const ra=p7.RA[p7.RA.length-1]._r;edges.push(P(`M${COL.A.x+COL.A.w},${ra.y+ra.h/2}H${CAB}V${at.y+18}H${COL.B.x-1}`,'e-in','mm'));
+  const rc=p7.RC[1]._r;edges.push(P(`M${COL.C.x},${rc.y+rc.h/2}H${CBC}V${at.y+18}H${COL.B.x+COL.B.w+1}`,'e-in','mm'));
+  const hb=y+46,m=pos.mappers,o=pos.osm;
+  edges.push(P(`M${COL.C.x+COL.C.w},${m.y+20}H${W-6}V${hb}H${LX}V${o.y+20}H${COL.A.x-1}`,'e-loop','mp'));
+  over.push(T(LX+(W-6-LX)/2,hb-12,FS.fl,'fl','Next turn: what people map in OpenStreetMap returns as labels at step 3 and retrains the localized model',' text-anchor="middle"'));
+  const H=Math.ceil(hb+24);
+  dg.setAttribute('viewBox',`0 0 ${W} ${H}`);dg.setAttribute('width',W);dg.setAttribute('height',H);
+  dg.innerHTML=`<defs>${mk('ma','mk-a',11)}${mk('mm','mk-m',8)}${mk('mp','mk-p',10)}</defs>`+bands.join('')+rail.join('')+edges.join('')+boxes.join('')+over.join('');
+}
+
+const ov=$('#ov');let ovW=0;
+function drawOv(force){
+  const Wd=Math.round(ov.parentElement.clientWidth);if(!Wd||(Wd===ovW&&!force))return;ovW=Wd;
+  let s=`<defs>${mk('oa','mk-a',12)}${mk('op','mk-p',11)}</defs>`,body='',H;
+  const g0=(p,inner,hit)=>`<g class="ovs" data-p="${p.id}" tabindex="0" role="link" aria-label="Phase ${p.n}: ${esc(p.short)}, ${esc(p.range)}. Jump to it in the diagram">${hit}${inner}</g>`;
+  if(Wd>=720){
+    const n=PH.length,cw=Wd/n,ly=88,R=17,cx=i=>cw*(i+.5);let mb=0;
+    s+=P(`M${cx(n-1)},${ly-R-2}V48H${cx(1)}V${ly-R-3}`,'e-loop','op');
+    s+=T((cx(1)+cx(n-1))/2,38,FS.fl,'fl','What people map in OpenStreetMap returns as labels: the next turn',' text-anchor="middle"');
+    s+=`<line x1="${cx(0)}" x2="${cx(n-1)}" y1="${ly}" y2="${ly}" class="e-sp"/>`;
+    PH.forEach((p,i)=>{
+      const x=cx(i);let g=`<circle cx="${x}" cy="${ly}" r="${R}" class="k-${p.tag}"/>`+T(x,ly+5,FS.on,'fo',String(p.n),' text-anchor="middle"');
+      let yy=ly+R+22;
+      wrap(p.short,FS.on,cw-12).forEach(L=>{g+=T(x,yy,FS.on,'ft',L,' text-anchor="middle"');yy+=18});
+      yy+=2;wrap(p.ess,FS.od,cw-12).forEach(L=>{g+=T(x,yy,FS.od,'fd',L,' text-anchor="middle"');yy+=17});
+      yy+=3;wrap(`${p.range} · ${TAG[p.tag].l}`,FS.p,cw-12).forEach(L=>{g+=T(x,yy,FS.p,`k-${p.tag}`,L,' text-anchor="middle"');yy+=16});
+      mb=Math.max(mb,yy);p._ov=[x-cw/2+2,ly-R-6,cw-4];p._g=g;
+    });
+    H=Math.ceil(mb+6);
+    body=PH.map(p=>g0(p,p._g,`<rect class="hit" x="${p._ov[0].toFixed(1)}" y="${p._ov[1]}" width="${p._ov[2].toFixed(1)}" height="${(H-p._ov[1]-2).toFixed(1)}"/>`)).join('');
+  }else{
+    const x0=34,R=15,tx=64,mw=Wd-tx-4,ys=[];let yy=12;
+    PH.forEach(p=>{
+      const cy=yy+R;ys.push(cy);let ty=yy+14;
+      let g=`<circle cx="${x0}" cy="${cy}" r="${R}" class="k-${p.tag}"/>`+T(x0,cy+5,FS.on,'fo',String(p.n),' text-anchor="middle"');
+      wrap(p.short,FS.on,mw).forEach(L=>{g+=T(tx,ty,FS.on,'ft',L);ty+=18});
+      wrap(p.ess,FS.od,mw).forEach(L=>{g+=T(tx,ty,FS.od,'fd',L);ty+=17});
+      g+=T(tx,ty+1,FS.p,`k-${p.tag}`,`${p.range} · ${TAG[p.tag].l}`);ty+=8;
+      const bot=Math.max(ty,cy+R+4);
+      body+=g0(p,g,`<rect class="hit" x="18" y="${yy-4}" width="${Wd-20}" height="${bot-yy+8}"/>`);
+      yy=bot+14;
+    });
+    s+=`<line x1="${x0}" x2="${x0}" y1="${ys[0]}" y2="${ys[ys.length-1]}" class="e-sp"/>`;
+    s+=P(`M${x0-R-2},${ys[ys.length-1]}H8V${ys[1]}H${x0-R-3}`,'e-loop','op');
+    H=Math.ceil(yy);
+  }
+  ov.setAttribute('viewBox',`0 0 ${Wd} ${H}`);ov.setAttribute('height',H);ov.style.height=H+'px';
+  ov.innerHTML=s+body;
+}
+
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go=id=>{const el=document.getElementById('band-'+id);if(!el)return;const behavior=rm?'auto':'smooth';
+  try{const fe=window.frameElement;if(fe){const hd=parent.document.querySelector('.md-header'),off=hd?hd.getBoundingClientRect().height:0;
+    parent.scrollTo({top:Math.max(0,parent.scrollY+fe.getBoundingClientRect().top+el.getBoundingClientRect().top-off-12),behavior});return}}catch(e){}
+  el.scrollIntoView({behavior,block:'start'})};
+ov.addEventListener('click',e=>{const g=e.target.closest('.ovs');if(g)go(g.dataset.p)});
+ov.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.ovs');if(g){e.preventDefault();go(g.dataset.p)}}});
+$('#pbtns').innerHTML=PH.map(p=>`<button class="pn" type="button" data-p="${p.id}"><b>${p.n}</b> ${esc(p.short)}</button>`).join('');
+$('#pbtns').addEventListener('click',e=>{const b=e.target.closest('.pn');if(b)go(b.dataset.p)});
+const fit=$('#fit'),dgw=$('#dgwrap');
+fit.addEventListener('click',()=>{const on=dgw.classList.toggle('fit');fit.setAttribute('aria-pressed',String(on));fit.textContent=on?'Readable size':'Fit to width'});
+
+const ovObs=new ResizeObserver(()=>drawOv(false));ovObs.observe(ov.parentElement);
+const full=()=>{render();drawOv(true)};
+full();
+try{Promise.all([FS.t,FS.d,FS.rt,FS.on].map(f=>document.fonts.load(f))).then(full,full);document.fonts.ready.then(full)}catch(e){}
+}
+</script>
+</body>
+</html>

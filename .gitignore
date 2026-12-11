@@ -20,6 +20,9 @@ site/
 # the directory, re-ignores its contents, then names the file.
 results/*
 !results/glint_observability_by_quadrat.csv
+# The pipeline diagram's hand-written source; docs/pipeline-diagram.md embeds the copy
+# scripts/build_docs_figures.py makes of it.
+!results/earthpv_pipeline_diagram.html
 # What each orthophoto layer in JOSM's list allows (scripts/josm_imagery_inventory.py),
 # cited by docs/issues/europepv-below-400-plan.md and docs/bought-imagery-calibration.md.
 !results/josm_imagery_licences.csv

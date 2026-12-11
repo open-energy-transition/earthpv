@@ -3257,6 +3257,10 @@ INTERACTIVE = [
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;
     # docs/methods/pvscope.md embeds it.
     ("results/pakistan_pvscope.html", "pvscope.html"),
+    # The default pipeline drawn step by step: a hand-written page with no generator,
+    # embedded by docs/pipeline-diagram.md. Tracked in results/ (a .gitignore exception) so
+    # the docs workflow copies it on a bare checkout.
+    ("results/earthpv_pipeline_diagram.html", "earthpv_pipeline_diagram.html"),
 ]
 
 

@@ -7,6 +7,8 @@ Sentinel-2 pixel becomes a verified OpenStreetMap feature. [Architecture](#archi
 the technical complement, covering what reads what, stage by stage, and
 [what is optional](#the-main-workflow-and-whats-optional) alongside the default path.
 [Methods](#methods) links out to the deep-dive reference page for each stage.
+[The pipeline, step by step](pipeline-diagram.md) draws every step one country runs, with
+its command, what it reads and what it writes.
 [Comparison](#comparison-with-other-pakistan-solar-capacity-estimates) sets the resulting
 figure against every other public estimate of Pakistan's solar fleet.
 
@@ -380,6 +382,8 @@ proposes leads, mappers dispose of them, and verified installations become the n
 round of labels. This section is the technical complement: what actually reads what, stage
 by stage, from raw Sentinel-2 pixels to the two published products. Each box below is a
 real module or CLI stage; the [Setup New Country](reproduce.md) runbook runs them in this order.
+For all 28 steps of a country run in order, with the review pages between them, see
+[The pipeline, step by step](pipeline-diagram.md).
 
 ![How raw data becomes a mapping lead and a capacity number: Sentinel-2 composites and OpenStreetMap labels train a TerraMind checkpoint; four inference instruments (segmentation, the fraction head, glint, roofclf) read the same imagery; postprocess, density and the sub-400 square metre capacity step combine their outputs; a plausibility gate checks the capacity numbers; and four outputs follow: MapRoulette leads back to OpenStreetMap, a capacity atlas, a PyPSA-Earth grid CSV, and an evidence atlas.](assets/figures/architecture.svg#only-light)
 ![How raw data becomes a mapping lead and a capacity number: Sentinel-2 composites and OpenStreetMap labels train a TerraMind checkpoint; four inference instruments (segmentation, the fraction head, glint, roofclf) read the same imagery; postprocess, density and the sub-400 square metre capacity step combine their outputs; a plausibility gate checks the capacity numbers; and four outputs follow: MapRoulette leads back to OpenStreetMap, a capacity atlas, a PyPSA-Earth grid CSV, and an evidence atlas.](assets/figures/architecture.dark.svg#only-dark)
