@@ -1,20 +1,23 @@
 # Map the leads with JOSM
 
-Every country's atlas on the [Countries](../atlas.md) tab links its **confirmed mapping
-leads**, `<country>_pv_confirmed_leads.geojson`, largest first: places where the segmentation
-model outlined a solar array in Sentinel-2 imagery more than 100 m from every solar
-installation in OpenStreetMap, and a person has since judged the outline solar on the
-country's [review pages](review.md). They are installations of 1 ha (10,000 m<sup>2</sup>)
-and up: factory and warehouse roofs, ground-mounted parks.
+Every country's atlas on the [Countries](../atlas.md) tab ends with its **mapping leads**:
+places where the segmentation model outlined a solar array in Sentinel-2 imagery more than
+100 m from every solar installation in OpenStreetMap. A country has up to three files:
 
-**Every outline in it is a real installation**: someone has already judged it solar on the
-imagery the model saw, so all that is left is to trace it. A country has a confirmed file
-once its review pages have been judged; until then its atlas offers no leads. The model's
-other outlines are not handed to mappers: drawn from 10 m pixels and unchecked, many of them
-are bright roofs, fields or shadows, so they go to the reviews first. One exception, by the
-maintainers' decision: Bulgaria's atlas also links its unchecked leads, in a card that says
-so. Check each of those on recent imagery before you map it, and expect many to be false. The large ones, from
-1 ha to 10 ha, are reviewed in JOSM much as below, from a review layer instead of this file
+- `<country>_pv_confirmed_leads.geojson`, where there is one: outlines a person has already
+  judged solar on the country's [review pages](review.md), largest first. **Every outline in
+  it is a real installation**, so all that is left is to trace it. Start here.
+- `<country>_pv_new_leads.geojson`: every other lead up to 10 ha, most promising first. These
+  are **unchecked**: drawn from 10 m pixels, many are bright roofs, greenhouses, fields or
+  shadows. Check each one on recent high-resolution imagery before you map anything, and
+  expect many to be false.
+- `<country>_pv_blob_leads.geojson`: unchecked outlines above 10 ha, largest first, as often
+  a sheet of false alarms as a solar park the map lacks. Map the park, never the outline.
+
+Sweden's atlas has the confirmed file only, as points: the model run behind it is not on
+the machine that makes these files. France's leads are a release of their own, audited
+against IGN aerial imagery. The large leads, from 1 ha to 10 ha, can also be reviewed in JOSM
+from a review layer
 ([Check large installations](review.md#the-large-installation-review-review-in-josm-while-mapping)).
 
 Mapping them does two things. The next time the country's atlas is rebuilt, each
@@ -28,8 +31,9 @@ make a better model, and the better model finds the next leads
 Unlike a [calibration area](calibration-areas.md#the-one-rule-map-everything-inside-the-line), leads
 come with no completeness rule: map as many as you like and stop when you want.
 
-**How far to go.** Every confirmed lead is real, so a confirmed file is worth finishing.
-Tell us how far you got (the `candidate_id` of the last lead you mapped) in an
+**How far to go.** Every confirmed lead is real, so a confirmed file is worth finishing. In
+the unchecked lead file, work from the top: the real installations sit mostly in its first
+third. Tell us how far you got (the `candidate_id` of the last lead you mapped) in an
 [issue](https://github.com/open-energy-transition/earthpv/issues), so it can be recorded.
 
 This guide combines three JOSM plugins the way Open Energy Transition's
@@ -47,9 +51,8 @@ This guide combines three JOSM plugins the way Open Energy Transition's
 
 1. Open the country's atlas from the [Countries](../atlas.md) tab and scroll to **Download
    the raw data and new OpenStreetMap hints behind this atlas**. The card *Mapping leads:
-   solar installations a person has checked that OpenStreetMap does not have yet* links
-   `<country>_pv_confirmed_leads.geojson`. A country without the card has no confirmed
-   leads yet.
+   solar arrays the model found that OpenStreetMap does not have yet* links the confirmed
+   file first, where there is one, then the lead file and the very large outlines.
 2. Note the date on the card. Leads are checked against OpenStreetMap as of that day, so an
    installation mapped since can still be in the file; continuous download (step 5) shows
    you when it is.
@@ -85,12 +88,12 @@ high-resolution capture shows only there. Map the park's outline or its panel bl
 the high-resolution imagery, never the model's outline. If the high-resolution imagery is
 older than the park, say so in an issue instead of mapping it.
 
-Some files are long: India's holds about 1,400 confirmed leads. Work one region at a time
+Some files are long: India's lead file holds about 62,000 leads. Work one region at a time
 (step 3).
 
 ### A few leads in iD
 
-For a handful of leads, the confirmed file of a small country for instance, the browser
+For a handful of leads, a small country's confirmed file for instance, the browser
 editor is enough. Download the file, open [iD](id.md) over the country, and drag the
 `.geojson` onto the map (or load it under *Map Data*, *Custom Map Data*). The leads draw as
 an overlay iD never uploads; click one to read its properties. Zoom to each in turn and map
@@ -252,7 +255,7 @@ As in [Map with JOSM, step 6](josm.md#6-validate-and-upload), with three differe
 
 - **The atlas.** The next time the country's atlas is built, your installations are in its
   hand-mapped layer and in *Verified*, and the leads they answer drop out of the next
-  confirmed file, since they are now within 100 m of OpenStreetMap solar. A very large
+  lead files, since they are now within 100 m of OpenStreetMap solar. A very large
   outline you map is counted from your outline, never from the model's.
 - **The model.** The next time the country's model is trained, they are training labels.
   Arrays below 400 m<sup>2</sup> are left out of the model's training, because it cannot

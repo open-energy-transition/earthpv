@@ -205,8 +205,8 @@ pixi run earthpv density --aoi YOUR_AOI --districts
 
 Verdicts also decide which leads mappers get the next time the lead files are made, a step of
 every run after the atlas (`scripts/release_leads.py`): an outline judged solar on Sentinel-2
-that OpenStreetMap still lacks becomes a **confirmed lead**, the only kind the atlas offers
-mappers, and one judged not solar there leaves the lead files. Maintainers publish them with
+that OpenStreetMap still lacks becomes a **confirmed lead**, listed first in the atlas's
+downloads, and one judged not solar there leaves the lead files. Maintainers publish them with
 `pixi run python scripts/release_leads.py --aoi YOUR_AOI --upload` and then
 `scripts/patch_atlas_leads.py` on the atlas. `pixi run blob-review status` and
 `pixi run large-review status` show what is left per country.

@@ -164,7 +164,8 @@ config has changed since. **It recomputes the quality checklist from the tree it
 clean worktree the records under `data/` and untracked `results/` are missing and checks fall
 to "Not yet", so link `data`, copy the records, or put each page's published `#quality` section
 back for a template-only change. Single-purpose patchers (`scripts/patch_atlas_*.py`: leads, polygons, sizes, references,
-generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads, anchors) change one section of a published page
+generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads, anchors,
+all_leads) change one section of a published page
 without a rebuild. **Re-templating a page that predates the title links** (built before
 2026-12-11, patched since): its old template is that revision plus the anchors, so write the
 revision's template to a file, run `patch_atlas_anchors.py` on it and pass the file as

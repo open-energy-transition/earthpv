@@ -22,16 +22,19 @@ Detail on the leads and polygon releases and the lead screens, moved verbatim fr
 - **Mapping leads**: the model's candidates more than 100 m from any OSM solar feature.
   `scripts/release_leads.py --aoi <aoi> --upload` (after `atlas`) rebuilds a country's files
   with export's ranking and `candidate_id`s from the run behind the page, clipped to the page's
-  regions (refuses a run whose regions differ), and uploads only that country's CONFIRMED file
-  plus README.md and SHA256SUMS to the current tag, removing any lead or blob file still there
-  (owner, 2026-11-19: the release holds confirmed files only; lead and blob files stay in
-  `--out`, the manifest has no link for them; `--refresh` rewrites README/sums/manifest without
-  rebuilding); the default `--out`, `/home/tobi/earthpv_data/pv_new_leads_2026-11-02`, must
+  regions (refuses a run whose regions differ), and uploads that country's lead, blob and
+  confirmed files plus README.md and SHA256SUMS to the current tag, the manifest linking each
+  (owner, 2026-12-11; from 2026-11-19 to 2026-12-11 only confirmed files were uploaded);
+  `--refresh` rewrites README/sums/manifest without rebuilding (with `--upload` it re-sends
+  every file); the default `--out`, `/home/tobi/earthpv_data/pv_new_leads_2026-11-02`, must
   hold every country's files.
   `scripts/patch_atlas_leads.py` links them on `results/<aoi>_pv_evidence_atlas.html`; commit
   `configs/atlas_leads.json` (manifest, read by `atlas.leads_release`) with the page. `SOURCES`
   needs an entry only for a non-default run or OSM pull; France's entry names its audited
-  `france-osm-leads-2026-10-22` release instead (no confirmed file, so no leads card). Germany's leads are held to the candidates of
+  `france-osm-leads-2026-10-22` release instead. **Sweden's run is not on this machine** (a
+  contributor's): `FROM_REVIEW` builds its only file, the solar farm review's outlines judged
+  solar, as points, after an Overpass check that OSM still lacks them
+  (`release_leads.build_from_review`). Germany's leads are held to the candidates of
   its checked 2026-11-01 files (`keep_ids_from`, copies in `data/leads_reference/`), since the
   pre-cap OSM file its reference also named is gone. **Blobs** (leads above 100,000 m²) go to their
   own `<aoi>_pv_blob_leads.geojson`, largest first (`release_leads.split_blobs`). **Review
@@ -40,22 +43,26 @@ Detail on the leads and polygon releases and the lead screens, moved verbatim fr
   `pv` that OSM still lacks goes to `<aoi>_pv_confirmed_leads.geojson` (largest first, written
   only when non-empty, exempt from every lead screen), one judged not PV is in no file, unsure
   ones stay marked `review_verdict`. Manifest keys `confirmed` (with `mapped_since`) and
-  `judged_not_pv`. **The atlas offers mappers only the confirmed file (owner, 2026-11-19)**:
-  `atlas.leads_for_page` keeps the lead and blob files' counts in `totals.leads` (the quality
-  checklist reads them) but never their links, and a country with no confirmed file shows no
-  leads card. The Downloads heading reads "Download the raw data and new OpenStreetMap hints
-  behind this atlas": the polygon file is the raw data, the confirmed leads the hints.
-- **Unchecked leads, by the owner's decision per country (Bulgaria, 2026-12-11).** A country
+  `judged_not_pv`. **Every atlas links every lead file (owner, 2026-12-11)**:
+  `atlas.leads_for_page` puts the manifest entry, links included, in `totals.leads`, and the
+  card lists the confirmed file first, then the lead file and a non-empty blob file, with the
+  screens and the release notes. `scripts/patch_atlas_all_leads.py` made that change on the
+  published pages as a string edit (as `patch_atlas_anchors.py` did), with the template and
+  the checklist's leads row (`quality.leads_detail`). The Downloads heading reads "Download the
+  raw data and new OpenStreetMap hints behind this atlas".
+- **Unchecked leads on a release of their own (Bulgaria, 2026-12-11), superseded the same day**
+  by every atlas linking its lead files: the card shows only where `totals.leads` links no lead
+  file (`hasUnchecked`), so Bulgaria's page shows the standard card. A country
   named in `configs/atlas_unchecked_leads.json` gets its unchecked leads linked:
   `atlas.unchecked_leads_release` -> `totals.unchecked_leads`, a card marked unchecked in the
   confirmed leads' slot (`renderUnchecked`), added to a published page by
   `scripts/patch_atlas_unchecked_leads.py`. The file is the lead file plus the blob file in
   one GeoJSON (`oversize` marks the blobs) on a release of its own
   (`bulgaria-pv-new-leads-2026-12-09`, created `--latest=false`; the v28 model release keeps
-  Latest), never on `pv-new-leads-2026-11-02`, whose `--upload` deletes every unchecked file.
+  Latest).
   A separate manifest because `release_leads.py` rewrites a country's `atlas_leads.json`
   entry wholesale. Rebuilt lead files do not update it: rebuild the GeoJSON, re-upload and
-  re-patch by hand. Never extend it to another country without the owner.
+  re-patch by hand.
 - **Polygons**: `scripts/release_polygons.py --aoi <aoi> --upload` (after `leads`) writes
   `<aoi>_pv_polygons.parquet` (model outlines inside the page's regions, any size, with
   `osm_within_100m` and any `review_verdict`, plus the atlas's own `--osm-solar` rows and CSP

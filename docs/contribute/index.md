@@ -22,8 +22,8 @@ the outline. Each turn starts from a more complete map and a more local model.
 
 | you have | do this | guide |
 |---|---|---|
-| a browser and ten minutes | map a few of a country's confirmed leads in iD | [Map the leads in iD](leads.md#a-few-leads-in-id) |
-| an evening and JOSM | work through a country's confirmed leads with the Todo list | [Map the leads with JOSM](leads.md#2-set-up-josm-and-the-three-plugins) |
+| a browser and ten minutes | map a few of a country's leads in iD | [Map the leads in iD](leads.md#a-few-leads-in-id) |
+| an evening and JOSM | work through a country's leads with the Todo list | [Map the leads with JOSM](leads.md#2-set-up-josm-and-the-three-plugins) |
 | a few evenings | map a calibration area completely, starting at the star | [Map a calibration area](calibration-areas.md) |
 | EarthPV running on your PC | judge the solar farms on Sentinel-2 and review the large installations in JOSM | [Check large installations](review.md) |
 | knowledge of your country | point us to its register, statistics or a study | [Share a local dataset](local-data.md) |
@@ -52,13 +52,12 @@ trusted yet: an outline is a candidate until a person has looked at it.
 OpenStreetMap alone, and *Best*, which adds the model's outlines, each priced by how often
 outlines of its size turn out to be real, with a 90% range. The map draws the candidate
 calibration areas for stage 4, a star on the one to start with, and the *Download* section
-links the **confirmed leads** for stage 3: outlines the model drew more than 100 m from any
-solar in OpenStreetMap that a person has since judged solar on a review page, largest first,
-in `<country>_pv_confirmed_leads.geojson`. Every one is a real installation waiting to be
-traced. The model's other outlines are not handed to mappers: drawn from 10 m pixels and
-unchecked, many are false alarms, so they go to the reviews first (Bulgaria's atlas, by
-the maintainers' decision, also links its unchecked leads, marked as such). A country has a
-confirmed file once someone has judged its review pages.
+links the **mapping leads** for stage 3: outlines the model drew more than 100 m from any
+solar in OpenStreetMap. Those a person has judged solar on a review page come first, in
+`<country>_pv_confirmed_leads.geojson`, largest first: every one is a real installation
+waiting to be traced. The rest are unchecked, in `<country>_pv_new_leads.geojson` and, above
+10 ha, `<country>_pv_blob_leads.geojson`: drawn from 10 m pixels, many are false alarms, so
+check each on recent imagery before mapping it.
 
 ### 3. Check the leads
 
@@ -104,8 +103,8 @@ in the Netherlands and 83 of 842 in Texas. For the large installations, open the
 JOSM review layer, map the solar that is there and mark a lead with none `not_pv`; what you
 map counts from the map. [Check large installations](review.md) has the whole guide.
 
-**Map the confirmed leads in JOSM or iD.** Open the country's confirmed-lead file from its
-atlas and work through it, largest first. Find each installation on high-resolution imagery,
+**Map the leads in JOSM or iD.** Open the country's lead files from its atlas, the confirmed
+file first, and work through them from the top. Find each installation on high-resolution imagery,
 trace what is really there, and never copy the model's outline. Leads carry no completeness rule: map
 as many as you like. Each installation you add is counted at the next rebuild, and becomes a
 training example for the country's own model in stage 6.
@@ -113,7 +112,7 @@ training example for the country's own model in stage 6.
 continuous download plugins.
 
 **How far to go.** Every confirmed lead is a real installation, so a confirmed file is worth
-finishing. Tell us how far you got in an
+finishing; in the unchecked lead file, the top third holds most of the real ones. Tell us how far you got in an
 [issue](https://github.com/open-energy-transition/earthpv/issues), naming the
 `candidate_id` of the last lead you mapped.
 

@@ -260,7 +260,7 @@ def leads_release(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
         return None
     return {k: e[k] for k in ("url", "file", "n", "size_bytes", "osm_as_of", "min_distance_m",
                               "made", "note", "steep", "lowconf", "water", "blobs", "confirmed",
-                              "judged_not_pv") if k in e}
+                              "judged_not_pv", "from_review") if k in e}
 
 
 def leads_checked(aoi: str, path: Path = LEADS_MANIFEST) -> dict:
@@ -409,22 +409,17 @@ def lead_rule_sub(aoi: str, earned: str) -> str:
 
 
 def leads_for_page(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
-    """`totals.leads`: what the page says about the country's mapping leads.
-
-    Only the confirmed file, outlines a person judged solar on the review pages, is offered
-    to mappers (owner, 2026-11-19): the page links it and nothing else. The lead and blob
-    files (`leads_release`) are unchecked model outlines, so the page keeps only their counts
-    and date, for the quality checklist, and never their links. Plus whether every lead has
-    been checked (`leads_checked`). A country the owner has named gets its unchecked leads
-    linked in a card of their own (`unchecked_leads_release`), never through this key."""
+    """`totals.leads`: the country's mapping-lead files, every one linked (owner,
+    2026-12-11): the confirmed file (outlines a person judged solar on the review pages)
+    first, then the model's unchecked lead and blob files with the screens applied to them
+    (`leads_release`), so every atlas ends with the files a mapper works from. From
+    2026-11-19 to 2026-12-11 only the confirmed file was linked. Plus whether every lead has
+    been checked (`leads_checked`). A country whose run is not on this machine (Sweden) has
+    a confirmed file only, from its solar farm review (`from_review`)."""
     release = leads_release(aoi, path)
     if not release:
         return None
-    page = {k: release[k] for k in ("n", "osm_as_of", "min_distance_m", "made",
-                                    "confirmed", "judged_not_pv") if k in release}
-    if release.get("blobs"):
-        page["blobs"] = {k: release["blobs"][k] for k in ("n", "min_area_m2")
-                         if k in release["blobs"]}
+    page = dict(release)
     c = leads_checked(aoi, path)
     page["checked"] = ({k: c[k] for k in ("by", "date", "note") if c[k]} | {"all": True}
                        if c["checked"] else {"all": False})
@@ -437,7 +432,9 @@ def unchecked_leads_release(aoi: str, path: Path = UNCHECKED_LEADS_MANIFEST) -> 
     An exception to the confirmed-only rule (owner, 2026-11-19) that the owner decides per
     country in `configs/atlas_unchecked_leads.json`: Bulgaria (2026-12-11), whose leads no
     person had reviewed. Every lead more than `min_distance_m` from OpenStreetMap's solar,
-    the blob file's `oversize` outlines included. None for every other AOI."""
+    the blob file's `oversize` outlines included. None for every other AOI. Since every
+    atlas links its lead and blob files again (owner, 2026-12-11), the page shows this card
+    only where `totals.leads` links no lead file of its own."""
     if not path.exists():
         return None
     e = (json.loads(path.read_text()).get("aois") or {}).get(aoi)

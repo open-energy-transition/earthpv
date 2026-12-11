@@ -83,9 +83,8 @@ Detail on the blob, large-installation and roofclf random-cell review pages and 
   any export, then `density --districts` (no `--force`) and the atlas. Mechanics and pricing are
   under "Density stage". **Verdicts of both review pages become mapping leads** (2026-11-19):
   after the atlas, re-run the `leads` release (below), which moves `pv` outlines to the
-  confirmed-lead file and drops `not_pv`/`bright_roof` ones from the lead files. **Only the
-  confirmed file reaches mappers (owner, 2026-11-19)**: the atlas links no unchecked lead or
-  blob file.
+  confirmed-lead file and drops `not_pv`/`bright_roof` ones from the lead files. The atlas
+  links the confirmed file first, then the unchecked lead and blob files (owner, 2026-12-11).
   **`pixi run flywheel-status`** (`scripts/flywheel_status.py`) reads the verdicts into a call
   per country and placement: precision of new outlines >= 1 ha with a 90% Wilson interval
   (30+ verdicts; fine if it starts >= 0.8, false alarms if it ends < 0.5; blobs never decide),

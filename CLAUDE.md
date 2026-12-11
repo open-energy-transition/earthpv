@@ -118,9 +118,9 @@ Page mechanics: `.claude/rules/review-pages.md` and `docs/contribute/review.md`.
   out of capacity until it is mapped or a person judges it solar on the Sentinel-2 page.
   **Large installation review (owner, 2026-11-10)**: leads from 10,000 m² up to the cap,
   reviewed in JOSM, where the map is the verdict. Verdicts of both pages become mapping leads
-  through the `leads` release; **only the confirmed file reaches mappers (owner, 2026-11-19)**,
-  except where the owner names a country in `configs/atlas_unchecked_leads.json` (Bulgaria,
-  2026-12-11: unchecked leads on a release of their own, a card marked unchecked).
+  through the `leads` release. **Every atlas ends with its lead files (owner, 2026-12-11)**:
+  the confirmed file first, then the model's unchecked lead and blob files, all on the release
+  and linked (this reverses 2026-11-19, when only the confirmed file reached mappers).
   `pixi run flywheel-status` reads the verdicts into a call per country.
 - **Mapped PV outside the calibration areas validates sensitivity only**: it is positive-only
   and selected, so never read fill per PV roof, the coverage ratio or the level from it.

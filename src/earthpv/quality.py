@@ -309,17 +309,9 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
         rows["ground_truth"] = ("todo", (
             "No calibration area mapped completely, and no recall reference yet."))
 
-    # Mappers are offered only the leads a person judged solar (owner, 2026-11-19); the
-    # model's other leads are drawn up for the review pages, counted here, never linked.
+    # Every lead file is offered to mappers (owner, 2026-12-11).
     if leads:
-        nb = (leads.get("blobs") or {}).get("n", 0)
-        nc = (leads.get("confirmed") or {}).get("n", 0)
-        rows["leads"] = ("done", (
-            f"{_n(leads.get('n', 0))} leads" + (f" and {_n(nb)} very large outlines" if nb else "")
-            + " that OpenStreetMap does not have"
-            + (f" as of {_date(leads.get('osm_as_of'))}" if leads.get("osm_as_of") else "")
-            + ". Mappers get only those a person has judged solar: "
-            + (f"{_n(nc)} so far, in the download below." if nc else "none yet.")))
+        rows["leads"] = ("done", leads_detail(leads))
     else:
         rows["leads"] = ("todo", "No leads drawn up yet.")
 
@@ -491,6 +483,23 @@ def summary(items: list[dict], shown: str) -> str:
             out += f" {TIER_NAME[tier]} still needs: {listed}."
             break
     return out
+
+
+def leads_detail(leads: dict) -> str:
+    """The "Mapping leads drawn up" row's text, from the page's `totals.leads`: every lead
+    file is offered to mappers (owner, 2026-12-11), the confirmed file first, then the
+    model's unchecked leads and very large outlines. scripts/patch_atlas_all_leads.py
+    rewrites this row alone on a published page."""
+    nb = (leads.get("blobs") or {}).get("n", 0)
+    nc = (leads.get("confirmed") or {}).get("n", 0)
+    as_of = f" as of {_date(leads.get('osm_as_of'))}" if leads.get("osm_as_of") else ""
+    if "n" not in leads:
+        return (f"{_n(nc)} very large outlines a person judged solar that OpenStreetMap does "
+                f"not have{as_of}, in the downloads below. The model's other leads are not "
+                "drawn up yet.")
+    return (f"{_n(leads['n'])} leads" + (f" and {_n(nb)} very large outlines" if nb else "")
+            + f" that OpenStreetMap does not have{as_of}, in the downloads below"
+            + (f", after the {_n(nc)} a person has judged solar." if nc else "."))
 
 
 def checklist_html(aoi: str, totals: dict, badge_html: str,
