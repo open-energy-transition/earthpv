@@ -11,7 +11,9 @@ and up: factory and warehouse roofs, ground-mounted parks.
 imagery the model saw, so all that is left is to trace it. A country has a confirmed file
 once its review pages have been judged; until then its atlas offers no leads. The model's
 other outlines are not handed to mappers: drawn from 10 m pixels and unchecked, many of them
-are bright roofs, fields or shadows, so they go to the reviews first. The large ones, from
+are bright roofs, fields or shadows, so they go to the reviews first. One exception, by the
+maintainers' decision: Bulgaria's atlas also links its unchecked leads, in a card that says
+so. Check each of those on recent imagery before you map it, and expect many to be false. The large ones, from
 1 ha to 10 ha, are reviewed in JOSM much as below, from a review layer instead of this file
 ([Check large installations](review.md#the-large-installation-review-review-in-josm-while-mapping)).
 

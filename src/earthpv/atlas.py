@@ -103,6 +103,8 @@ EMBER_IMPORTS = Path(__file__).resolve().parents[2] / "configs" / "external" / "
 LEADS_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_leads.json"
 POLYGONS_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_polygons.json"
 GROUND_PV_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_ground_pv.json"
+UNCHECKED_LEADS_MANIFEST = (Path(__file__).resolve().parents[2] / "configs"
+                            / "atlas_unchecked_leads.json")
 
 
 def generation_totals(data: dict, probes: pd.DataFrame) -> dict | None:
@@ -413,7 +415,8 @@ def leads_for_page(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
     to mappers (owner, 2026-11-19): the page links it and nothing else. The lead and blob
     files (`leads_release`) are unchecked model outlines, so the page keeps only their counts
     and date, for the quality checklist, and never their links. Plus whether every lead has
-    been checked (`leads_checked`)."""
+    been checked (`leads_checked`). A country the owner has named gets its unchecked leads
+    linked in a card of their own (`unchecked_leads_release`), never through this key."""
     release = leads_release(aoi, path)
     if not release:
         return None
@@ -426,6 +429,23 @@ def leads_for_page(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
     page["checked"] = ({k: c[k] for k in ("by", "date", "note") if c[k]} | {"all": True}
                        if c["checked"] else {"all": False})
     return page
+
+
+def unchecked_leads_release(aoi: str, path: Path = UNCHECKED_LEADS_MANIFEST) -> dict | None:
+    """`totals.unchecked_leads`: the country's unchecked mapping leads in one GeoJSON on a
+    release of its own, linked in a card marked unchecked beside the confirmed leads' slot.
+    An exception to the confirmed-only rule (owner, 2026-11-19) that the owner decides per
+    country in `configs/atlas_unchecked_leads.json`: Bulgaria (2026-12-11), whose leads no
+    person had reviewed. Every lead more than `min_distance_m` from OpenStreetMap's solar,
+    the blob file's `oversize` outlines included. None for every other AOI."""
+    if not path.exists():
+        return None
+    e = (json.loads(path.read_text()).get("aois") or {}).get(aoi)
+    if not e:
+        return None
+    return {k: e[k] for k in ("url", "file", "release_url", "size_bytes", "format", "made",
+                              "n", "n_oversize", "oversize_min_m2", "osm_as_of",
+                              "min_distance_m") if k in e}
 
 
 def polygons_release(aoi: str, path: Path = POLYGONS_MANIFEST) -> dict | None:
@@ -3380,6 +3400,9 @@ def build_evidence_atlas(
         data["totals"]["generation"] = generation
     if leads:
         data["totals"]["leads"] = leads
+    unchecked_leads = unchecked_leads_release(aoi)
+    if unchecked_leads:
+        data["totals"]["unchecked_leads"] = unchecked_leads
     polygons = polygons_release(aoi)
     if polygons:
         data["totals"]["polygons"] = polygons

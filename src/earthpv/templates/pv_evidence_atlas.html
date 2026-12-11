@@ -1358,6 +1358,14 @@
       <div class="dl-link" id="leadsLink"></div>
     </div>
 
+    <div class="dl-item leads-item" id="uncheckedItem" hidden>
+      <div class="dl-main">
+        <div class="dl-name">Unchecked mapping leads: every outline the model drew that OpenStreetMap does not have, before anyone has looked at it</div>
+        <div class="dl-note" id="uncheckedNote"></div>
+      </div>
+      <div class="dl-link" id="uncheckedLink"></div>
+    </div>
+
     <div class="dl-item leads-item" id="polygonsItem" hidden>
       <div class="dl-main">
         <div class="dl-name">Every solar outline behind this atlas: the model's and OpenStreetMap's</div>
@@ -4735,6 +4743,35 @@ out geom;</div>
     document.getElementById("leadsItem").hidden = false;
   }
 
+  // Unchecked mapping leads, one GeoJSON on a release of its own: every model outline more
+  // than min_distance_m from OpenStreetMap's solar, the blob file's large ones marked
+  // `oversize`. Linked only for a country the owner has named in
+  // configs/atlas_unchecked_leads.json (atlas.unchecked_leads_release; Bulgaria, 2026-12-11),
+  // an exception to the confirmed-only rule of 2026-11-19; a page without the key shows no card.
+  function renderUnchecked(U){
+    const day = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB",
+      {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
+    const big = U.n_oversize || 0;
+    document.getElementById("uncheckedNote").innerHTML =
+      `The ${fmt(U.n)} outlines the segmentation model drew in the Sentinel-2 imagery more than `
+      + `${fmt(U.min_distance_m)} m from every solar installation in OpenStreetMap`
+      + (U.osm_as_of ? ` as of ${day(U.osm_as_of)}` : ``)
+      + (big ? `, ${fmt(big)} of them above ${fmt(U.oversize_min_m2 || 100000)} m² and marked `
+        + `<code>oversize</code>` : ``)
+      + `. <strong>No person has checked them</strong>: many are bright roofs, greenhouses, dark `
+      + `fields or rock. Look at each one on recent high-resolution imagery and trace what you `
+      + `see there, never the outline; import nothing. The release notes give the screens applied `
+      + `and every column. How to map, and other ways to help: `
+      + `<a href="https://open-energy-transition.github.io/earthpv/contribute/" target="_blank" `
+      + `rel="noopener">Contribute</a>.`;
+    document.getElementById("uncheckedLink").innerHTML =
+      `<a href="${esc(U.url)}" target="_blank" rel="noopener">${esc(U.file)}</a>`
+      + `<span class="dl-size">${esc(U.format || "GeoJSON")} · ${fmt(U.n)} unchecked · `
+      + `${fmtBytes(U.size_bytes)}</span>`
+      + (U.release_url ? `<a href="${esc(U.release_url)}" target="_blank" rel="noopener">release notes</a>` : "");
+    document.getElementById("uncheckedItem").hidden = false;
+  }
+
   // Every outline behind the page in one GeoParquet: the model's candidates of every size,
   // mapped or not, and the OpenStreetMap solar features the page counts (owner, 2026-11-11;
   // scripts/release_polygons.py). A release file, linked; a page whose AOI has none shows
@@ -5393,17 +5430,21 @@ out geom;</div>
   }
 
   const hasDownloads = Array.isArray(T.downloads) && T.downloads.length > 0;
-  // Only checked leads are offered (renderLeads); the unchecked files are counted, not linked.
+  // Only checked leads are offered (renderLeads); the unchecked files are counted, not linked,
+  // except where the owner has named a country's unchecked file (renderUnchecked).
   const hasLeads = !!(T.leads && T.leads.confirmed && T.leads.confirmed.url);
+  const hasUnchecked = !!(T.unchecked_leads && T.unchecked_leads.url);
   const hasPolygons = !!(T.polygons && T.polygons.url);
   const hasGround = !!(T.ground_pv && T.ground_pv.url);
   const downloadsSection = document.getElementById("downloads");
   if (hasDownloads) renderDownloads();
   else document.getElementById("dlDetails").hidden = true;
   if (hasLeads) renderLeads(T.leads.confirmed, T.leads);
+  if (hasUnchecked) renderUnchecked(T.unchecked_leads);
   if (hasPolygons) renderPolygons(T.polygons);
   if (hasGround) renderGround(T.ground_pv);
-  if (!hasDownloads && !hasLeads && !hasPolygons && !hasGround && downloadsSection)
+  if (!hasDownloads && !hasLeads && !hasUnchecked && !hasPolygons && !hasGround
+      && downloadsSection)
     downloadsSection.style.display = "none";
 
   const hasPose = !!DATA.pose;

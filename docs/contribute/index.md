@@ -56,7 +56,8 @@ links the **confirmed leads** for stage 3: outlines the model drew more than 100
 solar in OpenStreetMap that a person has since judged solar on a review page, largest first,
 in `<country>_pv_confirmed_leads.geojson`. Every one is a real installation waiting to be
 traced. The model's other outlines are not handed to mappers: drawn from 10 m pixels and
-unchecked, many are false alarms, so they go to the reviews first. A country has a
+unchecked, many are false alarms, so they go to the reviews first (Bulgaria's atlas, by
+the maintainers' decision, also links its unchecked leads, marked as such). A country has a
 confirmed file once someone has judged its review pages.
 
 ### 3. Check the leads

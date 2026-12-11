@@ -45,6 +45,17 @@ Detail on the leads and polygon releases and the lead screens, moved verbatim fr
   checklist reads them) but never their links, and a country with no confirmed file shows no
   leads card. The Downloads heading reads "Download the raw data and new OpenStreetMap hints
   behind this atlas": the polygon file is the raw data, the confirmed leads the hints.
+- **Unchecked leads, by the owner's decision per country (Bulgaria, 2026-12-11).** A country
+  named in `configs/atlas_unchecked_leads.json` gets its unchecked leads linked:
+  `atlas.unchecked_leads_release` -> `totals.unchecked_leads`, a card marked unchecked in the
+  confirmed leads' slot (`renderUnchecked`), added to a published page by
+  `scripts/patch_atlas_unchecked_leads.py`. The file is the lead file plus the blob file in
+  one GeoJSON (`oversize` marks the blobs) on a release of its own
+  (`bulgaria-pv-new-leads-2026-12-09`, created `--latest=false`; the v28 model release keeps
+  Latest), never on `pv-new-leads-2026-11-02`, whose `--upload` deletes every unchecked file.
+  A separate manifest because `release_leads.py` rewrites a country's `atlas_leads.json`
+  entry wholesale. Rebuilt lead files do not update it: rebuild the GeoJSON, re-upload and
+  re-patch by hand. Never extend it to another country without the owner.
 - **Polygons**: `scripts/release_polygons.py --aoi <aoi> --upload` (after `leads`) writes
   `<aoi>_pv_polygons.parquet` (model outlines inside the page's regions, any size, with
   `osm_within_100m` and any `review_verdict`, plus the atlas's own `--osm-solar` rows and CSP

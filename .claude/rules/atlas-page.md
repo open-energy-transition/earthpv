@@ -152,7 +152,7 @@ config has changed since. **It recomputes the quality checklist from the tree it
 clean worktree the records under `data/` and untracked `results/` are missing and checks fall
 to "Not yet", so link `data`, copy the records, or put each page's published `#quality` section
 back for a template-only change. Single-purpose patchers (`scripts/patch_atlas_*.py`: leads, polygons, sizes, references,
-generation, coverage, view, pose, potential, drop_sppi, ground_pv) change one section of a published page
+generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads) change one section of a published page
 without a rebuild. **A pricing change (a verdict, a measured ratio) reaches a published page
 through `scripts/patch_atlas_figures.py`**: build the country twice from one tree, a control as
 published and the new pricing; it requires the published `pv` block to equal the control's,

@@ -1,0 +1,20 @@
+{
+  "note": "Countries whose unchecked mapping leads the atlas links, each by the owner's decision (atlas.unchecked_leads_release, totals.unchecked_leads). Every other atlas offers mappers only its confirmed file (owner, 2026-11-19).",
+  "aois": {
+    "bulgaria": {
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/bulgaria-pv-new-leads-2026-12-09/bulgaria_pv_all_new_leads.geojson",
+      "release_url": "https://github.com/open-energy-transition/earthpv/releases/tag/bulgaria-pv-new-leads-2026-12-09",
+      "file": "bulgaria_pv_all_new_leads.geojson",
+      "format": "GeoJSON",
+      "size_bytes": 5402042,
+      "sha256": "4c9eae5294ee4b678584376b5e6ec3d66be9511897c49622da29b98c3fb03514",
+      "n": 5248,
+      "n_oversize": 70,
+      "oversize_min_m2": 100000,
+      "min_distance_m": 100,
+      "osm_as_of": "2026-11-24",
+      "made": "2026-12-09",
+      "decided": "owner, 2026-12-11"
+    }
+  }
+}

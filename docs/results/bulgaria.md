@@ -71,8 +71,11 @@ not read these):
 - By province, Pazardzhik (383.4 MWp), Stara Zagora (310.4), Haskovo (270.1), Sliven (237.2)
   and Burgas (192.0) lead; no official figure is published by province.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.
-- **Mapping leads**: 5,178 leads and 70 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 5,178 leads and 70 blobs, none confirmed yet. By the owner's decision of
+  2026-12-11 the page links them unchecked, in one GeoJSON with the blobs marked `oversize`
+  (`bulgaria_pv_all_new_leads.geojson`, release `bulgaria-pv-new-leads-2026-12-09`), in a card
+  that says no person has checked them; every other atlas links only confirmed leads
+  (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
 - **Two cells inferred on the CPU**: the first run stopped when the disk filled during
   inference and left two cells' probability rasters empty (0035_0009 and 0035_0010). They
   were inferred again on the CPU with the same checkpoint, at full precision where the other
