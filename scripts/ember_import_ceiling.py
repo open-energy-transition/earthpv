@@ -116,6 +116,15 @@ NOT_A_CEILING = {
     "finland": "much of Finland's Chinese supply arrives through other EU countries: its fleet "
                "at the end of 2025 was a quarter larger than the panels it imported directly "
                "from China since 2017",
+    # 1.40 GW to 2025-12 against 2.09 GW AC (SEAI, end of 2025); 1.68 GW to 2026-05 against
+    # 2.7 GW (Solar Ireland, end of May 2026). Little was built before 2017.
+    "ireland": "much of Ireland's Chinese supply arrives through other European countries: "
+               "its fleet at the end of 2025 was one and a half times the panels it imported "
+               "directly from China since 2017",
+    # 0.54 GW to 2025-12 against 0.92 GW (SSB, end of 2025); 0.11 GW stood at the end of 2020.
+    "norway": "much of Norway's Chinese supply arrives through other European countries: its "
+              "fleet at the end of 2025 was 1.7 times the panels it imported directly from "
+              "China since 2017",
     # 16.3 GW against 23.4 GW (DESNZ, 2026-09); ~12 GW was built before 2017.
     "united_kingdom": "about half of the United Kingdom's fleet was built before 2017: in "
                       "September 2026 it was nearly one and a half times the panels it "

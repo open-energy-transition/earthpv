@@ -3252,6 +3252,11 @@ INTERACTIVE = [
     # and large-installation reviews: segmentation-only, on the general v28 (its localized
     # v66r lost on the holdout). docs/results/finland.md explains.
     ("results/finland_pv_evidence_atlas.html", "finland_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Norway and Ireland (2026-12-11), first iterations published before
+    # their blob and large-installation reviews: segmentation-only, each on its own
+    # localized ResNet-50 (v67r, v72r). docs/results/norway.md and ireland.md explain.
+    ("results/norway_pv_evidence_atlas.html", "norway_pv_evidence_atlas.html"),
+    ("results/ireland_pv_evidence_atlas.html", "ireland_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

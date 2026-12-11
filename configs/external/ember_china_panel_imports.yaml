@@ -132,6 +132,14 @@ aois:
     ceiling: false
     why_not: 'Indonesia assembles panels of its own: since 2017 China has shipped it about nine times
       as much capacity in solar cells as in finished panels, nearly all of it since 2024'
+  ireland:
+    ember_area: Ireland
+    from: 2017-01
+    to: 2026-08
+    mwp: 1924.8
+    ceiling: false
+    why_not: 'much of Ireland''s Chinese supply arrives through other European countries: its fleet at
+      the end of 2025 was one and a half times the panels it imported directly from China since 2017'
   italy:
     ember_area: Italy
     from: 2017-01
@@ -197,6 +205,14 @@ aois:
     to: 2026-03
     mwp: 5663.1
     ceiling: true
+  norway:
+    ember_area: Norway
+    from: 2017-01
+    to: 2026-08
+    mwp: 599.7
+    ceiling: false
+    why_not: 'much of Norway''s Chinese supply arrives through other European countries: its fleet at
+      the end of 2025 was 1.7 times the panels it imported directly from China since 2017'
   pakistan:
     ember_area: Pakistan
     from: 2017-01

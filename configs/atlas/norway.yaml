@@ -1,0 +1,71 @@
+# Norway's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Norway, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-12-02 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Norway's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/norway_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/norway.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-11 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Norway
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Oslo", 10.739, 59.913]
+  - ["Bergen", 5.326, 60.394]
+  - ["Stavanger", 5.732, 58.97]
+  - ["Trondheim", 10.395, 63.43]
+  - ["Drammen", 10.204, 59.744]
+  - ["Fredrikstad", 10.936, 59.213]
+  - ["Kristiansand", 7.996, 58.146]
+  - ["Sandnes", 5.738, 58.852]
+  - ["Tønsberg", 10.408, 59.268]
+  - ["Ålesund", 6.155, 62.471]
+  - ["Skien", 9.608, 59.209]
+  - ["Sarpsborg", 11.11, 59.284]
+  - ["Moss", 10.662, 59.435]
+  - ["Sandefjord", 10.226, 59.13]
+  - ["Haugesund", 5.268, 59.414]
+  - ["Arendal", 8.765, 58.46]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Norway's largest roofs and the systems mappers have drawn, not all of
+      its household rooftops.</b> No area of Norway has been mapped panel by panel, so there is
+      nothing to calibrate a per-building rooftop classifier against here. Everything on the
+      map is either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Most of
+      Norway's solar capacity is household and business systems on roofs, below that size; the
+      ones mappers have drawn in OpenStreetMap, about 4,500 of them, count, and the rest are
+      missing from Best.
+    - >-
+      <b>Most of this page is mapped outlines, priced by area.</b> Nearly all of Best comes
+      from installations drawn in OpenStreetMap, most of them on roofs. Each one's capacity is
+      its area times a fixed density of panels per square metre, measured elsewhere, so a
+      single outline can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked, and most here are likely not
+      solar.</b> A model outline above 100,000 m&sup2; counts only when it is mapped or a
+      person has judged it solar. Norway has 26 of them waiting, together about two thirds of
+      all the area the model outlined, as well as about 120 large model outlines below that
+      size. Most of the very large ones lie in the mountains, where snowfields, ice and bare
+      rock can look like panels from space, and Norway has few solar parks of that size. None
+      has been checked, so none is in Best.
+    - >-
+      <b>The model still misses installations.</b> On the held-out Vestfold og Telemark region,
+      a model trained on Norway's own OpenStreetMap labels found 165 of the 173 mapped
+      outlines of 500 m&sup2; and up, the general model 166, so the local model draws the
+      outlines here. The mapped installations count anyway; the unmapped ones it misses are
+      missing from Best.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map. In Norway that leaves
+      about five cells in six unimaged, most of the mountains, forests and the north among
+      them.

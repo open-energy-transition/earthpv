@@ -599,6 +599,37 @@
         "blobs": 0
       }
     },
+    "ireland": {
+      "file": "ireland_pv_new_leads.geojson",
+      "n": 665,
+      "size_bytes": 610036,
+      "osm_as_of": "2026-12-08",
+      "min_distance_m": 100,
+      "made": "2026-12-11",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 28,
+        "review": 17,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 66
+      },
+      "blobs": {
+        "file": "ireland_pv_blob_leads.geojson",
+        "n": 50,
+        "size_bytes": 309552,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "italy": {
       "file": "italy_pv_new_leads.geojson",
       "n": 6794,
@@ -927,6 +958,37 @@
       "judged_not_pv": {
         "leads": 495,
         "blobs": 157
+      }
+    },
+    "norway": {
+      "file": "norway_pv_new_leads.geojson",
+      "n": 1688,
+      "size_bytes": 1550610,
+      "osm_as_of": "2026-11-03",
+      "min_distance_m": 100,
+      "made": "2026-12-11",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 367,
+        "review": 231,
+        "no_dem": 8
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 133
+      },
+      "blobs": {
+        "file": "norway_pv_blob_leads.geojson",
+        "n": 26,
+        "size_bytes": 270668,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "pakistan": {

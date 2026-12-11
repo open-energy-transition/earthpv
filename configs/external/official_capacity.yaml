@@ -417,6 +417,31 @@ aois:
     mw: 1494.0
     scope: National on- and off-grid solar PV at the end of 2025, from an unofficial source (industry
       or press). The country's own national figures are not on this page yet.
+  ireland:
+  - id: seai
+    name: SEAI
+    title: Ireland's Energy Supply & Security of Supply 2025 (First Look, 10 July 2026), section 4.4
+    publisher: Sustainable Energy Authority of Ireland
+    kind: statistics
+    url: https://www.seai.ie/sites/default/files/2026-07/First_Look_Energy_Supply_and_Security_of_Supply_2025.pdf
+    as_of: '2025-12-31'
+    mw: 2090.0
+    scope: All solar PV in the Republic of Ireland (not Northern Ireland) at the end of 2025 from the
+      national energy authority's statistics, rooftop systems and utility-scale solar farms, as inverter
+      (AC) capacity. Nine months before the imagery window ends.
+  - id: solar-ireland
+    name: Solar Ireland
+    title: Scale of Solar Report 2026
+    publisher: Solar Ireland (industry association)
+    kind: statistics
+    url: https://solarireland.ie/sites/default/files/2026-06/ScaleOfSolarReport2026_1.pdf
+    as_of: '2026-05-31'
+    mw: 2700.0
+    scope: 'Connected solar PV in the Republic of Ireland at the end of May 2026, four months before the
+      imagery window ends, compiled by the solar industry association from the distribution operator ESB
+      Networks'' data: 1.59 GW utility-scale, 0.82 GW microgeneration (household rooftops) and 0.18 GW
+      non-exporting autoproduction; an industry association''s figure, not an official one. It does not
+      say panel (DC), inverter (AC) or export capacity.'
   italy:
   - id: gse
     name: GSE
@@ -541,6 +566,19 @@ aois:
     mw: 285.0
     scope: National on- and off-grid solar PV at the end of 2025, IRENA's own estimate. No national register
       or statistic was found for this country.
+  norway:
+  - id: ssb
+    name: SSB
+    title: 'Hoyeste stromproduksjon noensinne (8 May 2026); Statistikkbanken 10431: Kraftstasjoner, etter
+      krafttype'
+    publisher: Statistisk sentralbyra (Statistics Norway)
+    kind: statistics
+    url: https://www.ssb.no/energi-og-industri/energi/statistikk/elektrisitet/artikler/hoyeste-stromproduksjon-noensinne-05052026
+    as_of: '2025-12-31'
+    mw: 918.0
+    scope: Solar PV at the end of 2025 from the statistics office's electricity statistics, as the nominal
+      rating of installed machines. It does not say whether household systems or off-grid cabin systems
+      are in it. Nine months before the imagery window ends.
   pakistan:
   - id: transitionzero
     name: TransitionZero

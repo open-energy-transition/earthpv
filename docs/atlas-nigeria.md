@@ -29,6 +29,7 @@ hide:
   <a href="../atlas-hungary/">Hungary</a>
   <a href="../atlas-india/">India</a>
   <a href="../atlas-indonesia/">Indonesia</a>
+  <a href="../atlas-ireland/">Ireland</a>
   <a href="../atlas-italy/">Italy</a>
   <a href="../atlas-latvia/">Latvia</a>
   <a href="../atlas-lithuania/">Lithuania</a>
@@ -38,6 +39,7 @@ hide:
   <a href="../atlas-namibia/">Namibia</a>
   <a href="../atlas-netherlands/">Netherlands</a>
   <span aria-current="page">Nigeria</span>
+  <a href="../atlas-norway/">Norway</a>
   <a href="../atlas-poland/">Poland</a>
   <a href="../atlas-portugal/">Portugal</a>
   <a href="../atlas-slovakia/">Slovakia</a>

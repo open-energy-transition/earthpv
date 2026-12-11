@@ -255,6 +255,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1391
     made: '2026-11-25'
+  ireland:
+    median: '2026-07-13'
+    p25: '2026-06-08'
+    p75: '2026-08-21'
+    first: '2026-05-02'
+    last: '2026-09-30'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 907
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 2699
+    made: '2026-12-11'
   italy:
     median: '2026-08-02'
     p25: '2026-07-09'
@@ -381,6 +395,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1232
     made: '2026-10-29'
+  norway:
+    median: '2026-07-16'
+    p25: '2026-06-14'
+    p75: '2026-08-25'
+    first: '2026-05-01'
+    last: '2026-09-30'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 982
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 2869
+    made: '2026-12-11'
   pakistan:
     median: '2025-12-23'
     p25: '2025-11-20'

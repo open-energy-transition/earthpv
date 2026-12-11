@@ -651,6 +651,75 @@ PUBLISHED: dict[str, list[dict]] = {
                  "association's own survey, not an official figure. Rated power of the "
                  "installed panels (DC). Smaller plants and household rooftops are not in it.",
     }],
+    # ---- EuropePV, Norway (2026-12-11; imagery May-Sep 2026). Read on 2026-12-09 from the
+    # documents `url` names; the comments quote them. No official figure by county is
+    # entered: SSB publishes capacity nationally only.
+    "norway": [{
+        "id": "ssb",
+        "name": "SSB",
+        "title": "Hoyeste stromproduksjon noensinne (8 May 2026); Statistikkbanken 10431: "
+                 "Kraftstasjoner, etter krafttype",
+        "publisher": "Statistisk sentralbyra (Statistics Norway)",
+        "kind": "statistics",
+        "url": "https://www.ssb.no/energi-og-industri/energi/statistikk/elektrisitet/artikler/"
+               "hoyeste-stromproduksjon-noensinne-05052026",
+        "as_of": "2025-12-31",
+        # "Samlet installert ytelse for all produksjon i Norge var 41 247 MW i 2025. Dette
+        # fordelte seg slik pa de ulike produksjonstypene: Vannkraft: 34 666 MW, Vindkraft:
+        # 5 063 MW, Solkraft: 918 MW, Varmekraft: 600 MW"; definition: "nominell pastemplet
+        # ytelse i kW / kVA ... pa maskiner installert pr 31.12 i oppgavearet". Statbank table
+        # 10431, Solkraft, "Ytelse (MW)": 2020-2025 = 106, 155, 301, 619, 790, 918 (updated
+        # 2026-05-08, official statistics), queried from the SSB API 2026-12-09.
+        "mw": 918.0,
+        "scope": "Solar PV at the end of 2025 from the statistics office's electricity "
+                 "statistics, as the nominal rating of installed machines. It does not say "
+                 "whether household systems or off-grid cabin systems are in it. Nine months "
+                 "before the imagery window ends.",
+    }],
+    # ---- EuropePV, Ireland (2026-12-11; imagery May-Sep 2026). Read on 2026-12-09 from the
+    # documents `url` names; the comments quote them. Both cover the Republic only, not
+    # Northern Ireland; neither gives a figure by county.
+    "ireland": [{
+        "id": "seai",
+        "name": "SEAI",
+        "title": "Ireland's Energy Supply & Security of Supply 2025 (First Look, 10 July 2026), "
+                 "section 4.4",
+        "publisher": "Sustainable Energy Authority of Ireland",
+        "kind": "statistics",
+        "url": "https://www.seai.ie/sites/default/files/2026-07/"
+               "First_Look_Energy_Supply_and_Security_of_Supply_2025.pdf",
+        "as_of": "2025-12-31",
+        # Section 4.4 "Solar-PV Generation - Installed Capacity": "After adding 0.77 GW of
+        # capacity during 2025, Ireland's total installed solar-PV capacity (AC) at the end of
+        # 2025 was 2.09 GW." Fig 4.12 (10-year series, "Installed solar - PV AC capacitiy (GW)" [sic],
+        # rooftop and solar farms): 2024 = 1.32, 2025 = 2.09. Read 2026-12-09.
+        "mw": 2090.0,
+        "scope": "All solar PV in the Republic of Ireland (not Northern Ireland) at the end of "
+                 "2025 from the national energy authority's statistics, rooftop systems and "
+                 "utility-scale solar farms, as inverter (AC) capacity. Nine months before the "
+                 "imagery window ends.",
+    }, {
+        "id": "solar-ireland",
+        "name": "Solar Ireland",
+        "title": "Scale of Solar Report 2026",
+        "publisher": "Solar Ireland (industry association)",
+        "kind": "statistics",
+        "url": "https://solarireland.ie/sites/default/files/2026-06/ScaleOfSolarReport2026_1.pdf",
+        "as_of": "2026-05-31",
+        # Executive Summary: "Ireland's connected solar capacity reached 2.7 GW by the end of May
+        # 2026". Technology breakdown: "2.7 GW TOTAL Connected Solar Capaity by May 2026": "1.59 GW
+        # Utility-scale", "58 MW Small Scale Generation", "88 MW Minigen", "819 MW Microgen",
+        # "177 MW Autoproduction (Non-Exporting)"; "ESB Networks provided data on Ireland's total
+        # operational solar capacity as of 12 June 2026, with rooftop connections reported up to
+        # 31 May 2026." Read 2026-12-09.
+        "mw": 2700.0,
+        "scope": "Connected solar PV in the Republic of Ireland at the end of May 2026, four "
+                 "months before the imagery window ends, compiled by the solar industry "
+                 "association from the distribution operator ESB Networks' data: 1.59 GW "
+                 "utility-scale, 0.82 GW microgeneration (household rooftops) and 0.18 GW "
+                 "non-exporting autoproduction; an industry association's figure, not an "
+                 "official one. It does not say panel (DC), inverter (AC) or export capacity.",
+    }],
 }
 
 IRENA_URL = ("https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/"

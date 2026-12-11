@@ -432,6 +432,30 @@
         "osm_solar": "data/labels/indonesia_national_osm_solar.parquet"
       }
     },
+    "ireland": {
+      "file": "ireland_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/ireland_pv_polygons.parquet",
+      "size_bytes": 1363604,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-11",
+      "n_model": 999,
+      "n_model_leads": 809,
+      "n_model_reviewed": 0,
+      "n_osm": 15001,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-08",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 1012,
+        "n_outside": 13,
+        "pred": "data/predictions/ireland",
+        "raw_osm": [
+          "data/labels/ireland_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-08",
+        "osm_solar": "data/labels/ireland_national_osm_solar.parquet"
+      }
+    },
     "italy": {
       "file": "italy_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/italy_pv_polygons.parquet",
@@ -646,6 +670,30 @@
         ],
         "raw_osm_as_of": "2026-10-20",
         "osm_solar": "data/labels/nigeria_national_osm_solar.parquet"
+      }
+    },
+    "norway": {
+      "file": "norway_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/norway_pv_polygons.parquet",
+      "size_bytes": 1019563,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-11",
+      "n_model": 2726,
+      "n_model_leads": 2214,
+      "n_model_reviewed": 0,
+      "n_osm": 5227,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-03",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2738,
+        "n_outside": 12,
+        "pred": "data/predictions/norway",
+        "raw_osm": [
+          "data/labels/norway_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-03",
+        "osm_solar": "data/labels/norway_national_osm_solar.parquet"
       }
     },
     "pakistan": {
