@@ -122,9 +122,103 @@
     return header ? header.getBoundingClientRect().height : 0;
   }
 
-  // A frame sized to its content never scrolls, so the two things the evidence atlas
-  // (`src/earthpv/templates/pv_evidence_atlas.html`) does against its own viewport are
-  // done against the site page's here.
+  // The element of the atlas an anchor ("#quality") names, or null. An id the site page
+  // itself holds is the browser's to scroll to, not this script's.
+  function frameTarget(doc, hash) {
+    var id = "";
+    try {
+      id = decodeURIComponent(String(hash || "").replace(/^#/, ""));
+    } catch (err) {
+      return null;
+    }
+    if (!id || document.getElementById(id)) return null;
+    return doc.getElementById(id);
+  }
+
+  // Scroll the site page so `target`, in the atlas, sits just under the sticky header,
+  // opening any closed <details> around it first. A target that is not drawn (a section
+  // the country does not have) is left alone.
+  function scrollToFrameTarget(frame, target, behavior) {
+    for (var d = target.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) {
+      d.open = true;
+    }
+    if (!target.getClientRects().length) return;
+    var top = window.scrollY + frame.getBoundingClientRect().top +
+      target.getBoundingClientRect().top - headerHeight() - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: behavior });
+  }
+
+  // Each title of the atlas links to its own part of it (`a.title-link`, #quality,
+  // #provinces, ...; owner, 2026-12-11), to share. The frame has no address bar, so a title
+  // here links to this site page with that anchor (atlas-germany/#quality): "Copy link" on
+  // a title gives the site's URL, and a click puts the anchor in the site's address bar.
+  // `_top`, so a click this script does not take over still never opens the site inside
+  // the frame.
+  function pointTitleLinks(doc) {
+    var here = location.href.split("#")[0];
+    var links = doc.querySelectorAll("a.title-link");
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute("href") || "";
+      if (href.charAt(0) !== "#") continue;
+      links[i].setAttribute("href", here + href);
+      links[i].setAttribute("target", "_top");
+    }
+  }
+
+  // A site page opened at an anchor of its atlas (atlas-germany/#quality) scrolls to that
+  // part once the frame has loaded. The atlas is still drawing then (charts, tables, web
+  // fonts), which moves the target down the frame, so the scroll is repeated as the frame
+  // grows, for a few seconds or until the reader scrolls or clicks.
+  function followHash(frame, doc) {
+    var target = frameTarget(doc, location.hash);
+    if (!target) return;
+    var settled = false;
+    var t0 = Date.now();
+    var stop = function () {
+      settled = true;
+    };
+    var events = ["wheel", "touchstart", "keydown", "mousedown"];
+    for (var i = 0; i < events.length; i++) {
+      window.addEventListener(events[i], stop, { once: true, passive: true });
+      frame.contentWindow.addEventListener(events[i], stop, { once: true, passive: true });
+    }
+    var observer = null;
+    var again = function () {
+      if (settled || Date.now() - t0 > 6000) {
+        if (observer) observer.disconnect();
+        return;
+      }
+      scrollToFrameTarget(frame, target, "auto");
+    };
+    again();
+    if (frame.contentWindow.ResizeObserver) {
+      observer = new frame.contentWindow.ResizeObserver(again);
+      observer.observe(doc.body);
+    }
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(again);
+    setTimeout(again, 1000);
+    setTimeout(again, 3000);
+  }
+
+  // An anchor typed into the address bar, or a link to another part of the same atlas,
+  // scrolls there as a page opened at it does.
+  function onHashChange() {
+    var atlases = document.querySelectorAll(".page-full-bleed.fit iframe");
+    for (var i = 0; i < atlases.length; i++) {
+      var doc;
+      try {
+        doc = atlases[i].contentDocument;
+      } catch (err) {
+        continue;
+      }
+      var target = doc && doc.body ? frameTarget(doc, location.hash) : null;
+      if (target) scrollToFrameTarget(atlases[i], target, "smooth");
+    }
+  }
+
+  // A frame sized to its content never scrolls, so the things the evidence atlas
+  // (`src/earthpv/templates/pv_evidence_atlas.html`) does against its own viewport and
+  // address bar are done against the site page's here.
   function bindAtlasFrame(frame) {
     var doc;
     try {
@@ -135,21 +229,38 @@
     if (!doc || !doc.body || doc.location.href === "about:blank" || doc.pvAtlasBound) return;
     doc.pvAtlasBound = true;
 
-    // In-page links (the hero's "How the estimate is built" -> #method) scroll the site
-    // page to their target, clear of the sticky header. Deferred one task so the atlas's
-    // own handler has opened the <details> the link points at.
+    // In-page links (the hero's "How the estimate is built" -> #method, the title links)
+    // scroll the site page to their target, clear of the sticky header. Deferred one task
+    // so the atlas's own handler has opened the <details> the link points at. A title's
+    // anchor goes into the site's address bar, replaced rather than pushed, so Back still
+    // leaves the page as it did before titles were links. A click with a modifier key is
+    // the browser's (a title then opens the site page at that part in a new tab).
     doc.addEventListener("click", function (ev) {
-      var a = ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
-      var id = a ? decodeURIComponent(a.getAttribute("href").slice(1)) : "";
+      if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var a = ev.target.closest ? ev.target.closest('a[href^="#"], a.title-link') : null;
+      var href = a ? a.getAttribute("href") || "" : "";
+      var at = href.indexOf("#");
+      var id = "";
+      try {
+        id = at < 0 ? "" : decodeURIComponent(href.slice(at + 1));
+      } catch (err) {
+        return;
+      }
       var target = id ? doc.getElementById(id) : null;
       if (!target) return;
       ev.preventDefault();
+      if (a.classList.contains("title-link")) history.replaceState(history.state, "", "#" + id);
       setTimeout(function () {
-        var top = window.scrollY + frame.getBoundingClientRect().top +
-          target.getBoundingClientRect().top - headerHeight() - 8;
-        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        scrollToFrameTarget(frame, target, "smooth");
       }, 0);
     });
+
+    var ready = function () {
+      pointTitleLinks(doc);
+      followHash(frame, doc);
+    };
+    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", ready);
+    else ready();
 
     // The shared tooltip (`showTip`) sits above the pointer and flips below it within
     // 150 px of the frame's top edge. The edge a reader sees is now the frame's top or
@@ -192,6 +303,10 @@
       }
       fitFrame(atlas);
       bindAtlasFrame(atlas);
+    }
+    if (atlases.length && !window.pvAtlasHashBound) {
+      window.pvAtlasHashBound = true;
+      window.addEventListener("hashchange", onHashChange);
     }
 
     // Material rewrites the attribute in place when the palette toggle is used. <body>

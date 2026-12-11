@@ -18,6 +18,7 @@ paths:
   - "configs/atlas_imagery_dates.yaml"
   - "results/*_pv_evidence_atlas.html"
   - "docs/assets/interactive/**"
+  - "docs/assets/javascripts/embed-theme.js"
 ---
 
 # The evidence atlas page
@@ -89,6 +90,17 @@ Page rules worth knowing before touching the template:
   not touched)**, so never restyle the page through those two tokens. **Never name a
   placeholder in a template comment**: the builder and `retemplate_atlas.py` fill every
   occurrence (a CSS comment naming the badge's placeholder pasted its `<style>` into the page's).
+- **Titles link to their own part of the page (owner, 2026-12-11)**, to share: every
+  `.sec-title` (its section's id: #references, #pose, #quality, #background, #downloads, and the
+  hidden #composition and #uncertainty), the size chart (#sizebins) and the province chart
+  (#provinces) is an `a.title-link`, in ink with a `#` on hover. A page opened at an anchor
+  scrolls to it and keeps re-scrolling while charts and fonts land (6 s, or until the reader
+  scrolls), opening a closed `<details>` (#method) on the way. In the docs site the frame has no
+  hash: `docs/assets/javascripts/embed-theme.js` points the title links at the site page
+  (`atlas-germany/#quality`, `target=_top`), puts a clicked title's anchor in the site's
+  address bar (replaceState, so Back still leaves the page) and scrolls a site page opened at
+  one. The markup, CSS and script are written by `scripts/patch_atlas_anchors.py`, which made
+  the template's copy too; `check_atlas_templates.py` fails a published atlas without them.
 - **Quality checklist** (`earthpv.quality`, `__QUALITY_HTML__`, section `#quality` below the
   panel orientation, above the background notes; owner, 2026-11-19): 16 checks in five stages (detection, map ground truth, checked by
   people, below 400 m², independent), each done / with flags / under way / not yet / n/a and
@@ -152,8 +164,11 @@ config has changed since. **It recomputes the quality checklist from the tree it
 clean worktree the records under `data/` and untracked `results/` are missing and checks fall
 to "Not yet", so link `data`, copy the records, or put each page's published `#quality` section
 back for a template-only change. Single-purpose patchers (`scripts/patch_atlas_*.py`: leads, polygons, sizes, references,
-generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads) change one section of a published page
-without a rebuild. **A pricing change (a verdict, a measured ratio) reaches a published page
+generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads, anchors) change one section of a published page
+without a rebuild. **Re-templating a page that predates the title links** (built before
+2026-12-11, patched since): its old template is that revision plus the anchors, so write the
+revision's template to a file, run `patch_atlas_anchors.py` on it and pass the file as
+`--old-template`. **A pricing change (a verdict, a measured ratio) reaches a published page
 through `scripts/patch_atlas_figures.py`**: build the country twice from one tree, a control as
 published and the new pricing; it requires the published `pv` block to equal the control's,
 swaps in the new block and the builder prose that differs, and replaces the per-cell parquet,

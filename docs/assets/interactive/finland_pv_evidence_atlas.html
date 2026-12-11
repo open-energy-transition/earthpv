@@ -211,6 +211,20 @@
   .sec-head a { color: var(--ink-2); font-size: 14px; text-decoration-color: var(--link-line);
     text-underline-offset: 3px; }
 
+  /* A title is a link to its own part of the page (#quality, #provinces, ...), to share
+     (owner, 2026-12-11; scripts/patch_atlas_anchors.py). It reads as the title it is: in
+     ink, underlined and marked with a "#" only under the pointer or keyboard focus. */
+  .wrap a.title-link { color: inherit; font: inherit; letter-spacing: inherit;
+    text-decoration: none; }
+  .wrap a.title-link:hover, .wrap a.title-link:focus-visible { text-decoration: underline;
+    text-decoration-color: var(--link-line); text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em; }
+  .wrap a.title-link::after { content: "#"; content: "#" / ""; display: inline-block;
+    margin-left: 0.3em; color: var(--muted); font-weight: 400; opacity: 0;
+    transition: opacity 0.12s; }
+  .wrap a.title-link:hover::after, .wrap a.title-link:focus-visible::after { opacity: 1; }
+  .sec, #sizebins, #provinces { scroll-margin-top: var(--sp-4); }
+
   /* ── kpi strip ───────────────────────────────────────────────────── */
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 26px; }
   @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
@@ -1044,7 +1058,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
         <section class="card chart-card">
           <div class="fig-head">
             <div>
-              <div class="map-title">The same Sentinel-2-detectable total, by installation size</div>
+              <div class="map-title"><a class="title-link" href="#sizebins">The same Sentinel-2-detectable total, by installation size</a></div>
               <div class="map-sub">Rooftop and ground-mount stacked, in MWp. Hover a bar for its count and notes.</div>
             </div>
             <div class="dlbar" data-fig="sizes"></div>
@@ -1096,7 +1110,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
 
         <div class="card rank">
           <div class="fig-head" style="margin:0 0 8px;">
-            <h3 style="margin:2px 0 0;">Provinces, ranked by capacity</h3>
+            <h3 id="provinces" style="margin:2px 0 0;"><a class="title-link" href="#provinces">Provinces, ranked by capacity</a></h3>
             <div class="dlbar" data-fig="provinces"></div>
           </div>
           <div id="ranks" class="plot-host"></div>
@@ -1125,7 +1139,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="sec-head">
       <div>
         <div class="sec-label">Capacity</div>
-        <div class="sec-title">What the Best estimate is made of</div>
+        <div class="sec-title"><a class="title-link" href="#composition">What the Best estimate is made of</a></div>
       </div>
     </div>
 
@@ -1166,7 +1180,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="sec-head">
       <div>
         <div class="sec-label">Uncertainty</div>
-        <div class="sec-title">How sure each part of the Best estimate is</div>
+        <div class="sec-title"><a class="title-link" href="#uncertainty">How sure each part of the Best estimate is</a></div>
       </div>
     </div>
     <div class="card chart-card">
@@ -1201,7 +1215,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="sec-head">
       <div>
         <div class="sec-label">Context</div>
-        <div class="sec-title">Against official and published figures</div>
+        <div class="sec-title"><a class="title-link" href="#references">Against official and published figures</a></div>
       </div>
     </div>
     <div class="ref-pair">
@@ -1251,7 +1265,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="sec-head">
       <div>
         <div class="sec-label">Panel orientation</div>
-        <div class="sec-title">Fitted tilt &amp; azimuth, from Sentinel-2 glint</div>
+        <div class="sec-title"><a class="title-link" href="#pose">Fitted tilt &amp; azimuth, from Sentinel-2 glint</a></div>
       </div>
     </div>
     <div class="pose-grid">
@@ -1341,7 +1355,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="sec-head">
       <div>
         <div class="sec-label">Quality</div>
-        <div class="sec-title">What has been checked so far, and what is still open</div>
+        <div class="sec-title"><a class="title-link" href="#quality">What has been checked so far, and what is still open</a></div>
       </div>
     </div>
     <div class="qa">
@@ -1382,7 +1396,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="sec-head">
       <div>
         <div class="sec-label">Background</div>
-        <div class="sec-title">How to read these numbers</div>
+        <div class="sec-title"><a class="title-link" href="#background">How to read these numbers</a></div>
       </div>
     </div>
 
@@ -1448,7 +1462,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="sec-head">
       <div>
         <div class="sec-label">Data</div>
-        <div class="sec-title">Download the raw data and new OpenStreetMap hints behind this atlas</div>
+        <div class="sec-title"><a class="title-link" href="#downloads">Download the raw data and new OpenStreetMap hints behind this atlas</a></div>
       </div>
       <div class="sec-sub" id="dlRelease"></div>
     </div>
@@ -5623,5 +5637,40 @@ out geom;</div>
       else for (const n of r.addedNodes) keepUnitCase(n.nodeType === 1 ? n : n.parentElement);
     }
   }).observe(document.body, {childList: true, subtree: true, characterData: true});
+})();
+</script>
+<script>
+// A page opened at one of its anchors (#quality, #provinces, ..., the title links; owner,
+// 2026-12-11) is brought to it. The browser jumps there while the page is still being drawn,
+// and the charts, tables and web fonts that arrive afterwards push the target down, so it
+// scrolls again as the page grows, for a few seconds or until the reader scrolls. A target
+// inside a closed <details> is opened first. In the docs site the frame has no hash of its
+// own and docs/assets/javascripts/embed-theme.js does this against the site page instead.
+(function () {
+  function target() {
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (err) { return null; }
+    return id ? document.getElementById(id) : null;
+  }
+  function go(behavior) {
+    const el = target();
+    if (!el) return false;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details"))
+      d.open = true;
+    if (!el.getClientRects().length) return false;
+    el.scrollIntoView({ block: "start", behavior: behavior || "auto" });
+    return true;
+  }
+  addEventListener("hashchange", () => go("smooth"));
+  if (!target()) return;
+  let settled = false;
+  const t0 = Date.now();
+  for (const t of ["wheel", "touchstart", "keydown", "mousedown"])
+    addEventListener(t, () => { settled = true; }, { once: true, passive: true });
+  const again = () => { if (!settled && Date.now() - t0 < 6000) go(); };
+  go();
+  addEventListener("load", again);
+  if (document.fonts) document.fonts.ready.then(again);
+  if (window.ResizeObserver) new ResizeObserver(again).observe(document.body);
 })();
 </script>

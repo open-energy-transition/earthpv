@@ -40,6 +40,8 @@ REQUIRED = {
         ("__QUALITY_HTML__", "the quality checklist: what has been checked and what is open"),
         ("SHOW_CAP_UNC", "the switch that keeps the Capacity and Uncertainty pair off the page "
                          "until the owner signs it off (check_cap_unc_switch)"),
+        ('class="title-link"', "the titles that link to their own part of the page, to share "
+                               "(check_title_links)"),
     ],
     "pv_growth_evidence_atlas.html": [
         ("__VALIDATION_BADGE__", "the calibration score stamp"),
@@ -205,6 +207,20 @@ def check_cap_unc_switch(problems: list[str]) -> None:
                             f"{want}; re-template it (scripts/retemplate_atlas.py)")
 
 
+def check_title_links(problems: list[str]) -> None:
+    """Every published evidence atlas links its titles to their own part of the page.
+
+    A shared link to one part of an atlas (atlas-germany/#quality; owner, 2026-12-11) opens
+    the page at its top on a page without the anchors, with nothing to say why. A page built
+    from an older template (a checkout behind origin, a sync source made before the links)
+    lacks them; `scripts/patch_atlas_anchors.py` adds them.
+    """
+    for path in sorted((ROOT / "docs" / "assets" / "interactive").glob("*evidence_atlas.html")):
+        if 'class="title-link"' not in path.read_text():
+            problems.append(f"{path.name}: its titles are not links to their own part of the "
+                            f"page; run scripts/patch_atlas_anchors.py on it")
+
+
 def check_atlas_configs(problems: list[str]) -> None:
     """Every configs/atlas/*.yaml parses, and none of its prose was mangled by wrapping.
 
@@ -303,6 +319,7 @@ def main() -> int:
     check_atlas_configs(problems)
     check_published_atlases(problems)
     check_cap_unc_switch(problems)
+    check_title_links(problems)
     check_calibration_areas(problems)
 
     if problems:
