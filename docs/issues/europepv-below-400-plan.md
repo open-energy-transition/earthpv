@@ -1,5 +1,15 @@
 # EuropePV below 400 m²: closing the gap, plan, 2026-12-03
 
+!!! note "A RELEASE PLAN, COUNTRY BY COUNTRY (2026-12-11)"
+
+    `europepv-below-400-release-plan.md` turns this page into a release plan: a figure below
+    400 m² on every member of the Europe atlas, in one of five stated forms, with the order of
+    work. It also revises one finding here: with Pakistan's production model and no Hungarian
+    labels, roofclf places Hungary's register total per settlement at a median error of 51.4%,
+    where roof area errs by 88.3% (3,066 settlements, each left out). "roofclf does not help in
+    Europe" holds where roof area is already good (Germany, the United Kingdom), not where it
+    fails. The inventories on this page still stand.
+
 !!! note "PLANNED (2026-12-03)"
 
     Nothing on this page has been built beyond what it names as built. It orders the work

@@ -824,6 +824,14 @@ and high-resolution imagery with located datasets such as OpenPVMapper. Measured
 OpenPVMapper's area priced against the French register errs by a median 36.2% per commune
 (Spearman 0.79), no better yet than roof area elsewhere.
 
+**Release plan (2026-12-11):** `docs/issues/europepv-below-400-release-plan.md`, a figure below
+400 m² on every member in one of five stated forms (measured, geography modelled, level only,
+sampled, not measured), and the order of work. Measured for it: roofclf with Pakistan's model
+places Hungary's register total at a median 51.4% error per settlement against roof area's
+88.3%, short of the gates, so a "geography modelled" half; a 20-country Sentinel-2 test finds
+a rooftop signal in Estonia, Belgium and Switzerland (within-size AUC 0.70-0.75), too few OSM
+labels to judge Greece, Portugal, Bulgaria and Spain, and none in France or Czechia.
+
 ### 24. What a PV map changes in an energy model: two PyPSA studies (scoped 2026-11-20)
 
 **Why.** EarthPV's carbon case for grid operations is estimated, not measured, and it is

@@ -1,0 +1,310 @@
+# EuropePV below 400 m²: a release plan, country by country, 2026-12-11
+
+!!! note "PLANNED (2026-12-11)"
+
+    Nothing on this page is built beyond what it names as built. It turns the 2026-12-03 plan
+    (`europepv-below-400-plan.md`) into a release plan: a below-400 m² figure on every
+    member of the Europe atlas, in a stated form, with the order of work to get there. The
+    2026-12-03 inventories (registers of the EU core, orthophoto licences, located datasets
+    such as OpenPVMapper, sample sizes) still stand and are not repeated here. New since
+    then and measured on 2026-12-10/11: roofclf with Pakistan's model places Hungary's
+    register total far better than roof area, and a 20-country Sentinel-2 test of where
+    reflectance carries a rooftop signal. The register inventory of the second ring is desk
+    research of 2026-12-11, to verify before use. Parent: open question 23.
+
+## The goal: what "comprehensive" means
+
+Every member of the Europe atlas (`configs/combined/europe.yaml`; Ukraine left out by the
+owner, Romania built and published elsewhere) carries a figure below 400 m² in one of five
+named states. "Not measured" stays only where no figure of any kind exists.
+
+| State | Level from | Geography from | The page says | Interval from |
+|---|---|---|---|---|
+| **1. Measured** | a register per municipality or unit | a placement that passes the gates below | "priced against <register>" (as Germany, the United Kingdom, Switzerland today) | leave-one-out error per municipality |
+| **2. Geography modelled** | a register, or a national or regional figure | a placement that beats roof area but fails the gates, or the pooled model of method M4 | "level from <figure>, geography modelled" | the level's own spread plus the model's held-out error |
+| **3. Level only** | a national or regional figure | none below the figure's unit | the total per region or country, no cells | the figure's scope and vintage |
+| **4. Sampled** | a probability sample mapped in OSM | the sample's strata | "measured on N random areas" | bootstrap over areas |
+| **5. Not measured** | none | none | "not measured" | none |
+
+- **Release 1** (the Europe page with every member): no member in state 5 where a national
+  or regional figure exists. States 2 and 3 need page states that do not exist yet (step 0.3).
+- **Release 2**: every member in state 1, 2 or 4, with the countries that hold the largest
+  gaps (below) in state 1.
+
+The level and the geography are separate questions. A register or statistic gives the level
+almost everywhere in the EU; the hard part is placing it on buildings. That is where
+roofclf, roof area, located datasets and detectors compete, and the gates decide.
+
+## Where the gap is
+
+Official total minus Best, for the 27 published European atlases (Best from
+`docs/assets/landing/earth.json`, official totals from `configs/external/official_capacity.yaml`,
+first entry per country). It is an upper bound on what is missing below 400 m², since it also
+holds detection misses above 400 m², solar farms waiting for review, and differences of
+scope and date. Together: 428.2 GW official, 255.3 GW Best (60%), 172.9 GW apart, of which
+141.3 GW in countries with no half below 400 m².
+
+| Country | Official − Best (GW) | Best / official | Below 400 m² now |
+|---|---:|---:|---|
+| Germany | 26.0 | 77% | roof area, MaStR |
+| Netherlands | 24.3 | 18% | not measured |
+| Italy | 23.1 | 47% | not measured |
+| Poland | 18.0 | 34% | not measured |
+| Belgium | 11.2 | 8% | not measured |
+| France | 11.0 | 55% | not measured |
+| Austria | 9.9 | 9% | not measured |
+| Turkey | 8.3 | 68% | not measured |
+| Spain | 8.1 | 84% | not measured |
+| Greece | 4.7 | 61% | not measured |
+| Hungary | 3.7 | 56% | not measured (fit failed) |
+| Switzerland | 3.4 | 64% | roof area, BFE |
+| Bulgaria | 3.2 | 48% | not measured |
+| Denmark | 2.8 | 49% | not measured |
+| Czechia | 2.6 | 48% | not measured |
+| Lithuania | 2.5 | 35% | not measured |
+| United Kingdom | 2.2 | 91% | roof area, DESNZ, per nation |
+| Slovenia | 1.4 | 9% | not measured |
+| Portugal | 1.2 | 84% | not measured |
+| Finland | 1.1 | 30% | not measured |
+| Croatia | 0.8 | 31% | not measured |
+| Latvia | 0.7 | 41% | not measured |
+| Luxembourg | 0.7 | 5% | not measured |
+| Ireland | 0.7 | 67% | not measured (official figure AC) |
+| Norway | 0.7 | 26% | not measured |
+| Estonia | 0.3 | 75% | not measured (official figure of 2025-01-01) |
+| Slovakia | 0.3 | 72% | not measured (unofficial national figure) |
+
+Sweden (published from PR #53, no official figure in the file) and the members not yet
+published (the western Balkans, Cyprus, Malta, Moldova) are not in the table. Norway and
+Ireland were published on 2026-12-11 (e746ec3).
+The Netherlands, Italy, Poland and Belgium hold 76.6 GW of the 141.3; with France and Austria,
+97.5 GW. Germany's 26.0 GW is a separate question (its half exists; the gap is in the
+published Germany write-up) and is not planned here.
+
+## What was measured since 2026-12-03 (do not re-derive)
+
+Scratch scripts and outputs of both tests: `/home/tobi/earthpv_data/roofclf_country_test_20261211/`
+(not in the repo; step 0.1 makes a script of them).
+
+**1. roofclf places Hungary's register total; roof area does not.** Every footprint of 25 to
+400 m² (4,622,049), roofclf's production features from Hungary's own composite, priced against
+MEKH's household-sized plants (HMKE, up to 50 kVA) per settlement, one constant, each
+settlement left out (3,066 settlements):
+
+| Placement | Median error per settlement | kW-weighted error | Spearman | Register over estimate, settlement-size quintiles |
+|---|---:|---:|---:|---|
+| roof area, 200-400 m² band (the published fit) | 88.3% | 49.6% | 0.86 | 0.59 0.49 0.59 0.75 1.17 |
+| roof area, 50-400 m² | 102.1% | 54.1% | 0.88 | 0.64 0.51 0.58 0.71 1.18 |
+| roof size alone, as a logistic model | 92.1% | 58.6% | 0.78 | 0.61 0.50 0.58 0.72 1.18 |
+| **Pakistan's roofclf, no Hungarian labels: sum of p × roof area** | **51.4%** | **42.2%** | **0.89** | **1.14 0.73 0.72 0.81 1.08** |
+| roofclf fitted on Hungary's OSM rooftop PV (1,644 roofs), out of fold | 48.8% | 71.0% | 0.83 | 1.58 1.34 1.31 1.41 0.85 |
+
+- Against the band, Pakistan's model cuts the median error by 37 points (paired bootstrap over
+  settlements, 90% interval 33 to 41) and the weighted error by 7 points (5 to 10). Its mean
+  score per settlement follows adoption (Spearman 0.49), where Germany's did not (-0.03).
+- The Hungarian OSM fit is unstable on the weighted error (90% interval of the difference -7
+  to +60 points): Hungary's OSM rooftop PV sits in the towns, and the model learns that skew.
+- **It does not pass the 2026-12-03 gates**: 51% against the 35.6% ceiling, and the middle
+  quintiles at 0.72 to 0.73 against the 0.75 floor. Under the states above it is a state 2
+  placement today.
+- What it does not show: whether the model sees panels or what comes with them (newer roofs,
+  wealthier places). Its within-size AUC on Hungary's OSM labels is 0.63. If it reads wealth,
+  the pattern can change as adoption spreads; the register vintages can check that over time.
+- It revises the 2026-12-03 summary "roofclf does not help in Europe": roofclf lost where roof
+  area was already good (Germany about 35%, United Kingdom 20%) and won where roof area fails
+  (Hungary 88%). It has not been tried as a placement under any other register.
+
+**2. Where Sentinel-2 reflectance carries a rooftop signal (20 countries).** Up to 30 random
+0.1° boxes per country holding at least 15 OSM rooftop arrays below 400 m²; every footprint
+of 50 to 400 m², roofclf's production features from the country's own composite, label = OSM
+rooftop PV on the roof; logistic models on size alone, reflectance alone and both, five
+spatial folds of boxes. Within-size AUC of both (0.5 is chance; OSM labels are positive and
+unlabelled, so every AUC is a lower bound):
+
+| Signal | Countries (within-size AUC, PV roofs) |
+|---|---|
+| the reference, roofclf works | Pakistan 0.82 (13,270; 30 of 30 boxes beat size) |
+| signal, enough labels | Estonia 0.75 (576, mostly Tallinn), Belgium 0.70 (1,246), Switzerland 0.70 (1,511; its register-labelled test gave 0.707) |
+| signal, too few labels to trust | Greece 0.91 (54), Portugal 0.76 (54), Bulgaria 0.74 (91), Spain 0.71 (80) |
+| weak | Slovenia 0.68, United Kingdom 0.64, Poland 0.64, Norway 0.64, Denmark 0.63, Netherlands 0.63, Italy 0.61, Austria 0.60, Germany 0.58 |
+| none | Hungary 0.46 (5 boxes only), Czechia 0.44, France 0.40 |
+
+- **The signal does not predict the pricing.** Switzerland's 0.70 bought 2 points against its
+  register; Hungary's 0.46 on five boxes came with 37 points. Only a register per settlement
+  tests a placement. The roof-cover screen run the same night did not predict either: it put
+  Belgium with the failures.
+- **OSM "rooftop" arrays in southern Europe include solar-park rows.** The national pull maps
+  `small` generators to rooftop, and 52% of the rooftop arrays below 400 m² in Spain, 68% in
+  Portugal and 85% in Greece sit within 30 m of mapped ground PV (Pakistan 4.6%). Every number
+  above drops them; any use of OSM rooftop PV there as labels, reference or Verified needs the
+  same filter. How the atlas places such rows is unchecked (step 0.5).
+
+## Methods, in the order each country tries them
+
+| # | Method | Gives | Built | Evidence |
+|---|---|---|---|---|
+| M1 | **Roof area priced by a register** per municipality (`sub400_band.py`, `band_roof`) | level and geography | yes | DE 31.4%, UK 19.8%, CH 23.0%; fails in HU 88% |
+| M2 | **roofclf as the placement under a register total**: Pakistan's production model (no local labels), sum of p × roof area per municipality, priced like M1 | geography | scratch (`hu_test.py`) | HU 51% against 88%; DE and UK lost with their own fits; never tried as a donor elsewhere |
+| M3 | **Regional splits of a national small-PV figure** by what the region publishes: unit counts per province, capacity per grid operator or autonomous community; then M1 or M2 inside each region | level per region | no | none yet |
+| M4 | **The pooled geography model** (2026-12-03 part 2), now with roofclf's mean score per municipality among its covariates (settlement size, density, roof-size mix, DEGURBA, income, irradiance), fitted on every state 1 country, tested leaving one country out | geography where only a level exists | no | Hungary's quintile bias is the case it must remove |
+| M5 | **Located datasets** as the placement: OpenPVMapper (France), the BOKU layer (Austria) | geography | no | OpenPVMapper 36.2% per commune, not date-matched |
+| M6 | **A probability sample mapped in OSM** (random areas, dated imagery): open orthophotos where they exist; the editor's imagery for tracing; bought dated imagery where imagery date is the gate | level, and an audit of any other method | no (design in `docs/bought-imagery-calibration.md`) | Switzerland: 40 random areas ±11% |
+| M7 | **A detector on open orthophotos** (2026-12-03 part 4b) | geography, and a helper for M6 | no | OpenPVMapper's recall 0.67 flat across sizes |
+| M8 | **Independent checks**: grid load's midday dip (open question 18), Germany's roofrank draw against MaStR | audit of the level | no | none yet |
+
+**Choosing among them.** For each country with a register below national level, M1 and M2
+run side by side under the same leave-one-out fit, with M5 where a located dataset exists. The
+one with the lowest median error that passes the gates is state 1; if none passes, the best
+one that beats roof area (paired interval excluding zero on both median and weighted error)
+is state 2; otherwise state 3. Countries with only a national figure enter at state 3 and
+move to state 2 when M4 passes its leave-one-country-out test for them.
+
+**Cross-cutting, before any new half is published:**
+
+- **The size-class bridge.** The quantity priced is installations below 400 m² of modules
+  (about 72 kWp at 0.18 kWp/m²), but registers cut their small class at 10 kVA (Wallonia), 15
+  kWp (Netherlands), 20 kW (Sweden), 36 kW (France), 50 kVA (Hungary), 50 kW (Poland) or 100 kW
+  (Switzerland, Czechia), and `pv_registers.yaml` prices "at or below about 100 kW" without
+  correcting the edge. Measure the share of capacity between each edge and 72 kWp in the
+  per-unit registers (MaStR, BFE, Fluvius, Catalonia's register, Australia's CER) and state the
+  correction and its spread per country.
+- **AC against DC**: Fluvius and MEKH count inverter kVA; state the DC/AC ratio applied.
+- **Vintage**: move each register to the imagery window only through its own dated vintages or
+  the national monthly series (France's `interpolate_to_date`), stated on the page.
+- **Incremental**: subtract mapped OSM rooftop PV per cell, as `band_roof` does for M1; the same
+  for M2.
+- **Footprints**: check VIDA for holes per country before fitting (only Spain and the
+  Netherlands are checked and filled).
+- **The donor's composites**: Pakistan's model was fitted on the sibling project's composites
+  and worked on Hungary's (medians, May to September 2026). Norway's and Ireland's are trimmed
+  means of up to 36 scenes (`earthpv_reducer` tag); check M2 on one of them before trusting it
+  there.
+
+## Gates (revised from 2026-12-03)
+
+- **State 1** keeps the 2026-12-03 gates: median error per municipality, each left out, no worse
+  than Germany's published 35.6%; register over estimate within 0.75 to 1.33 in every quintile
+  of settlement size; footprints checked; vintage stated.
+- **State 2** (new): beats the country's own roof-area fit with a paired 90% bootstrap interval
+  excluding zero on the median and on the kW-weighted error, and no worse settlement-size bias
+  than roof area. Hungary's M2 passes this today.
+- **State 3** otherwise, or where no sub-national truth exists to test against.
+
+## Country by country
+
+Routes for release 1 and release 2. "Signal" is the within-size AUC of the 20-country test
+(PV roofs in brackets); "imagery" is the best orthophoto that may be processed outside OSM
+(2026-12-03 inventory). Sources new on 2026-12-11 are in the inventory below the table.
+
+| Country | Level (best figure known) | Finest geography | Signal | Imagery | Release 1 | Release 2 |
+|---|---|---|---|---|---|---|
+| Netherlands | CBS, up to 15 kWp, homes and businesses apart | gemeente | 0.63 (1,974) | Beeldmateriaal, yearly | 1 (M1 or M2) | M7 on yearly imagery |
+| Italy | GSE 2025 report: residential sector per region (9,605 MW, 1,782,028 systems, end 2025); province totals all sizes | region | 0.61 (602) | regional only | 3 per region (M3) | 2 (M4); GSE's monthly region by size class series, announced |
+| Poland | URE, PV microinstallations up to 50 kW (13,856.5 MW, 1,635,499 units, end 2025) | grid operator | 0.64 (920) | Geoportal (free by law) | 3 per grid operator (M3) | 2 (M4); per gmina only on request |
+| Belgium | Fluvius per unit (Flanders, kVA); ORES per localité up to 10 kVA (Wallonia) | unit, localité | 0.70 (1,246) | all three regions | 1 in Flanders and Wallonia (M1 or M2); Brussels 3 | Brussels per commune on request (Brugel) |
+| France | ODRE below 36 kW | IRIS | 0.40 (375) | BD ORTHO | 1 (M1 or M5; M2 fails at the sensor) | OpenPVMapper date-matched |
+| Austria | E-Control, up to 1 MW, national (larger plants included); installed PV per Land monthly (secondary); Lower Austria per Gemeinde, all sizes (eNu PV-Liga 2024) | Land; Gemeinde in Lower Austria | 0.60 (325) | BEV DOP, bulk | 3 per Land; Lower Austria as the M1/M2 test region | 4 (M6 on BEV, BOKU layer as helper) |
+| Turkey | EPDK: unlicensed generation per province (24,032.7 MW, 2025), solar 96.7% of it, ground plants included, no rooftop split | province (all sizes) | not tested | none | 5 (no rooftop figure) | 3 once EPDK or the distribution companies give a rooftop split |
+| Spain | Catalonia per unit; MITECO self-consumption per autonomous community | unit (Catalonia), community | 0.71 (80, rows) | PNOA | 1 in Catalonia; 3 per community | 2 (M4), or M7 on PNOA |
+| Greece | HEDNO net-metering register per installation, building or ground: 761.8 MW on buildings (34,229 units, activations to 2026-09-28); the old rooftop programme up to 10 kW national only | municipality | 0.91 (54) | none | 1 or 2 for net-metered roofs (M1 or M2), the rooftop programme as a national add-on (3) | 4 only if M1 and M2 fail |
+| Hungary | MEKH HMKE up to 50 kVA | settlement | register test: M2 51% against 88% | none | **2 (M2), ready** | 1 if M2 with M4's covariates passes |
+| Bulgaria | nothing below the national total (5,984 MW, end 2025, no small-PV split); a per-unit register without a licence | national | 0.74 (91) | none | 5 | 4 (M6; the bought-imagery case) |
+| Denmark | Energinet, all solar; Statistics Denmark up to 10 kW (Nov 2022) | kommune | 0.63 (288) | spring orthophoto | 1 (M1 or M2, parks removed first) | |
+| Czechia | ERÚ up to 100 kW (2,559 MW), all PV per kraj | kraj | 0.44 (267) | ČÚZK | 3 per kraj (M3) | 2 (M4), 4 |
+| Lithuania | Lithuanian Energy Agency's municipal review: on-site prosumers, MW per 1,000 inhabitants, remote prosumers apart (end 2024, yearly since 2019) | municipality (60) | not tested | none | 1 or 2 (M1 or M2 over 60 municipalities) | |
+| Slovenia | household self-supply, 815 MW | national | 0.68 (138) | DOF025 | 3 | 2 (M4) |
+| Portugal | E-REDES UPAC, four classes up to 1,000 kW | freguesia | 0.76 (54) | DGT 2018, 2021 | 1 (M1 or M2) | |
+| Sweden | Energimyndigheten EN0123, below 20 kW (licence not stated; official statistics, free) | kommun | not tested | Lantmäteriet (on application) | 1 (M1), from the machine that built it | |
+| Finland | Energy Authority, grid-connected below 1 MW (1,251 MW, end 2025) | national | not tested | NLS 0.5 m | 3 | municipal aggregates on request (Fingrid Datahub) |
+| Croatia | self-supply customers, 240.8 MW | national | not tested | DGU (WMS only) | 3 | 2 (M4) |
+| Latvia | micro-generators, about 168 MW (Q1 2024, press only) | national | not tested | cycles 1-6, to 2018 | 3, labelled as a press figure | per municipality on request (Sadales tīkls) |
+| Luxembourg | Leneda (Creos) per installation with commune, weekly, CC0: 38,705 PV units, 833.0 MW; 457.0 MW up to 30 kW | commune | not tested | 10 cm, CC0 | 1 (M1 or M2) | |
+| Estonia | about 9,000 micro-producers up to 15 kW (press only) | national | 0.75 (576) | Maa- ja Ruumiamet | 3 if an official figure is found, else 5 | M2 if Elektrilevi or Elering give municipal figures |
+| Slovakia | industry estimate only; "small source" means up to 10.8 kW | national | not tested | 15-20 cm, CC BY 4.0 | 3, labelled unofficial | 4 (M6) |
+| Norway | NVE on Elhub: per kommune, housing and commercial apart, below 20 kW (Power BI only) | kommune | 0.64 (116) | none | 1 or 2 once NVE's table is had | |
+| Ireland | Census 2022: households with solar panels for electricity per county (35,603), solar water heating apart, CC BY 4.0; ESB Networks microgeneration per county (kVA, all rights reserved) | county | not tested | none | 3 per county, dated 2022 and moved with a national series | a small-area table on request (CSO) |
+| Western Balkans, Cyprus, Malta, Moldova (not yet published) | national prosumer or self-consumption figures, mostly press only: Albania 398 MWp, North Macedonia 129.7 MW, Moldova 113.8 MW (net metering), Cyprus over 447 MW residential, Malta 268.0 MWp (districts, NSO), Serbia, Montenegro and Kosovo conflicting | national (Malta district) | not tested | none | 3 where official, else 5 | |
+| Germany, United Kingdom, Switzerland | registers | municipality, constituency | 0.58, 0.64, 0.70 | DOP, none, SWISSIMAGE | 1 (done) | M2 tried as a placement (step 0.1); roofrank audit in Germany |
+
+### The 2026-12-11 inventory
+
+Desk research for the countries the 2026-12-03 inventory left out, and anything finer for the
+rest. "Opened": the dataset, file or API was read; "secondary": press or report only. Verify
+before use.
+
+| Country | Source (publisher) | Unit | Class | Vintage | Licence | Status |
+|---|---|---|---|---|---|---|
+| Luxembourg | [Leneda production open data](https://data.public.lu/fr/datasets/la-production-denergie-electrique-au-luxembourg/) (Creos) | installation, with commune and canton, no coordinates | any; no rooftop flag | weekly, 2026-11-30; quarterly files from Q1 2025 | CC0 | opened |
+| Greece | [Net-metering register](https://deddie.gr/wp-content/uploads/2026/10/NET-METERING-1.xlsx) (HEDNO) | installation, with municipality, regional unit, region | installed and export kW; on building or on ground | October 2026; snapshots since May 2022; virtual net metering in a separate file | not stated; **holds owners' names**: aggregate on reading, never store or publish rows | opened |
+| Lithuania | [Municipal progress review 2024](https://ena.lt/uploads/PDF-AEI/savzhanga-2024/SAVIVALDYBIU-2024-PAZANGOS-APZVALGA.pdf), tables 2A and 3A (Lithuanian Energy Agency, from ESO) | municipality (60) | on-site prosumers, MW per 1,000 inhabitants; remote prosumers and commercial producers apart | end 2024, yearly since 2019 | not stated | opened |
+| Italy | Solar PV statistical report 2025 (GSE, November 2026) | region | residential sector; ground and not-on-ground shares per region | end 2025, yearly | not checked | opened (a mirror of the PDF); Atlaimpianti still offline on 2026-12-11 |
+| Norway | [Solar installations in Norway](https://www.nve.no/energi/energisystem/solkraft/oversikt-over-solkraftanlegg-i-norge/) (NVE, from Elhub) | kommune, fylke | housing and commercial apart; below and above 20 kW | ongoing, history from 2015 | free use, credited and unchanged | opened (Power BI only) |
+| Austria | [PV-Liga Gemeinden 2024](https://www.energie-noe.at/downloads/PV-Liga-Gemeinden-2024.pdf) (eNu) | Gemeinde, Lower Austria only | all sizes: systems, kW, W per inhabitant | December 2024; 2022 and 2023 editions | not stated | opened |
+| Ireland | [Census 2022, Profile 2, table 2.7](https://www.cso.ie/en/releasesandpublications/ep/p-cpp2/censusofpopulation2022profile2-housinginireland/occupieddwellings/) (CSO) | county; small areas carry only "any renewable source" | households with solar panels for electricity | April 2022, first time asked | CC BY 4.0 | opened |
+| Turkey | Electricity market development report 2025, table 1.6 (EPDK) | province | all unlicensed generation; no rooftop or size split | 2025 and 2024 | all rights reserved, cite | opened |
+| Poland | [Microinstallation report](https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf) (URE) | national, per grid operator | PV up to 50 kW | end 2025 | not stated | opened; nothing per gmina or powiat found (Mój Prąd per voivodeship only) |
+| Finland | Fingrid datasets 267 and 362 | national | capacity estimate; small-scale surplus production | 2026 | CC BY 4.0 | opened; nothing below national |
+| Sweden | [EN0123](https://www.scb.se/EN0123) (Energimyndigheten) | kommun by power class | below 20 kW | reference year 2025 (5.5 GW, 314,600 plants); next 2027-04-01 | not stated | product page opened |
+
+Press only: Estonia (about 9,000 micro-producers up to 15 kW), Latvia (micro-generators 168
+MW, Q1 2024), Slovakia (SAPI estimate), Bulgaria (total only), Serbia (EDS prosumers per region
+via press), Bosnia and Herzegovina (Federation solar total), Montenegro, North Macedonia,
+Albania, Kosovo, Cyprus, Malta (NSO districts; census 2021 recorded PV per locality), Moldova
+(ANRE quarterly). No census question on PV found in Cyprus or Greece.
+
+## Order of work
+
+| # | Phase | What | Effort | Waits on |
+|---:|---|---|---|---|
+| 0.1 | 0 | **M2 everywhere a register is on disk**: `hu_test.py` made a script (`scripts/register_placement_test.py`); run Pakistan's model as the placement under Germany's, the United Kingdom's and Switzerland's registers beside their published roof-area fits | 1 to 2 days | nothing |
+| 0.2 | 0 | **The size-class bridge** from the per-unit registers | 1 day | nothing |
+| 0.3 | 0 | **Page states 2 and 3** in the shared template ("geography modelled", "level only"), per region where the level is regional; the Europe page sums them and says which | 2 to 3 days | owner: wording, and whether state 2 earns Silver |
+| 0.4 | 0 | **Hungary to state 2** on M2, once 0.3 exists | 1 day | 0.3, owner |
+| 0.5 | 0 | **Park rows in OSM's rooftop class**: how the atlas places them in Spain, Portugal and Greece | half a day | nothing |
+| 1 | 1 | **Municipal registers, M1 against M2**, largest gap first: the Netherlands, Belgium (Flanders, Wallonia), France (with M5), Greece (net-metered roofs; rows aggregated on reading, names never stored), Denmark, Portugal, Lithuania, Luxembourg, Catalonia, Sweden, and Lower Austria as Austria's test region | 1 to 2 days each, France 3 to 4 | 0.1, 0.2 |
+| 2 | 2 | **Level-only halves** (state 3) from national and regional figures, M3 where a region publishes them: Italy (residential per region), Poland (per grid operator), Czechia (per kraj), Spain outside Catalonia (per community), Austria (per Land), Slovenia, Croatia, Slovakia, Finland, Latvia, Estonia, Greece's old rooftop programme, and the second ring as each is published | 2 to 3 days in all | 0.3 |
+| 3 | 2 | **The pooled geography model M4**, with roofclf's mean score as a covariate; leave one country out over every state 1 country; Hungary is the hard case | 1.5 to 2 weeks | 1, for enough countries |
+| 4 | 3 | **Samples (M6)**: Bulgaria first (a rooftop signal on thin labels, no figure below the national total, no open imagery: the bought-imagery case), Greece only if step 1 fails there, Austria and Slovakia on open orthophotos; Germany's roofrank draw as the audit | weeks of mapping | owner: mappers, bought imagery, the imagery rule |
+| 5 | 4 | **The orthophoto detector (M7)** where imagery may be processed | about 2 weeks, then days per country | owner: imagery rule, GPU time |
+
+Release 1 needs phase 0, phase 1 and step 2: about four weeks of agent time and no mapping.
+It moves the Netherlands, Belgium, France, Greece, Denmark, Portugal, Lithuania, Luxembourg,
+Catalonia and Sweden to state 1 if the gates hold (state 2 where only "beats roof area"
+holds), Hungary to state 2, and every country with a national or regional figure to state 3.
+Of the published members only Bulgaria, Turkey and, unless an official figure turns up,
+Estonia would stay in state 5. Release 2 is steps 3
+to 5, and its pace is set by people's mapping time.
+
+## Requests worth making
+
+Finer data that exists but is not open. From 2026-12-03: Poland's Mój Prąd per gmina
+(NFOŚiGW) and the grid operators' microinstallation lists per gmina, Brussels per commune
+(Brugel), Hungary's household plants per district (MEKH), Croatia per substation (HEP ODS),
+Denmark's per-unit register (Energistyrelsen), Italy per comune (GSE; Atlaimpianti still
+offline), Slovenia per občina. New on 2026-12-11, most useful first: the table behind NVE's
+Power BI report per kommune (Norway); a small-area table of households with solar panels for
+electricity (CSO, Ireland; the variable was collected in 2022); municipal figures from
+Elektrilevi or Elering (Estonia), Sadales tīkls (Latvia), Fingrid Datahub (Finland) and ESO
+(Lithuania, the table behind the review); Netz NÖ and the other Austrian grid operators per
+Gemeinde; a rooftop split per province (EPDK or the distribution companies, Turkey); SIEA and
+the grid operators (Slovakia); EDS per municipality (Serbia); Malta's locality table (NSO).
+Orthophotos as an EU high-value dataset, required since 9 June 2024: Hungary, Greece, Romania,
+Bulgaria, Italy's AGEA, Latvia, Lithuania. One letter each; the owner decides who sends them.
+
+## Decisions for the owner
+
+1. The five page states, their wording, and whether state 2 earns Silver (open question 23).
+2. The revised gates, in particular state 2's "beats roof area" test.
+3. Hungary on roofclf placement as "geography modelled" in release 1.
+4. Whether release 1 ships with states 3 and 5 on the Europe page, or waits for release 2 in
+   the largest gaps (the Netherlands, Italy, Poland, Belgium).
+5. A sample in Bulgaria (and Greece, if its register test fails): who maps, and whether to
+   buy dated imagery (about €2,000 buys 90 to 225 blocks at UP42's prices,
+   `docs/bought-imagery-calibration.md`), which needs the 2026-11-20 imagery rule extended to
+   licensed purchases. Greece's net-metering register replaces the sample there as the first
+   route.
+6. Greece's register holds owners' names under no stated licence: use it only as municipal
+   totals computed on reading, after asking HEDNO, or not at all.
+7. The data requests above.
+8. Still open from 2026-12-03: decisions 3, 4, 6 and 7 there (samples without a register, the
+   detector, open orthophotos feeding capacity, the high-value dataset requests).
