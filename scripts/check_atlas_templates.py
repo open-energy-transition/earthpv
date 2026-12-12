@@ -132,6 +132,7 @@ PUBLISHED = {
     "finland_pv_evidence_atlas.html": ("finland", "Finland"),
     "norway_pv_evidence_atlas.html": ("norway", "Norway"),
     "ireland_pv_evidence_atlas.html": ("ireland", "Ireland"),
+    "romania_pv_evidence_atlas.html": ("romania", "Romania"),
 }
 
 

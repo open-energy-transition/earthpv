@@ -1181,6 +1181,39 @@
         "blobs": 0
       }
     },
+    "romania": {
+      "file": "romania_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/romania_pv_new_leads.geojson",
+      "n": 6418,
+      "size_bytes": 6172232,
+      "osm_as_of": "2026-11-19",
+      "min_distance_m": 100,
+      "made": "2026-12-12",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 48,
+        "review": 39,
+        "no_dem": 7
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 387
+      },
+      "blobs": {
+        "file": "romania_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/romania_pv_blob_leads.geojson",
+        "n": 117,
+        "size_bytes": 735612,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "slovakia": {
       "file": "slovakia_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/slovakia_pv_new_leads.geojson",

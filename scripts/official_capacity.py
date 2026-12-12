@@ -472,6 +472,54 @@ PUBLISHED: dict[str, list[dict]] = {
                  "the end of 2025 (119.2 MW), as connection power, roughly an inverter (AC) "
                  "rating. A year before the imagery window ends; no 2026 figure was found.",
     }],
+    "romania": [{
+        "id": "transelectrica-anre",
+        "name": "Transelectrica + ANRE",
+        "title": "Situatia capacitatii instalate la nivelul SEN (01.10.2026); situatie "
+                 "prosumatori septembrie 2026",
+        "publisher": "Transelectrica (transmission operator) and ANRE (energy regulator)",
+        "kind": "statistics",
+        "url": "https://www.transelectrica.ro/documents/10179/45094/7productie23.xls/"
+               "4ed0d546-a1b7-4bde-a25f-656057902e3d",
+        "as_of": "2026-09-30",
+        # Transelectrica, 01.10.2026: "Solara | 1003 | 4613.9 | 4510.455" (licensed plants,
+        # installed and net MW); ANRE, prosumers at 30.09.2026, Tabelul 2 "Total 4389.69" MW
+        # (394,868 prosumers; 99.7% of prosumer capacity solar at the end of 2025). Summed:
+        # 9,003.6 MW. Prosumers are not licensed producers, so the two should not overlap; not
+        # confirmed by either source.
+        "mw": 9003.6,
+        "scope": "Licensed solar plants on 1 October 2026 (4.6 GW, transmission operator) plus "
+                 "prosumers on 30 September 2026 (4.4 GW, energy regulator), household "
+                 "rooftops included: the end of the imagery window. Given in MW, without "
+                 "saying whether panel (DC) or inverter (AC) capacity.",
+    }, {
+        "id": "anre-prosumers",
+        "name": "ANRE prosumers",
+        "title": "Situatie prosumatori, septembrie 2026",
+        "publisher": "Autoritatea Nationala de Reglementare in domeniul Energiei",
+        "kind": "register",
+        "url": "https://anre.ro/wp-content/uploads/2026/11/situatie-prosumatori_septembrie_2026.pdf",
+        "as_of": "2026-09-30",
+        # Tabelul nr. 6, prosumers by county at 30.09.2026, total installed power (MW):
+        # natural persons 2,273.53 and legal persons 2,116.17, 394,868 prosumers (e.g. "AB
+        # 7555 730 8285 45.33 42.14 87.47"). County names as geoBoundaries ROU ADM1.
+        "mw": 4389.7,
+        "scope": "Prosumers only (households and businesses producing for their own use, "
+                 "nearly all of it solar), by county, at the end of the imagery window. "
+                 "Licensed solar plants are not in these figures.",
+        "regions": {
+            "Alba": 87.47, "Arad": 149.21, "Arges": 149.93, "Bacau": 87.0, "Bihor": 179.63,
+            "Bistrita-Nasaud": 80.67, "Botosani": 62.61, "Braila": 58.4, "Brasov": 103.27,
+            "Bucuresti": 138.38, "Buzau": 97.79, "Calarasi": 71.63, "Caras-Severin": 44.11,
+            "Cluj": 154.74, "Constanta": 142.67, "Covasna": 40.89, "Dambovita": 102.62,
+            "Dolj": 170.93, "Galati": 72.47, "Giurgiu": 65.09, "Gorj": 78.11,
+            "Harghita": 92.98, "Hunedoara": 71.82, "Ialomita": 54.04, "Iasi": 144.22,
+            "Ilfov": 310.32, "Maramures": 89.75, "Mehedinti": 59.83, "Mures": 136.02,
+            "Neamt": 89.98, "Olt": 112.75, "Prahova": 135.45, "Salaj": 57.15,
+            "Satu Mare": 99.95, "Sibiu": 100.9, "Suceava": 146.03, "Teleorman": 68.44,
+            "Timis": 209.8, "Tulcea": 42.3, "Valcea": 95.39, "Vaslui": 56.15, "Vrancea": 78.79,
+        },
+    }],
     "greece": [{
         "id": "dapeep",
         "name": "DAPEEP",

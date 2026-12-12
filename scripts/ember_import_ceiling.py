@@ -86,6 +86,11 @@ NOT_A_CEILING = {
     "austria": "much of Austria's Chinese supply arrives through other EU countries: its fleet "
                "in September 2026 was ten times the panels it imported directly from China "
                "since 2017",
+    # 4.0 GW to 2026-08 against 9.0 GW (Transelectrica + ANRE, 30 September 2026); about
+    # 1.4 GW stood at the end of 2016 (RPIA, via pv magazine, 2017-03-08).
+    "romania": "much of Romania's Chinese supply arrives through other EU countries: its fleet "
+               "in September 2026 was more than twice the panels it imported directly from "
+               "China since 2017",
     # 0.80 GW against 9.5 GW (BFE, end of 2025).
     "switzerland": "Switzerland buys most of its panels through EU countries: its fleet at the "
                    "end of 2025 was about twelve times the panels it imported directly from "

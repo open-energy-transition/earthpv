@@ -1739,6 +1739,38 @@ aois:
       "0040_0006", "0040_0007", "0040_0008", "0040_0009", "0041_0007", "0041_0008", "0041_0009",
     ]
 
+  # 2026-11-25 (europe regional atlas, scripts/regional_atlas.py setup): Romania, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v59r_resnet50_romania). bbox from
+  # geoBoundaries ROU ADM1; labels from the Geofabrik extract (europe/romania).
+  romania:
+    bbox: [20.2, 43.6, 29.8, 48.3]
+    division: { name: Romania, country: RO, subtype: country, iso3: ROU }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [20.2, 43.6]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Timis (geoBoundaries ADM1), 89 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 46 of
+    # 662 dissolved >= 400 m2 positives (6.9%); the largest
+    # region (Dolj, 61) is never the holdout.
+    val_tiles: [
+      "0001_0025", "0002_0024", "0003_0023", "0003_0025", "0004_0022", "0004_0023", "0004_0024", "0005_0022",
+      "0005_0023", "0005_0024", "0006_0019", "0006_0020", "0006_0021", "0006_0022", "0006_0023", "0006_0024",
+      "0007_0018", "0007_0019", "0007_0020", "0007_0021", "0007_0022", "0007_0023", "0008_0017", "0008_0018",
+      "0008_0019", "0008_0020", "0008_0021", "0008_0022", "0008_0023", "0009_0017", "0009_0018", "0009_0019",
+      "0009_0020", "0009_0021", "0009_0022", "0009_0023", "0010_0016", "0010_0017", "0010_0018", "0010_0019",
+      "0010_0020", "0010_0021", "0010_0022", "0010_0023", "0011_0017", "0011_0018", "0011_0019", "0011_0020",
+      "0011_0021", "0011_0022", "0011_0023", "0012_0016", "0012_0017", "0012_0018", "0012_0019", "0012_0020",
+      "0012_0021", "0012_0022", "0012_0023", "0013_0019", "0013_0020", "0013_0021", "0013_0022", "0013_0023",
+      "0014_0020", "0014_0021", "0014_0022", "0015_0019", "0015_0020", "0015_0021", "0015_0022", "0016_0019",
+      "0016_0020", "0016_0021", "0016_0022", "0017_0019", "0017_0020", "0017_0021", "0017_0022", "0018_0019",
+      "0018_0020", "0018_0021", "0018_0022", "0018_0023", "0019_0020", "0019_0021", "0019_0022", "0020_0022",
+      "0021_0022",
+    ]
+
   # 2026-12-02 (europe regional atlas, scripts/regional_atlas.py setup): Finland, national, on
   # the localized-ResNet chain (run_country_compute.sh's generic case, v66r_resnet50_finland). bbox from
   # geoBoundaries FIN ADM1; labels from the Geofabrik extract (europe/finland).

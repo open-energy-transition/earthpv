@@ -1,0 +1,75 @@
+# Romania's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Romania, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Romania's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/romania_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/romania.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-12 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Romania
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Bucharest", 26.103, 44.436]
+  - ["Cluj-Napoca", 23.59, 46.769]
+  - ["Timișoara", 21.226, 45.754]
+  - ["Iași", 27.584, 47.162]
+  - ["Constanța", 28.651, 44.177]
+  - ["Craiova", 23.797, 44.319]
+  - ["Brasov", 25.611, 45.653]
+  - ["Galați", 28.055, 45.434]
+  - ["Oradea", 21.929, 47.055]
+  - ["Ploiești", 26.024, 44.942]
+  - ["Brăila", 27.974, 45.272]
+  - ["Arad", 21.32, 46.175]
+  - ["Sibiu", 24.152, 45.797]
+  - ["Bacău", 26.915, 46.556]
+  - ["Pitești", 24.872, 44.857]
+  - ["Târgu Mureș", 24.561, 46.545]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Romania's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Romania has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Nearly
+      half of Romania's solar capacity is prosumers, households and businesses producing for
+      their own use, almost all of it on roofs below that size, and it is missing from Best.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Romania's large solar parks. A park's capacity is its area times a
+      fixed density of panels per square metre of site, measured on parks elsewhere, so a
+      single park can read high or low, and the range around Best is wide for that reason.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Romania has 117
+      of them waiting, together about a third of all the area the model outlined, as well as
+      several hundred large model outlines below that size. Romania's licensed solar plants
+      grew by about half in the first nine months of 2026, so many of them are likely real
+      parks nobody has mapped yet. None has been checked, so they are missing from Best, and
+      some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>The model still misses installations.</b> On the held-out Timiș county, a model
+      trained on Romania's own OpenStreetMap labels found nearly all the mapped outlines of 500
+      m&sup2; and up, slightly more than the general model, so the local model draws the
+      outlines here. The mapped installations count anyway; the unmapped ones it misses are
+      missing from Best.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map. In Romania that leaves
+      about one cell in six unimaged, all of them sparsely settled.
+    - >-
+      <b>The plausibility check cannot vouch for the county figures here.</b> It compares
+      each county's ground-mounted capacity with its rooftop capacity, and nearly every
+      county is flagged. That is expected where rooftop systems are mostly too small for the
+      model to see, since the comparison then has little to divide by. It also means the check
+      says little either way about false detections on open ground.

@@ -3257,6 +3257,10 @@ INTERACTIVE = [
     # localized ResNet-50 (v67r, v72r). docs/results/norway.md and ireland.md explain.
     ("results/norway_pv_evidence_atlas.html", "norway_pv_evidence_atlas.html"),
     ("results/ireland_pv_evidence_atlas.html", "ireland_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Romania (2026-12-12), a first iteration published before its blob and
+    # large-installation reviews: segmentation-only, on its localized ResNet-50 (v59r).
+    # docs/results/romania.md explains.
+    ("results/romania_pv_evidence_atlas.html", "romania_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

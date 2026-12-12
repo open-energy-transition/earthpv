@@ -42,6 +42,7 @@ hide:
   <a href="../atlas-norway/">Norway</a>
   <a href="../atlas-poland/">Poland</a>
   <a href="../atlas-portugal/">Portugal</a>
+  <a href="../atlas-romania/">Romania</a>
   <span aria-current="page">Slovakia</span>
   <a href="../atlas-slovenia/">Slovenia</a>
   <a href="../atlas-south-africa/">South Africa</a>

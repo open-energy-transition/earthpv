@@ -451,6 +451,21 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1381
     made: '2026-11-10'
+  romania:
+    median: '2026-08-05'
+    p25: '2026-06-30'
+    p75: '2026-08-22'
+    first: '2026-04-05'
+    last: '2026-09-30'
+    windows:
+    - 2026-04-01:2026-09-30
+    - 2026-05-01:2026-09-30
+    n_cells: 2333
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 1285
+    made: '2026-12-12'
   slovakia:
     median: '2026-08-05'
     p25: '2026-06-24'
