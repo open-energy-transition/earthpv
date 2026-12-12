@@ -77,8 +77,8 @@ model ships, at 0.3. The decision is recorded in `results/ireland_checkpoint_dec
   (134.1), Cork (118.6) and Waterford (109.8) lead; no official figure is published by
   county.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.
-- **Mapping leads**: 665 leads and 50 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 665 leads and 50 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

@@ -71,8 +71,8 @@ holdout holds 99 installations. The decision is recorded in
 - By region, Viken (98.0 MWp), Oslo (27.1), Vestfold og Telemark (23.7), Innlandet (21.8),
   Rogaland (15.4) and Vestland (13.0) lead; SSB publishes no figure by county.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.
-- **Mapping leads**: 1,688 leads and 26 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 1,688 leads and 26 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

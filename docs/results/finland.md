@@ -72,8 +72,8 @@ in `results/finland_checkpoint_decision.json`.
   Lapland (41.6), Northern Ostrobothnia (40.6) and Uusimaa (36.2) lead; no official figure is
   published by region.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.
-- **Mapping leads**: 1,741 leads and 25 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 1,741 leads and 25 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

@@ -184,9 +184,9 @@ Northern Territory; postal area by postal area, the error is far larger.
   plant (1.1 MW, tagged) and an unnamed mirror field near Port Augusta (3.8 MW from its area).
   `solar_thermal_plants.py --pbf` read the Geofabrik extract, and no mapped PV feature turned
   out to be thermal.
-- **Mapping leads**: 10,014 leads and 745 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file (14,760 model outlines and 78,602 OSM features)
-  is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 10,014 leads and 745 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file (14,760 model outlines and 78,602 OSM
+  features) is in release `pv-polygons-2026-11-11`.
 - **Quality**: the register half earns Silver on calibration, but the page shows Bronze until
   enough of its large leads have been checked.
 

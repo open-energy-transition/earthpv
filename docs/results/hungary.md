@@ -76,8 +76,8 @@ not read these):
   tenth of Best.
 - **Solar thermal**: the scan found no concentrated solar power plant tagged with an
   electric output, so the page counts no CSP.
-- **Mapping leads**: 2,045 leads and 32 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 2,045 leads and 32 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Rooftops below 400 m&sup2;: the settlement register, held back
 

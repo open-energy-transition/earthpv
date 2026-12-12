@@ -67,8 +67,8 @@ is a park of 1,000 m&sup2; and up; the holdout says nothing about rooftops.
   electric output (one thermal plant, El Tesoro, makes hot water), so the page counts no
   CSP. Cerro Dominador's 110 MW tower is therefore not counted as CSP; whether any of its
   site sits in the mapped PV outlines was not checked.
-- **Mapping leads**: 2,426 leads and 237 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 2,426 leads and 237 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

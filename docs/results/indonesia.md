@@ -70,8 +70,8 @@ gotcha), so it may cost Best a little.
 - **Solar thermal**: none. The Geofabrik extract held 241 solar thermal elements, none of them in the atlas's OpenStreetMap file, and no concentrated solar power plant.
 - **No surface-water screen** on the leads (`lead_water_screen` is off): floating plants such
   as Cirata would fail it.
-- **Mapping leads**: 9,400 leads and 163 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19); 100 small leads on steep ground were dropped and 99 larger ones
+- **Mapping leads**: 9,400 leads and 163 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11); 100 small leads on steep ground were dropped and 99 larger ones
   carry `steep_review`. The polygons file (10,131 model outlines and 9,176 OpenStreetMap
   features) is in release `pv-polygons-2026-11-11`.
 
