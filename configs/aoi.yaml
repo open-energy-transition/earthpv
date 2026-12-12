@@ -1861,6 +1861,34 @@ aois:
       "0026_0006", "0026_0007", "0027_0006", "0028_0006",
     ]
 
+  # 2026-12-04 (japan regional atlas, scripts/regional_atlas.py setup): Japan, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v68r_resnet50_japan). bbox from
+  # geoBoundaries JPN ADM1; labels from the Geofabrik extract (asia/japan).
+  japan:
+    bbox: [122.9, 24.0, 154.0, 45.6]
+    division: { name: Japan, country: JP, subtype: country, iso3: JPN }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [122.9, 24.0]
+    compose_window: ["2026-03-01", "2026-11-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Ibaraki (geoBoundaries ADM1), 59 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 4934 of
+    # 36530 dissolved >= 400 m2 positives (13.5%); the largest
+    # region (Miyagi, 5833) is never the holdout.
+    val_tiles: [
+      "0168_0121", "0169_0120", "0169_0121", "0169_0122", "0170_0119", "0170_0120", "0170_0121", "0170_0122",
+      "0171_0119", "0171_0120", "0171_0121", "0171_0122", "0171_0123", "0172_0118", "0172_0119", "0172_0120",
+      "0172_0121", "0172_0122", "0172_0123", "0173_0119", "0173_0120", "0173_0121", "0173_0122", "0173_0123",
+      "0173_0124", "0173_0125", "0173_0126", "0174_0119", "0174_0120", "0174_0121", "0174_0122", "0174_0123",
+      "0174_0124", "0174_0125", "0174_0126", "0174_0127", "0174_0128", "0175_0119", "0175_0120", "0175_0121",
+      "0175_0122", "0175_0123", "0175_0124", "0175_0125", "0175_0126", "0175_0127", "0176_0119", "0176_0120",
+      "0176_0121", "0176_0122", "0176_0123", "0176_0124", "0176_0125", "0176_0126", "0177_0119", "0177_0126",
+      "0177_0127", "0178_0118", "0178_0128",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

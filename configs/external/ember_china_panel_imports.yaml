@@ -149,6 +149,15 @@ aois:
     why_not: 'Italy built over 19 GW before 2017, and much of the EU''s Chinese supply arrives through
       the Netherlands: its fleet at the end of 2025 was two and a half times the panels it imported directly
       from China since 2017'
+  japan:
+    ember_area: Japan
+    from: 2017-01
+    to: 2026-08
+    mwp: 62805.1
+    ceiling: false
+    why_not: 'about half of Japan''s fleet was built before 2017: over 40 GW was already in operation
+      under the feed-in tariff by mid-2017, against 62.8 GW of panels imported directly from China since
+      2017'
   latvia:
     ember_area: Latvia
     from: 2017-09

@@ -1148,9 +1148,127 @@ def switzerland_bfe(cutoff: str = "2026-09-30") -> dict | None:
     return entry
 
 
+def xlsx_sheet_rows(path: Path, sheet: str):
+    """One named sheet of an .xlsx as (row number, {column letter: text}), stdlib only, as
+    `xlsx_rows` (which reads the first sheet)."""
+    import re
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    m = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    r = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    z = zipfile.ZipFile(path)
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        shared = ["".join(t.text or "" for t in si.iter(m + "t"))
+                  for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(m + "si")]
+    rels = {x.get("Id"): x.get("Target")
+            for x in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+    part = None
+    for s in ET.fromstring(z.read("xl/workbook.xml")).iter(m + "sheet"):
+        if s.get("name") == sheet:
+            t = rels[s.get(r + "id")].lstrip("/")
+            part = t if t.startswith("xl/") else "xl/" + t
+    if part is None:
+        raise SystemExit(f"{path.name}: no sheet named {sheet!r}")
+    for row in ET.fromstring(z.read(part)).iter(m + "row"):
+        out = {}
+        for c in row.findall(m + "c"):
+            v = c.find(m + "v")
+            if c.get("t") == "inlineStr":
+                val = "".join(t.text or "" for t in c.iter(m + "t"))
+            elif v is None:
+                continue
+            else:
+                val = shared[int(v.text)] if c.get("t") == "s" else v.text
+            out[re.match(r"[A-Z]+", c.get("r")).group()] = val
+        yield int(row.get("r")), out
+
+
+METI_PREFECTURES = REPO / "data" / "registers" / "japan" / "A_pref202606.xlsx"
+METI_URL = "https://www.fit-portal.go.jp/PublicInfoSummary"
+# METI's prefecture names -> the atlas's geoBoundaries JPN ADM1 names (which add "Prefecture"
+# to some and not others).
+JAPAN_PREFECTURES = {
+    "北海道": "Hokkaido", "青森県": "Aomori", "岩手県": "Iwate", "宮城県": "Miyagi",
+    "秋田県": "Akita", "山形県": "Yamagata", "福島県": "Fukushima", "茨城県": "Ibaraki",
+    "栃木県": "Tochigi", "群馬県": "Gunma", "埼玉県": "Saitama", "千葉県": "Chiba",
+    "東京都": "Tokyo", "神奈川県": "Kanagawa", "新潟県": "Niigata", "富山県": "Toyama",
+    "石川県": "Ishikawa Prefecture", "福井県": "Fukui Prefecture", "山梨県": "Yamanashi",
+    "長野県": "Nagano", "岐阜県": "Gifu Prefecture", "静岡県": "Shizuoka",
+    "愛知県": "Aichi Prefecture", "三重県": "Mie Prefecture", "滋賀県": "Shiga",
+    "京都府": "Kyoto Prefecture", "大阪府": "Osaka Prefecture", "兵庫県": "Hyogo Prefecture",
+    "奈良県": "Nara Prefecture", "和歌山県": "Wakayama Prefecture",
+    "鳥取県": "Tottori Prefecture", "島根県": "Shimane", "岡山県": "Okayama Prefecture",
+    "広島県": "Hiroshima", "山口県": "Yamaguchi", "徳島県": "Tokushima Prefecture",
+    "香川県": "Kagawa Prefecture", "愛媛県": "Ehime Prefecture", "高知県": "Kochi Prefecture",
+    "福岡県": "Fukuoka Prefecture", "佐賀県": "Saga Prefecture",
+    "長崎県": "Nagasaki Prefecture", "熊本県": "Kumamoto", "大分県": "Oita",
+    "宮崎県": "Miyazaki Prefecture", "鹿児島県": "Kagoshima Prefecture",
+    "沖縄県": "Okinawa Prefecture",
+}
+
+
+def japan_meti() -> dict | None:
+    """Solar capacity in operation under the FIT/FIP schemes per prefecture at the end of June
+    2026, from METI's table A (都道府県別認定・導入量, `METI_PREFECTURES`, downloaded from
+    `METI_URL` 2026-12-04): sheet ②-1 (new certifications) plus ②-2 (installations migrated
+    from the pre-2012 surplus-purchase scheme), solar columns only, kW."""
+    if not METI_PREFECTURES.exists():
+        return None
+    # sheet -> (below-10 kW column, at-or-above-10 kW column); the migrated sheet has no
+    # "of which with on-site generation" column, so its letters sit one to the left.
+    sheets = {"表A②－１": ("B", "D"), "表A②－２": ("B", "C")}
+    small: dict[str, float] = {}
+    large: dict[str, float] = {}
+    for sheet, (cs, cl) in sheets.items():
+        rows = dict(xlsx_sheet_rows(METI_PREFECTURES, sheet))
+        head = rows[4]
+        if not (head.get(cs, "").startswith("10kW未満") and head.get(cl, "").startswith("10kW以上")):
+            raise SystemExit(f"METI {sheet}: column layout changed ({head})")
+        total = None
+        for r, d in rows.items():
+            name = d.get("A", "")
+            if name == "合計":
+                total = (float(d[cs]), float(d[cl]))
+            elif name in JAPAN_PREFECTURES:
+                p = JAPAN_PREFECTURES[name]
+                small[p] = small.get(p, 0.0) + float(d[cs]) / 1000.0
+                large[p] = large.get(p, 0.0) + float(d[cl]) / 1000.0
+            elif r > 5 and name and not name.startswith(("※", "注", "（", "(")):
+                raise SystemExit(f"METI {sheet}: row {r} {name!r} is not a known prefecture")
+        if total is None:
+            raise SystemExit(f"METI {sheet}: no 合計 row")
+    if len(small) != 47:
+        raise SystemExit(f"METI: {len(small)} prefectures, expected 47")
+    by = {p: small[p] + large[p] for p in small}
+    s_mw, l_mw = sum(small.values()), sum(large.values())
+    return {
+        "id": "meti-fit",
+        "name": "METI",
+        "title": "FIT/FIP information disclosure: certified and introduced capacity by "
+                 "prefecture (table A), end of June 2026",
+        "publisher": "Agency for Natural Resources and Energy (METI)",
+        "kind": "register",
+        "url": METI_URL,
+        "as_of": "2026-06-30",
+        "mw": round(sum(by.values()), 1),
+        "scope": "Solar capacity in operation under the feed-in tariff and feed-in premium "
+                 "schemes at the end of June 2026, the newest table published before the "
+                 "imagery window ends in November: new certifications plus the installations "
+                 "migrated from the pre-2012 surplus-purchase scheme, by prefecture. "
+                 f"{s_mw:,.0f} MW is in systems below 10 kW, almost all household rooftops, "
+                 f"and {l_mw:,.0f} MW in systems of 10 kW or more. METI counts the lesser of "
+                 "panel and inverter output, so for overpanelled plants it is close to "
+                 "inverter (AC) capacity. PV built outside the schemes (self-consumption, "
+                 "corporate power-purchase agreements) is not in it.",
+        "regions": {k: round(v, 1) for k, v in sorted(by.items())},
+    }
+
+
 REGISTERS = {"germany": germany_mastr, "france": france_odre, "india": india_mnre,
              "poland": poland_ure, "texas": texas_eia860m, "california": california_eia860m,
-             "switzerland": switzerland_bfe}
+             "switzerland": switzerland_bfe, "japan": japan_meti}
 
 
 def main() -> int:

@@ -709,6 +709,39 @@
         "blobs": 79
       }
     },
+    "japan": {
+      "file": "japan_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/japan_pv_new_leads.geojson",
+      "n": 65009,
+      "size_bytes": 69549645,
+      "osm_as_of": "2026-12-02",
+      "min_distance_m": 100,
+      "made": "2026-12-12",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 864,
+        "review": 1888,
+        "no_dem": 60
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 4279
+      },
+      "blobs": {
+        "file": "japan_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/japan_pv_blob_leads.geojson",
+        "n": 504,
+        "size_bytes": 3303988,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "latvia": {
       "file": "latvia_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/latvia_pv_new_leads.geojson",

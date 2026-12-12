@@ -459,6 +459,71 @@ aois:
       Centro: 8326.0
       Sud: 9115.0
       Isole: 5783.0
+  japan:
+  - id: meti-fit
+    name: METI
+    title: 'FIT/FIP information disclosure: certified and introduced capacity by prefecture (table A),
+      end of June 2026'
+    publisher: Agency for Natural Resources and Energy (METI)
+    kind: register
+    url: https://www.fit-portal.go.jp/PublicInfoSummary
+    as_of: '2026-06-30'
+    mw: 78385.5
+    scope: 'Solar capacity in operation under the feed-in tariff and feed-in premium schemes at the end
+      of June 2026, the newest table published before the imagery window ends in November: new certifications
+      plus the installations migrated from the pre-2012 surplus-purchase scheme, by prefecture. 17,869
+      MW is in systems below 10 kW, almost all household rooftops, and 60,517 MW in systems of 10 kW or
+      more. METI counts the lesser of panel and inverter output, so for overpanelled plants it is close
+      to inverter (AC) capacity. PV built outside the schemes (self-consumption, corporate power-purchase
+      agreements) is not in it.'
+    regions:
+      Aichi Prefecture: 3466.0
+      Akita: 336.3
+      Aomori: 1007.3
+      Chiba: 3676.2
+      Ehime Prefecture: 1028.7
+      Fukui Prefecture: 294.9
+      Fukuoka Prefecture: 2746.1
+      Fukushima: 3729.4
+      Gifu Prefecture: 1785.1
+      Gunma: 2919.5
+      Hiroshima: 1945.3
+      Hokkaido: 2403.6
+      Hyogo Prefecture: 3256.6
+      Ibaraki: 4845.0
+      Ishikawa Prefecture: 694.2
+      Iwate: 1232.2
+      Kagawa Prefecture: 998.0
+      Kagoshima Prefecture: 2641.4
+      Kanagawa: 1102.2
+      Kochi Prefecture: 543.6
+      Kumamoto: 2118.6
+      Kyoto Prefecture: 715.4
+      Mie Prefecture: 3056.6
+      Miyagi: 2611.3
+      Miyazaki Prefecture: 1768.8
+      Nagano: 1945.6
+      Nagasaki Prefecture: 1062.8
+      Nara Prefecture: 696.0
+      Niigata: 535.1
+      Oita: 1644.5
+      Okayama Prefecture: 2563.9
+      Okinawa Prefecture: 463.5
+      Osaka Prefecture: 1361.1
+      Saga Prefecture: 774.9
+      Saitama: 2232.3
+      Shiga: 1090.8
+      Shimane: 430.6
+      Shizuoka: 2726.7
+      Tochigi: 3385.1
+      Tokushima Prefecture: 879.8
+      Tokyo: 1046.6
+      Tottori Prefecture: 458.7
+      Toyama: 371.8
+      Wakayama Prefecture: 904.2
+      Yamagata: 387.0
+      Yamaguchi: 1692.7
+      Yamanashi: 809.5
   latvia:
   - id: csp
     name: CSP

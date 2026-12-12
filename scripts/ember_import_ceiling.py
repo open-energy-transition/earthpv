@@ -150,6 +150,14 @@ NOT_A_CEILING = {
     "lithuania": "Lithuania's fleet in August 2026 already exceeded all the panels it imported "
                  "directly from China since 2017, so part of its supply arrives through other "
                  "EU countries",
+    # Japan (2026-12-04). Ember panels 2017-01..2026-08: 62.8 GW (5.9-7.0 GW a year). METI's
+    # FIT/FIP table A (data/registers/japan/): 40.3 GW in operation at 2017-06-30 (the oldest
+    # table on the portal), 78.4 GW at 2026-06-30, both the lesser of panel and inverter
+    # output. Imports exceed what was added since mid-2017 (38.0 GW), so they bound the
+    # post-2017 fleet, but not the whole fleet the atlas counts.
+    "japan": "about half of Japan's fleet was built before 2017: over 40 GW was already in "
+             "operation under the feed-in tariff by mid-2017, against 62.8 GW of panels "
+             "imported directly from China since 2017",
 }
 
 

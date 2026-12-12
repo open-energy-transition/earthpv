@@ -3261,6 +3261,10 @@ INTERACTIVE = [
     # large-installation reviews: segmentation-only, on its localized ResNet-50 (v59r).
     # docs/results/romania.md explains.
     ("results/romania_pv_evidence_atlas.html", "romania_pv_evidence_atlas.html"),
+    # Japan (2026-12-12), a first iteration published before its blob and large-installation
+    # reviews: segmentation-only, on its localized ResNet-50 (v68r). docs/results/japan.md
+    # explains.
+    ("results/japan_pv_evidence_atlas.html", "japan_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

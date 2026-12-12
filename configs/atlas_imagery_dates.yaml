@@ -283,6 +283,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1325
     made: '2026-11-12'
+  japan:
+    median: '2026-08-23'
+    p25: '2026-05-10'
+    p75: '2026-10-15'
+    first: '2026-03-01'
+    last: '2026-11-30'
+    windows:
+    - 2026-03-01:2026-11-30
+    n_cells: 3131
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 1350
+    made: '2026-12-12'
   latvia:
     median: '2026-06-29'
     p25: '2026-05-30'
