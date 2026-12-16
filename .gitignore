@@ -38,6 +38,7 @@ results/sub400_band/*
 !results/register_placement/
 results/register_placement/*
 !results/register_placement/*_summary.json
+!results/register_placement/release1_methods.csv
 !results/size_class_bridge/
 results/size_class_bridge/*
 !results/size_class_bridge/bridge.csv

@@ -404,15 +404,148 @@ france_departement:
     photovoltaic units of at most 72 kW per departement, rooftop and ground together, read
     back to 31 July 2024
 
+lithuania:
+  short: Lithuanian Energy Agency
+  name: the Lithuanian Energy Agency's count of on-site prosumers by municipality
+  title: Savivaldybiu darnios energetikos pletros 2024 m. pazangos apzvalga, table 3A
+  publisher: Lithuanian Energy Agency (from the DSO, ESO); population from Statistics Lithuania
+  url: https://ena.lt/uploads/PDF-AEI/savzhanga-2024/SAVIVALDYBIU-2024-PAZANGOS-APZVALGA.pdf
+  licence: not stated (public report); population Statistics Lithuania open data
+  vintage: "2024-12-31"
+  resolution: municipality
+  # Table 3A gives MW per 1,000 inhabitants to two decimals; `pv_register_prep.py lithuania`
+  # (2026-12-16) multiplies by the population at the start of 2025 and joins all 60
+  # municipalities (geoBoundaries LTU ADM2, keyed by Statistics Lithuania's code).
+  municipalities: {path: data/registers/lithuania/municipalities.parquet, key: code}
+  truth: {path: data/registers/lithuania/municipal_truth.parquet, key: code, column: kw_onsite_prosumers}
+  quantity: >-
+    installed capacity of ordinary (on-site) prosumers per municipality at the end of 2024,
+    every size, rooftop and ground together; remote prosumers (shares in parks) are not in it
+
+denmark:
+  short: Energinet
+  name: Energinet's installed solar capacity by kommune, less the parks mapped in OpenStreetMap
+  title: Energi Data Service, CapacityPerMunicipality, September 2026
+  publisher: Energinet
+  url: https://www.energidataservice.dk/tso-electricity/CapacityPerMunicipality
+  licence: Energi Data Service terms (free reuse, credit Energinet)
+  vintage: "2026-09-01"
+  resolution: municipality
+  # Every solar unit of every size: `pv_register_prep.py denmark` (2026-12-16) subtracts each
+  # kommune's OSM-mapped ground PV at the atlas's land constant, so unmapped parks and
+  # rooftops above 100 kW stay in. A weak truth; `denmark_noparks` is the cleaner test.
+  municipalities: {path: data/registers/denmark/municipalities.parquet, key: knr}
+  truth: {path: data/registers/denmark/municipal_truth.parquet, key: knr, column: kw_small}
+  quantity: >-
+    solar capacity per kommune in September 2026, every size, minus the OSM-mapped ground PV
+
+denmark_noparks:
+  # The 46 of 98 kommuner whose OSM-mapped ground PV is at most 10% of Energinet's figure
+  # (`pv_register_prep.py denmark_noparks`); priced on denmark's features.
+  aoi: denmark
+  short: Energinet
+  name: Energinet's installed solar capacity by kommune, kommuner without mapped parks
+  title: Energi Data Service, CapacityPerMunicipality, September 2026
+  publisher: Energinet
+  url: https://www.energidataservice.dk/tso-electricity/CapacityPerMunicipality
+  licence: Energi Data Service terms (free reuse, credit Energinet)
+  vintage: "2026-09-01"
+  resolution: municipality
+  municipalities: {path: data/registers/denmark_noparks/municipalities.parquet, key: knr}
+  truth: {path: data/registers/denmark_noparks/municipal_truth.parquet, key: knr, column: kw_small}
+  quantity: >-
+    solar capacity per kommune in September 2026, every size, where mapped parks are at most
+    10% of it, minus those parks
+
+lower_austria:
+  # Lower Austria only, on Austria's atlas (`register_placement_test.py features --aoi
+  # austria --register lower_austria`).
+  aoi: austria
+  short: eNu PV-Liga
+  name: the Lower Austrian energy agency's PV league of municipalities
+  title: Photovoltaik-Liga 2024, Gemeinden
+  publisher: eNu, Energie- und Umweltagentur des Landes Niederoesterreich
+  url: https://www.energie-noe.at/downloads/PV-Liga-Gemeinden-2024.pdf
+  licence: not stated (public report)
+  vintage: "2024-12-31"
+  resolution: municipality
+  # Every system of every size per Gemeinde; `pv_register_prep.py lower_austria`
+  # (2026-12-16) subtracts the OSM-mapped ground PV and joins 567 of 573 Gemeinden
+  # (geoBoundaries AUT ADM3 by name).
+  municipalities: {path: data/registers/lower_austria/municipalities.parquet, key: gid}
+  truth: {path: data/registers/lower_austria/municipal_truth.parquet, key: gid, column: kw_small}
+  quantity: >-
+    PV capacity per Gemeinde of Lower Austria in December 2024, every size, minus the
+    OSM-mapped ground PV
+
+lower_austria_noparks:
+  aoi: austria
+  short: eNu PV-Liga
+  name: the Lower Austrian energy agency's PV league, Gemeinden without mapped parks
+  title: Photovoltaik-Liga 2024, Gemeinden
+  publisher: eNu, Energie- und Umweltagentur des Landes Niederoesterreich
+  url: https://www.energie-noe.at/downloads/PV-Liga-Gemeinden-2024.pdf
+  licence: not stated (public report)
+  vintage: "2024-12-31"
+  resolution: municipality
+  municipalities: {path: data/registers/lower_austria_noparks/municipalities.parquet, key: gid}
+  truth: {path: data/registers/lower_austria_noparks/municipal_truth.parquet, key: gid, column: kw_small}
+  quantity: >-
+    PV capacity per Gemeinde of Lower Austria in December 2024, every size, where mapped
+    parks are at most 10% of it, minus those parks
+
+greece:
+  short: HEDNO
+  name: HEDNO's net-metering register, summed by municipality
+  title: Net-metering register (NET-METERING-1.xlsx), October 2026
+  publisher: HEDNO (DEDDIE), the Greek distribution operator
+  url: https://deddie.gr/wp-content/uploads/2026/10/NET-METERING-1.xlsx
+  licence: not stated; the rows name owners (decision 6), so only municipal sums are kept
+  vintage: "2026-09-30"
+  resolution: municipality
+  # `pv_register_prep.py greece` (2026-12-16) reads the file into memory and writes only
+  # per-municipality sums; never save the file or a row. 288 municipalities (OSM
+  # admin_level=7, name join with GR_ALIAS) hold every kW of the class.
+  municipalities: {path: data/registers/greece/municipalities.parquet, key: k}
+  truth: {path: data/registers/greece/municipal_truth.parquet, key: k, column: kw_bldg_small}
+  quantity: >-
+    net-metered PV on buildings of at most 72 kW per municipality, activated by 30 September
+    2026; the old rooftop programme (up to 10 kW, feed-in) is in another scheme and not in it
+
+greece_pe:
+  # Greece's municipal sums summed to regional units (`pv_register_prep.py greece_pe`);
+  # priced on greece's features.
+  aoi: greece
+  short: HEDNO
+  name: HEDNO's net-metering register, summed by regional unit
+  title: Net-metering register (NET-METERING-1.xlsx), October 2026
+  publisher: HEDNO (DEDDIE), the Greek distribution operator
+  url: https://deddie.gr/wp-content/uploads/2026/10/NET-METERING-1.xlsx
+  licence: not stated; the rows name owners (decision 6), so only municipal sums are kept
+  vintage: "2026-09-30"
+  resolution: municipality
+  municipalities: {path: data/registers/greece_pe/municipalities.parquet, key: pe}
+  truth: {path: data/registers/greece_pe/municipal_truth.parquet, key: pe, column: kw_bldg_small}
+  quantity: >-
+    net-metered PV on buildings of at most 72 kW per regional unit, activated by 30
+    September 2026
+
 # Not configured (2026-11-25):
 #   sweden (atlas published 2026-11-19, PR #53, its runs not on this machine): Energimyndigheten
 #     EN0123_1, grid-connected PV < 20 kW per kommun (AC); 2024 complete (290 kommuner,
-#     2,790.3 MW), 2025 suppresses 51 kommuner.
+#     2,790.3 MW), 2025 suppresses 51 kommuner. On 2026-12-16 the PxWeb server
+#     (pxexternal.energimyndigheten.se) did not answer, and the Excel file on the statistics
+#     page is per lan and every size only. VIDA SWE is downloaded
+#     (/run/media/tobi/datatrav/earthpv/vida/SWE_vida_raw.parquet, raw, no OSM fill) for a
+#     roof-area test once the table is had.
 #   austria: no small-PV register; E-Control publishes only "bis 1 MW" nationally (8,289.8 MW,
-#     2025) and nothing by Land. Vienna (CC BY 4.0) alone publishes its own count.
+#     2025) and nothing by Land. Vienna (CC BY 4.0) alone publishes its own count. Lower
+#     Austria's PV-Liga (every size, per Gemeinde) is the test region since 2026-12-16
+#     (`lower_austria` above).
 #   slovakia: no register; only an industry estimate (SAPI: 31% of 1,357 MW in households).
-#   greece: only the rooftop programme (<= 10 kW, 375.4 MW, 2026-08); net-metered systems
-#     (~1.1 GW, press) are in no register found, so a national constant would be far too low.
+#   greece: only the rooftop programme (<= 10 kW, 375.4 MW, 2026-08) nationally. Superseded
+#     2026-12-16: HEDNO's net-metering register per installation (`greece` above, municipal
+#     sums only) holds 762 MW on buildings.
 #   bulgaria: SEEA register per unit with settlement codes (11,031 units <= 100 kW, 385.6 MW),
 #     but no licence and household systems look largely missing (Sofia City 5.1 MW).
 

@@ -18,6 +18,8 @@ repeatable one for every municipal register in `configs/external/pv_registers.ya
     #    register entry has `constant_per`), each municipality left out; paired bootstrap
     #    against the country's roof-area fit; the gates of the plan
     python scripts/register_placement_test.py price --aoi switzerland [--local-fit]
+    # 3. release 1's method per register (best state, then lowest median error)
+    python scripts/register_placement_test.py choose
 
 Estimators priced (all on the same footprints, VIDA with its OSM fill):
 
@@ -649,6 +651,56 @@ def cmd_price(args) -> int:
     return 0
 
 
+# The estimators an atlas build can make from published inputs: roof area in a band (M1)
+# and Pakistan's roofclf as the placement (M2). The size-only null and a roofclf fitted on
+# the country's own OSM are comparisons, not methods: the null carries no adoption signal
+# and the local fit never beat roof area by a measured margin.
+BUILDABLE = {"band": "M1", "band200_400": "M1", "area50_400": "M1",
+             "donor_p_area": "M2", "donor_p_area_band": "M2", "donor_p": "M2"}
+STATE_RANK = {1: 0, 2: 1, 3: 2, "reference": 2}
+
+
+def cmd_choose(args) -> int:
+    """Release 1's method per register (owner, 2026-12-16: "for the European atlas use for
+    now the best scoring method"). The register's own roof-area band (`band`, the published
+    method) is the default; another BUILDABLE estimator is a candidate only where it beats
+    `band` on the median error with the paired 90% bootstrap interval below zero, so a
+    difference inside the noise changes nothing (Flanders' M2 by 0.1 points, Switzerland's
+    50-400 m2 band by 1 point). Among the candidates: the best state, then the lowest
+    leave-one-out median error per municipality. Reads every `<register>_summary.json`,
+    writes `release1_methods.csv` beside them."""
+    rows = []
+    for f in sorted(RESULTS.glob("*_summary.json")):
+        d = json.loads(f.read_text())
+        res = d["pricing"]
+        cand = ["band"] + [x for x in BUILDABLE if x != "band" and x in res
+                           and res[x]["d_median_vs_band"][1][1] < 0]
+        best = min(cand, key=lambda x: (STATE_RANK[res[x]["state"]], res[x]["loo_median_ape"]))
+        r, b = res[best], res["band"]
+        q = r["truth_over_pred_by_size_quintile"]
+        dm = r.get("d_median_vs_band") or [0.0, [0.0, 0.0]]
+        mu = d.get("municipalities")
+        rows.append({
+            "register": d.get("register_entry", f.stem.removesuffix("_summary")),
+            "units": mu.get("common_set") if isinstance(mu, dict) else mu,
+            "method": best, "family": BUILDABLE[best],
+            "state": 3 if r["state"] == "reference" else r["state"],
+            "median_ape": r["loo_median_ape"], "weighted_ape": r["loo_weighted_ape"],
+            "quintile_min": min(q), "quintile_max": max(q),
+            "band_m2": "-".join(f"{v:g}" for v in d["band_m2"]),
+            "band_median_ape": b["loo_median_ape"],
+            "d_median_vs_band": dm[0], "d_median_lo": dm[1][0], "d_median_hi": dm[1][1],
+            "lowest_median": min(BUILDABLE.keys() & res.keys(),
+                                 key=lambda x: res[x]["loo_median_ape"]),
+        })
+    t = pd.DataFrame(rows)
+    out = RESULTS / "release1_methods.csv"
+    t.to_csv(out, index=False)
+    print(t.to_string(index=False))
+    log.info("wrote %s", out)
+    return 0
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ap = argparse.ArgumentParser(description=__doc__,
@@ -677,8 +729,9 @@ def main() -> int:
                    help="price only municipalities with at least this share of their 50-400 "
                         "m2 roofs in composited cells (default 0.95)")
     s.add_argument("--out-dir", default=None)
+    sub.add_parser("choose", help="release 1's method per register, from the summaries")
     a = ap.parse_args()
-    rc = {"features": cmd_features, "price": cmd_price}[a.cmd](a)
+    rc = {"features": cmd_features, "price": cmd_price, "choose": cmd_choose}[a.cmd](a)
     if a.cmd == "features":
         # Every cell file is written and renamed by then. A long pass leaves the parent's
         # heap in swap, and freeing it at interpreter exit paged it back in for over ten

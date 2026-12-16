@@ -905,6 +905,530 @@ def france_departement() -> dict:
     return meta
 
 
+# ---- 2026-12-16, the rest of step 1: Lithuania, Denmark, Lower Austria, Greece ----------
+
+PARK_SHARE_MAX = 0.10   # a `*_noparks` unit: OSM-mapped ground PV at most this share of its kW
+
+
+def osm_ground_kw(aoi: str, units: gpd.GeoDataFrame, key: str) -> pd.Series:
+    """OSM-mapped ground PV per unit, in kW, priced as the evidence atlas prices it: the
+    national pull's ground polygons dissolved (`labels.dissolve_overlapping`), site area at
+    `DEFAULT_KWP_PER_M2_LAND` (0.05 kWp/m2) and polygons the pull marks `panel_traced` at the
+    module constant (0.18), each credited to the unit holding its representative point. For
+    registers that count every PV unit whatever its size (Energinet, the PV-Liga): the
+    mapped parks are taken out, so the test reads the remainder. Unmapped parks stay in."""
+    import numpy as np
+
+    sys.path.insert(0, str(REPO / "src"))
+    from earthpv.capacity_calibration import DEFAULT_KWP_PER_M2_LAND, DEFAULT_KWP_PER_M2_MODULE
+    from earthpv.labels import dissolve_overlapping, geodesic_area_m2
+
+    osm = gpd.read_parquet(REPO / "data" / "labels" / f"{aoi}_national_osm_solar.parquet")
+    osm = osm.to_crs(4326)
+    g = osm[(osm["placement"].astype(str) == "ground")
+            & osm.geom_type.isin(["Polygon", "MultiPolygon"])].copy()
+    traced = g["panel_traced"] if "panel_traced" in g.columns else False
+    g["panel_traced"] = pd.Series(traced, index=g.index).fillna(False).astype(bool)
+    g = dissolve_overlapping(g, group_col=None)
+    area = np.array([geodesic_area_m2(x) for x in g.geometry])
+    kw = area * np.where(g["panel_traced"].to_numpy(bool), DEFAULT_KWP_PER_M2_MODULE,
+                         DEFAULT_KWP_PER_M2_LAND)
+    pts = gpd.GeoDataFrame({"kw": kw}, geometry=g.geometry.representative_point(), crs=4326)
+    j = gpd.sjoin(pts, units[[key, "geometry"]].to_crs(4326), predicate="within", how="inner")
+    return j.groupby(key)["kw"].sum()
+
+
+def _noparks(src: str, name: str, column: str) -> dict:
+    """The units of `src` whose OSM-mapped ground PV is at most PARK_SHARE_MAX of the
+    register's figure: a register counting every unit (parks included) read where parks are
+    absent or mapped. The subset is chosen on the register's own figure, so it is a check
+    on the full entry, not a replacement for it."""
+    s, d = REG / src, REG / name
+    d.mkdir(parents=True, exist_ok=True)
+    t = pd.read_parquet(s / "municipal_truth.parquet")
+    m = gpd.read_parquet(s / "municipalities.parquet")
+    keep = t["kw_osm_ground"] <= PARK_SHARE_MAX * t[column]
+    key = [c for c in t.columns if c in m.columns][0]
+    m[m[key].isin(set(t.loc[keep, key]))].to_parquet(d / "municipalities.parquet")
+    t[keep].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = json.loads((s / "truth_meta.json").read_text())
+    meta.update({
+        "subset": f"units whose OSM-mapped ground PV is at most {PARK_SHARE_MAX:.0%} of "
+                  f"`{column}`",
+        "municipalities_placed": int(keep.sum()),
+        "kw_placed": round(float(t.loc[keep, "kw_small"].sum()), 1),
+    })
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+# geoBoundaries LTU ADM2 gives 13 of the 60 municipalities in English: their stem and type
+# as Statistics Lithuania writes them ("Prienų r. sav." -> ("Prienų", "r")).
+LT_EN = {
+    "Alytus District Municipality": ("Alytaus", "r"),
+    "Birštonas Municipality": ("Birštono", ""),
+    "Elektrėnai Municipality": ("Elektrėnų", ""),
+    "Kalvarija Municipality": ("Kalvarijos", ""),
+    "Kaunas District Municipality": ("Kauno", "r"),
+    "Klaipėda City Municipality": ("Klaipėdos", "m"),
+    "Klaipėda District Municipality": ("Klaipėdos", "r"),
+    "Kretinga District Municipality": ("Kretingos", "r"),
+    "Marijampolė Municipality": ("Marijampolės", ""),
+    "Prienai District Municipality": ("Prienų", "r"),
+    "Vilkaviškis District Municipality": ("Vilkaviškio", "r"),
+    "Vilnius city municipality": ("Vilniaus", "m"),
+    "Šilutė District Municipality": ("Šilutės", "r"),
+}
+
+
+def _lt_key(name: str) -> tuple[str, str]:
+    """(stem, type) of a Lithuanian municipality in any form the three sources use:
+    'Tauragės r. sav.', 'Tauragės r.', 'Tauragės rajono savivaldybė', 'Alytaus m.',
+    'Birštono'; type is 'r' (district), 'm' (city) or '' (neither)."""
+    import re
+
+    if name in LT_EN:
+        return LT_EN[name]
+    s = re.sub(r"\s+", " ", name).strip()
+    s = re.sub(r"\s+(sav\.|savivaldybė)$", "", s)
+    for typ, pat in (("r", r"\s+(r\.?|rajono)$"), ("m", r"\s+(m\.?|miesto)$")):
+        if re.search(pat, s):
+            return re.sub(pat, "", s).strip(), typ
+    return s, ""
+
+
+def _lt_match(key: tuple[str, str], codes: dict) -> str:
+    """The OSP code of a (stem, type): exact, else the one code sharing the stem."""
+    if key in codes:
+        return codes[key]
+    same = [c for (st, _), c in codes.items() if st == key[0]]
+    if len(same) != 1:
+        raise SystemExit(f"lithuania: cannot place {key} ({len(same)} codes share the stem)")
+    return same[0]
+
+
+def lithuania(raw: str = "raw_20261216", year: str = "2025") -> dict:
+    """Lithuanian Energy Agency, "Savivaldybiu darnios energetikos pletros 2024 m. pazangos
+    apzvalga", table 3A: installed capacity of ordinary (on-site) prosumers ("paprastuju
+    gaminanciu vartotoju elektriniu galia") per 1,000 inhabitants, MW to two decimals, per
+    municipality at the end of 2024, from the DSO (ESO). Remote prosumers (shares in parks
+    elsewhere) and commercial producers are in other tables and left out. kW = the table's
+    MW per 1,000 times the resident population at the start of `year` (Statistics
+    Lithuania, S3R167_M3010203, both sexes, all ages). The text is `pdftotext -layout` of
+    the report (review.txt). Rounding to 0.01 MW per 1,000 costs up to 25% in Visaginas
+    (0.02) and 1-3% elsewhere. Polygons: geoBoundaries LTU ADM2 (60 municipalities),
+    joined through the names (LT_EN for the 13 given in English)."""
+    import re
+
+    d = REG / "lithuania"
+    txt = (d / raw / "review.txt").read_text()
+    sec = txt[txt.index("3A lentelė"):txt.index("3B lentelė")]
+    pat = re.compile(r"(?<![\d,])(\d{1,2})\s+([^\d▲▼\n]+?)\s*(?:[▲▼]\s*\d+\s*)?(\d,\d{2})\s+(\d)(?!\S)")
+    rows = [(int(a), b.strip(), float(c.replace(",", "."))) for a, b, c, _ in pat.findall(sec)]
+    if sorted(r[0] for r in rows) != list(range(1, 61)):
+        raise SystemExit(f"lithuania: table 3A parsed {len(rows)} rows, not ranks 1-60")
+    # population at the start of `year`, per municipality code
+    x = (d / raw / "osp_S3R167_M3010203_2024_2025.xml").read_text()
+    pop = {}
+    for o in re.findall(r"<g:Obs>(.*?)</g:Obs>", x, flags=re.S):
+        k = dict(re.findall(r'<g:Value id="([^"]+)" value="([^"]*)"', o))
+        v = re.search(r'<g:ObsValue value="([^"]+)"', o)
+        if (v and v.group(1) not in ("NaN", "") and k.get("LAIKOTARPIS") == year
+                and k.get("Lytis") == "0" and k.get("Demogr_amziaus_grM1412") == "g000g999"):
+            pop[k["savivaldybesRegdb"]] = int(float(v.group(1)))
+    s = (d / raw / "osp_M3010203_structure.xml").read_text()
+    cl = re.search(r'<str:Codelist[^>]*id="savivaldybesRegdb".*?</str:Codelist>', s, flags=re.S)
+    names = {c: re.search(r'<com:Name xml:lang="lt">([^<]*)</com:Name>', b).group(1)
+             for c, b in re.findall(r'<str:Code id="([^"]+)"[^>]*>(.*?)</str:Code>', cl.group(0),
+                                    flags=re.S)}
+    codes = {_lt_key(n): c for c, n in names.items()
+             if n.endswith("sav.") and c in pop}
+    if len(codes) != 60:
+        raise SystemExit(f"lithuania: {len(codes)} municipalities with a {year} population")
+    truth = pd.DataFrame([{"code": _lt_match(_lt_key(n), codes), "name_3a": n,
+                           "mw_per_1000": v} for _, n, v in rows])
+    if truth["code"].duplicated().any():
+        raise SystemExit(f"lithuania: table 3A rows share a code:\n{truth[truth.code.duplicated(keep=False)]}")
+    truth["population"] = truth["code"].map(pop)
+    truth["kw_onsite_prosumers"] = truth["mw_per_1000"] * truth["population"]
+    g = gpd.read_file(REPO / "data" / "geoboundaries" / "gb_LTU_ADM2.geojson")
+    g["code"] = [_lt_match(_lt_key(n), codes) for n in g["shapeName"]]
+    if g["code"].duplicated().any() or set(g["code"]) != set(truth["code"]):
+        raise SystemExit("lithuania: geoBoundaries names do not give the 60 codes one to one")
+    g = g[["code", "shapeName", "shapeISO", "geometry"]].to_crs(4326)
+    g.to_parquet(d / "municipalities.parquet")
+    truth.to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "Lithuanian Energy Agency, municipal progress review 2024, table 3A "
+                    "(ordinary prosumers, MW per 1,000 inhabitants, end of 2024, from ESO)",
+        "raw": str((d / raw).relative_to(REPO)),
+        "population": f"Statistics Lithuania S3R167_M3010203, resident population at the "
+                      f"start of {year}",
+        "boundaries": "geoBoundaries LTU ADM2 (60 municipalities), joined by name",
+        "filter": "on-site (ordinary) prosumers; remote prosumers and producers left out",
+        "cutoff": "2024-12-31",
+        "kw_register": round(float(truth.kw_onsite_prosumers.sum()), 1),
+        "kw_placed": round(float(truth.kw_onsite_prosumers.sum()), 1),
+        "municipalities_placed": int(len(truth)), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+DK_NAMES = {"København": "Copenhagen", "Nordfyns": "Nordfyn", "Vesthimmerlands": "Vesthimmerland"}
+
+
+def denmark(raw: str = "raw_20261216", month: str = "2026-09") -> dict:
+    """Energinet, Energi Data Service "CapacityPerMunicipality": installed solar MW and units
+    per kommune and month, every size and placement (parks, commercial roofs above 100 kW
+    and homes together; no size or placement split is published). Truth = the month's solar
+    kW minus the kommune's OSM-mapped ground PV (`osm_ground_kw`), floored at 0: what is
+    left is rooftops of every size plus unmapped parks. September 2026 is the last month of
+    the imagery window. Kommune numbers are named from Statistics Denmark's FOLK1A
+    (DK_NAMES for three spellings) and joined to the atlas's 98 kommune polygons
+    (geoBoundaries); 001 (no kommune) and Christiansø have none. `denmark_noparks` keeps the
+    kommuner whose mapped parks are at most 10% of the figure."""
+    d = REG / "denmark"
+    recs = json.loads((d / raw / "energinet_CapacityPerMunicipality_2021_2026.json").read_text())
+    t = pd.DataFrame([r for r in recs["records"] if r["Month"].startswith(month)])
+    t["knr"] = t["MunicipalityNo"].astype(str).str.zfill(3)
+    v = next(x for x in json.loads((d / raw / "dst_FOLK1A_tableinfo_da.json").read_text())
+             ["variables"] if x["id"] == "OMRÅDE")["values"]
+    look = {x["id"]: DK_NAMES.get(x["text"], x["text"]) for x in v}
+    t["name"] = t["knr"].map(look)
+    t["kw_all"] = t["SolarPowerCapacity"].fillna(0).astype(float) * 1000
+    t["n_units"] = t["NumberSolarPanels"].fillna(0).astype(int)
+    g = gpd.read_parquet(REPO / "data" / "labels" / "denmark_districts.parquet")[["name", "geometry"]]
+    inv = {n: k for k, n in look.items() if len(k) == 3}
+    g["knr"] = g["name"].map(inv)
+    if g["knr"].isna().any():
+        raise SystemExit(f"denmark: districts without a kommune number: {list(g.name[g.knr.isna()])}")
+    g = g[["knr", "name", "geometry"]].to_crs(4326)
+    placed = t["knr"].isin(set(g["knr"]))
+    share = float(t.loc[placed, "kw_all"].sum() / t.kw_all.sum())
+    if share < 0.97:
+        raise SystemExit(f"denmark: number join places {share:.1%} of the kW")
+    truth = t.loc[placed, ["knr", "name", "kw_all", "n_units"]].reset_index(drop=True)
+    gk = osm_ground_kw("denmark", g, "knr")
+    truth["kw_osm_ground"] = truth["knr"].map(gk).fillna(0.0)
+    truth["kw_small"] = (truth["kw_all"] - truth["kw_osm_ground"]).clip(lower=0)
+    g.to_parquet(d / "municipalities.parquet")
+    truth.to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": f"Energinet, Energi Data Service CapacityPerMunicipality, {month}",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "the atlas's kommune polygons (geoBoundaries DNK ADM2), named from "
+                      "Statistics Denmark FOLK1A",
+        "filter": "all solar units, minus OSM-mapped ground PV per kommune (site area x 0.05 "
+                  "kWp/m2, traced panels x 0.18), floored at 0",
+        "cutoff": f"{month}-01",
+        "kw_register": round(float(t.kw_all.sum()), 1),
+        "n_units_register": int(t.n_units.sum()),
+        "kw_osm_ground_subtracted": round(float(truth.kw_all.sum() - truth.kw_small.sum()), 1),
+        "kw_placed": round(float(truth.kw_small.sum()), 1),
+        "municipalities_placed": int(len(truth)), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def denmark_noparks() -> dict:
+    return _noparks("denmark", "denmark_noparks", "kw_all")
+
+
+def _at_norm(s: str) -> str:
+    """An Austrian Gemeinde name reduced for joining: 'St.' as 'Sankt', no case, spaces,
+    hyphens or dots."""
+    import re
+
+    s = s.replace("ß", "ss").replace("St.", "Sankt ").replace("Sankt  ", "Sankt ")
+    return re.sub(r"[\s\-\.,/()]+", "", s).lower()
+
+
+NOE_BEZIRKE = (
+    "Amstetten", "Baden", "Bruck an der Leitha", "Gmünd", "Gänserndorf", "Hollabrunn", "Horn",
+    "Korneuburg", "Krems an der Donau (Stadt)", "Krems(Land)", "Lilienfeld", "Melk",
+    "Mistelbach", "Mödling", "Neunkirchen", "Sankt Pölten(Land)", "Scheibbs",
+    "St. Pölten (Stadt)", "Tulln", "Waidhofen an der Thaya", "Waidhofen an der Ybbs (Stadt)",
+    "Wiener Neustadt (Stadt)", "Wiener Neustadt(Land)", "Zwettl")
+
+
+def _pv_liga_numbers(tok: list[str]) -> tuple[int, float, float, float] | None:
+    """The four figures of a PV-Liga row (systems, kW, W per inhabitant, growth in W per
+    inhabitant) from its digit groups: pdftotext writes thousands separators and column gaps
+    alike as one space. Every split into four numbers (a number is a 1-3 digit group then
+    3-digit groups) is tried and the one plausible reading kept: 1-3,000 kW per system, a
+    growth no larger than the total, 30-80,000 inhabitants. None if not exactly one."""
+    import itertools
+
+    k = len(tok)
+    forced = {0} | {i for i in range(k) if len(tok[i].lstrip("-")) != 3 or tok[i].startswith("-")}
+    free = [i for i in range(1, k) if i not in forced]
+    out = []
+    for extra in itertools.combinations(free, 4 - len(forced)) if len(forced) <= 4 else []:
+        starts = sorted(forced | set(extra))
+        v = [float("".join(tok[a:b])) for a, b in zip(starts, starts[1:] + [k])]
+        n, kw, w, gr = v
+        if (n >= 1 and w > 0 and 1 <= kw / n <= 3000 and gr <= w
+                and 30 <= kw * 1000 / w <= 80000):
+            out.append((int(n), kw, w, gr))
+    return out[0] if len(out) == 1 else None
+
+
+def lower_austria(raw: str = "raw_20261216") -> dict:
+    """eNu (Energie- und Umweltagentur Niederoesterreich), "Photovoltaik-Liga 2024": every
+    Gemeinde of Lower Austria with its PV systems and installed kW in December 2024, every
+    size (parks included), from the grid operators (Netz NOe and others), plus W per
+    inhabitant. Read from `pdftotext -raw` (pages 2-14 carry a hidden copy of page 1's rows,
+    which the raw order keeps apart: each rank is kept once and must read the same
+    wherever it appears); the Bezirk is the longest NOE_BEZIRKE suffix, the figures are
+    split by `_pv_liga_numbers`. Truth = kW minus the Gemeinde's OSM-mapped ground PV
+    (`osm_ground_kw`, Austria's national pull), floored at 0. `lower_austria_noparks` keeps
+    the Gemeinden whose mapped parks are at most 10%. Polygons: geoBoundaries AUT ADM3
+    inside the atlas's Niederoesterreich, joined by name (and Bezirk, geoBoundaries ADM2,
+    where a name repeats). Refuses a join placing < 97% of the kW."""
+    import subprocess
+
+    d = REG / "lower_austria"
+    pdf = d / raw / "PV-Liga-Gemeinden-2024.pdf"
+    txt = d / raw / "pv_liga_2024_raw.txt"
+    if not txt.exists():
+        subprocess.run(["pdftotext", "-raw", str(pdf), str(txt)], check=True)
+    seen, bad = {}, []
+    for line in txt.read_text().splitlines():
+        tok = line.split()
+        if len(tok) < 7 or not tok[0].isdigit():
+            continue
+        i = next((j for j in range(2, len(tok)) if tok[j].lstrip("-").isdigit()), None)
+        if i is None:
+            continue
+        text = " ".join(tok[1:i])
+        bez = max((b for b in NOE_BEZIRKE if text.endswith(" " + b)), key=len, default=None)
+        nums = _pv_liga_numbers(tok[i:])
+        if bez is None or nums is None:
+            bad.append(line)
+            continue
+        row = (text[: -len(bez)].strip(), bez) + nums
+        if seen.setdefault(int(tok[0]), row) != row:
+            raise SystemExit(f"lower_austria: rank {tok[0]} reads two ways: {seen[int(tok[0])]} / {row}")
+    if sorted(seen) != list(range(1, len(seen) + 1)) or len(seen) < 560:
+        raise SystemExit(f"lower_austria: {len(seen)} ranks parsed, unread lines:\n" + "\n".join(bad[:20]))
+    t = pd.DataFrame([{"rank": r, "gemeinde": g_, "bezirk": b_, "n_systems": n, "kw_all": kw,
+                       "w_per_inhabitant": w} for r, (g_, b_, n, kw, w, _) in seen.items()])
+    reg = gpd.read_parquet(REPO / "data" / "labels" / "austria_regions.parquet")
+    noe = reg[reg["name"] == "Niederösterreich"].geometry.union_all()
+    g = gpd.read_file(REPO / "data" / "geoboundaries" / "gb_AUT_ADM3.geojson").to_crs(4326)
+    g = g[g.geometry.representative_point().within(noe)][["shapeName", "geometry"]]
+    bz = gpd.read_file(REPO / "data" / "geoboundaries" / "gb_AUT_ADM2.geojson").to_crs(4326)
+    pts = gpd.GeoDataFrame(g[["shapeName"]], geometry=g.geometry.representative_point(), crs=4326)
+    j = gpd.sjoin(pts, bz[["shapeName", "geometry"]].rename(columns={"shapeName": "bez_gb"}),
+                  predicate="within", how="left")
+    g["bez_gb"] = j.groupby(level=0)["bez_gb"].first()
+    g["k"] = g["shapeName"].map(_at_norm)
+    g["kb"] = g["k"] + "|" + g["bez_gb"].fillna("").map(_at_norm)
+    t["k"] = t["gemeinde"].map(_at_norm)
+    t["kb"] = t["k"] + "|" + t["bezirk"].map(_at_norm)
+    uniq = g["k"].map(g["k"].value_counts()) == 1
+    by_k = dict(zip(g.loc[uniq, "k"], g.loc[uniq, "shapeName"] + "|" + g.loc[uniq, "k"]))
+    by_kb = dict(zip(g["kb"], g["shapeName"] + "|" + g["k"]))
+    # a name the PV-Liga itself repeats (Aggsbach in Melk and in Krems-Land) joins by Bezirk only
+    t_rep = t["k"].duplicated(keep=False)
+    t["gid"] = t["k"].map(by_k).where(~t_rep).fillna(t["kb"].map(by_kb))
+    g["gid"] = g["shapeName"] + "|" + g["k"]
+    placed = t["gid"].notna()
+    share = float(t.loc[placed, "kw_all"].sum() / t.kw_all.sum())
+    if share < 0.97:
+        miss = t.loc[~placed].sort_values("kw_all", ascending=False).head(20)
+        raise SystemExit(f"lower_austria: name join places {share:.1%} of the kW; misses:\n"
+                         f"{miss[['gemeinde', 'bezirk', 'kw_all']]}")
+    g = g[g["gid"].isin(set(t.loc[placed, "gid"]))][["gid", "shapeName", "geometry"]]
+    truth = t.loc[placed, ["gid", "gemeinde", "bezirk", "n_systems", "kw_all",
+                           "w_per_inhabitant"]].reset_index(drop=True)
+    if truth["gid"].duplicated().any():
+        raise SystemExit("lower_austria: two PV-Liga rows on one polygon")
+    gk = osm_ground_kw("austria", g, "gid")
+    truth["kw_osm_ground"] = truth["gid"].map(gk).fillna(0.0)
+    truth["kw_small"] = (truth["kw_all"] - truth["kw_osm_ground"]).clip(lower=0)
+    g.to_parquet(d / "municipalities.parquet")
+    truth.to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "eNu Photovoltaik-Liga 2024, Gemeinden (December 2024)",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "geoBoundaries AUT ADM3 inside Niederoesterreich, joined by name "
+                      "(and geoBoundaries ADM2 Bezirk where a name repeats)",
+        "filter": "every PV system, minus OSM-mapped ground PV per Gemeinde (site area x 0.05 "
+                  "kWp/m2, traced panels x 0.18), floored at 0",
+        "cutoff": "2024-12-31",
+        "kw_register": round(float(t.kw_all.sum()), 1),
+        "n_systems_register": int(t.n_systems.sum()),
+        "kw_osm_ground_subtracted": round(float(truth.kw_all.sum() - truth.kw_small.sum()), 1),
+        "kw_placed": round(float(truth.kw_small.sum()), 1),
+        "gemeinden_in_register": int(len(t)), "municipalities_placed": int(placed.sum()),
+        "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def lower_austria_noparks() -> dict:
+    return _noparks("lower_austria", "lower_austria_noparks", "kw_all")
+
+
+GREECE_URL = "https://deddie.gr/wp-content/uploads/2026/10/NET-METERING-1.xlsx"
+GREECE_PBF = Path("/run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/geofabrik/"
+                  "greece_20261203/greece-261203.osm.pbf")
+
+
+# HEDNO writes some municipalities in older genitive forms or abbreviated; OSM uses the
+# official ones. Keys and values are `_gr_norm` forms (HEDNO -> OSM).
+GR_ALIAS = {
+    "ΝΑΟΥΣΑΣ": "ΗΡΩΙΚΗΣΠΟΛΕΩΣΝΑΟΥΣΑΣ",
+    "ΧΑΛΚΗΔΟΝΟΣ": "ΧΑΛΚΗΔΟΝΑΣ",
+    "ΙΕΡΑΣΠΟΛΗΣΜΕΣΟΛΟΓΓΙΟΥ": "ΙΕΡΑΣΠΟΛΕΩΣΜΕΣΟΛΟΓΓΙΟΥ",
+    "ΛΟΥΤΡΑΚΙΟΥΑΓΘΕΟΔΩΡΩΝ": "ΛΟΥΤΡΑΚΙΟΥΠΕΡΑΧΩΡΑΣΑΓΙΩΝΘΕΟΔΩΡΩΝ",
+    "ΚΕΝΤΡΙΚΗΣΚΕΡΚΥΡΑΣ": "ΚΕΝΤΡΙΚΗΣΚΕΡΚΥΡΑΣΚΑΙΔΙΑΠΟΝΤΙΩΝΝΗΣΩΝ",
+    "ΗΛΙΟΥΠΟΛΕΩΣ": "ΗΛΙΟΥΠΟΛΗΣ",
+    "ΜΙΝΩΑΠΕΔΙΑΔΑΣ": "ΜΙΝΩΑΠΕΔΙΑΔΟΣ",
+    "ΒΥΡΩΝΟΣ": "ΒΥΡΩΝΑ",
+    "ΠΕΤΡΟΥΠΟΛΕΩΣ": "ΠΕΤΡΟΥΠΟΛΗΣ",
+    "ΝΦΙΛΑΔΕΛΦΕΙΑΣΝΧΑΛΚΗΔΟΝΑΣ": "ΝΕΑΣΦΙΛΑΔΕΛΦΕΙΑΣΝΕΑΣΧΑΛΚΗΔΟΝΑΣ",
+}
+
+
+def _gr_norm(s: str) -> str:
+    """A Greek municipality name reduced for joining: no 'Δήμος', accents, case, spaces,
+    dashes, dots or bracketed former names, '&' as 'και' ('ΠΥΛΑΙΑΣ - ΧΟΡΤΙΑΤΗ' and 'Δήμος
+    Πυλαίας-Χορτιάτη' meet); then GR_ALIAS."""
+    import re
+    import unicodedata
+
+    s = s if isinstance(s, str) else ""
+    s = re.sub(r"^\s*(Δήμος|ΔΗΜΟΣ|Δ\.)\s+", "", s)
+    s = re.sub(r"\([^)]*\)", "", s).replace("&", " ΚΑΙ ")
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+    s = re.sub(r"[\s\-\u2013\u2014\.,'()]+", "", s).upper()
+    return GR_ALIAS.get(s, s)
+
+
+def greece(cutoff_serial: float = 46295.0, max_kw: float = 72.0) -> dict:
+    """HEDNO (DEDDIE) net-metering register, NET-METERING-1.xlsx (October 2026): one row per
+    application with the owner's name, municipality, installed kW, placement (on a building
+    or on the ground) and dates. **The rows name private owners and the file states no
+    licence (decision 6 of the release plan): it is read into memory from HEDNO's URL and
+    only per-municipality sums are written. Never save the file or any row.** Truth = PV
+    (technology ΦΒ) on a building, of at most `max_kw` kW, activated by 30 September 2026
+    (Excel serial 46295, the end of the imagery window) and not cancelled, summed per
+    municipality (Δήμος). Capacity-increase applications are counted as further rows (40%
+    of them are smaller than the application they extend, so they are increments). The
+    old rooftop programme (up to 10 kW, a feed-in scheme) is not in this register. Polygons:
+    the Geofabrik extract's admin_level=7 boundaries (municipalities), joined by name."""
+    import collections
+    import io
+    import urllib.request
+
+    d = REG / "greece"
+    d.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(GREECE_URL, headers={"User-Agent": "Mozilla/5.0 (research client)"})
+    buf = io.BytesIO(urllib.request.urlopen(req, timeout=300).read())
+    rows = [r for r in xlsx_sheet(buf, "Ενεργειακός Συμψηφισμός")[2:] if r.get("A")]
+    del buf
+    agg = collections.defaultdict(lambda: collections.Counter())
+    n_rows = len(rows)
+    for r in rows:
+        if r.get("K") != "ΦΒ" or not r.get("AC") or r.get("AD"):
+            continue
+        if float(r["AC"]) > cutoff_serial:
+            continue
+        kw = float(r.get("G") or 0)
+        place = {"Επί Κτιρίου": "bldg", "Επί Εδάφους": "ground"}.get(r.get("L"), "unknown")
+        a = agg[(r.get("D") or "").strip(), (r.get("E") or "").strip()]
+        a[f"kw_{place}"] += kw
+        a[f"n_{place}"] += 1
+        if place == "bldg" and kw <= max_kw:
+            a["kw_bldg_small"] += kw
+            a["n_bldg_small"] += 1
+    del rows   # only the sums below leave this function
+    t = pd.DataFrame([{"dimos": k[0], "periferiaki_enotita": k[1], **v} for k, v in agg.items()])
+    t = t.fillna(0)
+    t["k"] = t["dimos"].map(_gr_norm)
+    if not GREECE_PBF.exists():
+        raise SystemExit(f"greece: no extract at {GREECE_PBF} (is the SD card mounted?)")
+    g = osm_admin_polygons(GREECE_PBF, ("7",), d / "osm_admin")
+    g = g[g["name"].notna()].copy()
+    g["k"] = g["name"].map(_gr_norm)
+    dup = g["k"][g["k"].duplicated(keep=False)]
+    g = g[~g["k"].isin(dup)][["k", "name", "geometry"]].to_crs(4326).reset_index(drop=True)
+    tk = t.groupby("k", as_index=False).agg(
+        dimos=("dimos", "first"), kw_bldg_small=("kw_bldg_small", "sum"),
+        n_bldg_small=("n_bldg_small", "sum"), kw_bldg=("kw_bldg", "sum"),
+        n_bldg=("n_bldg", "sum"), kw_ground=("kw_ground", "sum"))
+    placed = tk["k"].isin(set(g["k"]))
+    share = float(tk.loc[placed, "kw_bldg_small"].sum() / tk.kw_bldg_small.sum())
+    if share < 0.97:
+        miss = tk.loc[~placed].sort_values("kw_bldg_small", ascending=False).head(20)
+        raise SystemExit(f"greece: name join places {share:.1%} of the kW; misses:\n"
+                         f"{miss[['dimos', 'kw_bldg_small']]}")
+    g.to_parquet(d / "municipalities.parquet")
+    tk[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "HEDNO net-metering register, NET-METERING-1.xlsx (October 2026); read "
+                    "in memory, only per-municipality sums kept (the rows name owners)",
+        "url": GREECE_URL, "extract": str(GREECE_PBF),
+        "boundaries": "OpenStreetMap admin_level=7 municipalities, joined by name",
+        "filter": f"PV on a building, at most {max_kw:g} kW, activated by 2026-09-30, not "
+                  "cancelled; capacity increases as further rows",
+        "cutoff": "2026-09-30",
+        "rows_read": n_rows,
+        "kw_register": round(float(tk.kw_bldg_small.sum()), 1),
+        "kw_placed": round(float(tk.loc[placed, "kw_bldg_small"].sum()), 1),
+        "kw_on_buildings_all_sizes": round(float(tk.kw_bldg.sum()), 1),
+        "kw_on_ground": round(float(tk.kw_ground.sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities_in_register": int(len(tk)),
+        "osm_names_dropped_as_duplicates": int(dup.nunique()),
+        "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def greece_pe() -> dict:
+    """Greece's municipal sums summed to the 74 regional units (perifereiakes enotites, OSM
+    admin_level=6 in the export `greece` read): each municipality polygon to the unit holding
+    its representative point. The median municipality holds 634 kW of the register, between
+    the unit sizes that failed (250 kW or less) and passed (1.7 MW or more) elsewhere
+    (decision 9). Run `greece` first."""
+    src, d = REG / "greece", REG / "greece_pe"
+    d.mkdir(parents=True, exist_ok=True)
+    m = gpd.read_parquet(src / "municipalities.parquet")
+    t = pd.read_parquet(src / "municipal_truth.parquet")
+    adm = gpd.read_file(src / "osm_admin" / "admin.geojsonseq", driver="GeoJSONSeq")
+    pe = adm[(adm["admin_level"].astype(str) == "6") & adm.geom_type.isin(["Polygon", "MultiPolygon"])
+             & adm["name"].notna()][["name", "geometry"]].rename(columns={"name": "pe"}).to_crs(4326)
+    pts = gpd.GeoDataFrame(m[["k"]], geometry=m.geometry.representative_point(), crs=m.crs)
+    j = gpd.sjoin(pts, pe, how="left", predicate="within").drop_duplicates("k")
+    look = dict(zip(j["k"], j["pe"]))
+    t["pe"] = t["k"].map(look)
+    m["pe"] = m["k"].map(look)
+    miss = t["pe"].isna()
+    cols = ["kw_bldg_small", "n_bldg_small", "kw_bldg", "n_bldg", "kw_ground"]
+    truth = t[~miss].groupby("pe", as_index=False)[cols].sum()
+    poly = m[m["pe"].notna()].dissolve(by="pe").reset_index()[["pe", "geometry"]]
+    placed = truth["pe"].isin(set(poly["pe"]))
+    poly[poly["pe"].isin(set(truth["pe"]))].to_parquet(d / "municipalities.parquet")
+    truth.loc[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = json.loads((src / "truth_meta.json").read_text())
+    meta.update({
+        "aggregation": "municipalities summed to regional units (OSM admin_level=6) by "
+                       "representative point",
+        "municipalities_without_unit": int(miss.sum()),
+        "kw_without_unit": round(float(t.loc[miss, "kw_bldg_small"].sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kw_bldg_small"].sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(placed.sum()),
+    })
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
 PREP = {"switzerland": switzerland, "united_kingdom": united_kingdom, "hungary": hungary,
         "australia": australia, "norway": norway, "netherlands": netherlands,
         "luxembourg": luxembourg, "belgium": belgium, "portugal": portugal, "france": france,
@@ -912,7 +1436,10 @@ PREP = {"switzerland": switzerland, "united_kingdom": united_kingdom, "hungary":
         "portugal_concelho": portugal_concelho,
         "catalonia_comarca": catalonia_comarca,
         "hungary_district": hungary_district,
-        "france_departement": france_departement}
+        "france_departement": france_departement,
+        "lithuania": lithuania, "denmark": denmark, "denmark_noparks": denmark_noparks,
+        "lower_austria": lower_austria, "lower_austria_noparks": lower_austria_noparks,
+        "greece": greece, "greece_pe": greece_pe}
 
 
 def main() -> int:
