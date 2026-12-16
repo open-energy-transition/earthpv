@@ -9,7 +9,7 @@
 <script id="pv-layers" type="application/json">[]</script>
 <!-- How the rooftop estimate below 400 m2 is made (`small_rooftop` in configs/atlas/<aoi>.yaml,
      `atlas.small_rooftop_json`): roofclf's scores unless the config says otherwise. Germany's
-     is roof area priced against its register, with no classifier, and the page says so. -->
+     is roofband, roof area priced against its register, with no classifier, and the page says so. -->
 <script id="pv-smallroof" type="application/json">{"method": "roof_area", "roof_m2": [25.0, 400.0], "kwp_per_m2": {"England": 0.00357, "Wales": 0.00401, "Scotland": 0.00289, "Northern Ireland": 0.00174}, "register": "DESNZ", "constant_per": "nation"}</script>
 <!-- Visualization stack (2026-10-19). Map: MapLibre GL JS (BSD-3), the open WebGL web-map
      engine -- vector-style layers, any raster/WMS/GeoJSON source, pan and zoom to the
@@ -1161,7 +1161,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
            typed here: the static version named roofclf as the dominant method and linked
            Pakistan's composition page, on every country's atlas, including the ones with
            no roofclf half at all. -->
-      <p class="ref-lede">Large arrays outlined from Sentinel-2 supply 53% of Best; roof area priced against DESNZ (rooftop PV below 400 m&sup2;, no classifier) (31%) and installations mapped in OpenStreetMap (15%) split the rest.</p>
+      <p class="ref-lede">Large arrays outlined from Sentinel-2 supply 53% of Best; roofband (roof area priced against DESNZ; rooftop PV below 400 m&sup2;, no classifier) (31%) and installations mapped in OpenStreetMap (15%) split the rest.</p>
       <!-- Under the Best bar, brackets mark the installation-size range each run of parts
            covers, so a reader sees which share of the total sits above the 400 m2 floor and
            which below it, which the method colours alone do not say. -->
@@ -1381,7 +1381,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
 <div class="qa-stage"><div class="qa-h">Installations below 400 m&sup2;</div><ul class="qa-list">
 <li class="qa-row qa--partial" data-check="small"><span class="qa-ic" aria-hidden="true"></span><div class="qa-main"><div class="qa-lb">Installations below 400 m&sup2; estimated<span class="qa-tier qa-tier--gold" title="Needed for Gold">Gold</span></div><div class="qa-dt">Rooftops below 400 m&sup2; are estimated; farm arrays below 400 m&sup2; are not measured.</div></div><span class="qa-st">In progress</span></li>
 <li class="qa-row qa--partial" data-check="small_holds"><span class="qa-ic" aria-hidden="true"></span><div class="qa-main"><div class="qa-lb">That estimate holds up against ground truth<span class="qa-tier qa-tier--gold" title="Needed for Gold">Gold</span></div><div class="qa-dt">Measured against the register: each of 650 areas predicted from all the others in its nation is off by 20% at the median (22% weighted by capacity). Not yet judged by the owner.</div></div><span class="qa-st">In progress</span></li>
-<li class="qa-row qa--na" data-check="roofclf_checked"><span class="qa-ic" aria-hidden="true"></span><div class="qa-main"><div class="qa-lb">Rooftop estimate checked by people<span class="qa-tier qa-tier--gold" title="Needed for Gold">Gold</span></div><div class="qa-dt">The rooftop estimate below 400 m&sup2; is roof area priced against a register, not a classifier, so there are no flagged roofs to review.</div></div><span class="qa-st">Does not apply</span></li>
+<li class="qa-row qa--na" data-check="roofclf_checked"><span class="qa-ic" aria-hidden="true"></span><div class="qa-main"><div class="qa-lb">Rooftop estimate checked by people<span class="qa-tier qa-tier--gold" title="Needed for Gold">Gold</span></div><div class="qa-dt">The rooftop estimate below 400 m&sup2; is roofband, roof area priced against a register, not a classifier, so there are no flagged roofs to review.</div></div><span class="qa-st">Does not apply</span></li>
 </ul></div>
 <div class="qa-stage"><div class="qa-h">Independent checks</div><ul class="qa-list">
 <li class="qa-row qa--todo" data-check="glint"><span class="qa-ic" aria-hidden="true"></span><div class="qa-main"><div class="qa-lb">Solar glint measured on the large installations<span class="qa-tier qa-tier--gold" title="Needed for Gold">Gold</span></div><div class="qa-dt">No glint survey of the large installations yet.</div></div><span class="qa-st">Not yet</span></li>
@@ -1413,7 +1413,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
       <summary><span><span class="xt">How confident should you be in this?</span>
         <span class="xs">preliminary results, sampling caveats, independent corroboration</span></span><span class="xi">+</span></summary>
       <div class="xbody">
-        <p><b>Best estimate: 21,229 MWp, with a 90% range of 17,460&ndash;27,009 MWp.</b> The range covers two measured sources of uncertainty, not everything that could move this number. Below: what is inside the range, and what is not.</p><p><b>Inside the range:</b></p><ul><li><b>The two area-to-power constants.</b> Panel area on a roof converts at about 0.18 kWp per m&sup2;, the rating of a typical module; the outline of a ground-mounted park converts at about 0.05 kWp per m&sup2;, measured on parks whose capacity is known. Each is varied over its own range (90%: 0.15&ndash;0.21 and 0.035&ndash;0.075 kWp per m&sup2;).</li><li><b>How reliable the segmentation model's detections are.</b> How often its detections turn out to be real, and how many mapped arrays it misses, were measured size class by size class against mapped installations. Those measurements have their own sampling error, which is drawn into the range.</li></ul><p><b>Outside the range, and not something more arithmetic can add back:</b></p><ul><li><b>No area of this country has been exhaustively mapped by hand to check these numbers against.</b> The detectors' measured accuracy is carried over from the countries where it was measured, and how well it transfers here has not itself been measured. That is a different kind of uncertainty from the range above, and no amount of arithmetic converts one into the other.</li><li><b>Household rooftops are estimated from roof area, not detected.</b> No area of the United Kingdom has been mapped panel by panel, so no rooftop classifier is calibrated here. Instead every roof below 400 m&sup2; is priced at one constant for each of England, Wales, Scotland and Northern Ireland, fitted so that roof area matches the government's count of domestic solar (DESNZ) in that nation's parliamentary constituencies. The quality checklist below says how far a constituency comes out when it is predicted from the others in its nation. Below 400 m&sup2; the map therefore shows where the roofs are, scaled to how much household solar the country has; it cannot tell one street's uptake from the next. Systems on schools, farms and businesses below 400 m&sup2; are not in that count, so they are missing from Best. Small rooftop arrays drawn in OpenStreetMap count from the map, in place of the estimate in their cell, never on top of it.</li><li><b>Most of this page is mapped farm outlines, priced by area.</b> OpenStreetMap mappers have outlined most of the United Kingdom's large solar farms as whole sites. A site's capacity is its area times a fixed density of panels per square metre of site, measured on parks elsewhere, so a single site can read high or low.</li><li><b>Very large model outlines count only once checked.</b> A model outline above 100,000 m&sup2; counts only when it is mapped or a person has judged it solar. The United Kingdom has dozens of them waiting, as well as hundreds of large model outlines below that size. None has been checked yet, so real installations among them are missing from Best, and some of what the model outlined will turn out not to be solar.</li><li><b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A park built on empty land that nobody has mapped yet falls outside both rules and is not on this page. Cells that were not imaged are hatched on the map.</li><li><b>The plausibility check cannot vouch for the nation figures here.</b> It compares each nation's ground-mounted capacity with the rooftop capacity the model itself outlined, not with the roof-area estimate, and most nations with a park fail it. That is expected where rooftop systems are mostly too small for the model to see, since the comparison then has little to divide by. It also means the check says little either way about false detections on open ground.</li></ul><p><b>Treat this as an early estimate from an active research pipeline, not a census.</b> What it offers is a reproducible way to estimate distributed solar from free satellite imagery and open-source models where official statistics are thin or missing. Expect the figures to move as the evidence behind them grows.</p><p><b>Nothing on this page rests on hand-mapped ground truth from this country.</b> Exhaustively mapped areas -- every panel in a few square kilometres, drawn by hand -- are what turns a detection into a capacity estimate: they measure how much of a flagged roof is actually covered in panels, and how many real installations the detectors miss entirely. Until some exist here, read these figures accordingly. <a href="https://open-energy-transition.github.io/earthpv/contribute/" target="_blank" rel="noopener">Mapping one is the most useful thing anyone can contribute</a>.</p>
+        <p><b>Best estimate: 21,229 MWp, with a 90% range of 17,460&ndash;27,009 MWp.</b> The range covers two measured sources of uncertainty, not everything that could move this number. Below: what is inside the range, and what is not.</p><p><b>Inside the range:</b></p><ul><li><b>The two area-to-power constants.</b> Panel area on a roof converts at about 0.18 kWp per m&sup2;, the rating of a typical module; the outline of a ground-mounted park converts at about 0.05 kWp per m&sup2;, measured on parks whose capacity is known. Each is varied over its own range (90%: 0.15&ndash;0.21 and 0.035&ndash;0.075 kWp per m&sup2;).</li><li><b>How reliable the segmentation model's detections are.</b> How often its detections turn out to be real, and how many mapped arrays it misses, were measured size class by size class against mapped installations. Those measurements have their own sampling error, which is drawn into the range.</li></ul><p><b>Outside the range, and not something more arithmetic can add back:</b></p><ul><li><b>No area of this country has been exhaustively mapped by hand to check these numbers against.</b> The detectors' measured accuracy is carried over from the countries where it was measured, and how well it transfers here has not itself been measured. That is a different kind of uncertainty from the range above, and no amount of arithmetic converts one into the other.</li><li><b>Household rooftops are estimated by roofband, from roof area, not detected.</b> No area of the United Kingdom has been mapped panel by panel, so no rooftop classifier is calibrated here. Instead every roof below 400 m&sup2; is priced at one constant for each of England, Wales, Scotland and Northern Ireland, fitted so that roof area matches the government's count of domestic solar (DESNZ) in that nation's parliamentary constituencies. The quality checklist below says how far a constituency comes out when it is predicted from the others in its nation. Below 400 m&sup2; the map therefore shows where the roofs are, scaled to how much household solar the country has; it cannot tell one street's uptake from the next. Systems on schools, farms and businesses below 400 m&sup2; are not in that count, so they are missing from Best. Small rooftop arrays drawn in OpenStreetMap count from the map, in place of the estimate in their cell, never on top of it.</li><li><b>Most of this page is mapped farm outlines, priced by area.</b> OpenStreetMap mappers have outlined most of the United Kingdom's large solar farms as whole sites. A site's capacity is its area times a fixed density of panels per square metre of site, measured on parks elsewhere, so a single site can read high or low.</li><li><b>Very large model outlines count only once checked.</b> A model outline above 100,000 m&sup2; counts only when it is mapped or a person has judged it solar. The United Kingdom has dozens of them waiting, as well as hundreds of large model outlines below that size. None has been checked yet, so real installations among them are missing from Best, and some of what the model outlined will turn out not to be solar.</li><li><b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A park built on empty land that nobody has mapped yet falls outside both rules and is not on this page. Cells that were not imaged are hatched on the map.</li><li><b>The plausibility check cannot vouch for the nation figures here.</b> It compares each nation's ground-mounted capacity with the rooftop capacity the model itself outlined, not with the roofband estimate, and most nations with a park fail it. That is expected where rooftop systems are mostly too small for the model to see, since the comparison then has little to divide by. It also means the check says little either way about false detections on open ground.</li></ul><p><b>Treat this as an early estimate from an active research pipeline, not a census.</b> What it offers is a reproducible way to estimate distributed solar from free satellite imagery and open-source models where official statistics are thin or missing. Expect the figures to move as the evidence behind them grows.</p><p><b>Nothing on this page rests on hand-mapped ground truth from this country.</b> Exhaustively mapped areas -- every panel in a few square kilometres, drawn by hand -- are what turns a detection into a capacity estimate: they measure how much of a flagged roof is actually covered in panels, and how many real installations the detectors miss entirely. Until some exist here, read these figures accordingly. <a href="https://open-energy-transition.github.io/earthpv/contribute/" target="_blank" rel="noopener">Mapping one is the most useful thing anyone can contribute</a>.</p>
       </div>
     </details>
 
@@ -1656,7 +1656,7 @@ out geom;</div>
   // rather than 0. A page built before the status was written counts as measured when its
   // figure is non-zero.
   // How the rooftop estimate below 400 m2 is made (the `pv-smallroof` block): roofclf unless
-  // the config names `roof_area`, the roof area of a building-size band at a constant fitted
+  // the config names `roof_area`: roofband, the roof area of a building-size band at a constant fitted
   // against a register (Germany), which no text on this page may then call roofclf.
   const SMALL_ROOF = (() => {
     try { return JSON.parse(document.getElementById("pv-smallroof").textContent) || {}; }
@@ -1684,7 +1684,7 @@ out geom;</div>
   // and the builder records it as `small_rooftop_status.size_floor_m2`, one per density band.
   // Rooftop PV on those roofs is not measured, never 0, on every surface that names the
   // rooftop estimate. Only a roofclf half carries a floor: a register-priced half's band edge
-  // is a stand-in whose constant carries the roofs below it, so a roof-area page never reads it.
+  // is a stand-in whose constant carries the roofs below it, so a roofband page never reads it.
   const ROOF_FLOORS = HAS_SMALL_ROOF && !ROOF_AREA
     ? ((T.small_rooftop_status || {}).size_floor_m2 || []).map(Number) : [];
   const ROOF_FLOOR = Math.max(0, ...ROOF_FLOORS);
@@ -1727,10 +1727,10 @@ out geom;</div>
   // below 400 m2 are not measured, the note says what the sensor could reach and that this
   // page does not yet.
   const SIZE_NOTE = "<b>Size limits:</b> " + (HAS_SMALL_ROOF && ROOF_AREA
-    // Roof area priced against a register registers no installation itself (2026-11-25).
+    // Roofband registers no installation itself (2026-11-25).
     ? "Sentinel-2 can register installations down to about 25-50 m², depending on the size "
       + "of the roof they sit on, but nothing below 400 m² is detected in this atlas: rooftop "
-      + `capacity there is roof area priced against ${SMALL_ROOF.register}, and no `
+      + `capacity there is roofband, roof area priced against ${SMALL_ROOF.register}, and no `
       + "installation of that size is seen individually."
     : HAS_SMALL_ROOF
     ? "the smallest installations this estimate registers are about 25-50 m², depending on "
@@ -2134,12 +2134,12 @@ out geom;</div>
     {id: "large", prop: "l", label: "Satellite-detected, ≥ 400 m²",
      desc: "Sentinel-2 segmentation" + (HAS_GE400 ? " and roofclf estimates" : "")
        + " for arrays of 400 m² and larger"},
-    // A roof-area half is no satellite figure (owner, 2026-11-25: name it correctly).
+    // A roofband half is no satellite figure (owner, 2026-11-25: name it correctly).
     {id: "small", prop: "s",
-     label: ROOF_AREA ? `Roof area priced against ${SMALL_ROOF.register}, < 400 m²`
+     label: ROOF_AREA ? `Roofband priced against ${SMALL_ROOF.register}, < 400 m²`
        : ROOF_FLOOR_UNIFORM ? `Satellite rooftop, ${fmt(ROOF_FLOOR)}–400 m²` : "Satellite rooftop, < 400 m²",
      desc: ROOF_AREA
-       ? `Roof area priced against ${SMALL_ROOF.register} for rooftop PV below the 400 m² segmentation floor, no classifier`
+       ? `Roofband: roof area in a building-size band, priced against ${SMALL_ROOF.register}, for rooftop PV below the 400 m² segmentation floor, no classifier`
        : "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"
          + (ROOF_FLOOR > 0 ? `; rooftop PV on ${roofFloorText()} is not measured` : "")},
     {id: "ground", prop: "f", label: "Satellite farm ground, < 400 m²",
@@ -4126,7 +4126,7 @@ out geom;</div>
     // atlases and a ResNet-50 on others.
     osm:     { name: "Mapped by hand in OpenStreetMap", cls: "osm", size: "any size" },
     seg:     { name: "Outlined from Sentinel-2 (segmentation)", cls: "seg", size: "≥ 400 m²" },
-    roofclf: { name: ROOF_AREA ? `Roof area priced against ${SMALL_ROOF.register}`
+    roofclf: { name: ROOF_AREA ? `Roofband priced against ${SMALL_ROOF.register}`
       : "Estimated building by building (roofclf)", cls: "roofclf",
       size: ROOF_FLOOR > 0 ? `any size where calibrated, except ${roofFloorText()}` : "any size, where calibrated" },
     ground:  { name: "Small arrays beside fields, from Sentinel-2", cls: "ground", size: "< 400 m², where calibrated" },
@@ -4190,7 +4190,7 @@ out geom;</div>
         short: ROOF_AREA ? "Rooftop PV below 400 m²"
           : ROOF_FLOOR_UNIFORM ? `Buildings of ${fmt(ROOF_FLOOR)}–400 m²` : "Buildings under 400 m²",
         label: ROOF_AREA
-          ? `The roof area of buildings of ${roofAreaBand()}, at `
+          ? `Roofband: the roof area of buildings of ${roofAreaBand()}, at `
             + (ROOF_RATES
               ? `one constant per ${SMALL_ROOF.constant_per} (kWp per m² of roof: ${ROOF_RATES}), `
                 + `each fitted against ${SMALL_ROOF.register}`
@@ -4425,9 +4425,9 @@ out geom;</div>
     }
     return cuFinish(svg, W, y);
   }
-  // The method as a download names it: `roofclf` is also the colour group of a roof-area
+  // The method as a download names it: `roofclf` is also the colour group of a roofband
   // estimate (Germany), which a CSV must not call roofclf.
-  const csvMethod = m => m === "roofclf" && ROOF_AREA ? "roof_area" : m;
+  const csvMethod = m => m === "roofclf" && ROOF_AREA ? "roofband" : m;
   function compositionCSV(){
     const { best, verified } = compRows();
     const out = [];
@@ -4502,10 +4502,10 @@ out geom;</div>
       + (hasRoofclf && hasGe400 ? ` Where roofclf is calibrated (next step), only the `
         + `ground-mounted detections are used.` : "")));
     if (hasRoofclf && ROOF_AREA) steps.push(step("accent",
-      `<b>Smaller rooftop arrays, from roof area.</b> Below about 400 m² an array is smaller than `
+      `<b>Smaller rooftop arrays, by roofband.</b> Below about 400 m² an array is smaller than `
       + `the pixels it sits in and cannot be outlined. ${SMALL_ROOF.register}, the national register, `
-      + `records every installation, so here no classifier is used: the roof area of every building `
-      + `of ${roofAreaBand()} is multiplied by `
+      + `records every installation, so here no classifier is used: roofband multiplies the roof area of every building `
+      + `of ${roofAreaBand()} by `
       + (ROOF_RATES
         ? `a constant for its ${SMALL_ROOF.constant_per} (kWp per m² of roof: ${ROOF_RATES}), each `
           + `fitted against the register`
@@ -5004,12 +5004,12 @@ out geom;</div>
   document.getElementById("kOsm").textContent = fmt(osmGe + osmLt);
   document.getElementById("kOsmSplit").textContent = `${fmt(osmGe)} at ≥400 m², ${fmt(osmLt)} below`;
   // Where a rooftop estimate below 400 m2 exists: roofclf's calibrated density range, or the
-  // cells a roof-area estimate covers. With none, there is no range to count cells in: the
+  // cells a roofband estimate covers. With none, there is no range to count cells in: the
   // tile says so instead of "0" (owner rule: not measured, never 0).
   if (HAS_SMALL_ROOF) {
     document.getElementById("kDomain").innerHTML = `${fmt(T.n_domain_cells)}<small>/ ${fmt(T.n_cells)}</small>`;
     if (ROOF_AREA) document.getElementById("kDomainK").innerHTML =
-      "of 0.1&deg; cells with a roof-area estimate below 400&nbsp;m&sup2;";
+      "of 0.1&deg; cells with a roofband estimate below 400&nbsp;m&sup2;";
   } else {
     const kd = document.getElementById("kDomain");
     kd.textContent = "not measured";
@@ -5610,7 +5610,7 @@ out geom;</div>
     // Only the instruments this page uses, and no model name for the segmentation (published
     // atlases run TerraMind or ResNet-50 checkpoints, and the page records neither).
     [`OpenStreetMap solar pull`, `Sentinel-2 segmentation`,
-      HAS_SMALL_ROOF ? (ROOF_AREA ? `roof area priced against ${SMALL_ROOF.register}`
+      HAS_SMALL_ROOF ? (ROOF_AREA ? `roofband priced against ${SMALL_ROOF.register}`
         : `roofclf per-building classifier`) : "",
       (T.small_ground_status || {}).measured ? `farm ground-PV detector` : ""].filter(Boolean).join(" + ")
     + ` · ${fmt(T.n_cells)} cells × 0.1° · ${T.kwp_per_m2} kWp/m² of module area · `

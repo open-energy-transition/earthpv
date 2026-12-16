@@ -404,11 +404,13 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
 
     log = _roofclf_log(aoi)
     if rooftop and acfg.small_rooftop_method == "roof_area":
-        # Roof area priced against a register (`small_rooftop: roof_area`): no classifier scored
+        # Roofband, roof area priced against a register (`small_rooftop: roof_area`): no
+        # classifier scored
         # any roof, so there are no flagged roofs for people to review; its check is the
         # register's local totals (`small_holds`).
         rows["roofclf_checked"] = ("na", (
-            "The rooftop estimate below 400 m&sup2; is roof area priced against a register, "
+            "The rooftop estimate below 400 m&sup2; is roofband, roof area priced against a "
+            "register, "
             "not a classifier, so there are no flagged roofs to review."))
     elif earned == "gold":
         rows["roofclf_checked"] = ("done", "Random cells and point data checked by people.")

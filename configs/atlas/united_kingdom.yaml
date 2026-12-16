@@ -3,8 +3,8 @@
 # The United Kingdom, national: England, Scotland, Wales and Northern Ireland as geoBoundaries
 # GBR places them (the Isle of Man and the Channel Islands are Crown Dependencies, outside).
 # No calibration quadrats, so the builder's default no-ground-truth text stands for the
-# segmentation. Since 2026-12-02 the rooftop half below 400 m2 is roof area priced against
-# DESNZ's domestic PV per constituency (`small_rooftop`; configs/external/pv_registers.yaml,
+# segmentation. Since 2026-12-02 the rooftop half below 400 m2 is roofband, roof area priced
+# against DESNZ's domestic PV per constituency (`small_rooftop`; configs/external/pv_registers.yaml,
 # scripts/sub400_band.py, fit in results/sub400_band/united_kingdom_fit.json), since
 # 2026-12-03 at one constant per nation (owner). The
 # segmentation is a ResNet-50 localized on the United Kingdom's own OpenStreetMap labels and
@@ -57,7 +57,8 @@ small_rooftop:
 confidence:
   caveats:
     - >-
-      <b>Household rooftops are estimated from roof area, not detected.</b> No area of the
+      <b>Household rooftops are estimated by roofband, from roof area, not detected.</b>
+      No area of the
       United Kingdom has been mapped panel by panel, so no rooftop classifier is calibrated
       here. Instead every roof below 400 m&sup2; is priced at one constant for each of
       England, Wales, Scotland and Northern Ireland, fitted so that roof area matches the
@@ -88,7 +89,7 @@ confidence:
     - >-
       <b>The plausibility check cannot vouch for the nation figures here.</b> It compares each
       nation's ground-mounted capacity with the rooftop capacity the model itself outlined,
-      not with the roof-area estimate, and most nations with a park fail it. That is expected
+      not with the roofband estimate, and most nations with a park fail it. That is expected
       where rooftop systems are mostly too small for the model to see, since the comparison
       then has little to divide by. It also means the check says little either way about
       false detections on open ground.

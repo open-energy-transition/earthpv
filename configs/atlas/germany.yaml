@@ -91,9 +91,9 @@ confidence:
       38&ndash;64% all produced nearly the same national number. What a grid model is
       consumed for is the geography, not the total.
     - >-
-      <b>In Germany, multiplying roof area by a constant does as well as the classifier.</b>
-      Against a per-municipality roof-area baseline, the classifier's median error (48.4%)
-      is worse than the baseline's (37.8%). Where rooftop PV is close to ubiquitous,
+      <b>In Germany, roofband (roof area times a constant) does as well as the classifier.</b>
+      Against roofband per municipality, the classifier's median error (48.4%) is worse
+      than roofband's (37.8%). Where rooftop PV is close to ubiquitous,
       capacity is nearly proportional to roof area by construction. The classifier earns
       its keep where PV is rare -- in Pakistan it cuts the same error from 88.9% to 26.5% --
       which is the regime it was built for and Germany is not.
@@ -125,5 +125,5 @@ quality:
   roofclf_checked:
     status: todo
     note: >-
-      The estimate below 400 m&sup2; prices roof area against the register, with no
-      classifier; no cell drawn at random has been reviewed on imagery yet.
+      The estimate below 400 m&sup2; is roofband: it prices roof area against the register,
+      with no classifier; no cell drawn at random has been reviewed on imagery yet.

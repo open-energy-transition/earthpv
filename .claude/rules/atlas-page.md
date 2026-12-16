@@ -40,7 +40,9 @@ The quality checklist quotes the register fit's leave-one-out error from
 `results/sub400_band/<aoi>_fit.json` when its constant is the config's. The page gets it as
 `__SMALL_ROOF_JSON__` (`atlas.small_rooftop_json`) and the charts, method text, map layers, KPI
 tile, footer, CSVs and `_composition_note` name the method from it, so a roof-area estimate is
-never called roofclf. No page names the segmentation model (TerraMind or ResNet-50 checkpoints;
+never called roofclf. **Its name on every surface is roofband (owner, 2026-12-16)**: "Roofband
+priced against <register>", CSV method `roofband`; the config key stays `roof_area`
+(`scripts/patch_atlas_roofband.py` moved Germany, Switzerland and the United Kingdom). No page names the segmentation model (TerraMind or ResNet-50 checkpoints;
 the page data records neither).
 `_confidence_html` gates every claim on the thing that makes it true and derives its counts;
 `_composition_note` derives "which method supplies most of Best" from the page's own components.

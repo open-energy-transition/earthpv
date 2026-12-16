@@ -2246,7 +2246,8 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
 
     # (name, MWp, plural). No model name for the segmentation: published atlases run a
     # TerraMind or a ResNet-50 checkpoint, and the page records neither. Where the config
-    # says the rooftop half below 400 m2 is roof area priced against a register (Germany),
+    # says the rooftop half below 400 m2 is roofband, roof area priced against a register
+    # (Germany),
     # it is not called roofclf: no classifier is involved.
     # roofclf's size floor (`roof_floor_m2`, one per density band, from `sub400-capacity`):
     # roofs under it are not measured, so the estimate does not cover rooftops of every size.
@@ -2255,7 +2256,7 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
              f"rooftops of {max(floors):,.0f} m&sup2; and up" if len(set(floors)) == 1 else
              "rooftops of every size but the smallest")
     small_roof = (
-        f"roof area priced against {cfg.small_rooftop_register} (rooftop PV below "
+        f"roofband (roof area priced against {cfg.small_rooftop_register}; rooftop PV below "
         "400 m&sup2;, no classifier)" if cfg.small_rooftop_method == "roof_area" else
         f"roofclf's building-by-building estimate ({sizes}, in cells inside "
         "its calibrated density range)")
