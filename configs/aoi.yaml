@@ -2057,6 +2057,87 @@ aois:
       "0031_0023", "0031_0027",
     ]
 
+  # Added by scripts/new_region.py. No source_region key, so chips and compose fetch
+  # from Planetary Computer STAC rather than a local composite cache.
+  canada:
+    bbox: [-141.2, 41.4, -52.5, 83.5]
+    division: { name: Canada, country: CA, subtype: country, iso3: CAN }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [-141.2, 41.4]
+    # 2026-12-11: the window the owner's hand-run compose used (composite tags earthpv_window;
+    # trimmed mean of up to 36 scenes, 20m-bilinear). Keep it for any top-up.
+    compose_window: ["2026-05-01", "2026-09-30"]
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Alberta (geoBoundaries ADM1), 214 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 70 of
+    # 1652 dissolved >= 400 m2 positives (4.2%); the largest
+    # region (Ontario, 1488) is never the holdout.
+    val_tiles: [
+      "0216_0136", "0219_0122", "0219_0135", "0222_0135", "0222_0136", "0223_0135", "0223_0136", "0223_0137",
+      "0227_0144", "0230_0112", "0234_0145", "0234_0153", "0237_0146", "0238_0134", "0238_0146", "0239_0169",
+      "0246_0119", "0246_0138", "0246_0165", "0252_0142", "0254_0125", "0255_0095", "0257_0094", "0259_0123",
+      "0260_0116", "0261_0107", "0261_0116", "0263_0119", "0263_0136", "0264_0101", "0264_0102", "0265_0093",
+      "0265_0095", "0266_0080", "0266_0088", "0266_0095", "0266_0096", "0266_0125", "0267_0094", "0267_0095",
+      "0267_0107", "0267_0120", "0267_0125", "0268_0090", "0268_0094", "0268_0095", "0268_0104", "0268_0110",
+      "0268_0119", "0269_0092", "0269_0093", "0269_0094", "0269_0095", "0269_0099", "0269_0100", "0269_0101",
+      "0269_0106", "0269_0107", "0269_0119", "0270_0092", "0270_0093", "0270_0094", "0270_0095", "0270_0096",
+      "0270_0097", "0270_0098", "0270_0099", "0270_0103", "0270_0107", "0270_0108", "0270_0113", "0270_0114",
+      "0270_0116", "0270_0119", "0271_0078", "0271_0091", "0271_0092", "0271_0093", "0271_0094", "0271_0095",
+      "0271_0096", "0271_0097", "0271_0104", "0271_0118", "0271_0119", "0271_0120", "0272_0089", "0272_0090",
+      "0272_0094", "0272_0105", "0272_0106", "0272_0107", "0272_0116", "0272_0118", "0272_0119", "0272_0125",
+      "0273_0079", "0273_0106", "0273_0107", "0273_0108", "0273_0117", "0273_0118", "0273_0119", "0274_0085",
+      "0274_0093", "0274_0118", "0274_0119", "0274_0120", "0274_0121", "0274_0122", "0275_0084", "0275_0110",
+      "0275_0116", "0275_0117", "0275_0118", "0275_0119", "0275_0120", "0276_0081", "0276_0084", "0276_0094",
+      "0276_0114", "0276_0117", "0276_0118", "0276_0119", "0276_0120", "0276_0122", "0277_0075", "0277_0084",
+      "0277_0094", "0277_0113", "0277_0117", "0277_0118", "0277_0119", "0277_0120", "0277_0122", "0278_0087",
+      "0278_0101", "0278_0117", "0278_0118", "0278_0119", "0278_0120", "0278_0121", "0278_0131", "0279_0094",
+      "0279_0117", "0279_0118", "0279_0119", "0279_0123", "0280_0107", "0280_0118", "0280_0119", "0280_0122",
+      "0281_0080", "0281_0081", "0281_0082", "0282_0078", "0282_0080", "0282_0081", "0282_0113", "0282_0114",
+      "0283_0080", "0283_0081", "0283_0082", "0283_0086", "0283_0093", "0283_0098", "0283_0099", "0283_0107",
+      "0283_0121", "0284_0078", "0284_0081", "0284_0098", "0284_0117", "0285_0082", "0286_0086", "0286_0125",
+      "0287_0086", "0289_0081", "0289_0084", "0290_0079", "0290_0083", "0290_0118", "0290_0119", "0291_0089",
+      "0291_0100", "0291_0131", "0292_0089", "0293_0084", "0294_0088", "0295_0080", "0295_0082", "0296_0151",
+      "0297_0082", "0297_0123", "0297_0150", "0297_0151", "0298_0086", "0298_0123", "0299_0091", "0299_0171",
+      "0302_0112", "0302_0117", "0302_0126", "0303_0084", "0303_0126", "0304_0083", "0304_0084", "0305_0083",
+      "0306_0086", "0308_0107", "0308_0128", "0309_0128", "0310_0090", "0310_0116",
+    ]
+
+  # 2026-12-04 (owner: "2 Chinese Provinces with lots of PV"): Shandong, a Chinese province run as an
+  # AOI of its own (division.subtype region: compose clips to its geoBoundaries CHN ADM1 polygon
+  # by name; its regions are the ADM2 units inside it, as Texas's counties). Shandong's PV fleet
+  # was third (after Jiangsu and Xinjiang) among China's provinces at 2026-09-30, 97.7 GW (NEA, via the Jiangsu renewable
+  # energy industry association). Localized ResNet v71r_resnet50_shandong (run_country_compute.sh's generic
+  # case); labels from the Geofabrik extract (asia/china). VIDA holds no footprint in Jiangsu or
+  # Shandong (its 2.7M Chinese rows, nearly all Google's, lie elsewhere), so
+  # data/vida/CHN.parquet is VIDA plus OSM buildings and cells cannot be chosen by buildings:
+  # floor 1 (configs/queue/china.rows) and `ring_cells: 40` dilate the selection to every cell
+  # inside the province. Window Mar-Nov 2026, as Japan's (preflight in
+  # /home/tobi/earthpv_data/stage_japan_20261204/cn_window.txt: Apr-Sep left Nanjing 7, Suzhou
+  # 8, Nantong 8; Mar-Nov gives Suzhou 14, Nanjing and Nantong 15).
+  shandong:
+    bbox: [114.9, 34.5, 122.7, 38.4]
+    division: { name: Shandong Province, country: CN, subtype: region, iso3: CHN }
+    # On the global 0.1 degree lattice (earthpv.global_grid). Never change it once compose
+    # has run: it names every cell.
+    grid_origin: [114.9, 34.5]
+    compose_window: ["2026-03-01", "2026-11-30"]
+    cell_selection: duckdb
+    # 2026-12-11: `ring_cells: 40` (every cell in the province, ~2,744 cells for both) dropped
+    # for the standard rule, >= 1000 buildings + every OSM solar cell (Jiangsu 528, Shandong
+    # 619 cells): data/vida/CHN.parquet is CMAB since 2026-12-09, so cells can be chosen by
+    # buildings, and at the 36-scene default the link composes ~45 cells/h, too slow for every
+    # cell within the week the owner gave (CMAB maps cities only: villages are not imaged).
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Xintaishi (geoBoundaries ADM2 inside the AOI), 8 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 47 of
+    # 596 dissolved >= 400 m2 positives (7.9%); the largest
+    # region (Zhanhuaxian, 55) is never the holdout.
+    val_tiles: [
+      "0024_0013", "0025_0012", "0026_0014", "0026_0015", "0027_0013", "0027_0014", "0028_0013", "0028_0014",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

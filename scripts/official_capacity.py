@@ -913,6 +913,55 @@ PUBLISHED: dict[str, list[dict]] = {
                  "imagery window ends. Given in MW, without saying whether panel (DC) or "
                  "inverter (AC) capacity.",
     }],
+    "canada": [{
+        "id": "statcan",
+        "name": "Statistics Canada",
+        "title": "Table 25-10-0022-01: installed plants, annual generating capacity by type of "
+                 "electricity generation, 2025",
+        "publisher": "Statistics Canada",
+        "kind": "statistics",
+        "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510002201",
+        "as_of": "2025-12-31",
+        # The table's CSV (https://www150.statcan.gc.ca/n1/tbl/csv/25100022-eng.zip, released
+        # 2026-10-19), "Solar power", "Total all classes of electricity producer", 2025, kW:
+        # Canada 5,728,514; the 13 province and territory rows sum to it. Note 7: "Starting in
+        # 2024, solar capacity totals also include systems below 100 kW." Not stated as AC or
+        # DC; its 2024 row matches NRCan's 5.29 GW AC (IEA PVPS National Survey Report Canada
+        # 2024: 1,718 MW distributed + 3,572 MW centralized, 7,351 MW DC) within 1 MW.
+        "mw": 5728.5,
+        "scope": "All solar capacity in Canada at the end of 2025 from the annual survey of "
+                 "generating stations, by province; since 2024 it includes systems below "
+                 "100 kW. Nine months before the imagery window ends. Not stated as panel (DC) "
+                 "or inverter (AC) capacity; for 2024 it matches Natural Resources Canada's "
+                 "inverter (AC) figure, which puts the panels about 40% higher.",
+        "regions": {
+            "Alberta": 2348.4, "British Columbia": 54.9, "Manitoba": 40.1,
+            "New Brunswick": 29.0, "Newfoundland and Labrador": 1.2,
+            "Northwest Territories": 5.6, "Nova Scotia": 135.9, "Nunavut": 0.3,
+            "Ontario": 2886.5, "Prince Edward Island": 84.5, "Quebec": 16.4,
+            "Saskatchewan": 110.8, "Yukon": 14.8,
+        },
+    }],
+    "shandong": [{
+        "id": "nea",
+        "name": "NEA",
+        "title": "Photovoltaic construction in the first three quarters of 2026, by province",
+        "publisher": "National Energy Administration of China",
+        "kind": "statistics",
+        "url": "https://www.nea.gov.cn/20261116/f5a85af49499420598ce8e0adfdbba9f/c.html",
+        "as_of": "2026-09-30",
+        # The page's table is an image, in 10 MW (wan kW); Shandong's row: added Q1-Q3 285.3
+        # (centralized 129.1, distributed 156.2, of which household 30.8); cumulative grid-
+        # connected 9,770.1 (centralized 3,545.1, distributed 6,225.0, of which household
+        # 2,970.4). End of 2016: 4,550 MW (NEA, 2017-02-04). NEA publishes no breakdown by
+        # prefecture or county.
+        "mw": 97701.0,
+        "scope": "Grid-connected solar capacity in Shandong at the end of September 2026, two "
+                 "months before the imagery window ends: 35.5 GW of centralized plants and "
+                 "62.3 GW of distributed systems, 29.7 GW of them on households. Not stated as "
+                 "panel (DC) or inverter (AC) capacity. No breakdown below the province is "
+                 "published.",
+    }],
 }
 
 IRENA_URL = ("https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/"

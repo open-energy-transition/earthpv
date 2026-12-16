@@ -168,6 +168,12 @@ NOT_A_CEILING = {
     "north_macedonia": "most of North Macedonia's Chinese supply arrives through other "
                        "countries: its fleet at the end of 2025 was nearly four times the "
                        "panels it imported directly from China since 2017",
+    # 1.8 GWp to 2026-08 against 5.7 GW at the end of 2025 (Statistics Canada); 2.26 GW AC
+    # stood at the end of 2016 (NRCan). UN Comtrade has Viet Nam 32.9%, Malaysia 30.6%,
+    # Indonesia 11.7% and China 10.6% of Canada's panel imports in 2025 by value (Viet Nam
+    # 68.2%, China 8.0% in 2024); duties on Chinese modules ran 2021-03-25 to 2026-09-17.
+    "canada": "most of Canada's panels come from Southeast Asia, Chinese modules carried "
+              "duties from 2021 to 2026, and over 40% of its fleet was built before 2017",
     "japan": "about half of Japan's fleet was built before 2017: over 40 GW was already in "
              "operation under the feed-in tariff by mid-2017, against 62.8 GW of panels "
              "imported directly from China since 2017",

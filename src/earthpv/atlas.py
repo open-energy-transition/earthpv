@@ -950,8 +950,19 @@ def _load_calib_boxes(aoi: str, labels_dir: Path = Path("data/labels")) -> list[
     return out
 
 
-def _rings(geom, tolerance: float = 0.03) -> list:
-    """Exterior rings of a (Multi)Polygon, simplified and rounded for embedding."""
+def _rings(geom, tolerance: float = 0.03, min_part_km2: float | None = None) -> list:
+    """Exterior rings of a (Multi)Polygon, simplified and rounded for embedding.
+
+    `min_part_km2` (an atlas config's `region_min_part_km2`) leaves out the parts smaller
+    than that, geodesic, keeping at least the largest: drawing only.
+    """
+    if min_part_km2 and geom.geom_type == "MultiPolygon":
+        from shapely.geometry import MultiPolygon
+
+        from earthpv.labels import geodesic_area_m2
+        parts = sorted(geom.geoms, key=geodesic_area_m2, reverse=True)
+        kept = [g for g in parts if geodesic_area_m2(g) >= min_part_km2 * 1e6] or parts[:1]
+        geom = MultiPolygon(kept)
     simple = geom.simplify(tolerance, preserve_topology=True)
     polys = getattr(simple, "geoms", [simple])
     return [
@@ -3191,6 +3202,7 @@ def build_evidence_atlas(
         )
         joined = gpd.sjoin(pts2, reg_regions[["region_id", "geometry"]], predicate="within", how="left")
         by_region = joined.groupby("region_id")[keep].sum()
+        min_part_km2 = atlas_config.load(aoi).region_min_part_km2
         for r in reg_regions.itertuples():
             row = by_region.reindex([r.region_id]).fillna(0.0).iloc[0]
             provinces.append({
@@ -3203,7 +3215,7 @@ def build_evidence_atlas(
                 "small_ground": round(float(row["small_ground"]), 1),
                 "csp_mwp": round(float(row["csp_mwp"]), 1),
                 "nb": int(r.n_pv_buildings),
-                "rings": _rings(r.geometry),
+                "rings": _rings(r.geometry, min_part_km2=min_part_km2),
             })
         provinces.sort(key=lambda p: -p["mwp_best"])
         processed = grid[grid["model_covered"].astype(bool)] if "model_covered" in grid else grid

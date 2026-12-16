@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 52
+n_atlases: 54
 search:
   exclude: true
 ---
@@ -16,6 +16,7 @@ search:
 - [Bosnia and Herzegovina](atlas-bosnia-herzegovina.md){ data-iso="BIH" }
 - [Bulgaria](atlas-bulgaria.md){ data-iso="BGR" }
 - [California](atlas-california.md){ data-iso="USA" }
+- [Canada](atlas-canada.md){ data-iso="CAN" }
 - [Chile](atlas-chile.md){ data-iso="CHL" }
 - [Croatia](atlas-croatia.md){ data-iso="HRV" }
 - [Czechia](atlas-czechia.md){ data-iso="CZE" }
@@ -49,6 +50,7 @@ search:
 - [Portugal](atlas-portugal.md){ data-iso="PRT" }
 - [Romania](atlas-romania.md){ data-iso="ROU" }
 - [Serbia](atlas-serbia.md){ data-iso="SRB" }
+- [Shandong](atlas-shandong.md){ data-iso="CHN" }
 - [Slovakia](atlas-slovakia.md){ data-iso="SVK" }
 - [Slovenia](atlas-slovenia.md){ data-iso="SVN" }
 - [South Africa](atlas-south-africa.md){ data-iso="ZAF" }

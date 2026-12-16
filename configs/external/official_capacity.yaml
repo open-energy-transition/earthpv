@@ -142,6 +142,34 @@ aois:
       Yolo: 28.8
     regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
       are outside these figures.
+  canada:
+  - id: statcan
+    name: Statistics Canada
+    title: 'Table 25-10-0022-01: installed plants, annual generating capacity by type of electricity generation,
+      2025'
+    publisher: Statistics Canada
+    kind: statistics
+    url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510002201
+    as_of: '2025-12-31'
+    mw: 5728.5
+    scope: All solar capacity in Canada at the end of 2025 from the annual survey of generating stations,
+      by province; since 2024 it includes systems below 100 kW. Nine months before the imagery window
+      ends. Not stated as panel (DC) or inverter (AC) capacity; for 2024 it matches Natural Resources
+      Canada's inverter (AC) figure, which puts the panels about 40% higher.
+    regions:
+      Alberta: 2348.4
+      British Columbia: 54.9
+      Manitoba: 40.1
+      New Brunswick: 29.0
+      Newfoundland and Labrador: 1.2
+      Northwest Territories: 5.6
+      Nova Scotia: 135.9
+      Nunavut: 0.3
+      Ontario: 2886.5
+      Prince Edward Island: 84.5
+      Quebec: 16.4
+      Saskatchewan: 110.8
+      Yukon: 14.8
   chile:
   - id: irena
     name: IRENA
@@ -973,6 +1001,19 @@ aois:
       all of it solar on roofs) in the distribution operator's registers on 15 December 2026, two and
       a half months after the imagery window ends. Installed capacity, without saying panel (DC) or inverter
       (AC).
+  shandong:
+  - id: nea
+    name: NEA
+    title: Photovoltaic construction in the first three quarters of 2026, by province
+    publisher: National Energy Administration of China
+    kind: statistics
+    url: https://www.nea.gov.cn/20261116/f5a85af49499420598ce8e0adfdbba9f/c.html
+    as_of: '2026-09-30'
+    mw: 97701.0
+    scope: 'Grid-connected solar capacity in Shandong at the end of September 2026, two months before
+      the imagery window ends: 35.5 GW of centralized plants and 62.3 GW of distributed systems, 29.7
+      GW of them on households. Not stated as panel (DC) or inverter (AC) capacity. No breakdown below
+      the province is published.'
   slovakia:
   - id: irena
     name: IRENA

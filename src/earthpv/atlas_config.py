@@ -75,12 +75,18 @@ silently drop the section it was meant to fill):
       - {stem: huth_s1w2_calib_2km, why: "One sentence: why this box comes here."}
       - al_bayda_s3w2_calib_2km            # a bare stem: placed, no sentence
     map_view: [-9.3, 35.1, 4.4, 43.8]      # [west, south, east, north] the map opens on
+    region_min_part_km2: 1                 # region outlines leave out islands below this
 
 `map_view` frames the map where it opens, sets its height, and is where the reset button
 returns. Without it the map frames the whole country with every unimaged cell. It is for a
 country whose distant islands would otherwise shrink the mainland to a corner (Spain's
 Canaries, Portugal's Azores and Madeira; owner, 2026-11-10): the islands stay on the map,
 in every total and table, a pan away.
+
+`region_min_part_km2` leaves the parts of a region's outline smaller than this many km²
+(geodesic) out of the page, for a country whose boundary file draws every islet: Canada's
+holds about 176,000, which made its outlines 14.6 MB of a 13.7 MB page. It changes the
+drawing only; every cell, total and table keeps its islands. Without it every part is drawn.
 
 `start_here` names a candidate (`candidate_quadrats/<stem>_candidate.geojson`) when which
 one to map first is a judgement. `scripts/publish_calibration_areas.py` ranks it first and
@@ -166,7 +172,7 @@ NO_STAR = "none"
 
 _TOP_KEYS = {"title", "composition_page", "cities", "calibration_boxes", "confidence", "layers",
              "validation", "start_here", "mapping_order", "map_view", "quality",
-             "small_rooftop"}
+             "small_rooftop", "region_min_part_km2"}
 # How the rooftop estimate below 400 m2 is made: roofclf's scores (the default), or
 # `roof_area`, the roof area of a building-size band at a constant fitted against a register,
 # with no classifier (Germany since 2026-09-13, docs/results/germany.md).
@@ -236,6 +242,8 @@ class AtlasConfig:
     mapping_order: tuple = ()
     # `map_view`: [west, south, east, north] the map opens on; empty: the whole country.
     map_view: tuple = ()
+    # `region_min_part_km2`: region outline parts below this area are not drawn; None: all.
+    region_min_part_km2: float | None = None
     # `quality`: (check, status, note) rows the quality checklist takes from the config.
     quality: tuple = ()
     # `small_rooftop`: how the rooftop estimate below 400 m2 is made. `roof_area` also names
@@ -269,6 +277,15 @@ def _parse_map_view(aoi: str, raw) -> tuple:
     if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
         _fail(aoi, f"`map_view` {raw} is not a box: need west < east and south < north")
     return (w, s, e, n)
+
+
+def _parse_min_part(aoi: str, raw) -> float | None:
+    """`region_min_part_km2` as a positive number of km², or None when absent."""
+    if raw is None:
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or raw <= 0:
+        _fail(aoi, "`region_min_part_km2` must be a positive number of km²")
+    return float(raw)
 
 
 def _parse_mapping_order(aoi: str, raw) -> tuple:
@@ -593,6 +610,7 @@ def load(aoi: str, config_dir: Path = CONFIG_DIR) -> AtlasConfig:
         start_here=str(raw.get("start_here") or "").strip(),
         mapping_order=_parse_mapping_order(aoi, raw.get("mapping_order")),
         map_view=_parse_map_view(aoi, raw.get("map_view")),
+        region_min_part_km2=_parse_min_part(aoi, raw.get("region_min_part_km2")),
         quality=_parse_quality(aoi, raw.get("quality")),
         **_parse_small_rooftop(aoi, raw.get("small_rooftop")),
         path=path,

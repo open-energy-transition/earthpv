@@ -44,6 +44,14 @@ aois:
     why_not: 'about 1 GW of Bulgaria''s fleet was built before 2017, and much of its Chinese supply arrives
       through other EU countries: its fleet at the end of 2025 was nearly twice the panels it imported
       directly from China since 2017'
+  canada:
+    ember_area: Canada
+    from: 2017-01
+    to: 2026-08
+    mwp: 1774.0
+    ceiling: false
+    why_not: most of Canada's panels come from Southeast Asia, Chinese modules carried duties from 2021
+      to 2026, and over 40% of its fleet was built before 2017
   chile:
     ember_area: Chile
     from: 2017-01

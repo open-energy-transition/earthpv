@@ -3283,6 +3283,11 @@ INTERACTIVE = [
     # (v82r; Washington's labels were too few to train on). docs/results/ explains.
     ("results/oregon_pv_evidence_atlas.html", "oregon_pv_evidence_atlas.html"),
     ("results/washington_pv_evidence_atlas.html", "washington_pv_evidence_atlas.html"),
+    # Canada and Shandong (2026-12-16), first iterations published before their blob and
+    # large-installation reviews: segmentation-only, each on its localized ResNet-50 (v84r,
+    # v71r). Shandong is a Chinese province run as an AOI. docs/results/ explains.
+    ("results/canada_pv_evidence_atlas.html", "canada_pv_evidence_atlas.html"),
+    ("results/shandong_pv_evidence_atlas.html", "shandong_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

@@ -140,6 +140,8 @@ PUBLISHED = {
     "florida_pv_evidence_atlas.html": ("florida", "Florida"),
     "oregon_pv_evidence_atlas.html": ("oregon", "Oregon"),
     "washington_pv_evidence_atlas.html": ("washington", "Washington"),
+    "canada_pv_evidence_atlas.html": ("canada", "Canada"),
+    "shandong_pv_evidence_atlas.html": ("shandong", "Shandong"),
 }
 
 

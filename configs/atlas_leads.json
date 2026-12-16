@@ -218,6 +218,39 @@
         "blobs": 54
       }
     },
+    "canada": {
+      "file": "canada_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/canada_pv_new_leads.geojson",
+      "n": 4189,
+      "size_bytes": 3996807,
+      "osm_as_of": "2026-12-11",
+      "min_distance_m": 100,
+      "made": "2026-12-14",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 143,
+        "review": 58,
+        "no_dem": 3
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 445
+      },
+      "blobs": {
+        "file": "canada_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/canada_pv_blob_leads.geojson",
+        "n": 64,
+        "size_bytes": 319459,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "chile": {
       "file": "chile_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/chile_pv_new_leads.geojson",
@@ -1405,6 +1438,39 @@
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/serbia_pv_blob_leads.geojson",
         "n": 17,
         "size_bytes": 80705,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "shandong": {
+      "file": "shandong_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/shandong_pv_new_leads.geojson",
+      "n": 13699,
+      "size_bytes": 15255653,
+      "osm_as_of": "2026-12-03",
+      "min_distance_m": 100,
+      "made": "2026-12-15",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 3,
+        "review": 31,
+        "no_dem": 10
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 1359
+      },
+      "blobs": {
+        "file": "shandong_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/shandong_pv_blob_leads.geojson",
+        "n": 372,
+        "size_bytes": 2152000,
         "min_area_m2": 100000.0
       },
       "judged_not_pv": {
