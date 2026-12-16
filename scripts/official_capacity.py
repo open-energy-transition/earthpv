@@ -826,6 +826,93 @@ PUBLISHED: dict[str, list[dict]] = {
                  "non-exporting autoproduction; an industry association's figure, not an "
                  "official one. It does not say panel (DC), inverter (AC) or export capacity.",
     }],
+    # ---- EuropePV, Serbia, Bosnia and Herzegovina and North Macedonia (2026-12-16; imagery
+    # May-Sep 2026). Read on 2026-12-16 from the documents `url` names; the comments quote
+    # them. No official 2026 total was found for any of the three, and none publishes
+    # capacity by the page's regions.
+    "serbia": [{
+        "id": "aers",
+        "name": "AERS",
+        "title": "Izvestaj o radu Agencije za energetiku Republike Srbije za 2025. godinu, "
+                 "Tabela 3-1",
+        "publisher": "Agencija za energetiku Republike Srbije (Energy Agency, the regulator)",
+        "kind": "statistics",
+        "url": "https://www.aers.rs/media/Files/Izvestaji/Godisnji/"
+               "Izvestaj%20Agencije%202025.pdf",
+        "as_of": "2025-12-31",
+        # Table 3-1 "Kapaciteti za proizvodnju elektricne energije u 2025. godini (bez APKM)":
+        # "Solarne elektrane 195 [MW] 243.484 [MWh]"; all solar plants are on the distribution
+        # grid. Prosumers are given only as energy. The distribution operator's annual report
+        # for 2025 (GI_2025, p. 25) has the same plants as 195,384 kVA in 209 plants.
+        "mw": 195.0,
+        # The regulator's tables leave out the territory this page does not cover either.
+        "scope": "Solar plants at the end of 2025 from the energy regulator's annual report. "
+                 "Prosumers (households and businesses producing for their own use) are not in "
+                 "it. Nine months before the imagery window ends. Given in MW, without saying "
+                 "whether panel (DC) or inverter (AC) capacity.",
+    }, {
+        "id": "eds-prosumers",
+        "name": "EDS prosumers",
+        "title": "Registar kupaca - proizvodjaca (domacinstva; ostali kupci - proizvodjaci; "
+                 "stambene zajednice)",
+        "publisher": "Elektrodistribucija Srbije (distribution operator)",
+        "kind": "register",
+        "url": "https://elektrodistribucija.rs/pdf/OSTALI_KP.pdf",
+        "as_of": "2026-12-15",
+        # Register totals, "Ukupna instalisana snaga proizvodnih objekata [kW]": households
+        # 67.044,52 (DOMACINSTVA.pdf) and other prosumers 115.410,13 (OSTALI_KP.pdf), both
+        # "Datum poslednjeg azuriranja: 15.12.2026."; housing communities about 70 kW
+        # (STAMBENA_ZAJEDNICA.pdf, 16.4.2026). Each row gives a connection date, so a total at
+        # the end of the window could be summed, but the PDFs' text does not extract whole.
+        "mw": 182.5,
+        "scope": "Prosumers only (households, businesses and public bodies producing for their "
+                 "own use, nearly all of it solar on roofs) in the distribution operator's "
+                 "registers on 15 December 2026, two and a half months after the imagery window "
+                 "ends. Installed capacity, without saying panel (DC) or inverter (AC).",
+    }],
+    "bosnia_herzegovina": [{
+        "id": "nosbih-derk",
+        "name": "NOS BiH / DERK",
+        "title": "Indikativni plan razvoja proizvodnje 2027-2036, section 3",
+        "publisher": "Nezavisni operator sistema u BiH (system operator), published by DERK "
+                     "(the state electricity regulator)",
+        "kind": "statistics",
+        "url": "https://www.derk.ba/DocumentsPDFs/"
+               "Indikativni-plan-razvoja-proizvodnje-2027-2036.pdf",
+        "as_of": "2025-12-31",
+        # "Ukupna instalisana snaga solarnih elektrana na prenosnoj mrezi iznosi 305,59 MW, dok
+        # je na distributivnoj mrezi instalisana snaga malih solarnih elektrana 608,80 MW, tako
+        # da je ukupna instalisana snaga solarnih elektrana 914,39 MW." DERK's annual report
+        # for 2025 gives the same two parts and adds that some capacity, "prema procjenama oko
+        # 50 MW", producing for its own use cannot be recorded precisely. The entity
+        # regulators' figures (FERK, RERS) differ in scope and date and are not entered.
+        "mw": 914.4,
+        "scope": "Solar plants at the end of 2025 from the system operator's generation plan: "
+                 "306 MW on the transmission grid and 609 MW of small plants on the distribution "
+                 "grid. The regulator estimates about 50 MW more producing for its own use that "
+                 "is not recorded. Nine months before the imagery window ends. Given in MW, "
+                 "without saying whether panel (DC) or inverter (AC) capacity.",
+    }],
+    "north_macedonia": [{
+        "id": "erc",
+        "name": "ERC",
+        "title": "Godisen izvestaj za raboteneto na RKE vo 2025 godina",
+        "publisher": "Regulatorna komisija za energetika i vodni uslugi (the energy regulator)",
+        "kind": "statistics",
+        "url": "https://www.erc.org.mk/odluki/32026.04.28%20-%20RKE%20GI%202025.pdf",
+        "as_of": "2025-12-31",
+        # Chart 2.1 (p. 32 of the report): solar (FEC) 962,6 MW, 30.44% of installed capacity;
+        # Table 2.3: "FEC 1.458 963 30,44% 1.180 19,28%" (plants, MW, share, GWh, share); 115,10
+        # MW added in 2025. Prosumers separately: 1.990 in 2025, "nivniot vkupen instaliran
+        # kapacitet iznesuva 33 MW". Whether the 962.6 MW includes them is not said; there are
+        # more prosumers than counted plants, so probably not.
+        "mw": 962.6,
+        "scope": "Solar plants at the end of 2025 from the energy regulator's annual report, "
+                 "1,458 of them. The regulator counts 33 MW of prosumers (households and "
+                 "businesses producing for their own use) separately. Nine months before the "
+                 "imagery window ends. Given in MW, without saying whether panel (DC) or "
+                 "inverter (AC) capacity.",
+    }],
 }
 
 IRENA_URL = ("https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/"

@@ -109,6 +109,39 @@
         "blobs": 0
       }
     },
+    "bosnia_herzegovina": {
+      "file": "bosnia_herzegovina_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bosnia_herzegovina_pv_new_leads.geojson",
+      "n": 1858,
+      "size_bytes": 2048859,
+      "osm_as_of": "2026-12-01",
+      "min_distance_m": 100,
+      "made": "2026-12-14",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 25,
+        "review": 54,
+        "no_dem": 6
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 94
+      },
+      "blobs": {
+        "file": "bosnia_herzegovina_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bosnia_herzegovina_pv_blob_leads.geojson",
+        "n": 19,
+        "size_bytes": 100394,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "bulgaria": {
       "file": "bulgaria_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bulgaria_pv_new_leads.geojson",
@@ -1080,6 +1113,39 @@
         "blobs": 157
       }
     },
+    "north_macedonia": {
+      "file": "north_macedonia_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/north_macedonia_pv_new_leads.geojson",
+      "n": 1007,
+      "size_bytes": 1075327,
+      "osm_as_of": "2026-11-02",
+      "min_distance_m": 100,
+      "made": "2026-12-15",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 18,
+        "review": 16,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "north_macedonia_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/north_macedonia_pv_blob_leads.geojson",
+        "n": 26,
+        "size_bytes": 129834,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "norway": {
       "file": "norway_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/norway_pv_new_leads.geojson",
@@ -1306,6 +1372,39 @@
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/romania_pv_blob_leads.geojson",
         "n": 117,
         "size_bytes": 735612,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "serbia": {
+      "file": "serbia_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/serbia_pv_new_leads.geojson",
+      "n": 2122,
+      "size_bytes": 2019950,
+      "osm_as_of": "2026-11-28",
+      "min_distance_m": 100,
+      "made": "2026-12-12",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 15,
+        "review": 10,
+        "no_dem": 3
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 122
+      },
+      "blobs": {
+        "file": "serbia_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/serbia_pv_blob_leads.geojson",
+        "n": 17,
+        "size_bytes": 80705,
         "min_area_m2": 100000.0
       },
       "judged_not_pv": {

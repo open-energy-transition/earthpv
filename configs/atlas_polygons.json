@@ -72,6 +72,30 @@
         "osm_solar": "data/labels/belgium_national_osm_solar.parquet"
       }
     },
+    "bosnia_herzegovina": {
+      "file": "bosnia_herzegovina_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/bosnia_herzegovina_pv_polygons.parquet",
+      "size_bytes": 463607,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-14",
+      "n_model": 2087,
+      "n_model_leads": 1996,
+      "n_model_reviewed": 0,
+      "n_osm": 102,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-01",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2184,
+        "n_outside": 97,
+        "pred": "data/predictions/bosnia_herzegovina",
+        "raw_osm": [
+          "data/labels/bosnia_herzegovina_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-01",
+        "osm_solar": "data/labels/bosnia_herzegovina_national_osm_solar.parquet"
+      }
+    },
     "bulgaria": {
       "file": "bulgaria_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/bulgaria_pv_polygons.parquet",
@@ -720,6 +744,30 @@
         "osm_solar": "data/labels/nigeria_national_osm_solar.parquet"
       }
     },
+    "north_macedonia": {
+      "file": "north_macedonia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/north_macedonia_pv_polygons.parquet",
+      "size_bytes": 273239,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-15",
+      "n_model": 1120,
+      "n_model_leads": 1051,
+      "n_model_reviewed": 0,
+      "n_osm": 85,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-02",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 1148,
+        "n_outside": 28,
+        "pred": "data/predictions/north_macedonia",
+        "raw_osm": [
+          "data/labels/north_macedonia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-02",
+        "osm_solar": "data/labels/north_macedonia_national_osm_solar.parquet"
+      }
+    },
     "norway": {
       "file": "norway_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/norway_pv_polygons.parquet",
@@ -862,6 +910,30 @@
         ],
         "raw_osm_as_of": "2026-11-19",
         "osm_solar": "data/labels/romania_national_osm_solar.parquet"
+      }
+    },
+    "serbia": {
+      "file": "serbia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/serbia_pv_polygons.parquet",
+      "size_bytes": 407397,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-12",
+      "n_model": 2317,
+      "n_model_leads": 2276,
+      "n_model_reviewed": 0,
+      "n_osm": 73,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-28",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2464,
+        "n_outside": 147,
+        "pred": "data/predictions/serbia",
+        "raw_osm": [
+          "data/labels/serbia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-28",
+        "osm_solar": "data/labels/serbia_national_osm_solar.parquet"
       }
     },
     "slovakia": {

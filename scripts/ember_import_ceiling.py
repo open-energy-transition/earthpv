@@ -39,7 +39,8 @@ URL = ("https://files.ember-energy.org/public-downloads/customs/outputs/"
        "mart_solar_exports_full_release_monthly.csv")
 
 # AOI -> Ember's area name, where they differ from the AOI's division name.
-EMBER_AREA = {"vietnam": "Viet Nam", "germany": "Germany", "turkiye": "Türkiye"}
+EMBER_AREA = {"vietnam": "Viet Nam", "germany": "Germany", "turkiye": "Türkiye",
+              "bosnia_herzegovina": "Bosnia Herzegovina"}
 # Imagery window end for AOIs whose configs/aoi.yaml has no compose_window: Pakistan's
 # published atlas states "Oct 2025 - Jun 2026"; Germany's carries no date at all.
 CUTOFF_OVERRIDE = {"pakistan": "2026-06"}
@@ -155,6 +156,18 @@ NOT_A_CEILING = {
     # table on the portal), 78.4 GW at 2026-06-30, both the lesser of panel and inverter
     # output. Imports exceed what was added since mid-2017 (38.0 GW), so they bound the
     # post-2017 fleet, but not the whole fleet the atlas counts.
+    # 0.54 GW to 2025-12 (0.56 GW to 2026-08) against 0.91 GW of plants at the end of 2025
+    # (NOS BiH); 14 MW stood at the end of 2016 (DERK). UN Comtrade has China as the origin of
+    # 92% of the panels Bosnia and Herzegovina reported importing in 2022-2025, by value.
+    "bosnia_herzegovina": "much of Bosnia and Herzegovina's Chinese supply arrives through "
+                          "other countries: its fleet at the end of 2025 was more than one and "
+                          "a half times the panels it imported directly from China since 2017",
+    # 0.25 GW to 2025-12 (0.26 GW to 2026-07) against 0.96 GW of plants at the end of 2025
+    # (ERC); 17 MW stood at the end of 2016 (IRENA). UN Comtrade has China as the origin of
+    # 96-98% of the panels North Macedonia reported importing in 2023-2025, by value.
+    "north_macedonia": "most of North Macedonia's Chinese supply arrives through other "
+                       "countries: its fleet at the end of 2025 was nearly four times the "
+                       "panels it imported directly from China since 2017",
     "japan": "about half of Japan's fleet was built before 2017: over 40 GW was already in "
              "operation under the feed-in tariff by mid-2017, against 62.8 GW of panels "
              "imported directly from China since 2017",

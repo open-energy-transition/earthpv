@@ -132,6 +132,8 @@ FULL_NAMES = {
     "Fr. S. Antarctic Lands": "French Southern and Antarctic Lands",
     "Heard I. and McDonald Is.": "Heard Island and McDonald Islands",
     "Indian Ocean Ter.": "Indian Ocean Territories",
+    # Not an abbreviation: world-atlas 2.0.2 (Natural Earth 4.1) predates the 2019 rename.
+    "Macedonia": "North Macedonia",
     "Marshall Is.": "Marshall Islands",
     "N. Cyprus": "Northern Cyprus",
     "N. Mariana Is.": "Northern Mariana Islands",

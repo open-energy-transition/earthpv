@@ -26,6 +26,15 @@ aois:
     to: 2026-08
     mwp: 25440.0
     ceiling: true
+  bosnia_herzegovina:
+    ember_area: Bosnia Herzegovina
+    from: 2017-03
+    to: 2026-08
+    mwp: 561.3
+    ceiling: false
+    why_not: 'much of Bosnia and Herzegovina''s Chinese supply arrives through other countries: its fleet
+      at the end of 2025 was more than one and a half times the panels it imported directly from China
+      since 2017'
   bulgaria:
     ember_area: Bulgaria
     from: 2017-01
@@ -214,6 +223,14 @@ aois:
     to: 2026-03
     mwp: 5663.1
     ceiling: true
+  north_macedonia:
+    ember_area: North Macedonia
+    from: 2017-03
+    to: 2026-08
+    mwp: 264.0
+    ceiling: false
+    why_not: 'most of North Macedonia''s Chinese supply arrives through other countries: its fleet at
+      the end of 2025 was nearly four times the panels it imported directly from China since 2017'
   norway:
     ember_area: Norway
     from: 2017-01
@@ -250,6 +267,12 @@ aois:
     ceiling: false
     why_not: 'much of Romania''s Chinese supply arrives through other EU countries: its fleet in September
       2026 was more than twice the panels it imported directly from China since 2017'
+  serbia:
+    ember_area: Serbia
+    from: 2017-01
+    to: 2026-08
+    mwp: 469.5
+    ceiling: true
   slovakia:
     ember_area: Slovakia
     from: 2017-07

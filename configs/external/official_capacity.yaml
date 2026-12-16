@@ -43,6 +43,20 @@ aois:
       Vlaams Gewest: 8713.8
       Wallonne Gewest: 3083.1
       Brussels Hoofdstedelijk: 331.4
+  bosnia_herzegovina:
+  - id: nosbih-derk
+    name: NOS BiH / DERK
+    title: Indikativni plan razvoja proizvodnje 2027-2036, section 3
+    publisher: Nezavisni operator sistema u BiH (system operator), published by DERK (the state electricity
+      regulator)
+    kind: statistics
+    url: https://www.derk.ba/DocumentsPDFs/Indikativni-plan-razvoja-proizvodnje-2027-2036.pdf
+    as_of: '2025-12-31'
+    mw: 914.4
+    scope: 'Solar plants at the end of 2025 from the system operator''s generation plan: 306 MW on the
+      transmission grid and 609 MW of small plants on the distribution grid. The regulator estimates about
+      50 MW more producing for its own use that is not recorded. Nine months before the imagery window
+      ends. Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   bulgaria:
   - id: eso
     name: ESO
@@ -713,6 +727,19 @@ aois:
     mw: 285.0
     scope: National on- and off-grid solar PV at the end of 2025, IRENA's own estimate. No national register
       or statistic was found for this country.
+  north_macedonia:
+  - id: erc
+    name: ERC
+    title: Godisen izvestaj za raboteneto na RKE vo 2025 godina
+    publisher: Regulatorna komisija za energetika i vodni uslugi (the energy regulator)
+    kind: statistics
+    url: https://www.erc.org.mk/odluki/32026.04.28%20-%20RKE%20GI%202025.pdf
+    as_of: '2025-12-31'
+    mw: 962.6
+    scope: Solar plants at the end of 2025 from the energy regulator's annual report, 1,458 of them. The
+      regulator counts 33 MW of prosumers (households and businesses producing for their own use) separately.
+      Nine months before the imagery window ends. Given in MW, without saying whether panel (DC) or inverter
+      (AC) capacity.
   norway:
   - id: ssb
     name: SSB
@@ -922,6 +949,30 @@ aois:
       Valcea: 95.39
       Vaslui: 56.15
       Vrancea: 78.79
+  serbia:
+  - id: aers
+    name: AERS
+    title: Izvestaj o radu Agencije za energetiku Republike Srbije za 2025. godinu, Tabela 3-1
+    publisher: Agencija za energetiku Republike Srbije (Energy Agency, the regulator)
+    kind: statistics
+    url: https://www.aers.rs/media/Files/Izvestaji/Godisnji/Izvestaj%20Agencije%202025.pdf
+    as_of: '2025-12-31'
+    mw: 195.0
+    scope: Solar plants at the end of 2025 from the energy regulator's annual report. Prosumers (households
+      and businesses producing for their own use) are not in it. Nine months before the imagery window
+      ends. Given in MW, without saying whether panel (DC) or inverter (AC) capacity.
+  - id: eds-prosumers
+    name: EDS prosumers
+    title: Registar kupaca - proizvodjaca (domacinstva; ostali kupci - proizvodjaci; stambene zajednice)
+    publisher: Elektrodistribucija Srbije (distribution operator)
+    kind: register
+    url: https://elektrodistribucija.rs/pdf/OSTALI_KP.pdf
+    as_of: '2026-12-15'
+    mw: 182.5
+    scope: Prosumers only (households, businesses and public bodies producing for their own use, nearly
+      all of it solar on roofs) in the distribution operator's registers on 15 December 2026, two and
+      a half months after the imagery window ends. Installed capacity, without saying panel (DC) or inverter
+      (AC).
   slovakia:
   - id: irena
     name: IRENA

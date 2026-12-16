@@ -1861,6 +1861,101 @@ aois:
       "0026_0006", "0026_0007", "0027_0006", "0028_0006",
     ]
 
+  # 2026-12-09 (europe regional atlas, scripts/regional_atlas.py setup): Serbia, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v73r_resnet50_serbia). bbox from
+  # geoBoundaries SRB ADM1; labels from the Geofabrik extract (europe/serbia).
+  serbia:
+    bbox: [18.8, 42.2, 23.1, 46.2]
+    division: { name: Serbia, country: RS, subtype: country, iso3: SRB }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [18.8, 42.2]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Macva District (geoBoundaries ADM1), 35 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 7 of
+    # 45 dissolved >= 400 m2 positives (15.6%); the largest
+    # region (South Backa District, 15) is never the holdout.
+    val_tiles: [
+      "0003_0021", "0003_0022", "0004_0022", "0004_0023", "0005_0020", "0005_0021", "0005_0022", "0005_0023",
+      "0005_0024", "0005_0025", "0005_0026", "0006_0019", "0006_0020", "0006_0021", "0006_0022", "0006_0023",
+      "0006_0024", "0006_0025", "0006_0026", "0007_0019", "0007_0023", "0007_0024", "0007_0025", "0007_0026",
+      "0008_0022", "0008_0023", "0008_0024", "0008_0025", "0008_0026", "0009_0022", "0009_0023", "0009_0024",
+      "0010_0022", "0010_0023", "0010_0024",
+    ]
+
+  # 2026-12-09 (europe regional atlas, scripts/regional_atlas.py setup): Bosnia and Herzegovina, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v74r_resnet50_bosnia_herzegovina). bbox from
+  # geoBoundaries BIH ADM1; labels from the Geofabrik extract (europe/bosnia-herzegovina).
+  bosnia_herzegovina:
+    bbox: [15.7, 42.5, 19.7, 45.3]
+    division: { name: Bosnia and Herzegovina, country: BA, subtype: country, iso3: BIH }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [15.7, 42.5]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Federation of Bosnia and Herzegovina (geoBoundaries ADM1), 200 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 33 of
+    # 88 dissolved >= 400 m2 positives (37.5%); the largest
+    # region (Republika Srpska, 55) is never the holdout.
+    val_tiles: [
+      "0000_0025", "0001_0022", "0001_0023", "0001_0024", "0001_0025", "0001_0026", "0002_0022", "0002_0023",
+      "0002_0024", "0002_0025", "0002_0026", "0003_0021", "0003_0024", "0003_0025", "0003_0026", "0004_0023",
+      "0004_0024", "0005_0021", "0005_0023", "0006_0016", "0006_0018", "0006_0020", "0007_0018", "0007_0020",
+      "0007_0022", "0007_0023", "0008_0022", "0008_0023", "0009_0021", "0009_0022", "0010_0013", "0010_0020",
+      "0010_0021", "0010_0022", "0011_0012", "0011_0013", "0011_0015", "0011_0020", "0012_0012", "0012_0013",
+      "0013_0011", "0013_0012", "0013_0013", "0014_0010", "0014_0013", "0015_0010", "0015_0011", "0015_0012",
+      "0015_0014", "0015_0017", "0015_0018", "0016_0008", "0016_0009", "0016_0010", "0016_0011", "0016_0015",
+      "0016_0016", "0016_0017", "0016_0018", "0016_0019", "0017_0007", "0017_0008", "0017_0009", "0017_0010",
+      "0017_0012", "0017_0013", "0017_0015", "0017_0016", "0017_0017", "0017_0018", "0018_0006", "0018_0007",
+      "0018_0008", "0018_0009", "0018_0011", "0018_0012", "0018_0013", "0018_0014", "0018_0015", "0018_0016",
+      "0018_0017", "0018_0018", "0019_0004", "0019_0006", "0019_0007", "0019_0008", "0019_0012", "0019_0013",
+      "0019_0014", "0019_0015", "0019_0016", "0019_0017", "0020_0005", "0020_0006", "0020_0007", "0020_0008",
+      "0020_0009", "0020_0011", "0020_0012", "0020_0016", "0020_0017", "0020_0018", "0021_0004", "0021_0005",
+      "0021_0006", "0021_0007", "0021_0008", "0021_0009", "0021_0011", "0021_0012", "0021_0014", "0021_0015",
+      "0021_0016", "0021_0017", "0021_0018", "0022_0003", "0022_0005", "0022_0007", "0022_0011", "0022_0012",
+      "0022_0014", "0022_0015", "0022_0016", "0022_0017", "0022_0018", "0022_0019", "0022_0021", "0023_0010",
+      "0023_0011", "0023_0012", "0023_0013", "0023_0014", "0023_0015", "0023_0016", "0023_0017", "0023_0019",
+      "0023_0020", "0023_0021", "0024_0012", "0024_0013", "0024_0014", "0024_0015", "0024_0016", "0024_0017",
+      "0024_0018", "0024_0019", "0024_0020", "0025_0013", "0025_0014", "0025_0015", "0025_0016", "0025_0019",
+      "0025_0022", "0026_0012", "0026_0013", "0026_0014", "0026_0015", "0026_0016", "0026_0018", "0026_0020",
+      "0026_0021", "0026_0022", "0026_0025", "0027_0013", "0027_0014", "0027_0015", "0027_0016", "0027_0017",
+      "0027_0018", "0027_0019", "0027_0020", "0027_0021", "0027_0022", "0027_0023", "0028_0015", "0028_0016",
+      "0028_0018", "0028_0019", "0028_0020", "0028_0021", "0028_0022", "0028_0025", "0029_0016", "0029_0017",
+      "0029_0018", "0029_0019", "0029_0020", "0029_0021", "0029_0025", "0030_0017", "0030_0018", "0030_0019",
+      "0030_0020", "0031_0011", "0031_0012", "0031_0019", "0031_0020", "0032_0011", "0032_0019", "0032_0020",
+    ]
+
+  # 2026-12-09 (europe regional atlas, scripts/regional_atlas.py setup): North Macedonia, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v76r_resnet50_north_macedonia). bbox from
+  # geoBoundaries MKD ADM1; labels from the Geofabrik extract (europe/macedonia).
+  north_macedonia:
+    # 2026-12-10: was [21.4, 41.1, 23.1, 42.4] from geoBoundaries gbOpen MKD ADM1, which ships 2
+    # of the 8 statistical regions (East, Northeast: 8,613 of ~25,700 km2; no Skopje, Bitola,
+    # Tetovo, Ohrid). data/geoboundaries/gb_MKD_ADM1.geojson is now the 8 regions dissolved from
+    # OSM's 80 municipalities by their ISO 3166-2 region digit. Changed before any compose.
+    bbox: [20.4, 40.8, 23.1, 42.4]
+    division: { name: North Macedonia, country: MK, subtype: country, iso3: MKD }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [20.4, 40.8]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Northeast (geoBoundaries ADM1), 8 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 17 of
+    # 78 dissolved >= 400 m2 positives (21.8%); the largest
+    # region (Vardar, 21) is never the holdout.
+    val_tiles: [
+      "0011_0013", "0012_0012", "0012_0013", "0013_0012", "0013_0013", "0013_0014", "0017_0012", "0019_0014",
+    ]
+
   # 2026-12-04 (japan regional atlas, scripts/regional_atlas.py setup): Japan, national, on
   # the localized-ResNet chain (run_country_compute.sh's generic case, v68r_resnet50_japan). bbox from
   # geoBoundaries JPN ADM1; labels from the Geofabrik extract (asia/japan).

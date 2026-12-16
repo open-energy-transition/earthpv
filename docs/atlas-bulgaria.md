@@ -16,6 +16,7 @@ hide:
   <a href="../atlas-australia/">Australia</a>
   <a href="../atlas-austria/">Austria</a>
   <a href="../atlas-belgium/">Belgium</a>
+  <a href="../atlas-bosnia-herzegovina/">Bosnia and Herzegovina</a>
   <span aria-current="page">Bulgaria</span>
   <a href="../atlas-california/">California</a>
   <a href="../atlas-chile/">Chile</a>
@@ -41,11 +42,13 @@ hide:
   <a href="../atlas-namibia/">Namibia</a>
   <a href="../atlas-netherlands/">Netherlands</a>
   <a href="../atlas-nigeria/">Nigeria</a>
+  <a href="../atlas-north-macedonia/">North Macedonia</a>
   <a href="../atlas-norway/">Norway</a>
   <a href="../atlas-oregon/">Oregon</a>
   <a href="../atlas-poland/">Poland</a>
   <a href="../atlas-portugal/">Portugal</a>
   <a href="../atlas-romania/">Romania</a>
+  <a href="../atlas-serbia/">Serbia</a>
   <a href="../atlas-slovakia/">Slovakia</a>
   <a href="../atlas-slovenia/">Slovenia</a>
   <a href="../atlas-south-africa/">South Africa</a>

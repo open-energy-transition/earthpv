@@ -3261,6 +3261,15 @@ INTERACTIVE = [
     # large-installation reviews: segmentation-only, on its localized ResNet-50 (v59r).
     # docs/results/romania.md explains.
     ("results/romania_pv_evidence_atlas.html", "romania_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Serbia, Bosnia and Herzegovina and North Macedonia (2026-12-16),
+    # first iterations published before their blob and large-installation reviews:
+    # segmentation-only, all three on the general v28 (Serbia's and Bosnia's localized
+    # ResNet-50s lost on the holdout, North Macedonia's failed the whole-cell guard).
+    # docs/results/serbia.md, bosnia-herzegovina.md and north-macedonia.md explain.
+    ("results/serbia_pv_evidence_atlas.html", "serbia_pv_evidence_atlas.html"),
+    ("results/bosnia_herzegovina_pv_evidence_atlas.html",
+     "bosnia_herzegovina_pv_evidence_atlas.html"),
+    ("results/north_macedonia_pv_evidence_atlas.html", "north_macedonia_pv_evidence_atlas.html"),
     # Japan (2026-12-12), a first iteration published before its blob and large-installation
     # reviews: segmentation-only, on its localized ResNet-50 (v68r). docs/results/japan.md
     # explains.
