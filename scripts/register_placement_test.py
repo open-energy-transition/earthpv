@@ -1,9 +1,10 @@
 #!/usr/bin/env python
-"""Does roofclf place a register's small rooftop total better than roof area? (method M2 of
+"""Does roofclf place a register's small rooftop total better than roofband? (method M2 of
 docs/issues/europepv-below-400-release-plan.md, step 0.1)
 
-The half below 400 m2 of a register country is roof area priced against the register per
-municipality (M1, `scripts/sub400_band.py`, `earthpv.band_roof`). M2 keeps the register's
+The half below 400 m2 of a register country is roofband (roof area in a size band) priced
+against the register per municipality (M1, `scripts/sub400_band.py`, `earthpv.band_roof`).
+M2 keeps the register's
 level and changes only the placement: each roof's weight is roofclf's probability times its
 area, summed per municipality and priced by the same one-constant, leave-one-out fit. On
 Hungary (2026-12-11 scratch test) Pakistan's production model, with no Hungarian labels,
@@ -16,16 +17,16 @@ repeatable one for every municipal register in `configs/external/pv_registers.ya
     python scripts/register_placement_test.py features --aoi switzerland --workers 3
     # 2. per municipality: roof area and roofclf sums, one constant (per region where the
     #    register entry has `constant_per`), each municipality left out; paired bootstrap
-    #    against the country's roof-area fit; the gates of the plan
+    #    against the country's roofband fit; the gates of the plan
     python scripts/register_placement_test.py price --aoi switzerland [--local-fit]
     # 3. release 1's method per register (best state, then lowest median error)
     python scripts/register_placement_test.py choose
 
 Estimators priced (all on the same footprints, VIDA with its OSM fill):
 
-* `band`: roof area in the country's own band (`band_m2` of its register entry, else
+* `band`: roofband, roof area in the country's own band (`band_m2` of its register entry, else
   200-400 m2), the published M1 placement, refitted here on the same roofs;
-* `area50_400`, `band200_400`: roof area in fixed bands, for comparison across countries;
+* `area50_400`, `band200_400`: roofband in fixed bands, for comparison across countries;
 * `size_p_area`: a logistic model on roof size alone, out of fold (the size-only null);
 * `donor_p_area`, `donor_p`: the donor model's (Pakistan's production `model_full.json`)
   probability times roof area, and probability alone, summed over roofs 50-400 m2: M2;
@@ -39,9 +40,9 @@ fits train on roofs not flagged so; every roof is priced.
 
 Gates (the plan, "Gates"): state 1 = median leave-one-out error per municipality no worse
 than Germany's published 35.6% and the register over the estimate within 0.75-1.33 in every
-quintile of settlement size; state 2 = beats the country's roof-area fit with a paired 90%
+quintile of settlement size; state 2 = beats the country's roofband fit with a paired 90%
 bootstrap interval excluding zero on the median AND the capacity-weighted error, and no worse
-settlement-size bias (the largest |log ratio| over the quintiles) than roof area; else
+settlement-size bias (the largest |log ratio| over the quintiles) than roofband; else
 state 3. Footprint holes and register vintage are checked by hand, not here.
 
 Outputs: `data/register_placement/<aoi>/features/<cell>.parquet` (bulk, symlinked off
@@ -608,7 +609,7 @@ def cmd_price(args) -> int:
         q = r["truth_over_pred_by_size_quintile"]
         r["size_bias"] = round(float(max(abs(np.log(v)) for v in q)), 4)
         res[x] = r
-    # paired bootstrap against the country's roof-area fit (its own band)
+    # paired bootstrap against the country's roofband fit (its own band)
     idx = rng.integers(0, len(c), size=(N_BOOT, len(c)))
     for x in x_cols:
         if x == "band":
@@ -651,10 +652,10 @@ def cmd_price(args) -> int:
     return 0
 
 
-# The estimators an atlas build can make from published inputs: roof area in a band (M1)
+# The estimators an atlas build can make from published inputs: roofband (M1)
 # and Pakistan's roofclf as the placement (M2). The size-only null and a roofclf fitted on
 # the country's own OSM are comparisons, not methods: the null carries no adoption signal
-# and the local fit never beat roof area by a measured margin.
+# and the local fit never beat roofband by a measured margin.
 BUILDABLE = {"band": "M1", "band200_400": "M1", "area50_400": "M1",
              "donor_p_area": "M2", "donor_p_area_band": "M2", "donor_p": "M2"}
 STATE_RANK = {1: 0, 2: 1, 3: 2, "reference": 2}
@@ -662,7 +663,7 @@ STATE_RANK = {1: 0, 2: 1, 3: 2, "reference": 2}
 
 def cmd_choose(args) -> int:
     """Release 1's method per register (owner, 2026-12-16: "for the European atlas use for
-    now the best scoring method"). The register's own roof-area band (`band`, the published
+    now the best scoring method"). Roofband in the register's own band (`band`, the published
     method) is the default; another BUILDABLE estimator is a candidate only where it beats
     `band` on the median error with the paired 90% bootstrap interval below zero, so a
     difference inside the noise changes nothing (Flanders' M2 by 0.1 points, Switzerland's

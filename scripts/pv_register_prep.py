@@ -1429,6 +1429,86 @@ def greece_pe() -> dict:
     return meta
 
 
+SWEDEN_PBF = Path("/run/media/tobi/datatrav/earthpv/geofabrik/sweden_20261215/"
+                  "sweden-261215.osm.pbf")
+KOLADA = "https://api.kolada.se/v3/data/kpi/{kpi}/year/2023,2024,2025?page={page}"
+
+
+def _kolada(raw: Path, kpi: str, year: int) -> pd.Series:
+    """One Kolada series per kommun for one year, from the saved pages
+    (`kolada_<kpi>.json`, `kolada_<kpi>_p<n>.json`). Pages overlap, so values are kept once
+    per kommun and must agree; a suppressed value is NaN."""
+    out: dict[str, float | None] = {}
+    for f in sorted(raw.glob(f"kolada_{kpi}*.json")):
+        for r in json.loads(f.read_text())["values"]:
+            if r["period"] != year:
+                continue
+            v = next((x["value"] for x in r["values"] if x["gender"] == "T"), None)
+            k = r["municipality"]
+            if k in out and out[k] != v:
+                raise SystemExit(f"kolada {kpi} {year} {k}: pages disagree ({out[k]} vs {v})")
+            out[k] = v
+    return pd.Series(out, dtype="float64")
+
+
+def sweden(raw: str = "raw_20261216", year: int = 2024) -> dict:
+    """Energimyndigheten's survey of grid-connected PV (official statistics EN0123), per
+    kommun, as mirrored by Kolada (api.kolada.se v3; "Källa: Energimyndigheten"): N45971 =
+    installed MW of installations below 20 kW, N45975 their count, N45970 every size. The
+    agency's own database (pxexternal.energimyndigheten.se) did not answer on 2026-12-16.
+    2024 is complete over the 290 kommuner (2,790.4 MW, equal to the national figure); 2025
+    suppresses 51 of them, so 2024 it is. Below 20 kW is almost all homes. Boundaries:
+    OpenStreetMap admin_level=7 kommuner from the Geofabrik extract, joined by the
+    four-digit kommun code (`ref:se:kommun:kod`)."""
+    d = REG / "sweden"
+    rd = d / raw
+    mun = json.loads((rd / "kolada_municipality.json").read_text())["values"]
+    kom = {m["id"]: m["title"] for m in mun if m["type"] == "K"}
+    small = _kolada(rd, "N45971", year).reindex(list(kom))
+    n_small = _kolada(rd, "N45975", year).reindex(list(kom))
+    total = _kolada(rd, "N45970", year).reindex(list(kom))
+    riket = _kolada(rd, "N45971", year).get("0000")
+    if small.isna().any():
+        raise SystemExit(f"sweden {year}: {int(small.isna().sum())} kommuner suppressed")
+    t = pd.DataFrame({"kod": list(kom), "kommun": [kom[k] for k in kom],
+                      "kw_lt20": small.to_numpy() * 1000.0, "n_lt20": n_small.to_numpy(),
+                      "kw_all": total.to_numpy() * 1000.0})
+    if not SWEDEN_PBF.exists():
+        raise SystemExit(f"sweden: no extract at {SWEDEN_PBF} (is datatrav mounted?)")
+    g = osm_admin_polygons(SWEDEN_PBF, ("7",), d / "osm_admin")
+    code = next((c for c in ("ref:se:kommun:kod", "ref:scb", "ref") if c in g.columns
+                 and g[c].astype(str).str.fullmatch(r"\d{4}").sum() >= 280), None)
+    if code is None:
+        raise SystemExit(f"sweden: no four-digit kommun code among {list(g.columns)}")
+    g = g[g[code].astype(str).str.fullmatch(r"\d{4}")].copy()
+    g["kod"] = g[code].astype(str)
+    if g["kod"].duplicated().any():
+        raise SystemExit(f"sweden: kommun codes repeated: {sorted(g.kod[g.kod.duplicated()])}")
+    g = g[["kod", "name", "geometry"]].to_crs(4326).reset_index(drop=True)
+    placed = t["kod"].isin(set(g["kod"]))
+    share = float(t.loc[placed, "kw_lt20"].sum() / t.kw_lt20.sum())
+    if share < 0.97:
+        raise SystemExit(f"sweden: code join places {share:.1%}; missing "
+                         f"{t.loc[~placed, ['kod', 'kommun']].to_dict('records')}")
+    g.to_parquet(d / "municipalities.parquet")
+    t[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "Energimyndigheten, Natanslutna solcellsanlaggningar (EN0123), per kommun, "
+                    "via Kolada (N45971, N45975, N45970)",
+        "url": KOLADA.format(kpi="N45971", page=1), "extract": str(SWEDEN_PBF),
+        "boundaries": f"OpenStreetMap admin_level=7 kommuner, joined on `{code}`",
+        "quantity": "installed capacity of grid-connected PV below 20 kW", "year": year,
+        "kw_register_national": round(float(riket) * 1000.0, 1) if riket is not None else None,
+        "kw_register": round(float(t.kw_lt20.sum()), 1),
+        "kw_placed": round(float(t.loc[placed, "kw_lt20"].sum()), 1),
+        "kw_all_sizes": round(float(t.kw_all.sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities_in_register": int(len(t)),
+        "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
 PREP = {"switzerland": switzerland, "united_kingdom": united_kingdom, "hungary": hungary,
         "australia": australia, "norway": norway, "netherlands": netherlands,
         "luxembourg": luxembourg, "belgium": belgium, "portugal": portugal, "france": france,
@@ -1439,7 +1519,7 @@ PREP = {"switzerland": switzerland, "united_kingdom": united_kingdom, "hungary":
         "france_departement": france_departement,
         "lithuania": lithuania, "denmark": denmark, "denmark_noparks": denmark_noparks,
         "lower_austria": lower_austria, "lower_austria_noparks": lower_austria_noparks,
-        "greece": greece, "greece_pe": greece_pe}
+        "greece": greece, "greece_pe": greece_pe, "sweden": sweden}
 
 
 def main() -> int:

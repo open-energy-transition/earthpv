@@ -404,6 +404,26 @@ france_departement:
     photovoltaic units of at most 72 kW per departement, rooftop and ground together, read
     back to 31 July 2024
 
+sweden:
+  short: Energimyndigheten
+  name: the Swedish Energy Agency's survey of grid-connected PV by kommun
+  title: Natanslutna solcellsanlaggningar (EN0123), installed capacity below 20 kW (Kolada N45971)
+  publisher: Energimyndigheten (the Swedish Energy Agency), mirrored by Kolada (RKA)
+  url: https://api.kolada.se/v3/data/kpi/N45971/year/2023,2024,2025
+  licence: "Energimyndigheten's terms of use (free reuse, credited 'Kalla: Energimyndigheten'); Kolada open API"
+  vintage: "2024-12-31"
+  resolution: municipality
+  # The agency's own database (pxexternal.energimyndigheten.se) did not answer on
+  # 2026-12-16; Kolada carries the same survey per kommun and size class. 2024 is complete
+  # (290 kommuner, 2,790.4 MW, equal to the national figure); 2025 suppresses 51 kommuner.
+  # `pv_register_prep.py sweden` joins OSM admin_level=7 kommuner by the four-digit code.
+  municipalities: {path: data/registers/sweden/municipalities.parquet, key: kod}
+  truth: {path: data/registers/sweden/municipal_truth.parquet, key: kod, column: kw_lt20}
+  quantity: >-
+    installed capacity of grid-connected PV installations below 20 kW per kommun at the end
+    of 2024, almost all on homes; 20 kW to 72 kW is in the next class (20-1,000 kW) and not
+    in it
+
 lithuania:
   short: Lithuanian Energy Agency
   name: the Lithuanian Energy Agency's count of on-site prosumers by municipality
@@ -531,13 +551,6 @@ greece_pe:
     September 2026
 
 # Not configured (2026-11-25):
-#   sweden (atlas published 2026-11-19, PR #53, its runs not on this machine): Energimyndigheten
-#     EN0123_1, grid-connected PV < 20 kW per kommun (AC); 2024 complete (290 kommuner,
-#     2,790.3 MW), 2025 suppresses 51 kommuner. On 2026-12-16 the PxWeb server
-#     (pxexternal.energimyndigheten.se) did not answer, and the Excel file on the statistics
-#     page is per lan and every size only. VIDA SWE is downloaded
-#     (/run/media/tobi/datatrav/earthpv/vida/SWE_vida_raw.parquet, raw, no OSM fill) for a
-#     roof-area test once the table is had.
 #   austria: no small-PV register; E-Control publishes only "bis 1 MW" nationally (8,289.8 MW,
 #     2025) and nothing by Land. Vienna (CC BY 4.0) alone publishes its own count. Lower
 #     Austria's PV-Liga (every size, per Gemeinde) is the test region since 2026-12-16

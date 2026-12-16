@@ -1,4 +1,4 @@
-"""Roof area in a size band, priced by a register-fitted constant: the footprint-only half
+"""Roofband: roof area in a size band, priced by a register-fitted constant: the footprint-only half
 below 400 m2 (EuropePV, docs/issues/europepv-synchronous-area-plan.md).
 
 Germany decided the method (docs/results/germany.md, "What the German atlas now carries"):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""The register-calibrated half below 400 m2 for any country (EuropePV): fit, then build.
+"""The register-calibrated half below 400 m2 for any country (EuropePV), by roofband: fit, then build.
 
     # 1. fit kW per m2 of 200-400 m2 roof against the country's register, per municipality
     python scripts/sub400_band.py fit --aoi germany
