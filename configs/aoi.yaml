@@ -1889,6 +1889,29 @@ aois:
       "0177_0127", "0178_0118", "0178_0128",
     ]
 
+  # Added by scripts/new_region.py. No source_region key, so chips and compose fetch
+  # from Planetary Computer STAC rather than a local composite cache.
+  florida:
+    bbox: [-87.65, 24.39, -80.03, 31.01]
+    division: { name: Florida, country: US, subtype: region, iso3: USA }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [-87.7, 24.3]
+    # 2026-12-11: the window the owner's hand-run compose used (composite tags earthpv_window;
+    # trimmed mean of up to 36 scenes, 20m-bilinear). Keep it for any top-up.
+    compose_window: ["2025-11-01", "2026-04-30"]
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Orange (geoBoundaries ADM2 inside the AOI), 24 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 27 of
+    # 301 dissolved >= 400 m2 positives (9.0%); the largest
+    # region (Seminole, 35) is never the holdout.
+    val_tiles: [
+      "0060_0038", "0060_0039", "0060_0040", "0060_0042", "0061_0038", "0061_0039", "0061_0040", "0061_0041",
+      "0061_0042", "0062_0038", "0062_0039", "0062_0040", "0062_0042", "0063_0038", "0063_0039", "0063_0040",
+      "0064_0038", "0064_0039", "0064_0040", "0065_0038", "0065_0039", "0065_0040", "0066_0039", "0066_0040",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

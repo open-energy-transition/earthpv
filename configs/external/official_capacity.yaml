@@ -252,6 +252,88 @@ aois:
     scope: Solar parks of 1 MW and over only, at the end of June 2026, three months before the imagery
       window ends, from the renewable energy industry association's own survey, not an official figure.
       Rated power of the installed panels (DC). Smaller plants and household rooftops are not in it.
+  florida:
+  - id: eia_epm
+    name: EIA
+    title: 'Electric Power Monthly, table 6.2.B: net summer capacity using primarily renewable energy
+      sources, by state, August 2026'
+    publisher: U.S. Energy Information Administration
+    kind: statistics
+    url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b
+    as_of: '2026-08-31'
+    mw: 16712.5
+    scope: 'All solar PV in Florida at the end of August 2026, four months after the imagery window ends:
+      13.3 GW of utility-scale plants (net summer capacity, an inverter (AC) rating) and EIA''s estimate
+      of 3.4 GW of small-scale systems below 1 MW, household rooftops included.'
+  - id: eia860m
+    name: EIA-860M
+    title: Preliminary Monthly Electric Generator Inventory, September 2026
+    publisher: U.S. Energy Information Administration
+    kind: register
+    url: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    as_of: '2026-09-30'
+    mw: 13494.2
+    scope: Every operating utility-scale solar PV generator in Florida (1 MW and up) at the end of September
+      2026, the last month of the imagery window, at nameplate inverter (AC) capacity; systems below 1
+      MW are not in it. Where EIA reports it, the panel (DC) capacity of the same plants is about 36%
+      higher.
+    regions:
+      Alachua: 154.2
+      Baker: 298.0
+      Bay: 299.2
+      Brevard: 457.0
+      Broward: 1.1
+      Calhoun: 521.5
+      Charlotte: 223.5
+      Citrus: 74.9
+      Clay: 223.5
+      Collier: 223.5
+      Columbia: 373.3
+      DeSoto: 621.0
+      Duval: 38.1
+      Escambia: 348.0
+      Gadsden: 153.0
+      Gilchrist: 224.3
+      Hamilton: 149.8
+      Hardee: 149.8
+      Hendry: 670.5
+      Hernando: 74.9
+      Highlands: 119.9
+      Hillsborough: 742.9
+      Indian River: 372.5
+      Jackson: 223.5
+      Jefferson: 74.9
+      Lake: 4.0
+      Leon: 62.0
+      Levy: 224.4
+      Madison: 224.3
+      Manatee: 745.4
+      Martin: 298.0
+      Miami-Dade: 225.7
+      Nassau: 149.0
+      Okaloosa: 179.0
+      Okeechobee: 521.5
+      Orange: 147.3
+      Osceola: 227.3
+      Palm Beach: 298.0
+      Pasco: 124.6
+      Pinellas: 2.7
+      Polk: 579.7
+      Putnam: 521.9
+      Santa Rosa: 189.0
+      Seminole: 1.5
+      St. Johns: 74.5
+      St. Lucie: 894.0
+      Sumter: 149.8
+      Suwannee: 233.1
+      Taylor: 5.1
+      Union: 74.5
+      Volusia: 150.6
+      Wakulla: 2.0
+      Walton: 298.0
+      Washington: 74.5
+    regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
+      are outside these figures.
   france:
   - id: odre
     name: ODRE register

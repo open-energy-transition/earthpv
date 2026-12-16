@@ -3265,6 +3265,10 @@ INTERACTIVE = [
     # reviews: segmentation-only, on its localized ResNet-50 (v68r). docs/results/japan.md
     # explains.
     ("results/japan_pv_evidence_atlas.html", "japan_pv_evidence_atlas.html"),
+    # Florida (2026-12-13), the third US state run as an AOI, a first iteration published
+    # before its blob and large-installation reviews: segmentation-only, on its localized
+    # ResNet-50 (v81r). docs/results/florida.md explains.
+    ("results/florida_pv_evidence_atlas.html", "florida_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

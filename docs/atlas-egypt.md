@@ -25,6 +25,7 @@ hide:
   <span aria-current="page">Egypt</span>
   <a href="../atlas-estonia/">Estonia</a>
   <a href="../atlas-finland/">Finland</a>
+  <a href="../atlas-florida/">Florida</a>
   <a href="../atlas-greece/">Greece</a>
   <a href="../atlas-hungary/">Hungary</a>
   <a href="../atlas-india/">India</a>

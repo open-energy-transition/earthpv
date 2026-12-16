@@ -134,6 +134,7 @@ PUBLISHED = {
     "ireland_pv_evidence_atlas.html": ("ireland", "Ireland"),
     "romania_pv_evidence_atlas.html": ("romania", "Romania"),
     "japan_pv_evidence_atlas.html": ("japan", "Japan"),
+    "florida_pv_evidence_atlas.html": ("florida", "Florida"),
 }
 
 

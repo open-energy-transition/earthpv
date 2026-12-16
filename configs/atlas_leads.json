@@ -431,6 +431,39 @@
         "blobs": 0
       }
     },
+    "florida": {
+      "file": "florida_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/florida_pv_new_leads.geojson",
+      "n": 1069,
+      "size_bytes": 1008654,
+      "osm_as_of": "2026-12-04",
+      "min_distance_m": 100,
+      "made": "2026-12-13",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 0,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 219
+      },
+      "blobs": {
+        "file": "florida_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/florida_pv_blob_leads.geojson",
+        "n": 82,
+        "size_bytes": 516358,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "france": {
       "file": "france_pv_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/france-osm-leads-2026-10-22/france_pv_leads.geojson",

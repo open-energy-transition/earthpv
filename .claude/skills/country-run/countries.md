@@ -2,7 +2,7 @@
 
 Moved from CLAUDE.md. Per-country write-ups are in `docs/results/<country>.md`.
 
-Shipped checkpoints as of 2026-12-12. `results/<aoi>_checkpoint_decision.json` is authoritative
+Shipped checkpoints as of 2026-12-13. `results/<aoi>_checkpoint_decision.json` is authoritative
 where it exists; Pakistan, Germany, France and Zambia predate it. Published totals are not kept
 here: read each page's `totals` (`docs/assets/landing/earth.json` collects every Best). Queue
 counts for the reviews come from `pixi run blob-review status` / `large-review status`.
@@ -54,6 +54,7 @@ counts for the reviews come from `pixi run blob-review status` / `large-review s
 | Ireland | `v72r_resnet50_ireland` ep 4 at 0.3 | first iteration (2026-12-11), reviews open; tied v28 on Cork (2,224 against 2,233 of 2,241 outlines of 500 m² and up, both at pixel precision 0.92; parks are mapped in OSM as many blocks), tie to local; Best is mostly OSM farm outlines; check_density fails 6 of 26 counties on the ground-to-rooftop ratio |
 | Romania | `v59r_resnet50_romania` ep 18 at 0.3 | first iteration (2026-12-12), reviews open; on Timiș recall tied v28 (163 against 161 of 167 outlines of 500 m² and up, at v28's best pixel precision of 0.79) and pixel IoU was 0.020 higher (0.765 against 0.745), so local; Best is mostly OSM park outlines; 117 blobs (42.3 km², a third of the model's area) and 641 large leads wait; check_density fails 17 of 42 regions on the ground-to-rooftop ratio; the oom-killer stopped the first chain in calibrate, the queue's relaunch finished |
 | Japan | `v68r_resnet50_japan` ep 12 at 0.3 | first iteration (2026-12-12), reviews open; on Ibaraki the local model found 7,891 of 11,473 outlines of 500 m² and up against v28's 6,350 (pixel precision 0.61 and 0.62), whole-cell guard kept it (157 against 111 unmapped objects per 1,000 km², limit 168); composites are median/12, nearest (made before the 36-scene default); Best is mostly OSM park outlines (110,224 features); 504 blobs (135.5 km²) and 11,539 large leads wait; check_density fails 42 of 47 prefectures on the ground-to-rooftop ratio; a register-based half below 400 m² was tried on METI (2026-12-04) and is not on the page |
+| Florida | `v81r_resnet50_florida` ep 16 at 0.3 | first iteration (2026-12-13), reviews open; owner's compose (trimmed/36, 20m-bilinear, Nov 2025-Apr 2026) topped up to 863 cells; holdout Orange County picked after `data/cells_cache/florida_cells.parquet` was written by hand (no `cell_selection: duckdb`); thin holdout: local 32 of 42 outlines of 500 m² and up against v28's 27 at pixel precision 0.80; whole-cell guard 11.3 against 20.9; Best is mostly OSM park outlines; 82 blobs (73.6 km²) wait; EIA-860M county names matched without punctuation |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that
