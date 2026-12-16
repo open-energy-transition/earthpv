@@ -1912,6 +1912,56 @@ aois:
       "0064_0038", "0064_0039", "0064_0040", "0065_0038", "0065_0039", "0065_0040", "0066_0039", "0066_0040",
     ]
 
+  # Added by scripts/new_region.py. No source_region key, so chips and compose fetch
+  # from Planetary Computer STAC rather than a local composite cache.
+  oregon:
+    bbox: [-124.75, 41.9, -116.45, 46.3]
+    division: { name: Oregon, country: US, subtype: region, iso3: USA }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [-124.8, 41.9]
+    # 2026-12-11: the window the owner's hand-run compose used (composite tags earthpv_window;
+    # trimmed mean of up to 36 scenes, 20m-bilinear). Keep it for any top-up.
+    compose_window: ["2026-04-01", "2026-09-30"]
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Clackamas (geoBoundaries ADM2 inside the AOI), 24 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 42 of
+    # 289 dissolved >= 400 m2 positives (14.5%); the largest
+    # region (Marion, 49) is never the holdout.
+    val_tiles: [
+      "0018_0032", "0019_0031", "0019_0032", "0019_0033", "0019_0034", "0019_0035", "0020_0031", "0020_0032",
+      "0020_0033", "0020_0034", "0020_0035", "0021_0032", "0021_0033", "0021_0034", "0021_0035", "0022_0033",
+      "0022_0034", "0022_0035", "0023_0033", "0023_0034", "0023_0035", "0024_0034", "0025_0034", "0026_0034",
+    ]
+
+  # Added by scripts/new_region.py. No source_region key, so chips and compose fetch
+  # from Planetary Computer STAC rather than a local composite cache.
+  washington:
+    bbox: [-124.85, 45.55, -116.9, 49.05]
+    division: { name: Washington, country: US, subtype: region, iso3: USA }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [-124.9, 45.5]
+    # 2026-12-11: the window the owner's hand-run compose used (composite tags earthpv_window;
+    # trimmed mean of up to 36 scenes, 20m-bilinear). Keep it for any top-up.
+    compose_window: ["2026-04-01", "2026-09-30"]
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # 2026-12-13: too thin to train a model of its own (66 chips, 49 positives; the chain needs
+    # 8 val and 50 train). Every Washington chip then scored Oregon's v82r against v28
+    # (na_run_20261211/washington_regional.sh); the tiles below are the first pick.
+    # Val holdout = Snohomish (geoBoundaries ADM2 inside the AOI), 26 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 7 of
+    # 49 dissolved >= 400 m2 positives (14.3%); the largest
+    # region (King, 18) is never the holdout.
+    val_tiles: [
+      "0024_0026", "0024_0027", "0025_0023", "0025_0024", "0025_0025", "0025_0026", "0025_0027", "0026_0023",
+      "0026_0024", "0026_0025", "0026_0026", "0026_0027", "0027_0023", "0027_0024", "0027_0025", "0027_0026",
+      "0027_0027", "0028_0023", "0028_0024", "0028_0025", "0028_0026", "0028_0027", "0029_0023", "0030_0023",
+      "0031_0023", "0031_0027",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

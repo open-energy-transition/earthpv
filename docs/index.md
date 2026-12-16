@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 47
+n_atlases: 49
 search:
   exclude: true
 ---
@@ -41,6 +41,7 @@ search:
 - [Netherlands](atlas-netherlands.md){ data-iso="NLD" }
 - [Nigeria](atlas-nigeria.md){ data-iso="NGA" }
 - [Norway](atlas-norway.md){ data-iso="NOR" }
+- [Oregon](atlas-oregon.md){ data-iso="USA" }
 - [Pakistan](atlas.md){ data-iso="PAK" }
 - [Poland](atlas-poland.md){ data-iso="POL" }
 - [Portugal](atlas-portugal.md){ data-iso="PRT" }
@@ -55,6 +56,7 @@ search:
 - [Turkey](atlas-turkiye.md){ data-iso="TUR" }
 - [United Kingdom](atlas-united-kingdom.md){ data-iso="GBR" }
 - [Vietnam](atlas-vietnam.md){ data-iso="VNM" }
+- [Washington](atlas-washington.md){ data-iso="USA" }
 - [Yemen](atlas-yemen.md){ data-iso="YEM" }
 - [Zambia](atlas-zambia.md){ data-iso="ZMB" }
 

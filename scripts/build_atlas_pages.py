@@ -95,6 +95,7 @@ ATLASES = [
     ("atlas-netherlands", "Netherlands", "netherlands_pv_evidence_atlas.html", None),
     ("atlas-nigeria", "Nigeria", "nigeria_pv_evidence_atlas.html", None),
     ("atlas-norway", "Norway", "norway_pv_evidence_atlas.html", None),
+    ("atlas-oregon", "Oregon", "oregon_pv_evidence_atlas.html", None),
     ("atlas-poland", "Poland", "poland_pv_evidence_atlas.html", None),
     ("atlas-portugal", "Portugal", "portugal_pv_evidence_atlas.html", None),
     ("atlas-romania", "Romania", "romania_pv_evidence_atlas.html", None),
@@ -108,6 +109,7 @@ ATLASES = [
     ("atlas-turkiye", "Turkey", "turkiye_pv_evidence_atlas.html", None),
     ("atlas-united-kingdom", "United Kingdom", "united_kingdom_pv_evidence_atlas.html", None),
     ("atlas-vietnam", "Vietnam", "vietnam_pv_evidence_atlas.html", None),
+    ("atlas-washington", "Washington", "washington_pv_evidence_atlas.html", None),
     ("atlas-yemen", "Yemen", "yemen_pv_evidence_atlas.html", None),
     ("atlas-zambia", "Zambia", "zambia_pv_evidence_atlas.html", None),
 ]

@@ -726,6 +726,57 @@ aois:
     scope: Solar PV at the end of 2025 from the statistics office's electricity statistics, as the nominal
       rating of installed machines. It does not say whether household systems or off-grid cabin systems
       are in it. Nine months before the imagery window ends.
+  oregon:
+  - id: eia_epm
+    name: EIA
+    title: 'Electric Power Monthly, table 6.2.B: net summer capacity using primarily renewable energy
+      sources, by state, August 2026'
+    publisher: U.S. Energy Information Administration
+    kind: statistics
+    url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b
+    as_of: '2026-08-31'
+    mw: 2063.8
+    scope: 'All solar PV in Oregon at the end of August 2026, a month before the imagery window ends:
+      1.5 GW of utility-scale plants (net summer capacity, an inverter (AC) rating) and EIA''s estimate
+      of 0.6 GW of small-scale systems below 1 MW, household rooftops included.'
+  - id: eia860m
+    name: EIA-860M
+    title: Preliminary Monthly Electric Generator Inventory, September 2026
+    publisher: U.S. Energy Information Administration
+    kind: register
+    url: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    as_of: '2026-09-30'
+    mw: 1462.2
+    scope: Every operating utility-scale solar PV generator in Oregon (1 MW and up) at the end of September
+      2026, the last month of the imagery window, at nameplate inverter (AC) capacity; systems below 1
+      MW are not in it. Where EIA reports it, the panel (DC) capacity of the same plants is about 31%
+      higher.
+    regions:
+      Baker: 17.8
+      Benton: 1.2
+      Clackamas: 89.3
+      Crook: 210.3
+      Deschutes: 39.7
+      Gilliam: 162.0
+      Harney: 39.9
+      Jackson: 23.6
+      Jefferson: 22.9
+      Josephine: 5.3
+      Klamath: 137.8
+      Lake: 121.6
+      Linn: 5.0
+      Malheur: 61.5
+      Marion: 56.7
+      Morrow: 170.0
+      Multnomah: 2.4
+      Polk: 25.6
+      Sherman: 10.0
+      Umatilla: 11.0
+      Wasco: 211.7
+      Washington: 5.2
+      Yamhill: 31.7
+    regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
+      are outside these figures.
   pakistan:
   - id: transitionzero
     name: TransitionZero
@@ -1150,6 +1201,40 @@ aois:
     mw: 19252.0
     scope: National on- and off-grid solar PV at the end of 2025, from an unofficial source (industry
       or press). No national register or statistic was found for this country.
+  washington:
+  - id: eia_epm
+    name: EIA
+    title: 'Electric Power Monthly, table 6.2.B: net summer capacity using primarily renewable energy
+      sources, by state, August 2026'
+    publisher: U.S. Energy Information Administration
+    kind: statistics
+    url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b
+    as_of: '2026-08-31'
+    mw: 966.3
+    scope: 'All solar PV in Washington at the end of August 2026, a month before the imagery window ends:
+      0.3 GW of utility-scale plants (net summer capacity, an inverter (AC) rating) and EIA''s estimate
+      of 0.6 GW of small-scale systems below 1 MW, household rooftops included.'
+  - id: eia860m
+    name: EIA-860M
+    title: Preliminary Monthly Electric Generator Inventory, September 2026
+    publisher: U.S. Energy Information Administration
+    kind: register
+    url: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    as_of: '2026-09-30'
+    mw: 348.4
+    scope: Every operating utility-scale solar PV generator in Washington (1 MW and up) at the end of
+      September 2026, the last month of the imagery window, at nameplate inverter (AC) capacity; systems
+      below 1 MW are not in it. Where EIA reports it, the panel (DC) capacity of the same plants is about
+      30% higher.
+    regions:
+      Adams: 19.2
+      Benton: 3.2
+      Kittitas: 15.5
+      Klickitat: 150.0
+      Snohomish: 0.5
+      Yakima: 160.0
+    regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
+      are outside these figures.
   yemen:
   - id: irena
     name: IRENA

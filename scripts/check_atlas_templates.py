@@ -135,6 +135,8 @@ PUBLISHED = {
     "romania_pv_evidence_atlas.html": ("romania", "Romania"),
     "japan_pv_evidence_atlas.html": ("japan", "Japan"),
     "florida_pv_evidence_atlas.html": ("florida", "Florida"),
+    "oregon_pv_evidence_atlas.html": ("oregon", "Oregon"),
+    "washington_pv_evidence_atlas.html": ("washington", "Washington"),
 }
 
 

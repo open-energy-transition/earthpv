@@ -744,6 +744,30 @@
         "osm_solar": "data/labels/norway_national_osm_solar.parquet"
       }
     },
+    "oregon": {
+      "file": "oregon_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/oregon_pv_polygons.parquet",
+      "size_bytes": 694531,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-14",
+      "n_model": 668,
+      "n_model_leads": 456,
+      "n_model_reviewed": 0,
+      "n_osm": 5314,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-05",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 685,
+        "n_outside": 17,
+        "pred": "data/predictions/oregon",
+        "raw_osm": [
+          "data/labels/oregon_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-05",
+        "osm_solar": "data/labels/oregon_national_osm_solar.parquet"
+      }
+    },
     "pakistan": {
       "file": "pakistan_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/pakistan_pv_polygons.parquet",
@@ -1054,6 +1078,30 @@
         ],
         "raw_osm_as_of": "2026-09-18",
         "osm_solar": "data/labels/vietnam_national_osm_solar.parquet"
+      }
+    },
+    "washington": {
+      "file": "washington_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/washington_pv_polygons.parquet",
+      "size_bytes": 360979,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-14",
+      "n_model": 906,
+      "n_model_leads": 882,
+      "n_model_reviewed": 0,
+      "n_osm": 1243,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-10",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 923,
+        "n_outside": 17,
+        "pred": "data/predictions/washington",
+        "raw_osm": [
+          "data/labels/washington_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-10",
+        "osm_solar": "data/labels/washington_national_osm_solar.parquet"
       }
     },
     "yemen": {

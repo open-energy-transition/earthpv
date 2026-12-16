@@ -42,6 +42,7 @@ hide:
   <a href="../atlas-netherlands/">Netherlands</a>
   <a href="../atlas-nigeria/">Nigeria</a>
   <a href="../atlas-norway/">Norway</a>
+  <a href="../atlas-oregon/">Oregon</a>
   <span aria-current="page">Poland</span>
   <a href="../atlas-portugal/">Portugal</a>
   <a href="../atlas-romania/">Romania</a>
@@ -55,6 +56,7 @@ hide:
   <a href="../atlas-turkiye/">Turkey</a>
   <a href="../atlas-united-kingdom/">United Kingdom</a>
   <a href="../atlas-vietnam/">Vietnam</a>
+  <a href="../atlas-washington/">Washington</a>
   <a href="../atlas-yemen/">Yemen</a>
   <a href="../atlas-zambia/">Zambia</a>
   <a class="atlas-switch__about" href="../atlas-quality-levels/">What the levels mean</a>

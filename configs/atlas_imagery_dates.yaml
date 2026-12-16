@@ -437,6 +437,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 2869
     made: '2026-12-11'
+  oregon:
+    median: '2026-07-10'
+    p25: '2026-05-21'
+    p75: '2026-08-14'
+    first: '2026-04-03'
+    last: '2026-09-30'
+    windows:
+    - 2026-04-01:2026-09-30
+    n_cells: 403
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3802
+    made: '2026-12-14'
   pakistan:
     median: '2025-12-23'
     p25: '2025-11-20'
@@ -634,6 +648,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1228
     made: '2026-10-29'
+  washington:
+    median: '2026-07-13'
+    p25: '2026-05-18'
+    p75: '2026-08-13'
+    first: '2026-04-04'
+    last: '2026-09-30'
+    windows:
+    - 2026-04-01:2026-09-30
+    n_cells: 515
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3615
+    made: '2026-12-14'
   yemen:
     median: '2025-12-02'
     p25: '2025-11-05'

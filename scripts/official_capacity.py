@@ -333,6 +333,44 @@ PUBLISHED: dict[str, list[dict]] = {
                  "an inverter (AC) rating) and EIA's estimate of 3.4 GW of small-scale systems "
                  "below 1 MW, household rooftops included.",
     }],
+    "oregon": [{
+        "id": "eia_epm",
+        "name": "EIA",
+        "title": "Electric Power Monthly, table 6.2.B: net summer capacity using primarily "
+                 "renewable energy sources, by state, August 2026",
+        "publisher": "U.S. Energy Information Administration",
+        "kind": "statistics",
+        "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b",
+        "as_of": "2026-08-31",
+        # Oregon, August 2026 (the table Texas's entry was read from, data/external/eia/
+        # epm_table_6_02_b_2026-08.html): utility-scale solar PV 1,463.3 MW net summer
+        # capacity, estimated small-scale PV 600.5 MW, estimated total solar PV 2,063.8 MW;
+        # solar thermal 0.
+        "mw": 2063.8,
+        "scope": "All solar PV in Oregon at the end of August 2026, a month before the imagery "
+                 "window ends: 1.5 GW of utility-scale plants (net summer capacity, an "
+                 "inverter (AC) rating) and EIA's estimate of 0.6 GW of small-scale "
+                 "systems below 1 MW, household rooftops included.",
+    }],
+    "washington": [{
+        "id": "eia_epm",
+        "name": "EIA",
+        "title": "Electric Power Monthly, table 6.2.B: net summer capacity using primarily "
+                 "renewable energy sources, by state, August 2026",
+        "publisher": "U.S. Energy Information Administration",
+        "kind": "statistics",
+        "url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b",
+        "as_of": "2026-08-31",
+        # Washington, August 2026 (the table Texas's entry was read from, data/external/eia/
+        # epm_table_6_02_b_2026-08.html): utility-scale solar PV 348.3 MW net summer
+        # capacity, estimated small-scale PV 618.0 MW, estimated total solar PV 966.3 MW;
+        # solar thermal 0.
+        "mw": 966.3,
+        "scope": "All solar PV in Washington at the end of August 2026, a month before the imagery "
+                 "window ends: 0.3 GW of utility-scale plants (net summer capacity, an "
+                 "inverter (AC) rating) and EIA's estimate of 0.6 GW of small-scale "
+                 "systems below 1 MW, household rooftops included.",
+    }],
     "turkiye": [{
         "id": "teias",
         "name": "TEİAŞ",
@@ -1088,8 +1126,9 @@ def eia860m_state(aoi: str, state: str, name: str, thermal: bool = False) -> dic
 # Panel (DC) over inverter (AC) capacity, in percent above AC, over the state's PV plants
 # whose every generator reports both in EIA-860M (September 2026): Texas 1.29; California
 # 1.275 (941 of 984 plants, 30,615.6 MW DC on 24,012.2 MW AC).
-# Florida 1.362 (213 of 229 plants, 2026-12-11).
-EIA_DC_AC_PCT = {"texas": 29, "california": 28, "florida": 36}
+# Florida 1.362 (213 of 229 plants), Oregon 1.306 (149 of 152), Washington 1.303 (9 of 10),
+# all 2026-12-11.
+EIA_DC_AC_PCT = {"texas": 29, "california": 28, "florida": 36, "oregon": 31, "washington": 30}
 
 
 def texas_eia860m() -> dict | None:
@@ -1102,6 +1141,14 @@ def california_eia860m() -> dict | None:
 
 def florida_eia860m() -> dict | None:
     return eia860m_state("florida", "FL", "Florida")
+
+
+def oregon_eia860m() -> dict | None:
+    return eia860m_state("oregon", "OR", "Oregon")
+
+
+def washington_eia860m() -> dict | None:
+    return eia860m_state("washington", "WA", "Washington")
 
 
 # Switzerland's federal plant register (BFE "Elektrizitaetsproduktionsanlagen", downloaded
@@ -1299,7 +1346,8 @@ def japan_meti() -> dict | None:
 REGISTERS = {"germany": germany_mastr, "france": france_odre, "india": india_mnre,
              "poland": poland_ure, "texas": texas_eia860m, "california": california_eia860m,
              "switzerland": switzerland_bfe, "japan": japan_meti,
-             "florida": florida_eia860m}
+             "florida": florida_eia860m, "oregon": oregon_eia860m,
+             "washington": washington_eia860m}
 
 
 def main() -> int:
@@ -1320,7 +1368,8 @@ def main() -> int:
                 print(f"  {aoi}: register input not on disk, keeping {len(reg)} existing entry")
             else:
                 reg = [reg]
-            entries = entries + reg if aoi in ("poland", "texas", "california", "switzerland", "florida") \
+            entries = entries + reg if aoi in ("poland", "texas", "california", "switzerland", "florida", "oregon",
+                                       "washington") \
                 else reg + entries
         if aoi in IRENA:
             entries.append(irena(*IRENA[aoi], national_pending=aoi in IRENA_NATIONAL_PENDING))

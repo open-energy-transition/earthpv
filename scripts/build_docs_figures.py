@@ -3269,6 +3269,11 @@ INTERACTIVE = [
     # before its blob and large-installation reviews: segmentation-only, on its localized
     # ResNet-50 (v81r). docs/results/florida.md explains.
     ("results/florida_pv_evidence_atlas.html", "florida_pv_evidence_atlas.html"),
+    # Oregon and Washington (2026-12-16), first iterations published before their blob and
+    # large-installation reviews: segmentation-only, both on Oregon's localized ResNet-50
+    # (v82r; Washington's labels were too few to train on). docs/results/ explains.
+    ("results/oregon_pv_evidence_atlas.html", "oregon_pv_evidence_atlas.html"),
+    ("results/washington_pv_evidence_atlas.html", "washington_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

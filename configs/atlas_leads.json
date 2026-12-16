@@ -1113,6 +1113,39 @@
         "blobs": 0
       }
     },
+    "oregon": {
+      "file": "oregon_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/oregon_pv_new_leads.geojson",
+      "n": 340,
+      "size_bytes": 354060,
+      "osm_as_of": "2026-12-05",
+      "min_distance_m": 100,
+      "made": "2026-12-14",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 16,
+        "review": 12,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 50
+      },
+      "blobs": {
+        "file": "oregon_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/oregon_pv_blob_leads.geojson",
+        "n": 50,
+        "size_bytes": 250027,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "pakistan": {
       "file": "pakistan_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/pakistan_pv_new_leads.geojson",
@@ -1635,6 +1668,39 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 24
+      }
+    },
+    "washington": {
+      "file": "washington_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/washington_pv_new_leads.geojson",
+      "n": 527,
+      "size_bytes": 520621,
+      "osm_as_of": "2026-12-10",
+      "min_distance_m": 100,
+      "made": "2026-12-14",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 220,
+        "review": 81,
+        "no_dem": 2
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 96
+      },
+      "blobs": {
+        "file": "washington_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/washington_pv_blob_leads.geojson",
+        "n": 39,
+        "size_bytes": 258627,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "yemen": {

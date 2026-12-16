@@ -1,0 +1,79 @@
+# Oregon's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Oregon, a state run as an AOI of its own (`division.subtype: region`), like California, Texas
+# and Florida: its regions are its counties, and its hand-mapped solar is clipped to the
+# state's own outline. A member of the north_america regional atlas
+# (configs/combined/north_america.yaml), set up 2026-12-11 by scripts/regional_atlas.py on the
+# owner's own compose. No calibration quadrats, no record-level register used, so the
+# builder's default no-ground-truth text stands. The segmentation is a ResNet-50 localized on Oregon's own
+# OpenStreetMap labels and ships only if it beats v28 on a held-out county
+# (results/oregon_checkpoint_decision.json records which one did). Numbers belong in
+# docs/results/oregon.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-16 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Oregon
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Portland", -122.674, 45.52]
+  - ["Eugene", -123.095, 44.051]
+  - ["Salem", -123.033, 44.939]
+  - ["Gresham", -122.433, 45.498]
+  - ["Bend", -121.315, 44.058]
+  - ["Hillsboro", -122.99, 45.523]
+  - ["Beaverton", -122.804, 45.487]
+  - ["Medford", -122.872, 42.326]
+  - ["Springfield", -123.022, 44.046]
+  - ["Corvallis", -123.262, 44.565]
+  - ["Tigard", -122.772, 45.431]
+  - ["Albany", -123.106, 44.637]
+  - ["Redmond", -121.174, 44.273]
+  - ["Klamath Falls", -121.782, 42.225]
+  - ["Hermiston", -119.289, 45.84]
+  - ["Ontario", -116.963, 44.027]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Oregon's solar parks, not its rooftops.</b> No area of Oregon has
+      been mapped panel by panel, so there is nothing to calibrate a per-building rooftop
+      classifier against here. Everything on the map is either hand-mapped in OpenStreetMap
+      or an array the segmentation model outlined directly, which in practice means
+      installations of roughly 400 m&sup2; and up. The household and business systems the
+      U.S. Energy Information Administration (EIA) counts as small-scale, close to a third of
+      Oregon's solar capacity, are below that size and almost all missing from Best.
+    - >-
+      <b>Panel capacity, not inverter capacity.</b> This page counts panels (MWp, DC). EIA's
+      figures further down count inverter capacity (AC), and Oregon's PV plants carry
+      roughly 31% more panel than inverter capacity where EIA reports both, so read Best
+      against EIA's figures with that in mind.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap
+      mappers have outlined many of Oregon's solar parks as whole sites. A site's capacity
+      is its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single park can read high or low, and the range around Best is wide for
+      that reason.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above
+      100,000 m&sup2; counts only when it is mapped or a person has judged it solar. Oregon
+      has about fifty of them waiting. Some may be real parks nobody has mapped yet; none has been
+      checked, so they are missing from Best, and some will turn out not to be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.
+    - >-
+      <b>Regions are counties, and border cells are kept whole.</b> Oregon is run as a
+      state, so the regions on this page are its counties. A map cell that straddles the
+      border with Washington, Idaho, Nevada or California is counted in full, so a few panels outside Oregon are in this
+      page's total.
+    - >-
+      <b>The plausibility check cannot vouch for the county figures here.</b> It compares
+      each county's ground-mounted capacity with its rooftop capacity, and many counties are
+      flagged. That is expected where rooftop systems are mostly too small for the model to
+      see, since the comparison then has little to divide by. It also means the check says
+      little either way about false detections on open ground.
