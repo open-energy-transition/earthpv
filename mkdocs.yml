@@ -238,6 +238,7 @@ nav:
       - Segmentation & the building map: methods/segmentation.md
       - Rooftop classifier (roofclf): methods/roofclf.md
       - How roofclf sees panels: methods/roofclf-physics.md
+      - Roofband (rooftops below 400 m² from a register): methods/roofband.md
       - Farm ground PV (groundclf): methods/groundclf.md
       - Solar thermal power plants: methods/solar-thermal.md
       - PVscope: methods/pvscope.md
