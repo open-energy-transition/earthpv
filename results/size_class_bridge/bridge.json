@@ -1,0 +1,360 @@
+{
+  "target_kw": 72.0,
+  "registers": {
+    "germany": {
+      "source": "MaStR rooftop units in bins, 2025-09-30",
+      "units": 4411015,
+      "mw_le_72": 49011.6,
+      "10": {
+        "national": 2.7347,
+        "municipal_q25_q50_q75": [
+          2.222,
+          2.523,
+          3.014
+        ],
+        "municipalities": 9563
+      },
+      "30": {
+        "national": 1.1543,
+        "municipal_q25_q50_q75": [
+          1.099,
+          1.143,
+          1.194
+        ],
+        "municipalities": 10519
+      },
+      "100": {
+        "national": 0.9028,
+        "municipal_q25_q50_q75": [
+          0.875,
+          0.905,
+          0.934
+        ],
+        "municipalities": 10612
+      }
+    },
+    "switzerland": {
+      "source": "BFE, units on buildings, 2026-06-30",
+      "units": 335694,
+      "mw_le_72": 4739.1,
+      "10": {
+        "national": 5.6827,
+        "municipal_q25_q50_q75": [
+          3.025,
+          4.65,
+          6.804
+        ],
+        "municipalities": 2137
+      },
+      "15": {
+        "national": 2.5068,
+        "municipal_q25_q50_q75": [
+          1.764,
+          2.328,
+          2.922
+        ],
+        "municipalities": 2987
+      },
+      "20": {
+        "national": 1.8002,
+        "municipal_q25_q50_q75": [
+          1.428,
+          1.699,
+          2.015
+        ],
+        "municipalities": 3233
+      },
+      "30": {
+        "national": 1.3195,
+        "municipal_q25_q50_q75": [
+          1.163,
+          1.275,
+          1.423
+        ],
+        "municipalities": 3407
+      },
+      "36": {
+        "national": 1.2155,
+        "municipal_q25_q50_q75": [
+          1.102,
+          1.186,
+          1.292
+        ],
+        "municipalities": 3451
+      },
+      "50": {
+        "national": 1.0961,
+        "municipal_q25_q50_q75": [
+          1.034,
+          1.085,
+          1.135
+        ],
+        "municipalities": 3494
+      },
+      "100": {
+        "national": 0.9184,
+        "municipal_q25_q50_q75": [
+          0.878,
+          0.923,
+          0.974
+        ],
+        "municipalities": 3543
+      }
+    },
+    "luxembourg": {
+      "source": "Leneda, all PV units, 2026-12-14",
+      "units": 38974,
+      "mw_le_72": 481.9,
+      "10": {
+        "national": 3.5498,
+        "municipal_q25_q50_q75": [
+          2.495,
+          3.339,
+          4.293
+        ],
+        "municipalities": 100
+      },
+      "15": {
+        "national": 1.8852,
+        "municipal_q25_q50_q75": [
+          1.489,
+          1.746,
+          2.049
+        ],
+        "municipalities": 100
+      },
+      "20": {
+        "national": 1.5008,
+        "municipal_q25_q50_q75": [
+          1.296,
+          1.418,
+          1.609
+        ],
+        "municipalities": 100
+      },
+      "30": {
+        "national": 1.0477,
+        "municipal_q25_q50_q75": [
+          1.02,
+          1.038,
+          1.064
+        ],
+        "municipalities": 100
+      },
+      "36": {
+        "national": 1.0393,
+        "municipal_q25_q50_q75": [
+          1.014,
+          1.034,
+          1.052
+        ],
+        "municipalities": 100
+      },
+      "50": {
+        "national": 1.0277,
+        "municipal_q25_q50_q75": [
+          1.005,
+          1.026,
+          1.044
+        ],
+        "municipalities": 100
+      },
+      "100": {
+        "national": 0.9657,
+        "municipal_q25_q50_q75": [
+          0.947,
+          0.972,
+          0.99
+        ],
+        "municipalities": 100
+      }
+    },
+    "flanders": {
+      "source": "Fluvius, all PV units (kVA), 2026-11-30",
+      "units": 1134365,
+      "mw_le_72": 5463.0,
+      "10": {
+        "national": 1.1051,
+        "municipal_q25_q50_q75": [
+          1.072,
+          1.098,
+          1.132
+        ],
+        "municipalities": 285
+      },
+      "15": {
+        "national": 1.0948,
+        "municipal_q25_q50_q75": [
+          1.064,
+          1.087,
+          1.118
+        ],
+        "municipalities": 285
+      },
+      "20": {
+        "national": 1.083,
+        "municipal_q25_q50_q75": [
+          1.055,
+          1.077,
+          1.104
+        ],
+        "municipalities": 285
+      },
+      "30": {
+        "national": 1.0536,
+        "municipal_q25_q50_q75": [
+          1.033,
+          1.051,
+          1.071
+        ],
+        "municipalities": 285
+      },
+      "36": {
+        "national": 1.0499,
+        "municipal_q25_q50_q75": [
+          1.03,
+          1.047,
+          1.065
+        ],
+        "municipalities": 285
+      },
+      "50": {
+        "national": 1.026,
+        "municipal_q25_q50_q75": [
+          1.015,
+          1.025,
+          1.034
+        ],
+        "municipalities": 285
+      },
+      "100": {
+        "national": 0.9689,
+        "municipal_q25_q50_q75": [
+          0.96,
+          0.97,
+          0.98
+        ],
+        "municipalities": 285
+      }
+    },
+    "catalonia": {
+      "source": "Generalitat register, all PV units, 2023",
+      "units": 105595,
+      "mw_le_72": 638.1,
+      "10": {
+        "national": 1.4776,
+        "municipal_q25_q50_q75": [
+          1.17,
+          1.31,
+          1.574
+        ],
+        "municipalities": 553
+      },
+      "15": {
+        "national": 1.3704,
+        "municipal_q25_q50_q75": [
+          1.121,
+          1.259,
+          1.474
+        ],
+        "municipalities": 582
+      },
+      "20": {
+        "national": 1.2971,
+        "municipal_q25_q50_q75": [
+          1.097,
+          1.209,
+          1.397
+        ],
+        "municipalities": 600
+      },
+      "30": {
+        "national": 1.2121,
+        "municipal_q25_q50_q75": [
+          1.064,
+          1.143,
+          1.285
+        ],
+        "municipalities": 617
+      },
+      "36": {
+        "national": 1.1832,
+        "municipal_q25_q50_q75": [
+          1.047,
+          1.123,
+          1.266
+        ],
+        "municipalities": 623
+      },
+      "50": {
+        "national": 1.0794,
+        "municipal_q25_q50_q75": [
+          1.0,
+          1.052,
+          1.127
+        ],
+        "municipalities": 646
+      },
+      "100": {
+        "national": 0.7455,
+        "municipal_q25_q50_q75": [
+          0.633,
+          0.79,
+          0.908
+        ],
+        "municipalities": 699
+      }
+    }
+  },
+  "by_edge": [
+    {
+      "edge_kw": 10.0,
+      "count": 5,
+      "min": 1.1051,
+      "median": 2.7347,
+      "max": 5.6827
+    },
+    {
+      "edge_kw": 15.0,
+      "count": 4,
+      "min": 1.0948,
+      "median": 1.6278,
+      "max": 2.5068
+    },
+    {
+      "edge_kw": 20.0,
+      "count": 4,
+      "min": 1.083,
+      "median": 1.399,
+      "max": 1.8002
+    },
+    {
+      "edge_kw": 30.0,
+      "count": 5,
+      "min": 1.0477,
+      "median": 1.1543,
+      "max": 1.3195
+    },
+    {
+      "edge_kw": 36.0,
+      "count": 4,
+      "min": 1.0393,
+      "median": 1.1166,
+      "max": 1.2155
+    },
+    {
+      "edge_kw": 50.0,
+      "count": 4,
+      "min": 1.026,
+      "median": 1.0536,
+      "max": 1.0961
+    },
+    {
+      "edge_kw": 100.0,
+      "count": 5,
+      "min": 0.7455,
+      "median": 0.9184,
+      "max": 0.9689
+    }
+  ]
+}

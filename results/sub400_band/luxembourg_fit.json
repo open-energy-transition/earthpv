@@ -1,0 +1,31 @@
+{
+  "aoi": "luxembourg",
+  "register": "Creos's Leneda list of production installations by commune",
+  "vintage": "2026-12-14",
+  "resolution": "municipality",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/LUX_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "kwp_per_m2": 0.047255,
+  "kwp_per_m2_ci90": [
+    0.044421,
+    0.050552
+  ],
+  "n_municipalities": 100,
+  "band_km2": 10.198,
+  "truth_mw": 481.9,
+  "loo_median_ape": 0.1715,
+  "loo_p25_p75_ape": [
+    0.0815,
+    0.3216
+  ],
+  "loo_weighted_ape": 0.2444,
+  "spearman": 0.8881,
+  "geography": "measured per municipality"
+}

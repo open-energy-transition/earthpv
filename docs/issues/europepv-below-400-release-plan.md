@@ -139,6 +139,180 @@ unlabelled, so every AUC is a lower bound):
   above drops them; any use of OSM rooftop PV there as labels, reference or Verified needs the
   same filter. How the atlas places such rows is unchecked (step 0.5).
 
+## Steps 0.1, 0.2 and step 1 so far (2026-12-16)
+
+Scripts: `scripts/register_placement_test.py` (`features` once per atlas, then `price` per
+register), `scripts/pv_register_prep.py` (seven new registers, four aggregations of a register
+to coarser units) and `scripts/size_class_bridge.py`. Summaries are in
+`results/register_placement/<register>_summary.json`, the bridge in
+`results/size_class_bridge/`, band choice and fits in `results/sub400_band/`. The feature files
+(one parquet per cell, 0.1 to 22 million roofs per country) are on the removable drive
+`/run/media/tobi/datatrav/earthpv/register_placement/`.
+
+**The methods compared, defined.** Each is a way to share a register's small-PV capacity out
+among municipalities. All are tested the same way.
+
+- **Roof area (M1).** Take every building footprint (VIDA, filled from OSM where checked)
+  whose footprint is inside a size band, for example 200 to 400 m². Add up their footprint
+  area per municipality; this is A, in m². Fit one number k = the register's capacity summed
+  over municipalities ÷ A summed over municipalities, in kW per m² of band roof. A
+  municipality's prediction is k × A. k is not a panel density: at 0.003 (United Kingdom) to 0.08 kW/m² it
+  folds in how few roofs carry PV and how much PV sits on roofs outside the band. M1 assumes
+  only that small PV is spread **in proportion to the area of roofs in the band**. On the map,
+  each roof in the band gets k × its own area, summed per 0.1° cell. Mapped OSM rooftop PV
+  below 400 m² is combined with it per cell, not added. Germany, the United Kingdom and
+  Switzerland are published this way.
+- **Pakistan's roofclf as the placement (M2).** The same, but each roof counts with the
+  probability p that Pakistan's production roofclf gives it from its Sentinel-2 reflectance.
+  The sum per municipality is Σ p × area (or, in the "in the band" form, only over the band's
+  roofs). No label from the country is used. M2 puts more capacity where roofs look like PV
+  roofs, not just where roofs are.
+- **roofclf on the country's OSM.** As M2, but the model is fitted on that country's own OSM
+  rooftop PV, scored out of fold.
+- **The test.** Each municipality is predicted from k fitted on all the others (leave one
+  out). Reported for each method:
+  - the median error |prediction - register| / register;
+  - the capacity-weighted error, Σ|prediction - register| / Σ register;
+  - the register over the prediction in five quintiles of settlement size (number of
+    roofs), smallest first. Under 1 means the method puts too much in that size of place.
+- **The states.** State 1: median error ≤ 35.6% (Germany's published fit) and every quintile
+  within 0.75 to 1.33. State 2: beats roof area, with the 90% bootstrap interval of the
+  difference excluding zero on both errors, and no worse bias with settlement size. State 3:
+  neither.
+
+Two changes to the test since 2026-12-11:
+
+- A municipality enters only if at least 95% of its 50 to 400 m² roofs lie in cells the atlas
+  composed. Norway composed only its settled cells, and 304 of its 357 kommuner fail this.
+  Before the filter, those kommuner were priced on roofs the features never saw.
+- A register may sit on another atlas (Wallonia on Belgium's, Catalonia on Spain's). It may
+  also be summed to coarser units and priced on the same features (`--features-from`).
+
+**Every register on disk, M1 against M2.** "Units" are the units fully imaged. Errors are
+leave-one-out, one constant: the median and capacity-weighted error, then the register over
+the estimate in settlement-size quintiles, smallest to largest. Paired differences are against
+the register's roof-area band, with 90% bootstrap intervals.
+
+| Register (quantity, vintage) | Units | Median kW per unit | Roof area (M1) | Pakistan's roofclf (M2), best form | roofclf on the country's OSM | State, method |
+|---|---|---:|---|---|---|---|
+| Flanders: Fluvius per unit, ≤ 72 kVA, Nov 2026 | 282 gemeenten | 15,464 | 200-400 m²: 13.1%, 15.0%, 0.93-1.07 | 12.8% (p × area in the band), a tie | 14.7% | 1, M1 |
+| Wallonia: ORES, ≤ 10 kVA, end 2025 | 190 communes | 6,297 | 50-400 m²: 13.4%, 17.9%, 0.97-1.03 (200-400: 19.3%) | 35.1%, worse by 17 points (11 to 21) | 18.8% | 1, M1 on 50-400 |
+| Netherlands: CBS, ≤ 15 kWp, June 2026 | 335 gemeenten | 30,282 | 50-400 m²: 17.7%, 23.0%, 0.98-1.19 (200-400: 29.9%) | 20.1% | 17.0%, a tie | 1, M1 on 50-400 |
+| Luxembourg: Leneda, ≤ 72 kW, Dec 2026 | 91 communes | 3,909 | 200-400 m²: 17.0%, 23.8%, 0.86-1.20 | 22.4%, worse | 40 labels, not run | 1, M1 |
+| United Kingdom: DESNZ domestic (published) | 637 constituencies | 9,953 | 25-400 m²: 18.8%, 22.0%, 0.88-1.10 | 25.7%, worse by 6.8 (4.2 to 9.2) | 20.9% on 282,352 OSM roofs | 1, M1 (unchanged) |
+| Switzerland: BFE, ≤ 100 kW on buildings (published) | 2,001 communes | 1,681 | 200-400 m²: 22.3%, 25.9%, 0.97-1.05 | 36.5%, worse by 14 | 26.3% | 1, M1 (unchanged) |
+| Portugal: E-REDES, ≤ 30 kW, Sept 2026, summed to concelhos | 240 concelhos | 1,964 | 200-400 m²: 28.8%, 28.0%, 0.85-1.03 | 23.1%, 27.3%, 0.99-1.06 (p × area in the band): better on the median by 5.8 (1.6 to 9.8), a tie on the weighted error | 272 labels | 1; M2 by the rule below, M1 ties on the weighted error |
+| Germany: MaStR (published) | 10,627 Gemeinden | 2,146 | 200-400 m²: 31.5%, 30.1%, 0.94-1.26 | 42.5%, worse by 11 | 38.4% on 33,892 OSM roofs | 1, M1 (unchanged) |
+| **Hungary: MEKH HMKE, ≤ 50 kVA, end 2025, summed to districts** | 168 (járások and Budapest) | 9,789 | 200-400 m²: 43.0%, 38.0%, 0.72-1.25 | **32.7%, 33.0%, 0.76-1.21 (p × area)**: better by 8.9 (3.2 to 16.2) and 5.1 | not run | **1, M2** |
+| Hungary per settlement | 2,972 | 198 | 87.6%, 49.2% | 50.9%, 41.8% | 48.2%, 70.2% weighted | 2, M2 |
+| Portugal per parish | 2,886 | 142 | 46.2%, 39.1% | 38.9% | 53.2% | 3 |
+| Catalonia: Generalitat register, ≤ 72 kW with ground, end 2023, summed to comarques | 43 comarques | 7,851 | 200-400 m²: 36.6%, 35.5%, 0.66-1.14 | 38.2%, worse | 56 labels | 3 |
+| Catalonia per municipality | 927 | 249 | 61.9% | 60.7% | 67.6% | 3 |
+| France: ODRE, ≤ 72 kW with ground, read back to July 2024, summed to départements | 84 | 36,259 | 200-400 m²: 33.8%, 33.0%, 0.88-1.20 | 43.3%, worse | not run | 1, M1, at a coarse unit |
+| France per commune | 17,497 | 112 | 39.7%, 43.4%, 0.95-1.48 | 47.5%, worse | not run | 3 |
+| Norway: Elhub prosumers, Sept 2026 | 53 of 357 kommuner | 7,314 | 39.1%, quintiles to 1.46 | 38.3%, a tie | 41.7% | 3 |
+
+France per département is summed from the commune-level table (each commune's roofs, band area
+and register kW), without bootstrap intervals; `price --register france_departement` on its
+own features was still running when this was written.
+
+What this shows:
+
+1. **Pakistan's roofclf helps only where roof area fails.** In Hungary it is the only method
+   that passes, at district level. In Portugal it wins on the median. It loses by 5 to 17
+   points in Germany, the United Kingdom, Switzerland, Wallonia and Luxembourg, ties in
+   Flanders and Norway, and loses in Catalonia and France. In the Netherlands it beats the
+   200-400 m² band but not every roof of 50-400 m² (20.1% against 17.7%). Where it helps, its
+   mean score per municipality follows adoption: Spearman 0.49 to 0.51 in Hungary, 0.50 to 0.60
+   in Portugal. The Netherlands' 0.47 shows that this is not enough. Elsewhere the correlation
+   runs from -0.38 (Catalan comarques) to 0.39 (Flanders). The
+   2026-12-11 reading holds: it lost where roof area was already good.
+2. **A roofclf fitted on the country's own OSM rooftop PV never beats roof area.** At best it
+   ties (the Netherlands, Wallonia). That includes the United Kingdom's 282,352 labelled roofs
+   and Germany's 33,892.
+3. **The unit size decides the test as much as the method does.** Every register whose median
+   unit holds about 1.7 MW or more passes with some method. Every one at 250 kW or less fails
+   with every method: Portuguese parishes, Catalan municipalities, Hungarian settlements and
+   French communes (112 kW, and a third of the communes have no row). Summed to concelhos,
+   Portugal goes from 46.2% to 28.8%. Summed to districts, Hungary's M2 goes from 50.9% to
+   32.7% and passes. Summed to départements, France's roof area goes from 39.7% to 33.8%. The 35.6% gate was set on German Gemeinden (2,146 kW at the median), so a
+   state 1 claim names the unit it was tested at: "measured per district", not per settlement.
+4. **The best band follows the housing stock.** Every roof of 50 to 400 m² wins where houses
+   are small: the Netherlands, Wallonia, and the United Kingdom's 25-400 since 2026-12-02.
+   200-400 m² wins elsewhere. `sub400_band.py bands` picks the band per register; the
+   Netherlands' entry now carries `band_m2: [50, 400]`.
+5. **Ground in the small class blurs the test.** Catalonia's and France's registers count
+   ground units up to 72 kW with roofs. Catalonia's is also three years older than the imagery.
+   Both are the weakest fits among the larger units.
+
+**The size-class bridge (step 0.2).** B(E) is the capacity up to 72 kW divided by the capacity
+up to the register's edge E, national; per-municipality quartiles are in
+`results/size_class_bridge/bridge.csv`. Germany's bins give only 10, 30 and 100 kW.
+
+| Edge | Germany | Switzerland | Luxembourg | Flanders | Catalonia |
+|---|---:|---:|---:|---:|---:|
+| 10 kW | 2.73 | 5.68 | 3.55 | 1.11 | 1.48 |
+| 15 kW | | 2.51 | 1.89 | 1.09 | 1.37 |
+| 20 kW | | 1.80 | 1.50 | 1.08 | 1.30 |
+| 30 kW | 1.15 | 1.32 | 1.05 | 1.05 | 1.21 |
+| 36 kW | | 1.22 | 1.04 | 1.05 | 1.18 |
+| 50 kW | | 1.10 | 1.03 | 1.03 | 1.08 |
+| 100 kW | 0.90 | 0.92 | 0.97 | 0.97 | 0.75 |
+
+- At edges of 30 kW and above, the bridge is small and narrow across municipalities.
+  Portugal's 30 kW edge takes 1.05 to 1.32, Hungary's 50 kVA edge 1.03 to 1.10, and a 100 kW
+  edge takes 0.75 to 0.97.
+- At edges of 10 to 15 kW, the bridge follows the support scheme, not the market. Flanders is
+  at 1.11 at 10 kVA, where its net metering stopped, and Switzerland is at 5.7. **The
+  Netherlands' 15 kWp class cannot borrow a bridge** (1.09 to 2.51). CBS publishes 15 to 72
+  kWp only inside the class above 15 kWp: 10.3 GW in 104,016 installations, with 6.3 GW in
+  1,012 larger ones split off. Wallonia shares Flanders' 10 kVA scheme, so Flanders' 1.10 is
+  its nearest bridge. That is a borrowing, and the page has to say so.
+- Proposed: a page prices the register's own class and names it. The part between the edge
+  and 72 kWp stays "not measured" unless a register under the same scheme gives the bridge.
+
+**New registers (configs/external/pv_registers.yaml; raw files under
+`data/registers/<name>/raw_20261216/`).**
+
+| Register | Source | Unit | Class | Vintage | Licence |
+|---|---|---|---|---|---|
+| norway | Elhub per kommune (prosumers, E19); OSM admin_level=7 polygons | kommune (323) | all prosumers | 2026-09-30 | CC BY 4.0 |
+| netherlands | CBS 85005NED, class A050176; PDOK gemeente 2026 | gemeente (342) | ≤ 15 kWp, DC | 2026-06-30, provisional | CC BY 4.0 |
+| luxembourg | Leneda weekly, per installation with commune | commune (100) | ≤ 72 kW | 2026-12-14 | CC0 |
+| belgium (Flanders) | Fluvius 1_20 per installation; postcodes from Fluvius 1_17; VRBG Refgem | gemeente (285) | ≤ 72 kVA, AC | 2026-11-30 | Fluvius open data |
+| wallonia | ORES 024 on ODWB: power per localité by producer class, with the commune polygon | commune (199) | ≤ 10 kVA, AC | 2025-12-31 | CC0 |
+| portugal | E-REDES 8-total-upac-mensal; DGT CAOP 2025 | freguesia (3,042), concelho (278) | UPAC ≤ 30 kW | 2026-09-30 | CC BY 4.0 |
+| france | ODRE vintages through `france_validation.load_vintages` | commune (24,137) | ≤ 72 kW | read back to 2024-07-31 | Licence Ouverte |
+| catalonia | Generalitat arbg-m6sq; ICGC divisions | municipi (932), comarca (43) | ≤ 72 kW | 2023-12-31 | portal terms, to confirm |
+
+ORES's "localité" polygons are each commune's polygon repeated on every localité: 199
+distinct shapes for 1,173 localités. A first run keyed by localité was wrong, and Wallonia is
+priced per commune.
+
+**What each country stands at (proposed; nothing is on a page):**
+
+- **Belgium**: Flanders and Wallonia are state 1 on M1. They become one register with a
+  constant per region (`constant_per` on a key prefix, as the United Kingdom's nations) and a
+  shared 50-400 m² band, on which Flanders fits at 14.0% against 12.8%. Brussels and the
+  Walloon communes served by RESA, AIEG, AIESH or REW are in neither register.
+- **Netherlands**: state 1 for installations up to 15 kWp. 15 to 72 kWp is not measured.
+- **Luxembourg**: state 1, no bridge needed.
+- **Portugal** (mainland, per concelho): state 1, with a bridge of 1.05 to 1.32 for 30 to 72
+  kW. The Azores and Madeira are not measured.
+- **Hungary**: state 1 per district on M2 (p × area). It was state 2 per settlement.
+- **France**: state 1 per département on M1 (33.8%), state 3 per commune. A département is a
+  coarse unit (36 MW at the median), and below it the geography is roof area's.
+- **Catalonia**: state 3.
+- **Norway**: state 3 until the rest of the country is composed.
+- **Germany, the United Kingdom, Switzerland**: unchanged. M1 is confirmed against M2 and a
+  local roofclf.
+
+Still to do in step 1: Lithuania (table 3A is per 1,000 inhabitants to two decimals and needs
+population), Lower Austria (all sizes), Denmark (Energinet counts all solar; Statistics
+Denmark's ≤ 10 kW is from 2022), Greece (decision 6) and Sweden (its composites are not on this
+machine). Step 0.5 has not started. The test drops OSM rooftop arrays within 30 m of mapped
+ground PV: 2,942 of 4,556 in Portugal, 323 of 22,549 in Belgium.
+
 ## Methods, in the order each country tries them
 
 | # | Method | Gives | Built | Evidence |
@@ -288,6 +462,9 @@ Elektrilevi or Elering (Estonia), Sadales tīkls (Latvia), Fingrid Datahub (Finl
 (Lithuania, the table behind the review); Netz NÖ and the other Austrian grid operators per
 Gemeinde; a rooftop split per province (EPDK or the distribution companies, Turkey); SIEA and
 the grid operators (Slovakia); EDS per municipality (Serbia); Malta's locality table (NSO).
+New on 2026-12-16: installations of 15 to 100 kWp per gemeente (CBS, the Netherlands);
+ORES's table 024 from the other Walloon grid operators (RESA, AIEG, AIESH, REW) and from
+Sibelga (Brussels); a Catalan vintage after 2023 with rooftop and ground apart (Generalitat).
 Orthophotos as an EU high-value dataset, required since 9 June 2024: Hungary, Greece, Romania,
 Bulgaria, Italy's AGEA, Latvia, Lithuania. One letter each; the owner decides who sends them.
 
@@ -308,3 +485,19 @@ Bulgaria, Italy's AGEA, Latvia, Lithuania. One letter each; the owner decides wh
 7. The data requests above.
 8. Still open from 2026-12-03: decisions 3, 4, 6 and 7 there (samples without a register, the
    detector, open orthophotos feeding capacity, the high-value dataset requests).
+
+New on 2026-12-16 (see "Steps 0.1, 0.2 and step 1 so far"):
+
+9. **The gate names its unit.** Should a state 1 claim say the unit it was tested at ("measured
+   per district")? Should registers with small units be priced at a coarser unit before the
+   gate is read? Hungary passes per district and fails per settlement; Portugal passes per
+   concelho and fails per parish.
+10. **Hungary per district on M2** as state 1 (decision 3 above asked for state 2 per
+    settlement).
+11. **Belgium with a constant per region.** Brussels and the Walloon communes outside ORES are
+    in neither register. Do they show "not measured", or the nearest region's constant
+    labelled as borrowed?
+12. **The Netherlands up to 15 kWp only**, with 15 to 72 kWp "not measured". The alternative is
+    to ask CBS for the class split per gemeente.
+13. **Portugal: M2 or M1.** The rule picks M2 (23.1% against 28.8% median). M2 ties M1 on the
+    weighted error and needs roofclf scores for every roof in the half.

@@ -1,0 +1,244 @@
+{
+  "aoi": "hungary",
+  "register_entry": "hungary_district",
+  "register": "MEKH",
+  "register_vintage": "2025-12-31",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "roofs": 4622049,
+  "osm_pv_roofs": 1644,
+  "roofs_near_ground_pv": 3905,
+  "covered_share": 1.0,
+  "roofs_outside_municipalities": 5802,
+  "donor_model": "/run/media/tobi/aidisc/earthpv/data/roofclf/model_full.json",
+  "inputs": {
+    "aoi": "hungary",
+    "register": "hungary_district",
+    "iso3": "HUN",
+    "muni_key": "district",
+    "n_munis": 175,
+    "cells_atlas": 1066,
+    "osm_pull": "hungary_national_osm_solar.parquet",
+    "osm_rooftop_arrays": 3184,
+    "osm_rooftop_park_rows_dropped": 127,
+    "cells": 1066,
+    "cell_deg": 0.1,
+    "grid_origin": [
+      16.1,
+      45.7
+    ],
+    "roof_m2": [
+      25.0,
+      400.0
+    ],
+    "donor_model": "/run/media/tobi/aidisc/earthpv/data/roofclf/model_full.json"
+  },
+  "auc_p_donor": 0.6847,
+  "auc_within_size_p_donor": 0.6334,
+  "auc_p_size": 0.361,
+  "auc_within_size_p_size": 0.2197,
+  "municipalities": {
+    "in_register": 175,
+    "min_imaged_share": 0.95,
+    "in_register_partly_imaged": 7,
+    "register_mw_partly_imaged": 42.8,
+    "common_set": 168,
+    "register_mw_common_set": 2867.5,
+    "register_mw_all": 2910.3
+  },
+  "pricing": {
+    "band": {
+      "loo_median_ape": 0.4299,
+      "loo_weighted_ape": 0.3802,
+      "spearman": 0.8321,
+      "truth_over_pred_by_size_quintile": [
+        0.748,
+        0.722,
+        0.89,
+        0.821,
+        1.253
+      ],
+      "kwp_per_unit": 0.014328,
+      "size_bias": 0.3257,
+      "state": "reference"
+    },
+    "band200_400": {
+      "loo_median_ape": 0.4299,
+      "loo_weighted_ape": 0.3802,
+      "spearman": 0.8321,
+      "truth_over_pred_by_size_quintile": [
+        0.748,
+        0.722,
+        0.89,
+        0.821,
+        1.253
+      ],
+      "kwp_per_unit": 0.014328,
+      "size_bias": 0.3257,
+      "d_median_vs_band": [
+        0.0,
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0,
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "state": 3
+    },
+    "area50_400": {
+      "loo_median_ape": 0.4441,
+      "loo_weighted_ape": 0.4147,
+      "spearman": 0.8377,
+      "truth_over_pred_by_size_quintile": [
+        0.718,
+        0.721,
+        0.879,
+        0.783,
+        1.302
+      ],
+      "kwp_per_unit": 0.00552,
+      "size_bias": 0.3313,
+      "d_median_vs_band": [
+        0.0264,
+        [
+          -0.0303,
+          0.0819
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0336,
+        [
+          0.0051,
+          0.0631
+        ]
+      ],
+      "state": 3
+    },
+    "size_p_area": {
+      "loo_median_ape": 0.4562,
+      "loo_weighted_ape": 0.4257,
+      "spearman": 0.7891,
+      "truth_over_pred_by_size_quintile": [
+        0.682,
+        0.72,
+        0.87,
+        0.793,
+        1.312
+      ],
+      "kwp_per_unit": 8.646402,
+      "size_bias": 0.3827,
+      "d_median_vs_band": [
+        0.0463,
+        [
+          -0.0149,
+          0.1057
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0447,
+        [
+          0.0139,
+          0.077
+        ]
+      ],
+      "state": 3
+    },
+    "donor_p_area": {
+      "loo_median_ape": 0.3268,
+      "loo_weighted_ape": 0.3299,
+      "spearman": 0.8408,
+      "truth_over_pred_by_size_quintile": [
+        0.772,
+        0.759,
+        0.939,
+        0.819,
+        1.207
+      ],
+      "kwp_per_unit": 0.086184,
+      "size_bias": 0.2758,
+      "d_median_vs_band": [
+        -0.0889,
+        [
+          -0.1615,
+          -0.0318
+        ]
+      ],
+      "d_weighted_vs_band": [
+        -0.0509,
+        [
+          -0.0821,
+          -0.0177
+        ]
+      ],
+      "state": 1
+    },
+    "donor_p": {
+      "loo_median_ape": 0.3443,
+      "loo_weighted_ape": 0.3476,
+      "spearman": 0.843,
+      "truth_over_pred_by_size_quintile": [
+        0.752,
+        0.767,
+        0.923,
+        0.812,
+        1.222
+      ],
+      "kwp_per_unit": 16.140422,
+      "size_bias": 0.285,
+      "d_median_vs_band": [
+        -0.0733,
+        [
+          -0.1418,
+          -0.0038
+        ]
+      ],
+      "d_weighted_vs_band": [
+        -0.0329,
+        [
+          -0.0659,
+          0.0009
+        ]
+      ],
+      "state": 1
+    },
+    "donor_p_area_band": {
+      "loo_median_ape": 0.2671,
+      "loo_weighted_ape": 0.3097,
+      "spearman": 0.8333,
+      "truth_over_pred_by_size_quintile": [
+        0.834,
+        0.746,
+        0.969,
+        0.827,
+        1.177
+      ],
+      "kwp_per_unit": 0.148444,
+      "size_bias": 0.293,
+      "d_median_vs_band": [
+        -0.1527,
+        [
+          -0.2234,
+          -0.0937
+        ]
+      ],
+      "d_weighted_vs_band": [
+        -0.0712,
+        [
+          -0.1051,
+          -0.0303
+        ]
+      ],
+      "state": 2
+    }
+  },
+  "rho_mean_p_donor_vs_adoption": 0.5099,
+  "best_placement": "donor_p_area_band"
+}

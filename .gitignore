@@ -32,6 +32,16 @@ results/*
 results/sub400_band/*
 !results/sub400_band/*_fit.json
 !results/sub400_band/*_bands.csv
+# EuropePV below 400 m2, steps 0.1, 0.2 and 1: roof area against roofclf placement per
+# register (scripts/register_placement_test.py) and the size-class bridge
+# (scripts/size_class_bridge.py), cited by docs/issues/europepv-below-400-release-plan.md.
+!results/register_placement/
+results/register_placement/*
+!results/register_placement/*_summary.json
+!results/size_class_bridge/
+results/size_class_bridge/*
+!results/size_class_bridge/bridge.csv
+!results/size_class_bridge/bridge.json
 # The roof size floor each roofclf country's sub400-capacity applies, read by the CLI
 # (sub400_capacity.size_floor_from_test) and cited by docs/experiments.md.
 !results/roofclf_size_floor_test/

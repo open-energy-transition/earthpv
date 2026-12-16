@@ -1,0 +1,303 @@
+{
+  "aoi": "portugal",
+  "register_entry": "portugal",
+  "register": "E-REDES",
+  "register_vintage": "2026-09-30",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "roofs": 4756819,
+  "osm_pv_roofs": 272,
+  "roofs_near_ground_pv": 8993,
+  "covered_share": 0.9999,
+  "roofs_outside_municipalities": 284251,
+  "donor_model": "/run/media/tobi/aidisc/earthpv/data/roofclf/model_full.json",
+  "inputs": {
+    "aoi": "portugal",
+    "iso3": "PRT",
+    "muni_key": "codfreguesia",
+    "n_munis": 3049,
+    "osm_pull": "portugal_national_osm_solar.parquet",
+    "osm_rooftop_arrays": 4556,
+    "osm_rooftop_park_rows_dropped": 2942,
+    "cells": 948,
+    "cell_deg": 0.1,
+    "grid_origin": [
+      -31.299999999999997,
+      30.0
+    ],
+    "roof_m2": [
+      25.0,
+      400.0
+    ],
+    "donor_model": "/run/media/tobi/aidisc/earthpv/data/roofclf/model_full.json"
+  },
+  "auc_p_donor": 0.7468,
+  "auc_within_size_p_donor": 0.7274,
+  "auc_p_size": 0.592,
+  "auc_within_size_p_size": 0.474,
+  "auc_p_local": 0.7797,
+  "auc_within_size_p_local": 0.7903,
+  "municipalities": {
+    "in_register": 3042,
+    "min_imaged_share": 0.95,
+    "in_register_partly_imaged": 156,
+    "register_mw_partly_imaged": 24.7,
+    "common_set": 2886,
+    "register_mw_common_set": 859.2,
+    "register_mw_all": 883.9
+  },
+  "pricing": {
+    "band": {
+      "loo_median_ape": 0.4621,
+      "loo_weighted_ape": 0.3905,
+      "spearman": 0.8948,
+      "truth_over_pred_by_size_quintile": [
+        0.714,
+        0.758,
+        0.926,
+        0.95,
+        1.099
+      ],
+      "kwp_per_unit": 0.003675,
+      "size_bias": 0.3369,
+      "state": "reference"
+    },
+    "band200_400": {
+      "loo_median_ape": 0.4621,
+      "loo_weighted_ape": 0.3905,
+      "spearman": 0.8948,
+      "truth_over_pred_by_size_quintile": [
+        0.714,
+        0.758,
+        0.926,
+        0.95,
+        1.099
+      ],
+      "kwp_per_unit": 0.003675,
+      "size_bias": 0.3369,
+      "d_median_vs_band": [
+        0.0,
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0,
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "state": 3
+    },
+    "area50_400": {
+      "loo_median_ape": 0.5426,
+      "loo_weighted_ape": 0.4407,
+      "spearman": 0.8622,
+      "truth_over_pred_by_size_quintile": [
+        0.67,
+        0.705,
+        0.898,
+        0.948,
+        1.127
+      ],
+      "kwp_per_unit": 0.001669,
+      "size_bias": 0.4005,
+      "d_median_vs_band": [
+        0.0799,
+        [
+          0.0654,
+          0.0943
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0502,
+        [
+          0.0434,
+          0.0569
+        ]
+      ],
+      "state": 3
+    },
+    "size_p_area": {
+      "loo_median_ape": 0.5201,
+      "loo_weighted_ape": 0.4311,
+      "spearman": 0.871,
+      "truth_over_pred_by_size_quintile": [
+        0.679,
+        0.715,
+        0.903,
+        0.949,
+        1.122
+      ],
+      "kwp_per_unit": 23.659564,
+      "size_bias": 0.3871,
+      "d_median_vs_band": [
+        0.0615,
+        [
+          0.0481,
+          0.0757
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0404,
+        [
+          0.0343,
+          0.0465
+        ]
+      ],
+      "state": 3
+    },
+    "donor_p_area": {
+      "loo_median_ape": 0.4268,
+      "loo_weighted_ape": 0.4159,
+      "spearman": 0.8819,
+      "truth_over_pred_by_size_quintile": [
+        0.802,
+        0.814,
+        0.931,
+        0.945,
+        1.079
+      ],
+      "kwp_per_unit": 0.014896,
+      "size_bias": 0.2206,
+      "d_median_vs_band": [
+        -0.0345,
+        [
+          -0.0523,
+          -0.0169
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0249,
+        [
+          0.0103,
+          0.0403
+        ]
+      ],
+      "state": 3
+    },
+    "donor_p": {
+      "loo_median_ape": 0.4653,
+      "loo_weighted_ape": 0.4401,
+      "spearman": 0.867,
+      "truth_over_pred_by_size_quintile": [
+        0.783,
+        0.794,
+        0.927,
+        0.948,
+        1.084
+      ],
+      "kwp_per_unit": 2.562459,
+      "size_bias": 0.2446,
+      "d_median_vs_band": [
+        0.0024,
+        [
+          -0.0158,
+          0.0203
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0491,
+        [
+          0.0343,
+          0.0652
+        ]
+      ],
+      "state": 3
+    },
+    "donor_p_area_band": {
+      "loo_median_ape": 0.389,
+      "loo_weighted_ape": 0.3992,
+      "spearman": 0.8898,
+      "truth_over_pred_by_size_quintile": [
+        0.836,
+        0.852,
+        0.942,
+        0.937,
+        1.07
+      ],
+      "kwp_per_unit": 0.027429,
+      "size_bias": 0.1791,
+      "d_median_vs_band": [
+        -0.073,
+        [
+          -0.0933,
+          -0.0537
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0083,
+        [
+          -0.0061,
+          0.0233
+        ]
+      ],
+      "state": 3
+    },
+    "local_p_area": {
+      "loo_median_ape": 0.5319,
+      "loo_weighted_ape": 0.5406,
+      "spearman": 0.8239,
+      "truth_over_pred_by_size_quintile": [
+        0.681,
+        0.666,
+        0.856,
+        0.87,
+        1.197
+      ],
+      "kwp_per_unit": 22.910312,
+      "size_bias": 0.4065,
+      "d_median_vs_band": [
+        0.071,
+        [
+          0.0522,
+          0.0881
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.1497,
+        [
+          0.1256,
+          0.1771
+        ]
+      ],
+      "state": 3
+    },
+    "local_p": {
+      "loo_median_ape": 0.5671,
+      "loo_weighted_ape": 0.5569,
+      "spearman": 0.8039,
+      "truth_over_pred_by_size_quintile": [
+        0.645,
+        0.625,
+        0.829,
+        0.884,
+        1.22
+      ],
+      "kwp_per_unit": 3970.560918,
+      "size_bias": 0.47,
+      "d_median_vs_band": [
+        0.1069,
+        [
+          0.0876,
+          0.1285
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.1658,
+        [
+          0.1452,
+          0.1893
+        ]
+      ],
+      "state": 3
+    }
+  },
+  "rho_mean_p_donor_vs_adoption": 0.4996,
+  "rho_mean_p_local_vs_adoption": 0.1404,
+  "best_placement": "donor_p_area_band"
+}

@@ -162,6 +162,248 @@ hungary:
     household-sized PV plants (HMKE, up to 50 kVA) per settlement, all 3,155 settlements;
     larger small rooftops (50-100 kW) are not in it
 
+norway:
+  short: Elhub
+  name: Elhub's count of prosumer solar by municipality
+  title: >-
+    Energy data, installed capacity per metering point type group and municipality
+    (INSTALLED_CAPACITY_PER_METERING_POINT_TYPE_GROUP_MUNICIPALITY_DAILY), 30 September 2026
+  publisher: Elhub (Norway's national metering data hub, owned by Statnett)
+  url: https://api.elhub.no/energy-data/v0/municipalities?dataset=INSTALLED_CAPACITY_PER_METERING_POINT_TYPE_GROUP_MUNICIPALITY_DAILY&startDate=2026-09-30T00:00:00%2B02:00&endDate=2026-10-01T00:00:00%2B02:00
+  licence: CC BY 4.0
+  vintage: "2026-09-30"
+  resolution: municipality
+  # Kommune polygons from the Geofabrik extract (OSM admin_level=7, ODbL), joined by
+  # municipality number; built by `pv_register_prep.py norway` (2026-12-16), which places
+  # 100% of the prosumer kW (323 kommuner).
+  municipalities: {path: data/registers/norway/municipalities.parquet, key: knr}
+  truth: {path: data/registers/norway/municipal_truth.parquet, key: knr, column: kw_prosumer_solar}
+  quantity: >-
+    solar on prosumer (combined, E19) metering points per kommune on 2026-09-30, inverter (AC)
+    kW: households and businesses that may feed at most 100 kW into the grid; solar on
+    production metering points (power plants, 75.6 MW) is not in it
+
+netherlands:
+  short: CBS
+  name: Statistics Netherlands' count of solar installations up to 15 kWp by municipality
+  title: Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio (85005NED)
+  publisher: Statistics Netherlands (CBS)
+  url: https://opendata.cbs.nl/ODataApi/odata/85005NED
+  licence: CC BY 4.0
+  vintage: "2026-06-30"
+  resolution: municipality
+  # Gemeente polygons: CBS gebiedsindelingen 2026 (PDOK, CC BY 4.0), the indeling of the 2026
+  # figures; `pv_register_prep.py netherlands` (2026-12-16) places 342 of 342 gemeenten.
+  municipalities: {path: data/registers/netherlands/municipalities.parquet, key: statcode}
+  truth: {path: data/registers/netherlands/municipal_truth.parquet, key: statcode, column: kwp_le15}
+  # Dutch houses are small: every roof of 50-400 m2 prices the gemeenten far better than the
+  # 200-400 m2 band (leave-one-out median error 17.8% against 30.0%, capacity-weighted 23.2%
+  # against 32.6%, Spearman 0.90 against 0.76; results/sub400_band/netherlands_bands.csv,
+  # 2026-12-16). Pakistan's roofclf as the placement (20.1%) does not beat it.
+  band_m2: [50, 400]
+  quantity: >-
+    panel (DC) capacity of every solar installation of at most 15 kWp, homes and businesses,
+    per gemeente on 30 June 2026 (provisional); rooftops of 15 to about 72 kWp are published
+    only together with larger roofs and are not in it
+
+luxembourg:
+  short: Leneda
+  name: Creos's Leneda list of production installations by commune
+  title: La production d'energie electrique au Luxembourg, weekly file of 2026-12-14, not grouped
+  publisher: Creos Luxembourg (Leneda), on data.public.lu
+  url: https://data.public.lu/fr/datasets/la-production-denergie-electrique-au-luxembourg/
+  licence: CC0
+  vintage: "2026-12-14"
+  resolution: municipality
+  # One row per installation with commune and installed kW: the small class is cut at 72 kW,
+  # about 400 m2 of modules, so no size-class bridge applies. 100 communes (PCN polygons, CC0).
+  municipalities: {path: data/registers/luxembourg/municipalities.parquet, key: LAU2}
+  truth: {path: data/registers/luxembourg/municipal_truth.parquet, key: LAU2, column: kw_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kW per commune, as registered with the grid
+    operator on 14 December 2026 (about three months after the imagery window), rooftop and
+    ground together (the file has no placement)
+
+belgium:
+  short: Fluvius
+  name: Fluvius's list of decentralised production installations (Flanders)
+  title: Lijst van decentrale productie-installaties gekoppeld aan het distributienet (1_20)
+  publisher: Fluvius
+  url: https://opendata.fluvius.be/explore/dataset/1_20-lijst-van-decentrale-productie-installaties-gekoppeld-aan-het-distributiene/
+  licence: Open data license - FLUVIUS (free reuse, commercial included; credit Fluvius and the date of the last update)
+  vintage: "2026-11-30"
+  resolution: municipality
+  # FLANDERS ONLY: Wallonia (ORES, RESA) and Brussels (Sibelga) publish no per-unit list
+  # here, so a constant fitted on this entry describes Flemish roofs; `build` must not price
+  # Wallonia and Brussels with it unchecked. Built by `pv_register_prep.py belgium`
+  # (2026-12-16): 285 municipalities of 2025 (VRBG), postcodes placed through Fluvius 1_17.
+  municipalities: {path: data/registers/belgium/municipalities.parquet, key: NISCODE}
+  truth: {path: data/registers/belgium/municipal_truth.parquet, key: NISCODE, column: kva_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kVA (inverter, AC) on Fluvius's grid (Flanders)
+    per municipality, in service by 30 November 2026 (5.1% of it commissioned in 2026),
+    rooftop and ground together (the list has no placement)
+
+portugal:
+  short: E-REDES
+  name: E-REDES's count of self-consumption units by parish
+  title: Total production Units for Self-Consumption - Monthly (8-total-upac-mensal), September 2026
+  publisher: E-REDES
+  url: https://e-redes.opendatasoft.com/explore/dataset/8-total-upac-mensal/
+  licence: CC BY 4.0
+  vintage: "2026-09-30"
+  resolution: municipality
+  # MAINLAND ONLY (E-REDES's grid): the Azores and Madeira are served by EDA and EEM. Parish
+  # polygons: DGT CAOP 2025 (CC BY 4.0), joined by DICOFRE; `pv_register_prep.py portugal`
+  # (2026-12-16) places 100% of the kW in 3,042 of 3,049 parishes.
+  municipalities: {path: data/registers/portugal/municipalities.parquet, key: codfreguesia}
+  truth: {path: data/registers/portugal/municipal_truth.parquet, key: codfreguesia, column: kw_upac_le30}
+  quantity: >-
+    solar self-consumption units (UPAC) of at most 30 kW with an active contract on 30
+    September 2026, mainland Portugal, per parish; rooftops of 30 to about 72 kWp sit in the
+    30-1000 kW class and are not in it
+
+france:
+  short: ODRE
+  name: the national register of production installations (ODRE)
+  title: Registre national des installations de production et de stockage d'electricite (year-end vintages)
+  publisher: ODRE (RTE, Enedis and the other grid operators)
+  url: https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/
+  licence: Licence Ouverte v2.0 (Etalab)
+  vintage: "2024-07-31"
+  resolution: municipality
+  # Units below 36 kW appear only as per-commune aggregates; individual units up to 72 kW are
+  # added, so the class edge is the 400 m2 one. Interpolated between the end-2023 and end-2024
+  # vintages to the composites' median scene date (`pv_register_prep.py france`, 2026-12-16):
+  # 97.7% of the kW placed in 24,137 communes (the rest is overseas, not in the atlas).
+  municipalities: {path: data/registers/france/municipalities.parquet, key: insee}
+  truth: {path: data/registers/france/municipal_truth.parquet, key: insee, column: kw_le72}
+  quantity: >-
+    photovoltaic units of at most 72 kW per commune (the register's aggregates of units below
+    36 kW plus individual units up to 72 kW), rooftop and ground together, read back to
+    31 July 2024 between the end-2023 and end-2024 vintages
+
+catalonia:
+  # A REGIONAL register read from the Spain atlas's roofs (`register_placement_test.py
+  # --aoi spain --register catalonia`); not an AOI, so `sub400_band.py` and
+  # `regional_atlas.py` do not pick it up.
+  aoi: spain
+  short: the Catalan register of production installations
+  name: the Generalitat de Catalunya's register of electricity production installations
+  title: "Instal·lacions de producció d'energia elèctrica. Dades individualitzades (arbg-m6sq)"
+  publisher: Generalitat de Catalunya (Departament d'Empresa i Treball)
+  url: https://analisi.transparenciacatalunya.cat/d/arbg-m6sq
+  licence: the portal's terms of use (open use with attribution); to confirm before a page cites it
+  vintage: "2023-12-31"
+  resolution: municipality
+  # One row per installation per year; the latest year (2023) is taken. ICGC municipis
+  # (CC BY 4.0), joined by CODIMUNI; `pv_register_prep.py catalonia` (2026-12-16) places 100%.
+  municipalities: {path: data/registers/catalonia/municipalities.parquet, key: CODIMUNI}
+  truth: {path: data/registers/catalonia/municipal_truth.parquet, key: CODIMUNI, column: kw_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kW per municipality at the end of 2023 (93% of
+    it self-consumption), rooftop and ground together; about three years before Spain's
+    imagery window
+
+wallonia:
+  # A REGIONAL register read from the Belgium atlas's roofs (`register_placement_test.py
+  # --aoi belgium --register wallonia`); ORES's area only (most of Wallonia; RESA in Liege,
+  # AIEG, AIESH, REW and Brussels are not in it).
+  aoi: belgium
+  short: ORES
+  name: ORES's installed power of decentralised production by localite
+  title: 024 - ORES Electricite - Puissance des productions decentralisees par localite (Annuel)
+  publisher: ORES, on the Walloon open data portal (ODWB)
+  url: https://www.odwb.be/explore/dataset/ores-electricite-puissance-des-productions-decentralisees-par-localite-annuel/
+  licence: CC0
+  vintage: "2025-12-31"
+  resolution: municipality
+  # Communes: the dataset's Geoshape is the commune polygon repeated on each localite;
+  # `pv_register_prep.py wallonia` (2026-12-16) sums 1,181 localites to 199 communes.
+  municipalities: {path: data/registers/wallonia/municipalities.parquet, key: key}
+  truth: {path: data/registers/wallonia/municipal_truth.parquet, key: key, column: kva_pv_le10}
+  quantity: >-
+    photovoltaic producers of at most 10 kVA (inverter) on ORES's grid per localite at the end
+    of 2025; Wallonia's compensation scheme stopped at 10 kVA, so rooftops of 10 to about
+    72 kWp are in the >10 kVA class with larger plants
+
+portugal_concelho:
+  # The same E-REDES register summed to the 278 mainland concelhos (`pv_register_prep.py
+  # portugal_concelho`); priced on portugal's features (`register_placement_test.py price
+  # --aoi portugal --register portugal_concelho --features-from portugal`).
+  aoi: portugal
+  short: E-REDES
+  name: E-REDES's count of self-consumption units by parish, summed to municipalities
+  title: Total production Units for Self-Consumption - Monthly (8-total-upac-mensal), September 2026
+  publisher: E-REDES
+  url: https://e-redes.opendatasoft.com/explore/dataset/8-total-upac-mensal/
+  licence: CC BY 4.0
+  vintage: "2026-09-30"
+  resolution: municipality
+  municipalities: {path: data/registers/portugal_concelho/municipalities.parquet, key: dico}
+  truth: {path: data/registers/portugal_concelho/municipal_truth.parquet, key: dico, column: kw_upac_le30}
+  quantity: >-
+    solar self-consumption units (UPAC) of at most 30 kW with an active contract on 30
+    September 2026, mainland Portugal, per concelho
+
+catalonia_comarca:
+  # Catalonia's register summed to its 43 comarques (`pv_register_prep.py catalonia_comarca`);
+  # priced on catalonia's features (`register_placement_test.py price --aoi spain --register
+  # catalonia_comarca --features-from catalonia`).
+  aoi: spain
+  short: the Catalan register of production installations
+  name: the Generalitat de Catalunya's register of electricity production installations, by comarca
+  title: "Instal·lacions de producció d'energia elèctrica. Dades individualitzades (arbg-m6sq)"
+  publisher: Generalitat de Catalunya (Departament d'Empresa i Treball)
+  url: https://analisi.transparenciacatalunya.cat/d/arbg-m6sq
+  licence: the portal's terms of use (open use with attribution); to confirm before a page cites it
+  vintage: "2023-12-31"
+  resolution: municipality
+  municipalities: {path: data/registers/catalonia_comarca/municipalities.parquet, key: CODICOMAR}
+  truth: {path: data/registers/catalonia_comarca/municipal_truth.parquet, key: CODICOMAR, column: kw_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kW per comarca at the end of 2023, rooftop and
+    ground together
+
+hungary_district:
+  # Hungary's settlement register summed to its 174 districts and Budapest
+  # (`pv_register_prep.py hungary_district`); priced on hungary's features
+  # (`register_placement_test.py price --aoi hungary --register hungary_district
+  # --features-from hungary`).
+  aoi: hungary
+  short: MEKH
+  name: the energy regulator's count of household-sized plants by settlement, summed to districts
+  title: HMKE_2025_Statisztika.xlsx, sheet HMKE PV telepulesi bontasban
+  publisher: MEKH, the Hungarian energy regulator
+  url: https://www-wb.mekh.hu/api/v1/media/content/81c93747-0f00-4bc8-a885-715729329659
+  licence: not stated (official statistics)
+  vintage: "2025-12-31"
+  resolution: municipality
+  municipalities: {path: data/registers/hungary_district/municipalities.parquet, key: district}
+  truth: {path: data/registers/hungary_district/municipal_truth.parquet, key: district, column: kw_hmke}
+  quantity: >-
+    household-sized PV plants (HMKE, up to 50 kVA) per district (jaras), Budapest one unit
+
+france_departement:
+  # France's commune register summed to the 96 metropolitan departements
+  # (`pv_register_prep.py france_departement`); priced on france's features
+  # (`register_placement_test.py price --aoi france --register france_departement
+  # --features-from france`).
+  aoi: france
+  short: ODRE
+  name: the national register of production installations (ODRE), summed to departements
+  title: Registre national des installations de production et de stockage d'electricite (year-end vintages)
+  publisher: ODRE (RTE, Enedis and the other grid operators)
+  url: https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/
+  licence: Licence Ouverte v2.0 (Etalab)
+  vintage: "2024-07-31"
+  resolution: municipality
+  municipalities: {path: data/registers/france_departement/municipalities.parquet, key: dep}
+  truth: {path: data/registers/france_departement/municipal_truth.parquet, key: dep, column: kw_le72}
+  quantity: >-
+    photovoltaic units of at most 72 kW per departement, rooftop and ground together, read
+    back to 31 July 2024
+
 # Not configured (2026-11-25):
 #   sweden (atlas published 2026-11-19, PR #53, its runs not on this machine): Energimyndigheten
 #     EN0123_1, grid-connected PV < 20 kW per kommun (AC); 2024 complete (290 kommuner,

@@ -362,8 +362,557 @@ def australia(raw: str = "raw_20261204", cutoff: str = "2026-03") -> dict:
     return meta
 
 
+NORWAY_PBF = Path("/run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/geofabrik/"
+                  "norway_20261203/norway-261203.osm.pbf")
+
+
+def norway(raw: str = "elhub_municipality_capacity_20260930.json") -> dict:
+    """Elhub's installed capacity per metering point type and municipality on 2026-09-30, the
+    last day of Norway's imagery window (CC BY 4.0; the response of
+    `official_capacity.ELHUB_URL`, saved 2026-12-02). Truth = solar on combined metering
+    points (type E19), Norway's prosumers ("plusskunder", who may feed at most 100 kW into
+    the grid at any time): household and small commercial rooftops. Solar on production
+    metering points (E18, 75.6 MW nationally, power plants) is left out and recorded.
+    Capacity is registered as inverter (AC) kW. Polygons: the Geofabrik extract's
+    admin_level=7 boundaries (kommuner, 2024 numbering in `ref`) inside geoBoundaries'
+    Norway, joined by municipality number. Refuses a join placing < 97% of the kW."""
+    d = REG / "norway"
+    rows = json.loads((d / raw).read_text())["data"]
+    recs = []
+    for r in rows:
+        a = r["attributes"]
+        for x in a["installedCapacityPerMeteringPointTypeGroupMunicipalityDaily"]:
+            if x["productionGroup"] == "solar":
+                recs.append({"knr": a["municipalityNumber"], "name": a["name"],
+                             "type": x["meteringPointTypeCode"], "kw": float(x["installedCapacity"])})
+    t = pd.DataFrame(recs)
+    truth = (t[t.type == "E19"].groupby(["knr", "name"], as_index=False)["kw"].sum()
+             .rename(columns={"kw": "kw_prosumer_solar"}))
+    e18 = float(t.loc[t.type == "E18", "kw"].sum())
+    if not NORWAY_PBF.exists():
+        raise SystemExit(f"norway: no extract at {NORWAY_PBF} (is the SD card mounted?)")
+    g = osm_admin_polygons(NORWAY_PBF, ("7",), d / "osm_admin")
+    # The extract's admin_level=2 relation of Norway does not assemble (its sea boundary is
+    # cut), and kommune polygons reach out to sea, so a representative point can fall outside
+    # any land outline. The extract holds only Norwegian kommuner at level 7 (no Swedish
+    # kommun has a `ref`); each must still touch geoBoundaries' NOR ADM1 union.
+    from earthpv.band_roof import country_border
+
+    border = country_border("NOR")
+    g = g[g["ref"].notna() & g.geometry.intersects(border)]
+    g = g.rename(columns={"ref": "knr"})
+    dup = g["knr"][g["knr"].duplicated(keep=False)]
+    g = g[~g["knr"].isin(dup)][["knr", "name", "geometry"]].reset_index(drop=True)
+    placed = truth["knr"].isin(set(g["knr"]))
+    share = float(truth.loc[placed, "kw_prosumer_solar"].sum() / truth.kw_prosumer_solar.sum())
+    if share < 0.97:
+        miss = truth.loc[~placed].sort_values("kw_prosumer_solar", ascending=False).head(15)
+        raise SystemExit(f"norway: number join places {share:.1%} of prosumer kW; misses:\n{miss}")
+    g.to_parquet(d / "municipalities.parquet")
+    truth[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "Elhub energy data, INSTALLED_CAPACITY_PER_METERING_POINT_TYPE_GROUP_"
+                    "MUNICIPALITY_DAILY, 2026-09-30 (CC BY 4.0)",
+        "raw": str((d / raw).relative_to(REPO)), "extract": str(NORWAY_PBF),
+        "boundaries": "OpenStreetMap admin_level=7 kommuner (with a ref, touching geoBoundaries' "
+                      "NOR ADM1 union), joined by municipality number (ref)",
+        "filter": "solar on combined (prosumer, E19) metering points; AC kW",
+        "cutoff": "2026-09-30",
+        "kw_register": round(float(truth.kw_prosumer_solar.sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kw_prosumer_solar"].sum()), 1),
+        "kw_production_points_left_out": round(e18, 1),
+        "municipalities_placed": int(placed.sum()), "municipalities_in_register": int(len(truth)),
+        "osm_refs_dropped_as_duplicates": int(dup.nunique()),
+        "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def netherlands(raw: str = "raw_20261216", period: str = "2026JJ00") -> dict:
+    """CBS StatLine 85005NED "Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen,
+    regio" (CC BY 4.0), class A050176 "Paneelvermogen: klein (tot en met 15 kWp)": panel (DC)
+    kWp of every installation up to 15 kWp, homes and businesses together, per gemeente, at
+    the end of the period (2026JJ00 = 30 June 2026, provisional, inside the May-September
+    2026 imagery window). Larger rooftops (above 15 kWp) are only published together with
+    every roof of any size, so the class edge sits well below 400 m2 of modules (the size-class
+    bridge of the plan). Polygons: CBS gebiedsindelingen 2026, gemeente_gegeneraliseerd,
+    from PDOK (CC BY 4.0), the indeling the 2026 figures use. GM0000 (not placeable,
+    670 kWp) is left out. Refuses a join placing < 97% of the kWp."""
+    d = REG / "netherlands"
+    v = json.loads((d / raw / "cbs_85005NED_A050176.json").read_text())["value"]
+    t = pd.DataFrame([x for x in v if x["Perioden"] == period and x["RegioS"].startswith("GM")])
+    t["statcode"] = t["RegioS"].str.strip()
+    t = t[t["OpgesteldVermogenVanZonnepanelen_2"].notna()]
+    truth = pd.DataFrame({"statcode": t.statcode,
+                          "kwp_le15": t["OpgesteldVermogenVanZonnepanelen_2"].astype(float),
+                          "kw_inverter_le15": t["OpgesteldVermogenOmvormers_3"].astype(float),
+                          "n_installations": t["Installaties_1"].astype(float)})
+    nat = next(x for x in v if x["Perioden"] == period and x["RegioS"].startswith("NL"))
+    g = gpd.read_file(d / raw / "gemeente_2026.json")[["statcode", "statnaam", "geometry"]]
+    g = g.to_crs(4326)
+    placed = truth["statcode"].isin(set(g["statcode"]))
+    share = float(truth.loc[placed, "kwp_le15"].sum() / truth.kwp_le15.sum())
+    if share < 0.97:
+        raise SystemExit(f"netherlands: code join places {share:.1%} of the kWp")
+    g.to_parquet(d / "municipalities.parquet")
+    truth[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": f"CBS StatLine 85005NED, class A050176 (<= 15 kWp), period {period} "
+                    "(stand at 2026-06-30, provisional; table modified 2026-11-13)",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "CBS gebiedsindelingen 2026 gemeente_gegeneraliseerd (PDOK WFS)",
+        "filter": "every solar installation of at most 15 kWp panel capacity, homes and "
+                  "businesses; panel (DC) kWp",
+        "cutoff": "2026-06-30",
+        "kw_register_national": float(nat["OpgesteldVermogenVanZonnepanelen_2"]),
+        "kw_register": round(float(truth.kwp_le15.sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kwp_le15"].sum()), 1),
+        "dc_over_ac": round(float(truth.kwp_le15.sum() / truth.kw_inverter_le15.sum()), 4),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def luxembourg(raw: str = "raw_20261216",
+               csv_name: str = "open-data-power-generation-weekly-2026-12-14-not-grouped.csv",
+               max_kw: float = 72.0) -> dict:
+    """Leneda (Creos) "La production d'energie electrique au Luxembourg", weekly file of
+    2026-12-14, not grouped (CC0): one row per production installation with its commune
+    (LAU2), canton, type and installed kW, no coordinates, no rooftop flag, no commissioning
+    date. Truth = photovoltaic installations of at most `max_kw` (72 kW, about 400 m2 of
+    modules at 0.18 kWp/m2, so no size-class bridge is needed), summed per commune. The
+    file postdates the May-September 2026 imagery window by about three months and cannot be
+    cut back to it. Polygons: the cadastre's communes (communes4326.geojson, CC0, 100
+    communes, the 2023 boundaries the register's LAU2 codes use)."""
+    d = REG / "luxembourg"
+    t = pd.read_csv(d / raw / csv_name, dtype=str)
+    t["kw"] = t["Puissance installée [kW]"].astype(float)
+    pv = t[t["Type d'installation"] == "Installation photovoltaïque"]
+    small = pv[pv.kw <= max_kw]
+    truth = (small.groupby("LAU2", as_index=False)
+             .agg(kw_pv_le72=("kw", "sum"), n_units=("kw", "size")))
+    g = gpd.read_file(d / raw / "communes4326.geojson")[["LAU2", "COMMUNE", "geometry"]]
+    g = g.to_crs(4326)
+    placed = truth["LAU2"].isin(set(g["LAU2"]))
+    share = float(truth.loc[placed, "kw_pv_le72"].sum() / truth.kw_pv_le72.sum())
+    if share < 0.97:
+        raise SystemExit(f"luxembourg: LAU2 join places {share:.1%} of the kW")
+    g.to_parquet(d / "municipalities.parquet")
+    truth[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": f"Leneda open data, {csv_name} (CC0)",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "PCN communes4326.geojson (data.public.lu, CC0), joined by LAU2",
+        "filter": f"photovoltaic installations of at most {max_kw:g} kW, as registered",
+        "cutoff": "2026-12-14",
+        "kw_pv_all": round(float(pv.kw.sum()), 1), "n_pv_all": int(len(pv)),
+        "kw_register": round(float(truth.kw_pv_le72.sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kw_pv_le72"].sum()), 1),
+        "kw_pv_le30": round(float(pv.kw[pv.kw <= 30].sum()), 1),
+        "kw_pv_le100": round(float(pv.kw[pv.kw <= 100].sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def belgium(raw: str = "raw_20261216", max_kva: float = 72.0) -> dict:
+    """Flanders only, from Fluvius open data (the "Open data license - FLUVIUS": free reuse,
+    commercial included, crediting Fluvius and the date of the last update).
+
+    Truth = dataset 1_20 "Lijst van decentrale productie-installaties gekoppeld aan het
+    distributienet", peildatum 2026-11-30: one row per installation with postcode, year in
+    service, voltage level and installed kVA (inverter, AC). Photovoltaic rows of at most
+    `max_kva` (72 kVA, about 400 m2 of modules), summed per municipality. The year in service
+    is all the file dates, so units of 2026 after the May-September imagery window stay in
+    (5.1% of the small kVA was commissioned in 2026). Postcode -> municipality: dataset 1_17
+    (active access points by delivery address, September 2026), where every Flemish postcode
+    lies in exactly one municipality; municipality name -> NIS code and polygon: Digitaal
+    Vlaanderen's VRBG Refgem (the 285 municipalities of 2025, Modellicentie gratis
+    hergebruik). Wallonia (ORES, RESA) and Brussels (Sibelga) are not in it; their roofs fall
+    outside every polygon and are not priced. Refuses a join placing < 97% of the kVA."""
+    import unicodedata
+
+    d = REG / "belgium"
+    t = pd.read_csv(d / raw / "fluvius_1_20_pv.csv", sep=";", encoding="utf-8-sig",
+                    dtype={"postcode": str, "jaartal_in_dienstname": str})
+    if not t["counter"].is_unique:
+        raise SystemExit("belgium: 1_20 counter is no longer a row id; one row = one unit fails")
+    kva = t["geinstalleerd_productievermogen_kva"].astype(float)
+    small = t[kva <= max_kva].assign(kva=kva[kva <= max_kva])
+    pcm = pd.DataFrame(json.loads((d / raw / "fluvius_1_17_postcode_gemeente_202609.json")
+                                  .read_text())["results"])
+    if pcm.groupby("leveringsadres_postcode")["leveringsadres_gemeente"].nunique().max() > 1:
+        raise SystemExit("belgium: a postcode spans two municipalities; weight the split")
+    g = gpd.read_file(d / raw / "refgem.json")[["NISCODE", "NAAM", "geometry"]].to_crs(4326)
+
+    def norm(s) -> str:
+        s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode()
+        return s.upper().replace("-", " ").replace("'", " ").strip()
+
+    nis = {norm(n): c for n, c in zip(g["NAAM"], g["NISCODE"])}
+    pcm["NISCODE"] = pcm["leveringsadres_gemeente"].map(lambda s: nis.get(norm(s)))
+    pc2nis = dict(zip(pcm["leveringsadres_postcode"], pcm["NISCODE"]))
+    small = small.assign(NISCODE=small["postcode"].map(pc2nis))
+    truth = (small.dropna(subset=["NISCODE"]).groupby("NISCODE", as_index=False)
+             .agg(kva_pv_le72=("kva", "sum"), n_units=("kva", "size")))
+    share = float(truth.kva_pv_le72.sum() / small.kva.sum())
+    if share < 0.97:
+        raise SystemExit(f"belgium: postcode join places {share:.1%} of the kVA")
+    g.to_parquet(d / "municipalities.parquet")
+    truth.to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "Fluvius open data 1_20 (per installation), peildatum 2026-11-30",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "Digitaal Vlaanderen VRBG Refgem (285 municipalities of 2025), joined "
+                      "by name through Fluvius 1_17's postcode -> municipality pairs",
+        "filter": f"photovoltaic installations of at most {max_kva:g} kVA (inverter, AC), "
+                  "Fluvius's grid (Flanders)",
+        "cutoff": "2026-11-30",
+        "kva_pv_all": round(float(kva.sum()), 1), "n_pv_all": int(len(t)),
+        "kw_register": round(float(small.kva.sum()), 1),
+        "kw_placed": round(float(truth.kva_pv_le72.sum()), 1),
+        "share_commissioned_2026": round(float(
+            small.kva[small["jaartal_in_dienstname"] == "2026"].sum() / small.kva.sum()), 4),
+        "municipalities_placed": int(len(truth)), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+PT_SMALL = ("]0, 4]", "]4, 20.7]", "]20.7, 30]")
+
+
+def portugal(raw: str = "raw_20261216", month: str = "20260901") -> dict:
+    """E-REDES open data "8-total-upac-mensal" (CC BY 4.0): self-consumption production
+    units (UPAC) with an active contract on the last day of the month, per parish (freguesia,
+    DICOFRE code), power class, voltage level and technology. Truth = solar ("Solar",
+    "Fotovoltaica") in the classes up to 30 kW, every voltage level, at the end of September
+    2026 (the last month of the imagery window). The next class runs 30-1000 kW, so rooftops
+    of 30 to about 72 kWp are not in it (the size-class bridge). E-REDES serves mainland
+    Portugal only: the Azores (EDA) and Madeira (EEM) are not in it and get no polygon.
+    Polygons: DGT's CAOP 2025, mainland parishes (cont_freguesias, CC BY 4.0), joined by
+    DICOFRE. Refuses a join placing < 97% of the kW."""
+    d = REG / "portugal"
+    u = pd.read_csv(d / raw / f"upac_{month}.csv", sep=";", dtype=str, encoding="utf-8-sig")
+    u["kw"] = u["potencia_instalada_upac_kw"].astype(float)
+    solar = u[u["tipo_de_tecnologia"].isin(["Solar", "Fotovoltaica"])]
+    small = solar[solar["escalao_de_potencia_instalada"].isin(PT_SMALL)]
+    truth = (small.groupby("codfreguesia", as_index=False)
+             .agg(kw_upac_le30=("kw", "sum"),
+                  n_units=("numero_de_instalacoes", lambda s: s.astype(float).sum())))
+    g = gpd.read_file(d / raw / "caop2025" / "Continente_CAOP2025.gpkg", layer="cont_freguesias")
+    g = g.rename(columns={"dtmnfr": "codfreguesia"})[["codfreguesia", "freguesia", "municipio",
+                                                       "geometry"]].to_crs(4326)
+    placed = truth["codfreguesia"].isin(set(g["codfreguesia"]))
+    share = float(truth.loc[placed, "kw_upac_le30"].sum() / truth.kw_upac_le30.sum())
+    if share < 0.97:
+        raise SystemExit(f"portugal: DICOFRE join places {share:.1%} of the kW")
+    g.to_parquet(d / "municipalities.parquet")
+    truth[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": f"E-REDES 8-total-upac-mensal, month {month[:4]}-{month[4:6]} (CC BY 4.0)",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "DGT CAOP 2025 mainland parishes (cont_freguesias), joined by DICOFRE",
+        "filter": "solar UPAC in the classes ]0,4], ]4,20.7], ]20.7,30] kW, all voltage levels",
+        "cutoff": "2026-09-30",
+        "kw_solar_all": round(float(solar.kw.sum()), 1),
+        "kw_register": round(float(small.kw.sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kw_upac_le30"].sum()), 1),
+        "parishes_placed": int(placed.sum()), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def france(target: str = "2024-07-31") -> dict:
+    """ODRE's national register of production installations (Licence Ouverte), the
+    year-end vintages already on disk for France's validation (`data/register/
+    odre_solaire_3112*.csv`, `france_validation.load_vintages`). Truth = `kw_le_72` per
+    commune (`france_validation.commune_capacity`): the per-commune aggregates of units
+    below 36 kW plus individual units up to 72 kW, i.e. every PV unit up to about 400 m2 of
+    modules, rooftop and ground together (the register has no placement), read back to the
+    median scene date of France's composites (2024-07-31, May-September 2024) by linear
+    interpolation between the end-2023 and end-2024 vintages (`interpolate_to_date`).
+    Polygons: geo.api.gouv.fr communes (`data/labels/france_communes.parquet`, the layer the
+    validation uses, Licence Ouverte), joined by INSEE code. Arrondissement codes of Paris,
+    Lyon and Marseille in the register are folded into their commune. Refuses a join placing
+    < 97% of the kW."""
+    import logging
+
+    from earthpv import france_validation as fv
+
+    logging.getLogger("earthpv.france_validation").setLevel(logging.WARNING)
+    d = REG / "france"
+    d.mkdir(parents=True, exist_ok=True)
+    vint = fv.load_vintages(REPO / "data" / "register")
+    use = {k: v for k, v in vint.items() if k in ("2023-12-31", "2024-12-31")}
+    if len(use) != 2:
+        raise SystemExit(f"france: need the 2023 and 2024 vintages, have {sorted(vint)}")
+    s = fv.interpolate_to_date(use, pd.Timestamp(target), column="kw_le_72")
+    truth = s.rename("kw_le72").reset_index().rename(columns={"index": "insee"})
+    truth["insee"] = truth["insee"].astype(str).str.zfill(5)
+    arr = {**{f"751{i:02d}": "75056" for i in range(1, 21)},
+           **{f"6938{i}": "69123" for i in range(1, 10)},
+           **{f"132{i:02d}": "13055" for i in range(1, 17)}}
+    truth["insee"] = truth["insee"].replace(arr)
+    truth = truth.groupby("insee", as_index=False)["kw_le72"].sum()
+    g = gpd.read_parquet(REPO / "data" / "labels" / "france_communes.parquet")
+    g = g[["insee", "nom", "geometry"]].to_crs(4326)
+    placed = truth["insee"].isin(set(g["insee"]))
+    share = float(truth.loc[placed, "kw_le72"].sum() / truth.kw_le72.sum())
+    if share < 0.97:
+        miss = truth.loc[~placed].sort_values("kw_le72", ascending=False).head(15)
+        raise SystemExit(f"france: INSEE join places {share:.1%} of the kW; misses:\n{miss}")
+    g.to_parquet(d / "municipalities.parquet")
+    truth[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": "ODRE registre national des installations de production et de stockage, "
+                    "year-end vintages 2023 and 2024, interpolated to " + target,
+        "raw": "data/register/odre_solaire_311223.csv, odre_solaire_311224.csv",
+        "boundaries": "geo.api.gouv.fr communes (data/labels/france_communes.parquet)",
+        "filter": "PV: per-commune aggregates of units < 36 kW plus individual units <= 72 kW",
+        "cutoff": target,
+        "kw_register": round(float(truth.kw_le72.sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kw_le72"].sum()), 1),
+        "communes_placed": int(placed.sum()), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def catalonia(raw: str = "raw_20261216", max_kw: float = 72.0) -> dict:
+    """Catalonia's register of electricity production installations, individual data
+    (Generalitat de Catalunya, dataset arbg-m6sq on analisi.transparenciacatalunya.cat; the
+    portal's "See Terms of Use", its open-use licence with attribution, NOT checked further
+    before use on a page): one row per installation PER YEAR (a yearly
+    snapshot series; summing every row counts each plant once per year), with municipality
+    (INE code with check digit), technology, kW and a self-consumption flag, names withheld.
+    Truth = photovoltaic installations of at most `max_kw` (72 kW, about 400 m2 of modules)
+    in the latest year present (2023, 1,272 MW of PV in all), summed per municipality. The
+    vintage is about three years older than Spain's May-September 2026 imagery: a test of
+    placement, not a level for 2026. Polygons: ICGC Divisions administratives v2.2
+    (2026-01-20, CC BY 4.0), municipis at 1:50,000, joined by CODIMUNI."""
+    d = REG / "catalonia"
+    t = pd.read_csv(d / raw / "cat_installacions_pv.csv", dtype={"codi_municipi": str, "any": str})
+    t["kw"] = t["pot_ncia_kw"].astype(float)
+    year = t["any"].max()
+    last = t[t["any"] == year]
+    small = last[last.kw <= max_kw]
+    truth = (small.groupby("codi_municipi", as_index=False)
+             .agg(kw_pv_le72=("kw", "sum"), n_units=("kw", "size"))
+             .rename(columns={"codi_municipi": "CODIMUNI"}))
+    g = gpd.read_file(d / raw / "icgc" / "divisions-administratives-v2r2-20260120.gpkg",
+                      layer="_62_municipis-50000")[["CODIMUNI", "NOMMUNI", "geometry"]].to_crs(4326)
+    placed = truth["CODIMUNI"].isin(set(g["CODIMUNI"]))
+    share = float(truth.loc[placed, "kw_pv_le72"].sum() / truth.kw_pv_le72.sum())
+    if share < 0.97:
+        raise SystemExit(f"catalonia: code join places {share:.1%} of the kW")
+    g.to_parquet(d / "municipalities.parquet")
+    truth[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": f"Generalitat de Catalunya, arbg-m6sq, year {year}",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "ICGC Divisions administratives v2r2 20260120, _62_municipis-50000",
+        "filter": f"photovoltaic installations of at most {max_kw:g} kW in {year}",
+        "cutoff": f"{year}-12-31",
+        "kw_pv_all": round(float(last.kw.sum()), 1), "n_pv_all": int(len(last)),
+        "kw_register": round(float(small.kw.sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kw_pv_le72"].sum()), 1),
+        "share_self_consumption": round(float(
+            small.kw[small["autoconsum_fot"] == "Sí"].sum() / small.kw.sum()), 4),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(g)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def wallonia(raw: str = "raw_20261216", year: str = "2025") -> dict:
+    """ORES open data 024 "Puissance des productions decentralisees par localite (Annuel)"
+    on ODWB (CC0): installed power (MVA, inverter) of decentralised production per localite,
+    production type and producer class (P <= 10 kVA, P > 10 kVA), stock at 31 December.
+    Truth = photovoltaic producers of at most 10 kVA in `year`, summed per COMMUNE: the
+    dataset's "Geoshape" is the commune's polygon repeated on each of its localites (199
+    distinct shapes for 1,173 localites, 2026-12-16), so localites cannot be placed apart.
+    ORES serves most of Wallonia; RESA (Liege), AIEG, AIESH, REW and Brussels (Sibelga) are
+    not in it, and a commune that ORES serves only in part reads low here. Localites that
+    ORES groups under "EXC" for privacy are not in any commune. The 10 kVA edge is
+    Wallonia's compensation-scheme limit; Flanders' per-unit register puts capacity up to
+    72 kVA at 1.10x capacity up to 10 kVA (`scripts/size_class_bridge.py`)."""
+    d = REG / "wallonia"
+    g = gpd.read_file(d / raw / "ores_024_puissance.geojson")
+    g["annee"] = g["annee"].astype(str).str[:4]
+    y = g[(g["annee"] == year) & (g["type_de_production"] == "Photovoltaïque")]
+    small = y[y["categorie_producteur"] == "P ≤ 10 kVA"].copy()
+    small["key"] = small["nom_commune"].astype(str)
+    truth = (small.groupby("key", as_index=False)["puissance_installation_mva"].sum()
+             .rename(columns={"puissance_installation_mva": "mva_pv_le10"}))
+    truth["kva_pv_le10"] = truth.mva_pv_le10 * 1000.0
+    loc = small.groupby("key")["localite_lc"].nunique().rename("localites")
+    truth = truth.merge(loc, on="key")
+    poly = small[small.geometry.notna()].drop_duplicates("key")[["key", "geometry"]]
+    poly = gpd.GeoDataFrame(poly, geometry="geometry", crs=g.crs).to_crs(4326)
+    if poly.geometry.to_wkb().nunique() != len(poly):
+        raise SystemExit("wallonia: two communes share a polygon")
+    placed = truth["key"].isin(set(poly["key"]))
+    share = float(truth.loc[placed, "kva_pv_le10"].sum() / truth.kva_pv_le10.sum())
+    if share < 0.95:
+        raise SystemExit(f"wallonia: polygons cover {share:.1%} of the kVA")
+    poly.reset_index(drop=True).to_parquet(d / "municipalities.parquet")
+    truth.loc[placed, ["key", "kva_pv_le10", "localites"]].to_parquet(
+        d / "municipal_truth.parquet", index=False)
+    meta = {
+        "register": f"ORES open data 024 (ODWB, CC0), year {year} (stock at 31 December)",
+        "raw": str((d / raw).relative_to(REPO)),
+        "boundaries": "the dataset's own Geoshape, which is the commune polygon",
+        "filter": f"Photovoltaique, P <= 10 kVA, {year}; inverter kVA; summed per commune",
+        "cutoff": f"{year}-12-31",
+        "kva_pv_all": round(float(y.puissance_installation_mva.sum() * 1000), 1),
+        "kw_register": round(float(truth.kva_pv_le10.sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kva_pv_le10"].sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(poly)),
+    }
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def portugal_concelho() -> dict:
+    """Portugal's parish register summed to the 278 mainland concelhos (the first four digits
+    of DICOFRE), with the CAOP parishes dissolved. Parishes are too small to price one by one
+    (median a few hundred kW; leave-one-out error 46% at the median for every estimator,
+    2026-12-16); a concelho is nearer in size to a German Gemeinde. Run `portugal` first."""
+    src, d = REG / "portugal", REG / "portugal_concelho"
+    d.mkdir(parents=True, exist_ok=True)
+    m = gpd.read_parquet(src / "municipalities.parquet")
+    t = pd.read_parquet(src / "municipal_truth.parquet")
+    m["dico"] = m["codfreguesia"].astype(str).str[:4]
+    t["dico"] = t["codfreguesia"].astype(str).str[:4]
+    poly = m.dissolve(by="dico", aggfunc={"municipio": "first"}).reset_index()
+    truth = t.groupby("dico", as_index=False)[["kw_upac_le30", "n_units"]].sum()
+    placed = truth["dico"].isin(set(poly["dico"]))
+    poly.to_parquet(d / "municipalities.parquet")
+    truth.loc[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = json.loads((src / "truth_meta.json").read_text())
+    meta.update({
+        "aggregation": "parishes summed to concelhos by the first four digits of DICOFRE",
+        "kw_placed": round(float(truth.loc[placed, "kw_upac_le30"].sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(poly)),
+    })
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def catalonia_comarca(raw: str = "raw_20261216") -> dict:
+    """Catalonia's register summed to its 43 comarques (CODICOMAR of each municipality in
+    the ICGC 1:50,000 municipis layer; the comarca polygons of the same release). Catalan
+    municipalities are small (947): priced one by one, every estimator missed by about 60%
+    at the median and the smallest fifth carried 2.3x its roof area (2026-12-16). Run
+    `catalonia` first."""
+    src, d = REG / "catalonia", REG / "catalonia_comarca"
+    d.mkdir(parents=True, exist_ok=True)
+    gpkg = next((src / raw / "icgc").glob("divisions-administratives-*.gpkg"))
+    mu = gpd.read_file(gpkg, layer="_62_municipis-50000", ignore_geometry=True)
+    co = gpd.read_file(gpkg, layer="_52_comarques-50000").to_crs(4326)
+    look = dict(zip(mu["CODIMUNI"].astype(str), mu["CODICOMAR"].astype(str)))
+    t = pd.read_parquet(src / "municipal_truth.parquet")
+    t["CODICOMAR"] = t["CODIMUNI"].astype(str).map(look)
+    miss = t["CODICOMAR"].isna()
+    truth = t[~miss].groupby("CODICOMAR", as_index=False)[["kw_pv_le72", "n_units"]].sum()
+    poly = co[["CODICOMAR", "NOMCOMAR", "geometry"]].copy()
+    poly["CODICOMAR"] = poly["CODICOMAR"].astype(str)
+    placed = truth["CODICOMAR"].isin(set(poly["CODICOMAR"]))
+    poly.to_parquet(d / "municipalities.parquet")
+    truth.loc[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = json.loads((src / "truth_meta.json").read_text())
+    meta.update({
+        "aggregation": "municipalities summed to comarques by CODICOMAR (ICGC municipis layer)",
+        "municipalities_without_comarca": int(miss.sum()),
+        "kw_placed": round(float(truth.loc[placed, "kw_pv_le72"].sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(poly)),
+    })
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def hungary_district() -> dict:
+    """Hungary's settlement register summed to its 174 districts (jaras, OSM admin_level=7 in
+    the export `hungary` read) plus Budapest as one unit: each settlement polygon goes to the
+    district holding its representative point. Roof area was 87.9% per settlement and 43% per
+    district (2026-12-02); this tests the donor placement at the coarser unit. Run `hungary`
+    first."""
+    src, d = REG / "hungary", REG / "hungary_district"
+    d.mkdir(parents=True, exist_ok=True)
+    m = gpd.read_parquet(src / "municipalities.parquet")
+    t = pd.read_parquet(src / "municipal_truth.parquet")
+    adm = gpd.read_file(src / "osm_admin" / "admin.geojsonseq")
+    jar = adm[(adm["admin_level"].astype(str) == "7") & adm.geom_type.isin(["Polygon", "MultiPolygon"])]
+    jar = jar[jar["name"].astype(str).str.endswith("járás")][["name", "geometry"]].rename(
+        columns={"name": "district"}).to_crs(4326)
+    pts = gpd.GeoDataFrame(m[["name"]], geometry=m.geometry.representative_point(), crs=m.crs)
+    j = gpd.sjoin(pts, jar, how="left", predicate="within").drop_duplicates("name")
+    look = dict(zip(j["name"], j["district"]))
+    look["Budapest"] = "Budapest"
+    t["district"] = t["name"].map(look)
+    m["district"] = m["name"].map(look)
+    miss = t["district"].isna()
+    truth = t[~miss].groupby("district", as_index=False)[["kw_hmke", "n_units"]].sum()
+    poly = m[m["district"].notna()].dissolve(by="district").reset_index()[["district", "geometry"]]
+    placed = truth["district"].isin(set(poly["district"]))
+    poly.to_parquet(d / "municipalities.parquet")
+    truth.loc[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = json.loads((src / "truth_meta.json").read_text())
+    meta.update({
+        "aggregation": "settlements summed to districts (OSM admin_level=7) by representative point; Budapest one unit",
+        "settlements_without_district": int(miss.sum()),
+        "kw_without_district": round(float(t.loc[miss, "kw_hmke"].sum()), 1),
+        "kw_placed": round(float(truth.loc[placed, "kw_hmke"].sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(poly)),
+    })
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def france_departement() -> dict:
+    """France's commune register summed to the 96 metropolitan departements (`dep` of
+    data/labels/france_communes.parquet; polygons data/labels/france_districts.parquet).
+    The median commune holds 82 kW of the register and a third of the communes have no row;
+    priced per commune every estimator missed by 40% or more at the median (2026-12-16). Run
+    `france` first."""
+    src, d = REG / "france", REG / "france_departement"
+    d.mkdir(parents=True, exist_ok=True)
+    c = pd.read_parquet(REPO / "data" / "labels" / "france_communes.parquet", columns=["insee", "dep"])
+    look = dict(zip(c["insee"].astype(str), c["dep"].astype(str)))
+    t = pd.read_parquet(src / "municipal_truth.parquet")
+    t["dep"] = t["insee"].astype(str).map(look)
+    miss = t["dep"].isna()
+    truth = t[~miss].groupby("dep", as_index=False)["kw_le72"].sum()
+    truth["dep"] = "FR-DEP-" + truth["dep"]
+    poly = gpd.read_parquet(REPO / "data" / "labels" / "france_districts.parquet")[["id", "geometry"]]
+    poly = poly.rename(columns={"id": "dep"}).to_crs(4326)
+    placed = truth["dep"].isin(set(poly["dep"]))
+    poly.to_parquet(d / "municipalities.parquet")
+    truth.loc[placed].to_parquet(d / "municipal_truth.parquet", index=False)
+    meta = json.loads((src / "truth_meta.json").read_text())
+    meta.update({
+        "aggregation": "communes summed to departements (france_communes.dep)",
+        "communes_without_dep": int(miss.sum()),
+        "kw_placed": round(float(truth.loc[placed, "kw_le72"].sum()), 1),
+        "municipalities_placed": int(placed.sum()), "municipalities": int(len(poly)),
+    })
+    (d / "truth_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
 PREP = {"switzerland": switzerland, "united_kingdom": united_kingdom, "hungary": hungary,
-        "australia": australia}
+        "australia": australia, "norway": norway, "netherlands": netherlands,
+        "luxembourg": luxembourg, "belgium": belgium, "portugal": portugal, "france": france,
+        "catalonia": catalonia, "wallonia": wallonia,
+        "portugal_concelho": portugal_concelho,
+        "catalonia_comarca": catalonia_comarca,
+        "hungary_district": hungary_district,
+        "france_departement": france_departement}
 
 
 def main() -> int:
