@@ -987,9 +987,9 @@
     "poland": {
       "file": "poland_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/poland_pv_polygons.parquet",
-      "size_bytes": 5241521,
+      "size_bytes": 5245955,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
+      "made": "2026-12-17",
       "n_model": 8909,
       "n_model_leads": 5707,
       "n_model_reviewed": 142,
