@@ -278,6 +278,17 @@ def _text(v) -> str | None:
 def publish(aoi: str, docs_dir: Path = DOCS_DIR) -> Path | None:
     import shapely
 
+    from earthpv import atlas_config
+
+    # A cells-only country (`publish_cells_only` in its atlas config; Ukraine, owner 2026-12-17)
+    # publishes nothing that locates a single park, and this layer is outlines, names and
+    # points. Exit 0, so the chain logs no "LIFECYCLE LAYER MISSING"; the screen and review
+    # files stay local (results/ is ignored).
+    if getattr(atlas_config, "publishes_cells_only", lambda _aoi: False)(aoi):
+        log.info("%s: configs/atlas/%s.yaml sets publish_cells_only: no lifecycle layer, "
+                 "nothing written", aoi, aoi)
+        return None
+
     g = lc.load(aoi)
     if g is None:
         return None
@@ -334,7 +345,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("step", choices=["pull", "pull-pbf", "screen", "review", "publish", "all"])
     ap.add_argument("--pbf", type=Path, nargs="+", default=None,
-                    help="pull-pbf: the AOI's Geofabrik extract(s)")
+                    help="pull-pbf, or all instead of Overpass: the AOI's Geofabrik extract(s)")
     ap.add_argument("--keep-dir", type=Path, default=None,
                     help="pull-pbf: keep the osmium-filtered extract here")
     ap.add_argument("--aoi", required=True, nargs="+")
@@ -347,9 +358,11 @@ def main() -> int:
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     for aoi in a.aoi:
-        if a.step == "pull-pbf":
+        # `all` reads the run's Geofabrik extract when given one (the chain passes the one its
+        # labels and the thermal filter came from), Overpass otherwise.
+        if a.step == "pull-pbf" or (a.step == "all" and a.pbf):
             pull_pbf(aoi, a.pbf, a.keep_dir)
-        if a.step in ("pull", "all"):
+        if a.step == "pull" or (a.step == "all" and not a.pbf):
             pull(aoi, a.tile_deg)
         if a.step in ("screen", "all"):
             screen(aoi, a.prob_dir, a.threshold)

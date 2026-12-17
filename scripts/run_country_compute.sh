@@ -430,10 +430,13 @@ step thermal      $PY scripts/drop_solar_thermal.py --aoi $AOI --candidates
 # Solar parks OpenStreetMap tags as planned, under construction or disused (owner, 2026-12-17;
 # earthpv.osm_lifecycle): pulled from Overpass with backoff, screened at this run's own rasters
 # and threshold, and the parks tagged as built but named or dated otherwise listed for a person
-# (results/${AOI}_osm_lifecycle/review.csv). Before export, so a planned park holds back no lead,
+# (results/${AOI}_osm_lifecycle/review.csv). From the run's Geofabrik extract where it has one
+# (CSP_ARGS, as the thermal filter), Overpass otherwise. Before export, so a planned park holds back no lead,
 # and before calibrate and osm_solar, which leave planned ones out and credit one under
 # construction at the share with panels. Fatal: without it the page would count planned parks.
-step lifecycle    $PY scripts/osm_lifecycle.py all --aoi $AOI \
+_lc_pbf=${CSP_ARGS:-}; _lc_pbf=${_lc_pbf#--pbf }; LC_ARGS=""
+[ -n "${CSP_ARGS:-}" ] && [ -f "$_lc_pbf" ] && LC_ARGS="--pbf $_lc_pbf"
+step lifecycle    $PY scripts/osm_lifecycle.py all --aoi $AOI $LC_ARGS \
                      --prob-dir data/predictions/$AOI/prob --threshold $THR
 step export       $PY -m earthpv.cli export --aoi $AOI --exclude-mapped --min-distance-m 100
 # Model outlines above the 100,000 m2 merge cap with no mapped solar nearby: queue every one,
