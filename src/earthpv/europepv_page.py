@@ -369,9 +369,9 @@ SIZES_HTML = """  <style>
         <div class="fig-head">
           <div>
             <div class="map-title">Where each country's capacity sits, by installation size</div>
-            <div class="map-sub">share of each country's capacity from 400 m&sup2; up, the part every
-              country measures &middot; right: the share below 400 m&sup2;, where measured &middot;
-              hover a bar</div>
+            <div class="map-sub">share of each country's capacity, by installation size &middot;
+              below 400 m&sup2; solid where priced against a register, hatched where only mapped
+              installations are counted (not measured) &middot; hover a bar</div>
           </div>
           <div class="dlbar" data-fig="country-size-shares"></div>
         </div>
@@ -394,7 +394,7 @@ SIZES_HTML = """  <style>
     <div class="card rank" style="margin-top: var(--sp-4);">
       <div class="hero-desc" id="csNote" style="margin-top:0;"></div>
       <details class="tablewrap">
-        <summary>All countries' size figures</summary>
+        <summary>All countries' size figures (size classes as shares of all its capacity)</summary>
         <div style="overflow-x:auto;"><table id="cstable">
           <thead><tr><th>Country</th><th>Best, MWp</th><th>&lt;400 m&sup2;, share of all</th>
             <th>400&ndash;5k m&sup2;</th><th>5k&ndash;100k m&sup2;</th><th>&ge;100k m&sup2;</th>
@@ -410,16 +410,23 @@ SIZES_HTML = """  <style>
 SIZES_JS = r"""
   // ── EuropePV: installation sizes, country by country ──────────────────────────────
   // Two charts in one row order (by the median installation by capacity, largest first,
-  // Europe on top), so a country read on the left is found on the right. Only installations
-  // of 400 m2 and up are compared, the population every country measures; below 400 m2
-  // rooftop PV is measured in a few countries only, and its share is written beside the
-  // bars where it is. Size classes are one hue, light to dark by size (validated with the
-  // dataviz validator, ordinal, on both surfaces), chosen per mode, never flipped.
+  // Europe on top), so a country read on the left is found on the right. The shares are of
+  // each country's capacity on this atlas, below 400 m2 first: solid where a register prices
+  // it, hatched where it is not measured and holds only mapped installations and the few
+  // small arrays the model outlines (a floor: more is missing there, by an unknown amount).
+  // Its share is also written beside the bars. Size classes are one hue, light to dark by
+  // size (four steps, validated with the dataviz validator, ordinal, on both surfaces),
+  // chosen per mode, never flipped; the hatch is the lightest step over the panel.
   if (Array.isArray(EU.sizes) && EU.sizes.length) {
     const CS_CLASSES = EU.size_classes;
-    const CS_RAMP = {light: ["#f98942", "#b55508", "#6b2f01"], dark: ["#934404", "#dd6f23", "#fdc2a2"]};
+    const CS_PRICED = "below 400 m², priced against a register";
+    const CS_MAPPED = "below 400 m², mapped only: not measured";
+    const CS_KEYS = [CS_PRICED, CS_MAPPED, ...CS_CLASSES];
+    const CS_RAMP = {light: ["#f98942", "#cf6812", "#a24b06", "#6b2f01"],
+                     dark: ["#843d04", "#bb5b1b", "#ea8a4c", "#fdc2a2"]};
     const csRamp = () => isDark() ? CS_RAMP.dark : CS_RAMP.light;
-    const pct = v => v == null ? "–" : `${Math.round(100 * v)}%`;
+    const pct = v => v == null ? "–" : v > 0 && v < 0.005 ? "<1%" : `${Math.round(100 * v)}%`;
+    const csHatchCss = c => `repeating-linear-gradient(-45deg, ${c} 0 2px, transparent 2px 5px)`;
     const kwpText = v => v == null ? "–" : v >= 10000 ? `${fmt(v / 1000)} MWp`
       : v >= 1000 ? `${(v / 1000).toFixed(1)} MWp` : `${fmt(v)} kWp`;
     const csRows = () => EU.sizes;   // already ordered by the builder
@@ -434,23 +441,36 @@ SIZES_JS = r"""
       const P = palette(), R = csRamp();
       const rows = csRows();
       const [maxChars, left] = csLabelMargin(width);
-      const long = rows.flatMap(r => CS_CLASSES.map((c, k) => ({Country: csName(r), Size: c,
-        share: r.ge400 > 0 ? r.cls[k] / r.ge400 : 0, mwp: r.cls[k], r})));
+      const of = (r, v) => r.all_mwp > 0 ? v / r.all_mwp : 0;
+      const long = rows.flatMap(r => [
+        {Country: csName(r), key: CS_PRICED, mwp: r.lt400.mwp || 0, r},
+        {Country: csName(r), key: CS_MAPPED, mwp: r.lt400.mapped_mwp || 0, r},
+        ...CS_CLASSES.map((c, k) => ({Country: csName(r), key: c, mwp: r.cls[k], r})),
+      ].map(d => ({...d, share: of(r, d.mwp)})).filter(d => d.mwp > 0));
       const right = 92;
-      const tipText = d => `${d.r.name}\n${d.Size}: ${pct(d.share)} of its capacity from 400 m² up`
-        + `\n${fmt5(d.mwp)} MWp of ${fmt5(d.r.ge400)} MWp from 400 m² up`
-        + (d.r.lt400.measured === true ? `\nbelow 400 m²: ${pct(d.r.lt400.share)} of all its capacity`
-          : d.r.lt400.measured === "partly" ? "" : "\nbelow 400 m²: not measured");
+      const hid = `csh${++chartSeq}`;
+      const tipText = d => `${d.r.name}\n`
+        + (d.key === CS_PRICED
+          ? `below 400 m²: ${pct(d.share)} of its capacity, priced against `
+            + (d.r.europe ? `registers in ${d.r.lt400.n_measured} countries` : "a register")
+          : d.key === CS_MAPPED
+          ? `below 400 m²: ${pct(d.share)} of its capacity, mapped installations only`
+            + (d.r.europe ? ` in the other ${EU.countries.length - d.r.lt400.n_measured} countries` : "")
+            + `\nnot measured: more is missing here, by an unknown amount`
+          : `${d.key}: ${pct(d.share)} of its capacity`)
+        + `\n${fmt5(d.mwp)} MWp of ${fmt5(d.r.all_mwp)} MWp`;
       return Plot.plot({
         width, height: rows.length * 22 + 30, marginLeft: left, marginRight: right,
         marginTop: 24, marginBottom: 6, style: plotStyle(P),
-        ariaLabel: "Share of each country's PV capacity from 400 m² up, by installation size class",
+        ariaLabel: "Share of each country's PV capacity by installation size class, below 400 m² "
+          + "where a register prices it and as mapped installations only where it is not measured",
         x: {domain: [0, 1], axis: null},
         y: {domain: rows.map(csName), label: null, tickSize: 0, padding: 0.24,
           tickFormat: d => trunc(d, maxChars)},
-        color: {domain: CS_CLASSES, range: R},
+        color: {domain: CS_KEYS, range: [R[0], `url(#${hid})`, R[1], R[2], R[3]]},
         marks: [
-          Plot.barX(long, {x: "share", y: "Country", fill: "Size", order: CS_CLASSES,
+          hatchDefs(hid, P.panel, R[0], -45, 5),
+          Plot.barX(long, {x: "share", y: "Country", fill: "key", order: CS_KEYS,
             insetLeft: 1, insetRight: 1, rx: 2,
             title: interactive ? tipText : undefined, tip: interactive}),
           Plot.ruleX([0.5], {stroke: P.ink, strokeOpacity: 0.45, strokeDasharray: "3,3"}),
@@ -487,7 +507,7 @@ SIZES_JS = r"""
           Plot.ruleX(ticks, {stroke: P.muted, strokeOpacity: 0.35}),
           // Plot's log axis blanks most of its own labels, so the ticks are text marks.
           Plot.text(ticks, {x: d => d, frameAnchor: "bottom", dy: 16, text: tickText, fill: P.muted}),
-          Plot.ruleY(rows, {y: csName, x1: r => r.cap[0], x2: r => r.cap[2], stroke: R[1],
+          Plot.ruleY(rows, {y: csName, x1: r => r.cap[0], x2: r => r.cap[2], stroke: R[2],
             strokeOpacity: 0.55, strokeWidth: 8, strokeLinecap: "round"}),
           Plot.dot(withCnt, {y: csName, x: r => r.cnt[1], symbol: "diamond", r: 4.5,
             stroke: P.ink, strokeWidth: 1.5, fill: P.panel}),
@@ -502,21 +522,27 @@ SIZES_JS = r"""
     const sw = c => `<span class="comp-swatch" style="background:${c}"></span>`;
     function csLegends(){
       const R = csRamp();
-      document.getElementById("csLegend").innerHTML = CS_CLASSES.map((c, k) =>
-        `<div class="lk">${sw(R[k])}${esc(c)}</div>`).join("");
+      document.getElementById("csLegend").innerHTML =
+        `<div class="lk">${sw(R[0])}${esc(CS_PRICED)}</div>`
+        + `<div class="lk"><span class="comp-swatch" style="background:${csHatchCss(R[0])};`
+        + `box-shadow: inset 0 0 0 1px ${R[0]}"></span>${esc(CS_MAPPED)}</div>`
+        + CS_CLASSES.map((c, k) => `<div class="lk">${sw(R[k + 1])}${esc(c)}</div>`).join("");
       const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "currentColor";
       document.getElementById("cmLegend").innerHTML =
         `<div class="lk"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="${ink}"/></svg>`
         + `median by capacity: half the capacity is in smaller installations</div>`
-        + `<div class="lk">${sw(R[1])}middle half of the capacity</div>`
+        + `<div class="lk">${sw(R[2])}middle half of the capacity</div>`
         + `<div class="lk"><svg width="14" height="14" aria-hidden="true"><path d="M7 1.5 12.5 7 7 12.5 1.5 7Z" `
         + `fill="none" stroke="${ink}" stroke-width="1.5"/></svg>median installation: half the installations are smaller</div>`;
     }
     function csTable(){
       document.querySelector("#cstable tbody").innerHTML = csRows().map(r => {
-        const s = k => r.ge400 > 0 ? pct(r.cls[k] / r.ge400) : "–";
+        const s = k => r.all_mwp > 0 ? pct(r.cls[k] / r.all_mwp) : "–";
         const lt = r.lt400.measured === true ? pct(r.lt400.share)
-          : r.lt400.measured === "partly" ? `${r.lt400.n_measured} countries` : `<span class="nm">not measured</span>`;
+          : r.lt400.measured === "partly"
+          ? `${pct(r.lt400.share)} priced, in ${r.lt400.n_measured} countries`
+          : `<span class="nm">not measured</span>`
+            + (r.lt400.mapped_mwp > 0 ? ` (${pct(r.lt400.mapped_share)} mapped)` : "");
         return `<tr><td>${esc(csName(r))}</td><td>${fmt(r.best)}</td><td>${lt}</td>`
           + `<td>${s(0)}</td><td>${s(1)}</td><td>${s(2)}</td><td>${fmt(r.cap[1])}</td>`
           + `<td>${fmt(r.cap[0])}–${fmt(r.cap[2])}</td>`
@@ -529,13 +555,19 @@ SIZES_JS = r"""
     csTable();
     registerPlot("country-size-shares", "csShareMount", needsPlot(csShareChart), {
       title: () => `${AOI}: where each country's PV capacity sits, by installation size`,
-      subtitle: () => `Share of each country's capacity from 400 m² up in three size classes; `
-        + `right, the share of all its capacity below 400 m², where measured. ${totalLine()}.`,
-      csv: () => [["country", "mwp_best", "mwp_ge400", ...CS_CLASSES.map(c => `share ${c}`),
-        ...CS_CLASSES.map(c => `mwp ${c}`), "below400_measured", "below400_mwp", "below400_share_of_all"],
-        csRows().map(r => [r.name, r.best, r.ge400, ...r.cls.map(v => r.ge400 > 0 ? +(v / r.ge400).toFixed(4) : ""),
-          ...r.cls, String(r.lt400.measured), r.lt400.measured === true ? r.lt400.mwp : "",
-          r.lt400.measured === true ? +r.lt400.share.toFixed(4) : ""])],
+      subtitle: () => `Share of each country's capacity in four size classes. Below 400 m² it is `
+        + `priced against a register where solid; hatched, not measured: only mapped installations, `
+        + `more is missing there. ${totalLine()}.`,
+      csv: () => {
+        const sh = (r, v) => r.all_mwp > 0 ? +(v / r.all_mwp).toFixed(4) : "";
+        return [["country", "mwp_best", "mwp_all_sizes", "below400_measured",
+          "mwp below 400 m2 priced", "mwp below 400 m2 mapped only", ...CS_CLASSES.map(c => `mwp ${c}`),
+          "share below 400 m2 priced", "share below 400 m2 mapped only",
+          ...CS_CLASSES.map(c => `share ${c}`)],
+        csRows().map(r => [r.name, r.best, r.all_mwp, String(r.lt400.measured),
+          r.lt400.mwp || 0, r.lt400.mapped_mwp || 0, ...r.cls,
+          sh(r, r.lt400.mwp || 0), sh(r, r.lt400.mapped_mwp || 0), ...r.cls.map(v => sh(r, v))])];
+      },
     });
     registerPlot("country-median-size", "csMedianMount", needsPlot(csMedianChart), {
       title: () => `${AOI}: median PV installation size, by country`,
@@ -819,23 +851,34 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     ]
 
     # ── sizes, country by country
+    def below400_mwp(r):
+        # Below 400 m2 on the atlas: the two small bins and what is priced without a size.
+        return (sum(b["roof_mwp"] + b["ground_mwp"] for b in r["bins"][:2])
+                + sum(r["unbinned"].values()))
+
     def size_row(r, name, iso=None, europe=False):
         bins_ = r["bins"]
         cls = [round(sum(bins_[j]["roof_mwp"] + bins_[j]["ground_mwp"] for j in js), 1)
                for _, js in SIZE_CLASSES]
         ge = round(sum(cls), 1)
-        lt = sum(b["roof_mwp"] + b["ground_mwp"] for b in bins_[:2]) + sum(r["unbinned"].values())
+        lt = below400_mwp(r)
+        tot = lt + ge
         if europe:
-            lt400 = {"measured": "partly", "n_measured": len(b4m)}
+            # Priced where a register prices it; elsewhere only mapped installations count.
+            priced = sum(below400_mwp(summary["sizes"][i]) for i in order if i in b4m)
+            lt400 = {"measured": "partly", "n_measured": len(b4m), "mwp": round(priced, 1),
+                     "share": priced / tot, "mapped_mwp": round(lt - priced, 1),
+                     "mapped_share": (lt - priced) / tot}
         elif iso in b4m:
-            lt400 = {"measured": True, "mwp": round(lt, 1), "share": lt / (lt + ge)}
+            lt400 = {"measured": True, "mwp": round(lt, 1), "share": lt / tot}
         else:
-            lt400 = {"measured": False}
+            lt400 = {"measured": False, "mapped_mwp": round(lt, 1),
+                     "mapped_share": lt / tot if tot else 0.0}
         cnt = [r.get("count_ge400_p25_kwp"), r.get("count_median_ge400_kwp"), r.get("count_ge400_p75_kwp")]
         return {
             "name": name, "iso": iso, "europe": europe,
             "best": round(float(agg["mwp_best"].sum() if europe else agg.loc[iso, "mwp_best"]), 1),
-            "ge400": ge, "cls": cls, "lt400": lt400,
+            "ge400": ge, "cls": cls, "lt400": lt400, "all_mwp": round(tot, 1),
             "cap": [round(r[f"cap_ge400_{k}_kwp"], 1) for k in ("p25", "median", "p75")],
             "cnt": None if not cnt[1] else [round(v, 1) if v else None for v in cnt],
             "n": int(r.get("n_located_ge400") or 0),
@@ -875,8 +918,11 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "misses. The <i>median installation</i> counts the located installations, each once, "
         "whatever its size. Below 400 m² rooftop PV is measured in "
         f"{_and(b4m_names)} only, priced against registers per cell, not per installation; "
-        "its share is beside the bars and the median of all sizes is in the table's "
-        "download."
+        "it is the first part of each bar and is written beside it. Elsewhere that part is "
+        "hatched: it holds only the installations mapped in OpenStreetMap and the few small "
+        "arrays the model outlines, so more is missing there by an unknown amount, and the "
+        "larger classes' shares are of a total without it. The median of all sizes is in the "
+        "table's download."
         + (f" * {_and(from_bins)}: no located installations are at hand, so its sizes are "
            "spread over its size bins' totals." if from_bins else "")
     )
