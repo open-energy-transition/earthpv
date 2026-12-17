@@ -36,10 +36,9 @@ The project owner set it on 17 December 2026, for every atlas:
 | **Disused or abandoned**: `power=disused` and the like, `disused:`, `abandoned:` or `was:` keys | no | not drawn |
 | **Tagged as built, but named or dated as not built** | yes, until a person decides | not drawn until then |
 
-The [Europe atlas](../atlas-europe.md) draws planned parks only: on its map a park under
-construction has no outline, marker or legend key (owner, 17 December 2026). Each country's
-own atlas still draws them, and Europe's total, the sum of its countries, still counts them
-as above.
+The [Europe atlas](../atlas-europe.md) draws neither planned parks nor parks under
+construction (owner, 17 December 2026). Each country's own atlas still draws both, and
+Europe's total, the sum of its countries, still counts them as above.
 
 **Under construction is counted in part, not dropped.** A park under construction often has
 part of its rows standing, and an OpenStreetMap tag can lag the ground by months either way.

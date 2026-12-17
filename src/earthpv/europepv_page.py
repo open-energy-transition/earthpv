@@ -67,8 +67,10 @@ CAPITALS = {
     "SE": ("Stockholm", 18.069, 59.329), "SI": ("Ljubljana", 14.506, 46.057),
     "SK": ("Bratislava", 17.107, 48.149),
 }
-# Mainland Europe: the Canary Islands, Madeira and the Azores are on the map but not framed.
-MAP_VIEW = [-11.0, 34.6, 32.0, 71.3]
+# Mainland Europe up to the south of Scandinavia (Oslo, Stockholm and Helsinki at the top
+# edge), so the continent fills the map panel on opening (owner, 2026-12-17); north of 61 deg,
+# the Canary Islands, Madeira and the Azores are on the map but not framed.
+MAP_VIEW = [-10.6, 34.7, 30.5, 61.0]
 # Size classes of the "Sizes across Europe" section: the page's own size bins from 400 m2 up,
 # joined in two (400-1k, 1k-5k, 5k-20k and 20k-100k; >=100k).
 SIZE_CLASSES = [("400–100,000 m²", (2, 3, 4, 5)), ("≥100,000 m²", (6,))]
@@ -332,34 +334,191 @@ def europe_patches(eu: dict) -> list[tuple]:
          "  </section>\n\n" + SIZES_HTML + "\n  <!-- Capacity and Uncertainty are off the page until"),
         ("sizes js", "  for (const c of CHARTS) ro.observe(c.mount);",
          SIZES_JS + "\n  for (const c of CHARTS) ro.observe(c.mount);"),
-        # ── the OSM lifecycle layer: planned parks only. Europe's map draws no park tagged
-        # as under construction, neither outline nor marker nor legend key (owner, 2026-12-17).
+        # ── no OSM lifecycle layer: Europe's map draws neither planned parks nor parks under
+        # construction (owner, 2026-12-17).
         *LIFECYCLE_PATCHES,
     ]
 
 
-# Applied on their own to the published page on 2026-12-17 (apply_patches), not rebuilt.
+# Also applied to the published page on its own (patch_published), which is not rebuilt.
 LIFECYCLE_PATCHES = [
-    ("lifecycle label",
-     '    // page moved onto this template shows its parks without a rebuild. Two legend keys\n'
-     '    // follow the one switch.\n'
-     '    {id: "lifecycle", label: "Solar parks tagged planned or under construction (OSM)",\n',
-     '    // page moved onto this template shows its parks without a rebuild. Europe draws\n'
-     '    // planned parks only, no park tagged as under construction (owner, 2026-12-17).\n'
-     '    {id: "lifecycle", label: "Solar parks tagged planned (OSM)",\n'),
-    ("lifecycle construction key",
-     '    {id: "lccons", follows: "lifecycle", avail: false, sw: "lccons",\n'
-     '     key: "solar park OSM tags as under construction: counted where Sentinel-2 shows panels"},\n',
-     ""),
-    ("lifecycle construction data",
-     '    if (!fc || !(fc.features || []).length) return;\n'
-     '    MAP.map.getSource("lifecycle").setData(fc);\n',
-     '    // Europe draws no park tagged as under construction (owner, 2026-12-17).\n'
-     '    if (fc) fc.features = (fc.features || []).filter(f => f.properties.s !== "construction");\n'
-     '    if (!fc || !(fc.features || []).length) return;\n'
-     '    MAP.map.getSource("lifecycle").setData(fc);\n'),
-    ("lifecycle construction avail", '    OV.lccons.avail = has("construction");\n', ""),
+    ("no lifecycle layer",
+     "      loadAreas();\n      loadLifecycle();\n",
+     "      loadAreas();\n"
+     "      // No OSM lifecycle layer: Europe's map draws neither planned parks nor parks under\n"
+     "      // construction (owner, 2026-12-17). The country atlases still draw both.\n"),
 ]
+
+
+# ── Europe's one lead file (owner, 2026-12-17) ─────────────────────────────────────────────
+
+LEADS_MANIFEST = Path("configs/atlas_leads.json")
+LEADS_FILE = "europe_pv_leads.geojson"
+
+
+def _member_lead_files(entry: dict) -> list[tuple[str, dict]]:
+    """A member's files as its own atlas links them (atlas_leads.json): the confirmed file,
+    the lead file and a non-empty blob file, each (lead_kind, its manifest entry)."""
+    out = []
+    if (entry.get("confirmed") or {}).get("url"):
+        out.append(("confirmed", entry["confirmed"]))
+    if entry.get("url"):
+        out.append(("lead", entry))
+    if (entry.get("blobs") or {}).get("url") and entry["blobs"].get("n"):
+        out.append(("blob", entry["blobs"]))
+    return out
+
+
+def _lead_id(aoi: str, props: dict) -> str:
+    if props.get("candidate_id"):
+        return props["candidate_id"]
+    if props.get("lead_id"):                     # France's audited release
+        return props["lead_id"]
+    if props.get("candidate_index") is not None:  # Sweden's confirmed points
+        return f"{aoi}-pv-{int(props['candidate_index']):06d}"
+    raise ValueError(f"{aoi}: a lead without candidate_id, lead_id or candidate_index")
+
+
+def europe_leads(members: list[tuple[str, str, str]], leads_dirs: list[Path], out_path: Path,
+                 url: str, manifest: Path = LEADS_MANIFEST) -> dict:
+    """Every member's mapping leads in one GeoJSON, and the page's `totals.leads` entry.
+
+    `members` is (iso, name, aoi) in page order. Each country's files are the ones its own
+    atlas links (`configs/atlas_leads.json`), looked up by name in `leads_dirs` (the first
+    holding it) and checked against the manifest's size, so a member's leads are never
+    silently missing or stale. Every feature keeps its own properties and gains `lead_id`,
+    `lead_kind` (confirmed, lead or blob), `country`, `iso`, `country_rank` (its place in
+    its country's file, from 1) and `osm_as_of` (the date its country's leads were checked
+    against OpenStreetMap). Order: the confirmed outlines largest first, then each country's
+    unchecked leads in its own order (most promising first), then the unchecked outlines
+    above 100,000 m2 largest first.
+    """
+    leads = json.loads(manifest.read_text())["aois"]
+    counts = {"confirmed": 0, "lead": 0, "blob": 0}
+    per_country, held, crs = {}, {"confirmed": [], "blob": []}, None
+
+    def read(aoi, ent):
+        path = next((d / ent["file"] for d in leads_dirs if (d / ent["file"]).exists()), None)
+        if path is None:
+            raise FileNotFoundError(f"{aoi}: {ent['file']} is in none of {leads_dirs}")
+        if ent.get("size_bytes") and path.stat().st_size != ent["size_bytes"]:
+            raise ValueError(f"{path}: {path.stat().st_size} bytes, the published file "
+                             f"{ent['size_bytes']}: not the file the atlas links")
+        return json.loads(path.read_text())
+
+    def tagged(f, kind, iso, name, aoi, rank, as_of):
+        props = f["properties"]
+        f["properties"] = {"lead_id": _lead_id(aoi, props), "lead_kind": kind,
+                           "country": name, "iso": iso, "country_rank": rank,
+                           "osm_as_of": as_of, **props}
+        return f
+
+    # The unchecked leads are streamed to a scratch file country by country; the confirmed
+    # outlines (first) and the blobs (last) are held, to be sorted across countries.
+    body = out_path.with_suffix(".body")
+    with body.open("w") as out:
+        first = True
+        for iso, name, aoi in members:
+            entry = leads.get(aoi)
+            if not entry:
+                raise ValueError(f"{aoi}: no entry in {manifest}")
+            as_of = entry.get("osm_as_of")
+            files = _member_lead_files(entry)
+            if not files:
+                raise ValueError(f"{aoi}: its manifest entry links no lead file")
+            per_country[aoi] = {"iso": iso, "osm_as_of": as_of}
+            for kind, ent in files:
+                fc = read(aoi, ent)
+                crs = crs or fc.get("crs")
+                feats = [tagged(f, kind, iso, name, aoi, k, as_of)
+                         for k, f in enumerate(fc["features"], 1)]
+                per_country[aoi][kind] = len(feats)
+                counts[kind] += len(feats)
+                if kind in held:
+                    held[kind] += feats
+                    continue
+                for f in feats:
+                    out.write(("" if first else ",\n")
+                              + json.dumps(f, separators=(",", ":"), ensure_ascii=False))
+                    first = False
+    if first:
+        raise ValueError("no unchecked lead in any member")
+
+    def largest_first(feats):
+        return sorted(feats, key=lambda f: -(f["properties"].get("area_m2") or 0))
+
+    made = dt.date.today().isoformat()
+    dates = sorted(v["osm_as_of"] for v in per_country.values() if v.get("osm_as_of"))
+    meta = {"made": made, "n": sum(counts.values()), "n_by_kind": counts,
+            "osm_as_of": [dates[0], dates[-1]] if dates else None,
+            "countries": per_country,
+            "note": "EarthPV detections, not OpenStreetMap data: check each one on recent "
+                    "imagery and map what you see there; never upload this file."}
+    head = {"type": "FeatureCollection", "name": out_path.stem}
+    if crs:
+        head["crs"] = crs
+    head["earthpv"] = meta
+    tmp = out_path.with_suffix(".tmp")
+    with tmp.open("w") as out, body.open() as streamed:
+        out.write(json.dumps(head, ensure_ascii=False)[:-1] + ', "features": [\n')
+        for f in largest_first(held["confirmed"]):
+            out.write(json.dumps(f, separators=(",", ":"), ensure_ascii=False) + ",\n")
+        shutil.copyfileobj(streamed, out)
+        for f in largest_first(held["blob"]):
+            out.write(",\n" + json.dumps(f, separators=(",", ":"), ensure_ascii=False))
+        out.write("\n]}\n")
+    body.unlink()
+    tmp.rename(out_path)
+    log.info("Europe's lead file: %s, %d leads (%d confirmed, %d unchecked, %d blobs) from %d "
+             "countries, %.1f MB", out_path, meta["n"], counts["confirmed"], counts["lead"],
+             counts["blob"], len(per_country), out_path.stat().st_size / 1e6)
+    return {
+        "file": out_path.name, "url": url, "n": meta["n"],
+        "size_bytes": out_path.stat().st_size, "made": made, "n_by_kind": counts,
+        "n_countries": len(per_country), "osm_as_of_range": meta["osm_as_of"],
+        "note": _leads_note(meta, len(per_country)),
+    }
+
+
+def _leads_note(meta: dict, n_countries: int) -> str:
+    """The leads card's text (the template's renderLeads reads `note` in place of its own)."""
+    c = meta["n_by_kind"]
+    d0, d1 = meta["osm_as_of"] or (None, None)
+    when = (f", each country on its own date (from {_month(d0)} to {_month(d1)}, in "
+            f"<code>osm_as_of</code>)" if d0 else "")
+    return (f"Every mapping lead of the {n_countries} country atlases in one file, "
+            f"{_fmt(meta['n'])} in all: places where a country's segmentation model outlined a "
+            f"solar array in Sentinel-2 imagery that OpenStreetMap did not have{when}. "
+            f"<code>lead_kind</code> sorts them. Start with the {_fmt(c['confirmed'])} "
+            f"<code>confirmed</code> outlines, largest first: a person has judged each one solar "
+            f"on a country's review pages, so each is a real installation waiting to be traced. "
+            f"The {_fmt(c['lead'])} unchecked <code>lead</code> outlines follow country by "
+            f"country, most promising first, and the {_fmt(c['blob'])} unchecked "
+            f"<code>blob</code> outlines above 100,000 m² close the file, largest first. "
+            f"Unchecked outlines are drawn from 10 m pixels: check each one against recent "
+            f"high-resolution imagery and trace what you see there, never the outline. "
+            f"<code>country</code> and <code>country_rank</code> place each lead in its "
+            f"country's own files, which its atlas links in smaller pieces.")
+
+
+def patch_published(page: Path, leads: dict | None) -> None:
+    """The published page, not rebuilt: the map view (MAP_VIEW), no lifecycle layer
+    (LIFECYCLE_PATCHES) and, with `leads`, the lead card (`totals.leads`)."""
+    text = page.read_text()
+    m = re.search(r'(<script id="pv" type="application/json">)(.*?)(</script>)', text, re.S)
+    raw = m.group(2)
+
+    def dump(d):
+        return json.dumps(d, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
+
+    data = json.loads(raw)
+    if dump(data) != raw:
+        raise ValueError(f"{page}: its data block does not round-trip; not patched")
+    data["bounds"] = MAP_VIEW
+    if leads:
+        data["totals"]["leads"] = leads
+    text = text[:m.start(2)] + dump(data) + text[m.end(2):]
+    page.write_text(apply_patches(text, LIFECYCLE_PATCHES))
 
 
 def province_word_patches(text: str) -> str:
@@ -1128,30 +1287,14 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         downloads.append({"label": label, "note": note, "url": base + dst, "file": dst,
                           "size_bytes": (out_dir / dst).stat().st_size})
 
-    # ── the parks OpenStreetMap tags as planned: the members' own layers
-    # (scripts/osm_lifecycle.py publish) joined, for
-    # docs/assets/labels/osm_lifecycle/europe.geojson, which the template fetches by its AOI
-    # key. Europe's map draws no park tagged as under construction (owner, 2026-12-17), so
-    # those are left out here and filtered by the page as well (europe_patches); the member
-    # pages still draw them, and their Best still counts them where Sentinel-2 shows panels.
-    # A member without a layer has none mapped, or is not searched yet; rebuild after a
-    # member's layer changes.
-    lc_dir = Path(cfg["published_pages"]).parent.parent / "labels" / "osm_lifecycle"
-    lc_feats, lc_members = [], {}
-    for iso in order:
-        f = lc_dir / f"{status[iso]['aoi']}.geojson"
-        if f.exists():
-            fc = json.loads(f.read_text())
-            lc_feats += [x for x in fc["features"] if x["properties"].get("s") != "construction"]
-            lc_members[status[iso]["aoi"]] = (fc.get("earthpv") or {}).get("osm_as_of")
-    lc_n = {"planned": sum(1 for x in lc_feats if x["properties"].get("s") == "planned")}
-    (out_dir / "osm_lifecycle_europe.geojson").write_text(json.dumps(
-        {"type": "FeatureCollection",
-         "earthpv": {"aoi": "europe", "made": dt.date.today().isoformat(), "n": lc_n,
-                     "members": lc_members},
-         "features": lc_feats}, separators=(",", ":")))
-    log.info("OSM lifecycle layer: %d planned parks from %d members (none under construction "
-             "on Europe's map)", lc_n["planned"], len(lc_members))
+    # ── every member's mapping leads in one file (owner, 2026-12-17), beside the data files;
+    # no OSM lifecycle layer: Europe's map draws neither planned parks nor parks under
+    # construction (LIFECYCLE_PATCHES).
+    leads = None
+    if cfg.get("leads_dirs"):
+        leads = europe_leads([(i, names[i], status[i]["aoi"]) for i in order],
+                             [Path(d) for d in cfg["leads_dirs"]], out_dir / LEADS_FILE,
+                             base + LEADS_FILE if base else LEADS_FILE)
 
     D = summary["imagery_dates"]
     first_up = {k: tot[k] for k in ("mwp_best_ci", "mwp_verified_ci", "ci_pct")}
@@ -1183,6 +1326,7 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "size_unbinned_roof_mwp": round(unb["roof"], 1),
         "size_unbinned_ground_mwp": round(unb["ground"], 1),
         "downloads": downloads,
+        **({"leads": leads} if leads else {}),
         "europe": {
             "countries": [{"iso": i, "name": names[i], "aoi": status[i]["aoi"],
                            "b4m": i in b4m, "b4": b4_method.get(i)} for i in order],

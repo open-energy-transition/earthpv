@@ -748,6 +748,129 @@
   filter: brightness(1.08);
 }
 
+/* A region's banner, the #tracethesun mapping campaign (scripts/build_atlas_pages.py
+   `region_campaign`, owner 2026-12-17): the line and its call to action, then a bar of
+   the member countries. A filled segment is a country whose rooftop PV below 400 m2 is
+   measured; an outlined, lighter step of the same hue is one still to do. Every segment
+   carries its country code (dropped where the bar is too narrow), and the key gives
+   the counts, so the split never rests on colour alone. */
+.atlas-campaign {
+  --tier-colour: var(--pv-accent);
+  --seg-done-ink: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "lede cta" "meter meter";
+  gap: 0.35rem 1rem;
+}
+
+[data-md-color-scheme="slate"] .atlas-campaign {
+  --seg-done-ink: var(--pv-page);
+}
+
+.md-typeset .atlas-campaign p,
+.md-typeset .atlas-campaign p + p {
+  flex: none;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__lede {
+  grid-area: lede;
+  font-size: 0.86rem;
+}
+
+.atlas-campaign__lede strong {
+  margin-right: 0.3rem;
+  letter-spacing: 0.01em;
+}
+
+.atlas-campaign__cta {
+  grid-area: cta;
+  justify-self: end;
+}
+
+/* The accent is light in dark mode: the button's text takes the page's dark ink there. */
+.md-typeset .atlas-campaign a.atlas-tier-cta {
+  color: var(--seg-done-ink);
+}
+
+.atlas-campaign__meter {
+  grid-area: meter;
+  min-width: 0;
+}
+
+.atlas-campaign__bar {
+  display: flex;
+  gap: 2px;
+  height: 1.45rem;
+  margin: 0.1rem 0 0.35rem;
+}
+
+.atlas-campaign__seg {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+  font: 600 0.58rem/1 var(--md-code-font-family, ui-monospace, monospace);
+  letter-spacing: 0.02em;
+  cursor: default;
+}
+
+.atlas-campaign__seg.is-done,
+.atlas-campaign__sw.is-done {
+  background: var(--tier-colour);
+  color: var(--seg-done-ink);
+}
+
+.atlas-campaign__seg.is-todo,
+.atlas-campaign__sw.is-todo {
+  background: color-mix(in srgb, var(--tier-colour) 30%, var(--pv-panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-colour) 60%, transparent);
+  color: var(--pv-ink-2);
+}
+
+/* A wider gap where the measured countries end. */
+.atlas-campaign__seg.is-done + .atlas-campaign__seg.is-todo {
+  margin-left: 4px;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.2rem;
+  color: var(--pv-ink-2);
+  font-size: 0.74rem;
+}
+
+.atlas-campaign__key b {
+  color: var(--pv-ink);
+}
+
+.atlas-campaign__sw {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.35rem;
+  border-radius: 3px;
+  vertical-align: -0.08rem;
+}
+
+@media screen and (max-width: 44em) {
+  .atlas-campaign {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lede" "meter" "cta";
+  }
+
+  .atlas-campaign__cta {
+    justify-self: start;
+  }
+
+  .atlas-campaign__seg {
+    font-size: 0;
+  }
+}
+
 /* `display: flex` above would otherwise beat the `hidden` attribute of a closed banner. */
 .atlas-tier-alert[hidden],
 .atlas-tier-close[hidden] {

@@ -15,7 +15,10 @@ places where the segmentation model outlined a solar array in Sentinel-2 imagery
   a sheet of false alarms as a solar park the map lacks. Map the park, never the outline.
 
 Sweden's atlas has the confirmed file only, as points: the model run behind it is not on
-the machine that makes these files. France's leads are a release of their own, audited
+the machine that makes these files. The [Europe atlas](../atlas-europe.md) joins the files
+of all its countries into one, `europe_pv_leads.geojson`: `lead_kind` says which file each
+lead comes from (`confirmed`, `lead` or `blob`), and `country` and `country_rank` place it
+in its country's own file. France's leads are a release of their own, audited
 against IGN aerial imagery. The large leads, from 1 ha to 10 ha, can also be reviewed in JOSM
 from a review layer
 ([Check large installations](review.md#the-large-installation-review-review-in-josm-while-mapping)).

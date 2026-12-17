@@ -24,6 +24,13 @@ pv:
   orientation: {slope: 35.0, azimuth: 180.0}
 
 published_pages: docs/assets/interactive/{aoi}_pv_evidence_atlas.html
+# Every member's mapping leads, joined into one file (europe_pv_leads.geojson, owner 2026-12-17):
+# the files each country's atlas links (configs/atlas_leads.json), looked up here in order:
+# release_leads.py's --out, then France's audited release (france-osm-leads-2026-10-22),
+# downloaded with `gh release download france-osm-leads-2026-10-22 -p 'france_pv_leads*.geojson'`.
+leads_dirs:
+  - /home/tobi/earthpv_data/pv_new_leads_2026-11-02
+  - data/europepv/leads_france
 # Member inputs (pred_dir, osm_solar, the below-400 half) as the combined atlas names them.
 members_from: configs/combined/europe.yaml
 overrides:

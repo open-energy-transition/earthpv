@@ -231,14 +231,66 @@ CTA = {
              'large installations &rarr;</a>',
 }
 
-def region_note(html: str) -> str:
-    """A region's banner (REGIONS): its members' own levels, and where its figure below
-    400 m2 is measured, read from the page (`totals.europe.countries`)."""
+# A region's banner is the #tracethesun mapping campaign (owner, 2026-12-17): instead of a
+# sentence naming what is missing, a bar of its member countries, filled where rooftop PV
+# below 400 m2 is measured (priced against a register) and an empty outline where it still
+# needs a register or mapped calibration areas, then a call to help map PV.
+CAMPAIGN = "#tracethesun"
+CAMPAIGN_CTA = (f'<a class="atlas-tier-cta" href="../contribute/">Join {CAMPAIGN}: '
+                'help map PV across Europe &rarr;</a>')
+
+
+def _calibration_areas(aoi: str) -> tuple[int, int]:
+    """A member's calibration areas on its atlas: (mapped, proposed and not yet mapped)."""
+    f = DOCS / "assets" / "labels" / "calibration_areas" / f"{aoi}.geojson"
+    if not f.exists():
+        return 0, 0
+    st = [x["properties"].get("status") for x in json.loads(f.read_text()).get("features", [])]
+    return sum(s in ("rule1", "corroborated") for s in st), st.count("candidate")
+
+
+def region_campaign(html: str) -> str:
+    """A region's banner (REGIONS): the campaign bar, one segment per member read from the
+    page (`totals.europe.countries`), the measured countries first, each named on hover.
+    Closable like the tier banners (docs/assets/javascripts/atlas-banner.js)."""
     members = totals_of(html)["europe"]["countries"]
-    n, n_small = len(members), sum(1 for c in members if c["b4m"])
-    return (f"<strong>This atlas joins {n} country atlases, none yet verified.</strong> Below "
-            f"400 m&sup2; it is priced against registers in {n_small} of them and not measured "
-            f"in the other {n - n_small}.")
+    done = sorted((c for c in members if c["b4m"]), key=lambda c: c["name"])
+    todo = sorted((c for c in members if not c["b4m"]), key=lambda c: c["name"])
+    n = len(members)
+    segs = []
+    for c in done:
+        tip = (f"{c['name']}: rooftop PV below 400 m² measured, priced against its register "
+               f"({c.get('b4') or 'roofband'})")
+        segs.append(f'<span class="atlas-campaign__seg is-done" title="{tip}">{c["iso"]}</span>')
+    for c in todo:
+        mapped, proposed = _calibration_areas(c["aoi"])
+        tip = (f"{c['name']}: rooftop PV below 400 m² not measured yet; it needs a register or "
+               "mapped calibration areas")
+        if mapped:
+            tip += f" ({mapped} mapped so far)"
+        elif proposed:
+            tip += f" ({proposed} proposed on its atlas, none mapped yet)"
+        segs.append(f'<span class="atlas-campaign__seg is-todo" title="{tip}">{c["iso"]}</span>')
+    label = (f"Rooftop PV below 400 m² is measured in {len(done)} of {n} countries: "
+             + ", ".join(c["name"] for c in done) + ". Still to do: "
+             + ", ".join(c["name"] for c in todo) + ".")
+    return (
+        '<div class="atlas-tier-alert atlas-campaign" role="note">\n'
+        f'  <p class="atlas-campaign__lede"><strong>{CAMPAIGN}</strong> Help map Europe\'s '
+        "solar PV in OpenStreetMap.</p>\n"
+        f'  <p class="atlas-campaign__cta">{CAMPAIGN_CTA}</p>\n'
+        '  <div class="atlas-campaign__meter">\n'
+        f'    <div class="atlas-campaign__bar" role="img" aria-label="{label}">'
+        + "".join(segs) + "</div>\n"
+        '    <p class="atlas-campaign__key">'
+        f'<span><i class="atlas-campaign__sw is-done"></i><b>{len(done)}</b> of {n} countries '
+        "measure rooftop PV below 400&nbsp;m&sup2;, priced against a register</span> "
+        f'<span><i class="atlas-campaign__sw is-todo"></i><b>{len(todo)}</b> to go: each needs '
+        'a <a href="../contribute/local-data/">register</a> or '
+        '<a href="../contribute/calibration-areas/">mapped calibration areas</a></span></p>\n'
+        "  </div>\n"
+        '  <button class="atlas-tier-close" type="button" aria-label="Close this notice" '
+        'title="Close" hidden>&times;</button>\n</div>')
 
 
 def _href(stem: str) -> str:
@@ -312,7 +364,7 @@ def page(stem: str, country: str, html: str, title: str | None) -> str:
         cta = CTA["leads" if "leads_mapped" in gaps else "calibrate"]
         parts.append(banner(tier, text, cta))
     elif any(r[2] == html for r in REGIONS):
-        parts.append(banner(tier, region_note(html), CTA["calibrate"]))
+        parts.append(region_campaign(html))
     elif tier in WARNING:
         parts.append(banner(tier, TIER_NOTE.get(country, WARNING[tier]), CTA["calibrate"]))
     # `allow="fullscreen"`: the atlas map has a fullscreen button, which a frame without

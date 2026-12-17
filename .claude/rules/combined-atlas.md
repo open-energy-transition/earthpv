@@ -37,11 +37,23 @@ re-run with EuropePV's register-priced half below 400 m2 from
 member's page is republished, rerun the layout with `--rebuild --only <aoi>`, or its control
 is never re-checked. It is listed in `build_atlas_pages.REGIONS`, never `ATLASES` (the
 globe would count its Best twice), and not in `check_atlas_templates.PUBLISHED` (it names
-every member by design). **Its map draws no park OSM tags as under construction (owner,
-2026-12-17)**: `europepv_page.py` joins only the members' planned parks into
-`docs/assets/labels/osm_lifecycle/europe.geojson`, and `LIFECYCLE_PATCHES` drop the legend
-key and filter the page's layer as well. The members' own pages still draw them, and the
-totals still count them at `det_frac`.
+every member by design). Owner, 2026-12-17:
+- **No OSM lifecycle layer on its map**, neither planned parks nor parks under construction
+  (`LIFECYCLE_PATCHES` drop the page's `loadLifecycle()`; no `osm_lifecycle/europe.geojson`).
+  The members' own pages still draw both, and the totals still count construction at
+  `det_frac`.
+- **The map opens on mainland Europe up to the south of Scandinavia** (`MAP_VIEW`, north
+  edge 61 deg), so the continent fills the panel.
+- **One European lead file**, `europe_pv_leads.geojson` on the page's data release:
+  `europepv_page.europe_leads` joins every member's files as its atlas links them
+  (`configs/atlas_leads.json`, from `leads_dirs` in `configs/europepv.yaml`; a size
+  mismatch with the manifest fails), tagged `lead_kind`/`country`/`country_rank`/`osm_as_of`,
+  confirmed first. A full build makes it when the config names `leads_dirs`;
+  `scripts/europepv_leads.py --patch-page` links it on the published page without a rebuild.
+  Rebuild and re-upload it whenever a member's lead files change.
+- **Its banner is the #tracethesun campaign bar** (`build_atlas_pages.region_campaign`): one
+  segment per member, filled where rooftop PV below 400 m2 is measured, outlined where it
+  still needs a register or mapped calibration areas, then a call to help map PV.
 
 `density` writes `gcell` on an on-lattice grid, `candidate_estimates.parquet` (every priced
 detection; `candidate_row` counts density's cap-filtered frame, not candidates.parquet, so join

@@ -63,6 +63,10 @@ Detail on the leads and polygon releases and the lead screens, moved verbatim fr
   A separate manifest because `release_leads.py` rewrites a country's `atlas_leads.json`
   entry wholesale. Rebuilt lead files do not update it: rebuild the GeoJSON, re-upload and
   re-patch by hand.
+- **Europe's one lead file** (owner, 2026-12-17): every member's files joined into
+  `europe_pv_leads.geojson` on the Europe page's data release (`europe-atlas-data-<date>`),
+  not on the leads release; built by `scripts/europepv_leads.py`
+  (`.claude/rules/combined-atlas.md`). It goes stale whenever a member's files are rebuilt.
 - **Polygons**: `scripts/release_polygons.py --aoi <aoi> --upload` (after `leads`) writes
   `<aoi>_pv_polygons.parquet` (model outlines inside the page's regions, any size, with
   `osm_within_100m` and any `review_verdict`, plus the atlas's own `--osm-solar` rows and CSP
