@@ -229,12 +229,7 @@ def europe_patches(eu: dict) -> list[tuple]:
          '        ? EU.ref_lede'),
         ("downloads title", "Download the raw data and new OpenStreetMap hints behind this atlas",
          "Download the data behind this atlas"),
-        ("downloads sub", "capacity parquets, calibration boundaries, pose survey, raw detections, model checkpoint",
-         "capacity per 0.1° cell, the atlite layout and profiles, installation sizes"),
         ("footer season", "Sentinel-2 L2A dry-season composites", "Sentinel-2 L2A composites"),
-        ("docs roofband",
-         '<a href="https://open-energy-transition.github.io/earthpv/methods/roofclf/" target="_blank" rel="noopener">roofclf</a>',
-         '<a href="https://open-energy-transition.github.io/earthpv/methods/roofband/" target="_blank" rel="noopener">roofband</a>'),
         ("ref notes", '    document.getElementById("refNotes").innerHTML = items.join("");',
          '    items.push(...(EU.ref_notes || []));\n'
          '    document.getElementById("refNotes").innerHTML = items.join("");'),
@@ -1235,12 +1230,10 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     # ── downloads: the 0.1 degree data and the atlite layout, beside the page
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = "europe_pv_evidence_atlas"
+    # The cell GeoParquet is the capacity card's link at the top of the Data section (owner,
+    # 2026-12-17: one Data section), so it is released but not listed again below.
+    shutil.copy2(layout / "europepv_cells_0p1.geoparquet", out_dir / f"{stem}_capacity_by_cell.parquet")
     files = [
-        ("europepv_cells_0p1.geoparquet", f"{stem}_capacity_by_cell.parquet",
-         "Capacity per 0.1° cell, GeoParquet",
-         "Every cell of the map on the global 0.1° lattice, with its country, the Best and "
-         "Verified estimates and their parts, as on each country's atlas. The cell polygon "
-         "is in EPSG:4326."),
         ("europepv_cells_0p1.csv", "europepv_cells_0p1.csv", "Capacity per 0.1° cell, CSV",
          "The same table without geometry; <code>lon0</code>/<code>lat0</code> are the "
          "south-west corner."),
@@ -1354,7 +1347,7 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "__PAGE_TITLE__": "EuropePV: Europe's PV Atlas",
         "__H1__": "Europe's PV Atlas",
         "__DOWNLOAD_SECTION__": atlas.download_section_html(
-            "europe", f"{base}{stem}_capacity_by_cell.parquet"),
+            "europe", f"{base}{stem}_capacity_by_cell.parquet", card=True),
         "__VALIDATION_BADGE__": badge,
         "__QUALITY_HTML__": quality_html,
         "__AOI_TITLE__": "Europe",

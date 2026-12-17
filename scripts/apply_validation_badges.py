@@ -91,6 +91,11 @@ OLD_LOGO = re.compile(r'\s*<style>\.brandmark.*?</style><div class="brandmark".*
 # destructive regex on markup you do not own.
 OLD_DOWNLOAD = re.compile(
     r'\s*<!-- earthpv:cellcsv:start -->.*?<!-- earthpv:cellcsv:end -->\n?', re.S)
+# The evidence atlas's form since its data sections were joined (owner, 2026-12-17;
+# scripts/patch_atlas_data_section.py): a card inside the Data section, regenerated in place.
+CELL_CARD = re.compile(
+    r'<!-- earthpv:cellcsv:start -->\n<div class="dl-item dl-cell".*?'
+    r'<!-- earthpv:cellcsv:end -->\n', re.S)
 PV_JSON = re.compile(r'(<script id="pv" type="application/json">)(.*?)(</script>)', re.S)
 # The out-of-domain extrapolation was dropped from the published atlas in August 2026, so
 # this legend toggle points at an overlay no page still draws. wireKeyToggles already skips
@@ -122,7 +127,9 @@ def add_downloads(html: str, aoi: str, out_path: Path) -> str:
     names: recover `cell_cols` from the width of the embedded rows, then append the
     section. Pages with no embedded `cells` (a comparison page, a registry) are left alone.
     """
-    html = OLD_DOWNLOAD.sub("\n", html)      # re-appliable
+    joined = bool(CELL_CARD.search(html))
+    if not joined:
+        html = OLD_DOWNLOAD.sub("\n", html)      # re-appliable
     m = PV_JSON.search(html)
     if not m:
         return html
@@ -144,6 +151,9 @@ def add_downloads(html: str, aoi: str, out_path: Path) -> str:
     # the page being stamped. Same stem, so the relative link resolves for the published
     # copy and for the source alike.
     pq = write_cell_geoparquet(rows, data.get("cell_cols") or [], out_path)
+    if joined:
+        card = download_section_html(aoi, pq.name if pq else "", card=True)
+        return CELL_CARD.sub(lambda _: card, html, count=1)
     foot = re.search(r'\n(\s*)<div class="foot"', html)
     section = "\n  " + download_section_html(aoi, pq.name if pq else "") + "\n"
     if foot:

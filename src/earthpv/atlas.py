@@ -681,17 +681,36 @@ def write_cell_geoparquet(cells: list, cell_cols: list, out_html: Path) -> Path 
     return dst
 
 
-def download_section_html(aoi: str, parquet_name: str = "") -> str:
+def download_section_html(aoi: str, parquet_name: str = "", card: bool = False) -> str:
     """A Downloads section that hands the reader the exact per-cell table the map draws.
 
     Built in the browser from the data already embedded in the page, rather than from a
     file the page links to. That means it is always the numbers on screen, it needs no
     hosting, no release and no build step, and it cannot go stale relative to the map. The
     grid cell is 0.1 degree and `lon0`/`lat0` are its south-west corner.
+
+    With `card`, the evidence atlas's form: one card at the top of its single Data section
+    (owner, 2026-12-17, which joined the atlas's data sections into one), not a section of
+    its own. The older templates (pv_atlas, the growth atlas) keep the section.
     """
     slug = re.sub(r"[^a-z0-9]+", "_", aoi.lower()).strip("_") or "atlas"
-    return f'''<!-- earthpv:cellcsv:start -->
-<section class="sec" id="cellCsvSection">
+    if card:
+        body = f'''<div class="dl-item dl-cell" id="cellCsvSection">
+  <div class="dl-main">
+    <div class="dl-name">Capacity per 0.1&deg; cell, the numbers on the map</div>
+    <div class="dl-note">One row per 0.1&deg; cell, exactly the figures this page draws: the
+      CSV is written in your browser from them, and the GeoParquet carries each cell's polygon
+      in EPSG:4326, so it opens directly in QGIS or GeoPandas. <code>lon0</code>/<code>lat0</code>
+      are the south-west corner of the cell.</div>
+  </div>
+  <div class="dl-link">
+    <button id="dlCells" type="button" class="dl-btn">Download CSV</button>
+    <a id="dlParquet" class="dl-btn dl-btn--alt" href="{parquet_name}" download>Download GeoParquet</a>
+    <span id="dlNote" class="dl-size"></span>
+  </div>
+</div>'''
+    else:
+        body = f'''<section class="sec" id="cellCsvSection">
   <div class="sec-head"><div class="sec-label">Capacity data</div></div>
   <div class="card" style="padding:18px 20px;">
     <p style="margin:0 0 10px;font-size:13.5px;">
@@ -705,7 +724,9 @@ def download_section_html(aoi: str, parquet_name: str = "") -> str:
     <a id="dlParquet" class="dl-btn dl-btn--alt" href="{parquet_name}" download>Download GeoParquet</a>
     <span id="dlNote" style="font-size:11.5px;color:var(--muted);margin-left:10px;"></span>
   </div>
-</section>
+</section>'''
+    return f'''<!-- earthpv:cellcsv:start -->
+{body}
 <style>
 .dl-btn {{ font: inherit; font-size: 13px; font-weight: 640; padding: 9px 16px;
   border-radius: 8px; cursor: pointer; color: #12100d;
@@ -3521,7 +3542,7 @@ def build_evidence_atlas(
         "__PAGE_TITLE__": atlas_name(title),
         "__H1__": atlas_name(title),
         "__HEADER_LOGO__": header_logo_html(),
-        "__DOWNLOAD_SECTION__": download_section_html(aoi, _pq_name),
+        "__DOWNLOAD_SECTION__": download_section_html(aoi, _pq_name, card=True),
         "__VALIDATION_BADGE__": badge,
         # What has been checked and what is open (`earthpv.quality`); the patch scripts
         # recompute it whenever they touch the page.

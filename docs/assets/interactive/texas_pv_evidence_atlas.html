@@ -183,6 +183,25 @@
   .dl-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
     gap: 14px 22px; align-items: start; margin-bottom: 14px; }
   .dl-pair .leads-item { margin-bottom: 0; }
+  /* One Data section (owner, 2026-12-17): the capacity per cell across the top, then the
+     leads and outline cards, then a page's release files in the same columns. The card sits
+     above .dl-pair, not in it, so a lone lead card still takes the full width. */
+  .dl-item.dl-cell { margin-bottom: 14px; align-items: center; }
+  .dl-cell .dl-link { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .dl-cell .dl-link a.dl-btn { margin-left: 0; color: var(--accent); text-decoration: none; }
+  .dl-files .dl-list { display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+    gap: 14px 22px; align-items: start; }
+  .dl-overpass { margin-top: 14px; }
+  .dl-overpass > summary { cursor: pointer; font-family: var(--font-text); font-size: 13.5px;
+    font-weight: 600; color: var(--muted); }
+  .dl-overpass > .dl-query { margin-top: 8px; }
+  .dl-overpass > .hero-desc { font-size: 14.5px; line-height: 1.55; }
+  @media (max-width: 560px) {
+    .dl-item.dl-cell, .dl-files .dl-item { flex-direction: column; align-items: flex-start; }
+    .dl-files .dl-link { align-items: flex-start; }
+    .dl-files .dl-link a { white-space: normal; overflow-wrap: anywhere; }
+  }
   .xgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
     gap: 0 22px; align-items: start; }
 
@@ -1454,14 +1473,6 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     </details>
 
     </div>
-
-    <div class="hero-desc" style="margin-top:16px;">Read more on the project's
-    documentation site: <a href="https://open-energy-transition.github.io/earthpv/methods/density/" target="_blank" rel="noopener">capacity methodology</a> ·
-    <a href="https://open-energy-transition.github.io/earthpv/methods/roofclf/" target="_blank" rel="noopener">roofclf</a> ·
-    <span id="readGround" hidden><a href="https://open-energy-transition.github.io/earthpv/methods/groundclf/" target="_blank" rel="noopener">farm ground PV</a> ·</span>
-    <a href="https://open-energy-transition.github.io/earthpv/methods/glint/" target="_blank" rel="noopener">Sentinel-2 glint &amp; panel pose</a> ·
-    <a href="https://open-energy-transition.github.io/earthpv/methods/calibration-quadrats/" target="_blank" rel="noopener">calibration quadrats</a> ·
-    <a href="https://open-energy-transition.github.io/earthpv/experiments/" target="_blank" rel="noopener">experiment register</a>.</div>
   </section>
 
   <section class="sec" id="downloads">
@@ -1473,70 +1484,21 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
       <div class="sec-sub" id="dlRelease"></div>
     </div>
 
-    <div class="dl-pair">
-    <div class="dl-item leads-item" id="leadsItem" hidden>
-      <div class="dl-main">
-        <div class="dl-name">Mapping leads: solar arrays the model found that OpenStreetMap does not have yet</div>
-        <div class="dl-note" id="leadsNote"></div>
-      </div>
-      <div class="dl-link" id="leadsLink"></div>
-    </div>
-
-    <div class="dl-item leads-item" id="polygonsItem" hidden>
-      <div class="dl-main">
-        <div class="dl-name">Every solar outline behind this atlas: the model's and OpenStreetMap's</div>
-        <div class="dl-note" id="polygonsNote"></div>
-      </div>
-      <div class="dl-link" id="polygonsLink"></div>
-    </div>
-    </div>
-
-    <details class="xdetails" id="dlDetails">
-      <summary><span><span class="xt">Download the underlying data</span>
-        <span class="xs">capacity parquets, calibration boundaries, pose survey, raw detections, model checkpoint</span></span><span class="xi">+</span></summary>
-      <div class="xbody">
-        <div class="dl-list" id="dlList"></div>
-        <div class="dl-query-label">Live OSM PV, not this snapshot -- Overpass query</div>
-        <div class="dl-query">[out:json][timeout:180];
-
-area
-  ["boundary"="administrative"]
-  ["admin_level"="4"]
-  ["name"="Texas"]
-  -&gt;.searchArea;
-
-(
-  nwr["power"="generator"]["generator:source"="solar"](area.searchArea);
-  nwr["power"="plant"]["plant:source"="solar"](area.searchArea);
-);
-
-out geom;</div>
-        <div class="hero-desc" style="margin-top:10px;">Paste into
-        <a href="https://overpass-turbo.eu/" target="_blank" rel="noopener">overpass-turbo.eu</a>
-        for an interactive map and GeoJSON export, or POST it as the <code>data</code> parameter
-        to <code>https://overpass-api.de/api/interpreter</code> from a script. The raw-detections
-        download above predates this page and will go stale as mappers keep editing; this query
-        always reflects live OSM state.</div>
-      </div>
-    </details>
-  </section>
-
-  <!-- earthpv:cellcsv:start -->
-<section class="sec" id="cellCsvSection">
-  <div class="sec-head"><div class="sec-label">Capacity data</div></div>
-  <div class="card" style="padding:18px 20px;">
-    <p style="margin:0 0 10px;font-size:13.5px;">
-      <b>The capacity per grid cell shown on the map, as CSV.</b> One row per 0.1&deg;
-      cell, generated in your browser from the data this page is drawing, so it is exactly
-      the numbers above. <code>lon0</code>/<code>lat0</code> are the south-west corner of
-      the cell. The GeoParquet carries the cell polygon in EPSG:4326, so it opens directly
-      in QGIS or GeoPandas.
-    </p>
+    <!-- earthpv:cellcsv:start -->
+<div class="dl-item dl-cell" id="cellCsvSection">
+  <div class="dl-main">
+    <div class="dl-name">Capacity per 0.1&deg; cell, the numbers on the map</div>
+    <div class="dl-note">One row per 0.1&deg; cell, exactly the figures this page draws: the
+      CSV is written in your browser from them, and the GeoParquet carries each cell's polygon
+      in EPSG:4326, so it opens directly in QGIS or GeoPandas. <code>lon0</code>/<code>lat0</code>
+      are the south-west corner of the cell.</div>
+  </div>
+  <div class="dl-link">
     <button id="dlCells" type="button" class="dl-btn">Download CSV</button>
     <a id="dlParquet" class="dl-btn dl-btn--alt" href="texas_pv_evidence_atlas_capacity_by_cell.parquet" download>Download GeoParquet</a>
-    <span id="dlNote" style="font-size:11.5px;color:var(--muted);margin-left:10px;"></span>
+    <span id="dlNote" class="dl-size"></span>
   </div>
-</section>
+</div>
 <style>
 .dl-btn { font: inherit; font-size: 13px; font-weight: 640; padding: 9px 16px;
   border-radius: 8px; cursor: pointer; color: #12100d;
@@ -1569,6 +1531,52 @@ out geom;</div>
 })();
 </script>
 <!-- earthpv:cellcsv:end -->
+
+    <div class="dl-pair">
+    <div class="dl-item leads-item" id="leadsItem" hidden>
+      <div class="dl-main">
+        <div class="dl-name">Mapping leads: solar arrays the model found that OpenStreetMap does not have yet</div>
+        <div class="dl-note" id="leadsNote"></div>
+      </div>
+      <div class="dl-link" id="leadsLink"></div>
+    </div>
+
+    <div class="dl-item leads-item" id="polygonsItem" hidden>
+      <div class="dl-main">
+        <div class="dl-name">Every solar outline behind this atlas: the model's and OpenStreetMap's</div>
+        <div class="dl-note" id="polygonsNote"></div>
+      </div>
+      <div class="dl-link" id="polygonsLink"></div>
+    </div>
+    </div>
+
+    <div class="dl-files" id="dlDetails">
+      <div class="dl-list" id="dlList"></div>
+      <details class="dl-overpass">
+        <summary>Live OpenStreetMap solar, not this snapshot: an Overpass query</summary>
+        <div class="dl-query">[out:json][timeout:180];
+
+area
+  ["boundary"="administrative"]
+  ["admin_level"="4"]
+  ["name"="Texas"]
+  -&gt;.searchArea;
+
+(
+  nwr["power"="generator"]["generator:source"="solar"](area.searchArea);
+  nwr["power"="plant"]["plant:source"="solar"](area.searchArea);
+);
+
+out geom;</div>
+        <div class="hero-desc" style="margin-top:10px;">Paste into
+        <a href="https://overpass-turbo.eu/" target="_blank" rel="noopener">overpass-turbo.eu</a>
+        for an interactive map and GeoJSON export, or POST it as the <code>data</code> parameter
+        to <code>https://overpass-api.de/api/interpreter</code> from a script. The raw-detections
+        download above predates this page and will go stale as mappers keep editing; this query
+        always reflects live OSM state.</div>
+      </details>
+    </div>
+  </section>
   <div class="foot" id="foot"></div>
 </div>
 
@@ -5617,7 +5625,8 @@ out geom;</div>
   else document.getElementById("dlDetails").hidden = true;
   if (hasLeads) renderLeads(T.leads);
   if (hasPolygons) renderPolygons(T.polygons);
-  if (!hasDownloads && !hasLeads && !hasPolygons && downloadsSection)
+  if (!hasDownloads && !hasLeads && !hasPolygons && downloadsSection
+      && !document.getElementById("dlCells"))
     downloadsSection.style.display = "none";
 
   const hasPose = !!DATA.pose;

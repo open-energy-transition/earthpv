@@ -113,6 +113,15 @@ Page rules worth knowing before touching the template:
   address bar (replaceState, so Back still leaves the page) and scrolls a site page opened at
   one. The markup, CSS and script are written by `scripts/patch_atlas_anchors.py`, which made
   the template's copy too; `check_atlas_templates.py` fails a published atlas without them.
+- **One Data section, no "Read more" line (owner, 2026-12-17)**: everything a reader can
+  download sits in `#downloads`, in one grid: the capacity per cell first, across its width
+  (`atlas.download_section_html(card=True)`: the CSV built in the browser and the GeoParquet,
+  inside the `earthpv:cellcsv` markers), then the lead, outline and ground cards, then a page's
+  release files (`T.downloads`) as cards of the same grid, with only the Overpass query folded.
+  There is no separate "Capacity data" section and no collapsed "Download the underlying
+  data". The line linking the methods pages under Background is gone and its space left empty.
+  `scripts/patch_atlas_data_section.py` made the change on the template and the pages; the
+  older templates (pv_atlas, the growth atlas) keep the section form.
 - **Quality checklist** (`earthpv.quality`, `__QUALITY_HTML__`, section `#quality` below the
   panel orientation, above the background notes; owner, 2026-11-19): 16 checks in five stages (detection, map ground truth, checked by
   people, below 400 m², independent), each done / with flags / under way / not yet / n/a and
@@ -178,7 +187,7 @@ clean worktree the records under `data/` and untracked `results/` are missing an
 to "Not yet", so link `data`, copy the records, or put each page's published `#quality` section
 back for a template-only change. Single-purpose patchers (`scripts/patch_atlas_*.py`: leads, polygons, sizes, references,
 generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads, anchors,
-all_leads) change one section of a published page
+all_leads, data_section) change one section of a published page
 without a rebuild. **Re-templating a page that predates the title links** (built before
 2026-12-11, patched since): its old template is that revision plus the anchors, so write the
 revision's template to a file, run `patch_atlas_anchors.py` on it and pass the file as

@@ -13,9 +13,9 @@ inside the cells its calibration quadrats cover, where it measures better. See
 swap.
 
 **The map itself lives on its own page: [open Pakistan under Countries](../atlas.md).**
-Interactive, full width, with a country switcher. Hover a cell for its value, and see
-"Download the underlying data" at the bottom of it for capacity parquets, calibration
-boundaries, the pose survey, raw detections and the model checkpoint. This page is the
+Interactive, full width, with a country switcher. Hover a cell for its value, and see its
+Data section, at the bottom, for capacity parquets, calibration boundaries, the pose
+survey, raw detections and the model checkpoint. This page is the
 written account of how that map is derived and what it does not claim.
 
 See also [capacity by installation size](capacity-by-size.md), the same total split
