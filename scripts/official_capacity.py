@@ -942,6 +942,141 @@ PUBLISHED: dict[str, list[dict]] = {
             "Saskatchewan": 110.8, "Yukon": 14.8,
         },
     }],
+    # ---- EuropePV, Albania, Kosovo, Montenegro and Moldova (2026-12-17; imagery May-Sep 2026).
+    # Read on 2026-12-17 from the documents `url` names; the comments quote them. None
+    # publishes capacity by the page's regions.
+    "albania": [{
+        "id": "ere",
+        "name": "ERE",
+        "title": "Raporti Vjetor 2025 (annual report on the energy sector and ERE's activity)",
+        "publisher": "Enti Rregullator i Energjise (the energy regulator)",
+        "kind": "statistics",
+        "url": "https://www.ere.gov.al/images/files/2026/07/14/RAPORTI_VJETOR_2025.pdf",
+        "as_of": "2025-12-31",
+        # p. 38 (and p. 15): "Kapaciteti i instaluar i impianteve fotovoltaike per vitin 2025
+        # arrin ne 631,07 MW, duke perbere rreth 18 % te kapacitetit total"; p. 123: of 980.624
+        # MW licensed, "kapaciteti total i instaluar qe ka hyre ne prodhim deri ne vitin 2025
+        # eshte 631,07 MW". Table 4 (p. 39): 83.93 MW (distribution, regulated price) + 132.00
+        # (distribution, free market) + 410.00 (transmission, Karavasta 140 MW among them),
+        # plus KESH's 5.14 MW floating Qyrsaq plant. Self-producers (net metering, up to 500
+        # kW): 3,551 at the end of 2025 (p. 218), with no capacity given.
+        "mw": 631.1,
+        "scope": "Licensed solar plants in production at the end of 2025 from the energy "
+                 "regulator's annual report, about 52 plants: 410 MW on the transmission grid "
+                 "and 216 MW on the distribution grid, plus a 5 MW floating plant. The 3,551 "
+                 "self-producers (households and businesses producing for their own use) are "
+                 "counted without a capacity and are not in it. Nine months before the imagery "
+                 "window ends. Given in MW, without saying whether panel (DC) or inverter (AC) "
+                 "capacity.",
+    }],
+    "kosovo": [{
+        "id": "ero",
+        "name": "ERO",
+        "title": "Raporti vjetor 2025, Tab. 6.5",
+        "publisher": "Zyra e Rregullatorit per Energji (Energy Regulatory Office)",
+        "kind": "statistics",
+        "url": "https://ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/"
+               "Raporti%20vjetor%202025.pdf",
+        "as_of": "2025-12-31",
+        # Tab. 6.5 "Kapacitetet gjeneruese ne sistemin elektroenergjetik te Kosoves" (p. 93)
+        # lists 14 solar plants, 14.00 MW in operation before 2025 and the six that entered
+        # commercial operation in 2025, "me fuqi totale te instaluar prej 21.48 MW" (p. 10);
+        # the sum, 35.48 MW, is ours: the table gives no solar subtotal. The same report's Tab.
+        # 6.8 (p. 95) has "Centrale fotovoltaike 23.00" MW, and the grid operator's list of
+        # installed capacities of 16 February 2026 (KOSTT, Table 4) has 14.002 MW, without the
+        # 2025 plants. Prosumers: 283 solar self-consumption authorizations, 11.062 MW, in 2025
+        # alone (Tab. 3.9); no total in place is published.
+        "mw": 35.5,
+        "scope": "The 14 licensed solar plants at the end of 2025 in the energy regulator's "
+                 "annual report, 14 MW from before 2025 and 21.5 MW that entered commercial "
+                 "operation that year, summed from its table of generating units. Prosumers "
+                 "(households and businesses producing for their own use) are not in it: 11 MW "
+                 "of them were authorized in 2025 alone. Nine months before the imagery window "
+                 "ends. Given in MW, without saying whether panel (DC) or inverter (AC) "
+                 "capacity.",
+    }],
+    "montenegro": [{
+        "id": "regagen",
+        "name": "REGAGEN",
+        "title": "Izvjestaj o stanju energetskog sektora Crne Gore za 2025. godinu",
+        "publisher": "Regulatorna agencija za energetiku i regulisane komunalne djelatnosti "
+                     "(the energy regulator)",
+        "kind": "statistics",
+        "url": "https://regagen.co.me/wp-content/uploads/2026/07/"
+               "2026.07.27_Izvjestaj-energetika-2025.pdf",
+        "as_of": "2025-12-31",
+        # p. 37: "solarne elektrane - 5,93% (66,123 MW)"; Table 1.2.1 (pp. 35-36): plants
+        # 31.851 MW (our sum) and "Kupci-proizvodjaci SE 34,272" MW; p. 35: "evidentirana su
+        # 7.942 kupca-proizvodjaca, ukupne instalisane snage 34,284 MW" (0.012 MW of it small
+        # hydro). Three plants of 2025 (12.05 MW) were still in trial operation.
+        "mw": 66.1,
+        "scope": "Solar at the end of 2025 from the energy regulator's report on the sector: "
+                 "32 MW of plants and 34 MW of prosumers (households and businesses producing "
+                 "for their own use) on its register. Nine months before the imagery window "
+                 "ends. Given in MW, without saying whether panel (DC) or inverter (AC) "
+                 "capacity.",
+    }, {
+        "id": "ministry-balance",
+        "name": "Ministry of Energy",
+        "title": "Izvjestaj o realizaciji energetskog bilansa za 2025. godinu",
+        "publisher": "Ministarstvo energetike i rudarstva (Ministry of Energy and Mining)",
+        "kind": "statistics",
+        "url": "https://wapi.gov.me/download/ec51a16e-be1f-43bc-a8a9-970a75512ed7?version=1.0",
+        "as_of": "2025-12-31",
+        # p. 4: "kapaciteti SE iznose oko 110 MW ... programima EPCG ugradnje solarnih panela
+        # kod kupaca-proizvodjaca cija je ukupna snaga iznosila oko 80 MW i pustanjem u rad
+        # vise komercijalnih solarnih elektrana koje su sa vec postojecim dostigle instalisani
+        # kapacitet od blizu 30 MW". It agrees with the regulator on the plants; the
+        # prosumers are the gap (about 80 against 34 MW), which neither explains.
+        "mw": 110.0,
+        "scope": "Solar at the end of 2025 from the ministry's report on the energy balance, "
+                 "given as about 110 MW: about 80 MW of prosumer panels installed under the "
+                 "utility's programmes and nearly 30 MW of commercial plants. Its prosumer figure "
+                 "is more than twice the regulator's. Nine months before the imagery window "
+                 "ends. Given in MW, without saying whether panel (DC) or inverter (AC) "
+                 "capacity.",
+    }],
+    "moldova": [{
+        "id": "anre",
+        "name": "ANRE",
+        "title": "Raport privind activitatea ANRE in anul 2025",
+        "publisher": "Agentia Nationala pentru Reglementare in Energetica (the energy regulator)",
+        "kind": "statistics",
+        "url": "https://anre.md/storage/upload/administration/reports/1645/"
+               "Raportul%20de%20activitate%202025..pdf",
+        "as_of": "2025-12-31",
+        # p. 19: renewable capacity "inclusiv mecanismul de contorizare si facturare neta, in
+        # anul 2025 a fost de 982,8 MW"; Figure 12's label for solar in 2025: 719.2 MW (400.8
+        # MW in 2024). Net metering (Table 10, p. 21): 5,032 consumers, 114,814 kW; net billing
+        # (Table 11, p. 22): 3,553 users, 85,383.1 kW. Neither this nor CNED says whether the
+        # left bank of the Dniester is in it; the report's table of local generation leaves
+        # out the Cuciurgan plant there, so probably not.
+        "mw": 719.2,
+        "scope": "Solar at the end of 2025 from the energy regulator's annual report, "
+                 "prosumers included (115 MW under net metering and 85 MW under net billing). "
+                 "It does not say whether the left bank of the Dniester, which the page "
+                 "covers, is included; its tables leave out the left bank's power plant, so "
+                 "probably not. Nine months before the imagery window ends. Given in MW, "
+                 "without saying whether panel (DC) or inverter (AC) capacity.",
+    }, {
+        "id": "cned",
+        "name": "CNED",
+        "title": "Installed capacities",
+        "publisher": "Centrul National pentru Energie Durabila (the state centre for "
+                     "sustainable energy, under the Ministry of Energy)",
+        "kind": "statistics",
+        "url": "https://cned.gov.md/en/content/installed-capacities",
+        "as_of": "2026-06-30",
+        # "at the end of June 2026, out of the 1,074.74 MW installed, it is attested that
+        # photovoltaic installations with a total installed power of 793.38 MW are the most
+        # widespread technology"; prosumers 220.40 MW (9,927) on the same page.
+        "mw": 793.4,
+        "scope": "Photovoltaic installations at the end of June 2026, inside the imagery "
+                 "window, from the state centre for sustainable energy, prosumers included "
+                 "(220 MW). Like the regulator, it does not say whether the left bank of the "
+                 "Dniester is included. Given in MW, without saying whether panel (DC) or "
+                 "inverter (AC) capacity.",
+    }],
     "jiangsu": [{
         "id": "nea",
         "name": "NEA",

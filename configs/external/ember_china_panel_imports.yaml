@@ -6,6 +6,12 @@ retrieved: '2026-10-19'
 method: Sum of Ember's monthly panel capacity (MW, export value / average module price) to each country
   from the first month of the record to the end of the atlas's imagery window.
 aois:
+  albania:
+    ember_area: Albania
+    from: 2017-03
+    to: 2026-08
+    mwp: 1396.3
+    ceiling: true
   australia:
     ember_area: Australia
     from: 2017-01
@@ -204,6 +210,20 @@ aois:
     from: 2017-01
     to: 2026-04
     mwp: 21633.4
+    ceiling: true
+  moldova:
+    ember_area: Moldova
+    from: 2017-05
+    to: 2026-08
+    mwp: 174.6
+    ceiling: false
+    why_not: 'most of Moldova''s Chinese supply arrives through other countries: its fleet at the end
+      of 2025 was more than four times the panels it imported directly from China since 2017'
+  montenegro:
+    ember_area: Montenegro
+    from: 2018-02
+    to: 2026-08
+    mwp: 137.0
     ceiling: true
   morocco:
     ember_area: Morocco

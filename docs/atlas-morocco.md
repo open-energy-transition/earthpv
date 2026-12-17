@@ -13,6 +13,7 @@ hide:
   <span class="atlas-switch__tier atlas-switch__tier--bronze" title="400 m2 and up only, not yet calibrated, or not yet enough leads mapped in OpenStreetMap to localize the model">Bronze</span>
   <a href="../atlas-germany/">Germany</a>
   <a href="../atlas-france/">France</a>
+  <a href="../atlas-albania/">Albania</a>
   <a href="../atlas-australia/">Australia</a>
   <a href="../atlas-austria/">Austria</a>
   <a href="../atlas-belgium/">Belgium</a>
@@ -40,6 +41,8 @@ hide:
   <a href="../atlas-lithuania/">Lithuania</a>
   <a href="../atlas-luxembourg/">Luxembourg</a>
   <a href="../atlas-mexico/">Mexico</a>
+  <a href="../atlas-moldova/">Moldova</a>
+  <a href="../atlas-montenegro/">Montenegro</a>
   <span aria-current="page">Morocco</span>
   <a href="../atlas-namibia/">Namibia</a>
   <a href="../atlas-netherlands/">Netherlands</a>

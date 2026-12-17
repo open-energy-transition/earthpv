@@ -1,0 +1,89 @@
+# Montenegro's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Montenegro, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up by scripts/regional_atlas.py. No calibration quadrats and no record-level register
+# used yet, so the builder's default no-ground-truth text stands. OpenStreetMap maps too little
+# solar here to train a ResNet-50 on it and test it on a held-out region, so the page runs on
+# the general v28 at 0.3 (results/montenegro_checkpoint_decision.json). Numbers belong in
+# docs/results/montenegro.md.
+#
+# Published 2026-12-17 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Montenegro
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Podgorica", 19.262, 42.442]
+  - ["Nikšić", 18.949, 42.774]
+  - ["Pljevlja", 19.358, 43.356]
+  - ["Bar", 19.095, 42.098]
+  - ["Cetinje", 18.925, 42.39]
+  - ["Budva", 18.842, 42.289]
+  - ["Bijelo Polje", 19.747, 43.034]
+  - ["Rožaje", 20.168, 42.843]
+  - ["Berane", 19.873, 42.844]
+  - ["Herceg Novi", 18.537, 42.452]
+  - ["Ulcinj - Ulqin", 19.206, 41.926]
+  - ["Tivat", 18.699, 42.43]
+  - ["Dobrota", 18.767, 42.456]
+  - ["Danilovgrad", 19.105, 42.552]
+  - ["Tuzi", 19.33, 42.366]
+  - ["Bijela", 18.654, 42.454]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Montenegro's solar parks, not its rooftops.</b> No area of Montenegro
+      has been mapped panel by panel, so there is nothing to calibrate a per-building rooftop
+      classifier against here. Everything on the map is either hand-mapped in OpenStreetMap or
+      an array the segmentation model outlined directly, which in practice means installations
+      of roughly 400 m&sup2; and up. Half or more of Montenegro's solar capacity is prosumers,
+      households and businesses producing for their own use, almost all of it on roofs, and it
+      is missing from Best.
+    - >-
+      <b>Very little of Montenegro's solar is mapped yet.</b> OpenStreetMap holds only two dozen
+      of Montenegro's solar installations, and only a handful of them are parks. The page prices
+      the model's unmapped outlines by how often outlines like them turn out to be mapped, so
+      with this little mapped, Best rests mostly on the mapped parks themselves, and the model's
+      outlines on roofs, with almost nothing mapped on roofs to compare them with, count for
+      close to nothing. Every park traced from the mapping leads at the end of this page adds to
+      Verified.
+    - >-
+      <b>This page runs on the general model, untested here.</b> Every other recent country's
+      model was trained on its own OpenStreetMap labels and kept only if it beat the general
+      model on a region held out from training. Montenegro has too few mapped installations for
+      either, so the general model draws the outlines, and nobody has measured how many of
+      Montenegro's installations it misses. The mapped installations count anyway; the unmapped
+      ones it misses are missing from Best.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Montenegro has 3 of
+      them waiting, together about a quarter of all the area the model outlined, as well as
+      about 20 large model outlines below that size. None has been checked, so they are missing
+      from Best, and some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A park
+      built on empty land that nobody has mapped yet falls outside both rules and is not on this
+      page. Cells that were not imaged are hatched on the map. In Montenegro that leaves about
+      half the cells unimaged, all of them sparsely settled.
+    - >-
+      <b>The plausibility check cannot vouch for the municipal figures here.</b> It compares each
+      municipality's ground-mounted capacity with its rooftop capacity, and 9 of the 22 are
+      flagged. That is expected where rooftop systems are mostly too small for the model to see,
+      since the comparison then has little to divide by. It also means the check says little
+      either way about false detections on open ground.
+
+# 2026-12-17 (owner: publish this country): OpenStreetMap holds too little mapped solar here to
+# train a localized model and score it on a held-out region, so the page runs on the released
+# general model v28 at 0.3 (results/<aoi>_checkpoint_decision.json, winner general_only).
+quality:
+  model:
+    status: todo
+    note: >-
+      Not yet: OpenStreetMap holds too little mapped solar here to train a model on it and test
+      that model on a region held out from training, so this page runs on the general model
+      (v28) as released. Every installation traced from the mapping leads brings that retrain
+      closer.

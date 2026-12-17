@@ -3292,6 +3292,14 @@ INTERACTIVE = [
     # its blob and large-installation reviews: segmentation-only, on its localized ResNet-50
     # (v70r). docs/results/jiangsu.md explains.
     ("results/jiangsu_pv_evidence_atlas.html", "jiangsu_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Albania, Montenegro and Moldova (2026-12-17), first iterations
+    # published before their blob and large-installation reviews: segmentation-only, all
+    # three on the general v28, since OpenStreetMap mapped too little solar in any of them to
+    # train a localized model and test it on a held-out region. docs/results/albania.md,
+    # montenegro.md and moldova.md explain.
+    ("results/albania_pv_evidence_atlas.html", "albania_pv_evidence_atlas.html"),
+    ("results/montenegro_pv_evidence_atlas.html", "montenegro_pv_evidence_atlas.html"),
+    ("results/moldova_pv_evidence_atlas.html", "moldova_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

@@ -154,6 +154,7 @@ nav:
       - Bronze:
           - Germany: atlas-germany.md
           - France: atlas-france.md
+          - Albania: atlas-albania.md
           - Australia: atlas-australia.md
           - Austria: atlas-austria.md
           - Belgium: atlas-belgium.md
@@ -181,6 +182,8 @@ nav:
           - Lithuania: atlas-lithuania.md
           - Luxembourg: atlas-luxembourg.md
           - Mexico: atlas-mexico.md
+          - Moldova: atlas-moldova.md
+          - Montenegro: atlas-montenegro.md
           - Morocco: atlas-morocco.md
           - Namibia: atlas-namibia.md
           - Netherlands: atlas-netherlands.md

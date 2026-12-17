@@ -353,6 +353,48 @@ aois:
     n_cells_failed: 0
     n_scene_days: 3305
     made: '2026-12-17'
+  montenegro:
+    median: '2026-08-05'
+    p25: '2026-07-09'
+    p75: '2026-08-31'
+    first: '2026-05-03'
+    last: '2026-09-30'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 81
+    n_cells_sampled: 81
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 2428
+    made: '2026-12-17'
+  albania:
+    median: '2026-07-26'
+    p25: '2026-06-24'
+    p75: '2026-08-25'
+    first: '2026-05-03'
+    last: '2026-09-29'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 217
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 4101
+    made: '2026-12-17'
+  moldova:
+    median: '2026-07-28'
+    p25: '2026-06-20'
+    p75: '2026-08-17'
+    first: '2026-05-04'
+    last: '2026-09-29'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 415
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3558
+    made: '2026-12-17'
   latvia:
     median: '2026-06-29'
     p25: '2026-05-30'

@@ -3,6 +3,20 @@ note: 'Figures each evidence atlas draws beside its own in ''Against other figur
   for the atlas: `scope` says what each counts.'
 retrieved: '2026-11-25'
 aois:
+  albania:
+  - id: ere
+    name: ERE
+    title: Raporti Vjetor 2025 (annual report on the energy sector and ERE's activity)
+    publisher: Enti Rregullator i Energjise (the energy regulator)
+    kind: statistics
+    url: https://www.ere.gov.al/images/files/2026/07/14/RAPORTI_VJETOR_2025.pdf
+    as_of: '2025-12-31'
+    mw: 631.1
+    scope: 'Licensed solar plants in production at the end of 2025 from the energy regulator''s annual
+      report, about 52 plants: 410 MW on the transmission grid and 216 MW on the distribution grid, plus
+      a 5 MW floating plant. The 3,551 self-producers (households and businesses producing for their own
+      use) are counted without a capacity and are not in it. Nine months before the imagery window ends.
+      Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   australia:
   - id: irena
     name: IRENA
@@ -661,6 +675,20 @@ aois:
       imagery window ends: 31.5 GW of centralized plants and 71.0 GW of distributed systems, 25.1 GW of
       them on households. Not stated as panel (DC) or inverter (AC) capacity. No breakdown below the province
       is published.'
+  kosovo:
+  - id: ero
+    name: ERO
+    title: Raporti vjetor 2025, Tab. 6.5
+    publisher: Zyra e Rregullatorit per Energji (Energy Regulatory Office)
+    kind: statistics
+    url: https://ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf
+    as_of: '2025-12-31'
+    mw: 35.5
+    scope: 'The 14 licensed solar plants at the end of 2025 in the energy regulator''s annual report,
+      14 MW from before 2025 and 21.5 MW that entered commercial operation that year, summed from its
+      table of generating units. Prosumers (households and businesses producing for their own use) are
+      not in it: 11 MW of them were authorized in 2025 alone. Nine months before the imagery window ends.
+      Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   latvia:
   - id: csp
     name: CSP
@@ -710,6 +738,58 @@ aois:
     mw: 12912.0
     scope: National on- and off-grid solar PV at the end of 2025, from an unofficial source (industry
       or press). The country's own national figures are not on this page yet.
+  moldova:
+  - id: anre
+    name: ANRE
+    title: Raport privind activitatea ANRE in anul 2025
+    publisher: Agentia Nationala pentru Reglementare in Energetica (the energy regulator)
+    kind: statistics
+    url: https://anre.md/storage/upload/administration/reports/1645/Raportul%20de%20activitate%202025..pdf
+    as_of: '2025-12-31'
+    mw: 719.2
+    scope: Solar at the end of 2025 from the energy regulator's annual report, prosumers included (115
+      MW under net metering and 85 MW under net billing). It does not say whether the left bank of the
+      Dniester, which the page covers, is included; its tables leave out the left bank's power plant,
+      so probably not. Nine months before the imagery window ends. Given in MW, without saying whether
+      panel (DC) or inverter (AC) capacity.
+  - id: cned
+    name: CNED
+    title: Installed capacities
+    publisher: Centrul National pentru Energie Durabila (the state centre for sustainable energy, under
+      the Ministry of Energy)
+    kind: statistics
+    url: https://cned.gov.md/en/content/installed-capacities
+    as_of: '2026-06-30'
+    mw: 793.4
+    scope: Photovoltaic installations at the end of June 2026, inside the imagery window, from the state
+      centre for sustainable energy, prosumers included (220 MW). Like the regulator, it does not say
+      whether the left bank of the Dniester is included. Given in MW, without saying whether panel (DC)
+      or inverter (AC) capacity.
+  montenegro:
+  - id: regagen
+    name: REGAGEN
+    title: Izvjestaj o stanju energetskog sektora Crne Gore za 2025. godinu
+    publisher: Regulatorna agencija za energetiku i regulisane komunalne djelatnosti (the energy regulator)
+    kind: statistics
+    url: https://regagen.co.me/wp-content/uploads/2026/07/2026.07.27_Izvjestaj-energetika-2025.pdf
+    as_of: '2025-12-31'
+    mw: 66.1
+    scope: 'Solar at the end of 2025 from the energy regulator''s report on the sector: 32 MW of plants
+      and 34 MW of prosumers (households and businesses producing for their own use) on its register.
+      Nine months before the imagery window ends. Given in MW, without saying whether panel (DC) or inverter
+      (AC) capacity.'
+  - id: ministry-balance
+    name: Ministry of Energy
+    title: Izvjestaj o realizaciji energetskog bilansa za 2025. godinu
+    publisher: Ministarstvo energetike i rudarstva (Ministry of Energy and Mining)
+    kind: statistics
+    url: https://wapi.gov.me/download/ec51a16e-be1f-43bc-a8a9-970a75512ed7?version=1.0
+    as_of: '2025-12-31'
+    mw: 110.0
+    scope: 'Solar at the end of 2025 from the ministry''s report on the energy balance, given as about
+      110 MW: about 80 MW of prosumer panels installed under the utility''s programmes and nearly 30 MW
+      of commercial plants. Its prosumer figure is more than twice the regulator''s. Nine months before
+      the imagery window ends. Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   morocco:
   - id: irena
     name: IRENA

@@ -2172,6 +2172,91 @@ aois:
       "0024_0013", "0025_0012", "0026_0014", "0026_0015", "0027_0013", "0027_0014", "0028_0013", "0028_0014",
     ]
 
+  # 2026-12-09 (europe regional atlas, scripts/regional_atlas.py setup): Albania, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v77r_resnet50_albania). bbox from
+  # geoBoundaries ALB ADM1; labels from the Geofabrik extract (europe/albania).
+  # 2026-12-17 (owner: publish it): OpenStreetMap maps too little solar here to train a
+  # localized model and score it on a held-out region, so the atlas runs on the
+  # general v28 at 0.3 and the localized config was never trained.
+  albania:
+    bbox: [19.2, 39.6, 21.1, 42.7]
+    division: { name: Albania, country: AL, subtype: country, iso3: ALB }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [19.2, 39.6]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Tiranë (geoBoundaries ADM1), 15 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 7 of
+    # 52 dissolved >= 400 m2 positives (13.5%); the largest
+    # region (Shkodër, 26) is never the holdout.
+    val_tiles: [
+      "0002_0014", "0003_0015", "0003_0016", "0004_0015", "0004_0016", "0004_0017", "0005_0015", "0005_0016",
+      "0005_0017", "0006_0016", "0006_0017", "0007_0016", "0007_0017", "0007_0018", "0008_0016",
+    ]
+
+  # 2026-12-09 (europe regional atlas, scripts/regional_atlas.py setup): Kosovo, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v78r_resnet50_kosovo). bbox from
+  # geoBoundaries XKX ADM1; labels from the Geofabrik extract (europe/kosovo).
+  # 2026-12-17 (owner: publish it): OpenStreetMap maps too little solar here to train a
+  # localized model and score it on a held-out region, so the atlas runs on the
+  # general v28 at 0.3 and the localized config was never trained.
+  kosovo:
+    bbox: [20.0, 41.8, 21.8, 43.3]
+    division: { name: Kosovo, country: XK, subtype: country, iso3: XKX }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [20.0, 41.8]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    val_tiles: []
+
+  # 2026-12-09 (europe regional atlas, scripts/regional_atlas.py setup): Montenegro, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v75r_resnet50_montenegro). bbox from
+  # geoBoundaries MNE ADM1; labels from the Geofabrik extract (europe/montenegro).
+  # 2026-12-17 (owner: publish it): OpenStreetMap maps too little solar here to train a
+  # localized model and score it on a held-out region, so the atlas runs on the
+  # general v28 at 0.3 and the localized config was never trained.
+  montenegro:
+    bbox: [18.4, 41.8, 20.4, 43.6]
+    division: { name: Montenegro, country: ME, subtype: country, iso3: MNE }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [18.4, 41.8]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    val_tiles: []
+
+  # 2026-12-16 (europe regional atlas, scripts/regional_atlas.py setup): Moldova, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v85r_resnet50_moldova). bbox from
+  # geoBoundaries MDA ADM1; labels from the Geofabrik extract (europe/moldova).
+  # 2026-12-17 (owner: publish it): OpenStreetMap maps too little solar here to train a
+  # localized model and score it on a held-out region, so the atlas runs on the
+  # general v28 at 0.3 and the localized config was never trained.
+  moldova:
+    bbox: [26.6, 45.4, 30.2, 48.5]
+    division: { name: Moldova, country: MD, subtype: country, iso3: MDA }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [26.6, 45.4]
+    compose_window: ["2026-05-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Ialoveni (geoBoundaries ADM1), 10 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 10 of
+    # 48 dissolved >= 400 m2 positives (20.8%); the largest
+    # region (Chisinau, 22) is never the holdout.
+    val_tiles: [
+      "0020_0015", "0021_0013", "0021_0014", "0021_0015", "0022_0013", "0022_0014", "0023_0013", "0023_0014",
+      "0024_0013", "0024_0014",
+    ]
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

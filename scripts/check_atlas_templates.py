@@ -143,6 +143,9 @@ PUBLISHED = {
     "canada_pv_evidence_atlas.html": ("canada", "Canada"),
     "shandong_pv_evidence_atlas.html": ("shandong", "Shandong"),
     "jiangsu_pv_evidence_atlas.html": ("jiangsu", "Jiangsu"),
+    "albania_pv_evidence_atlas.html": ("albania", "Albania"),
+    "montenegro_pv_evidence_atlas.html": ("montenegro", "Montenegro"),
+    "moldova_pv_evidence_atlas.html": ("moldova", "Moldova"),
 }
 
 

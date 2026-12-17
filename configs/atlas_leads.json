@@ -1,5 +1,38 @@
 {
   "aois": {
+    "albania": {
+      "file": "albania_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/albania_pv_new_leads.geojson",
+      "n": 971,
+      "size_bytes": 874506,
+      "osm_as_of": "2026-12-17",
+      "min_distance_m": 100,
+      "made": "2026-12-17",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 39,
+        "review": 36,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 41
+      },
+      "blobs": {
+        "file": "albania_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/albania_pv_blob_leads.geojson",
+        "n": 5,
+        "size_bytes": 27947,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "australia": {
       "file": "australia_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/australia_pv_new_leads.geojson",
@@ -841,6 +874,39 @@
         "blobs": 0
       }
     },
+    "jiangsu": {
+      "file": "jiangsu_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_new_leads.geojson",
+      "n": 7642,
+      "size_bytes": 8498307,
+      "osm_as_of": "2026-12-03",
+      "min_distance_m": 100,
+      "made": "2026-12-17",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 1,
+        "review": 0,
+        "no_dem": 5
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 1455
+      },
+      "blobs": {
+        "file": "jiangsu_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_blob_leads.geojson",
+        "n": 294,
+        "size_bytes": 1683082,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "latvia": {
       "file": "latvia_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/latvia_pv_new_leads.geojson",
@@ -962,6 +1028,72 @@
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/mexico_pv_blob_leads.geojson",
         "n": 662,
         "size_bytes": 4710364,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "moldova": {
+      "file": "moldova_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/moldova_pv_new_leads.geojson",
+      "n": 1525,
+      "size_bytes": 1539138,
+      "osm_as_of": "2026-11-30",
+      "min_distance_m": 100,
+      "made": "2026-12-17",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 1,
+        "review": 2,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 47
+      },
+      "blobs": {
+        "file": "moldova_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/moldova_pv_blob_leads.geojson",
+        "n": 28,
+        "size_bytes": 120249,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "montenegro": {
+      "file": "montenegro_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/montenegro_pv_new_leads.geojson",
+      "n": 156,
+      "size_bytes": 160755,
+      "osm_as_of": "2026-04-26",
+      "min_distance_m": 100,
+      "made": "2026-12-17",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 9,
+        "review": 7,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 11
+      },
+      "blobs": {
+        "file": "montenegro_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/montenegro_pv_blob_leads.geojson",
+        "n": 3,
+        "size_bytes": 11464,
         "min_area_m2": 100000.0
       },
       "judged_not_pv": {
@@ -1952,39 +2084,6 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 72
-      }
-    },
-    "jiangsu": {
-      "file": "jiangsu_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_new_leads.geojson",
-      "n": 7642,
-      "size_bytes": 8498307,
-      "osm_as_of": "2026-12-03",
-      "min_distance_m": 100,
-      "made": "2026-12-17",
-      "steep": {
-        "slope_deg": 15.0,
-        "max_area_m2": 1000.0,
-        "cap_deg": 30.0,
-        "dropped": 1,
-        "review": 0,
-        "no_dem": 5
-      },
-      "lowconf": {
-        "placement": "no_building",
-        "max_confidence": 0.9,
-        "dropped": 1455
-      },
-      "blobs": {
-        "file": "jiangsu_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_blob_leads.geojson",
-        "n": 294,
-        "size_bytes": 1683082,
-        "min_area_m2": 100000.0
-      },
-      "judged_not_pv": {
-        "leads": 0,
-        "blobs": 0
       }
     }
   },

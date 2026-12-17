@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 55
+n_atlases: 58
 search:
   exclude: true
 ---
@@ -10,6 +10,7 @@ search:
 
 <div class="atlas-links" markdown>
 
+- [Albania](atlas-albania.md){ data-iso="ALB" }
 - [Australia](atlas-australia.md){ data-iso="AUS" }
 - [Austria](atlas-austria.md){ data-iso="AUT" }
 - [Belgium](atlas-belgium.md){ data-iso="BEL" }
@@ -39,6 +40,8 @@ search:
 - [Lithuania](atlas-lithuania.md){ data-iso="LTU" }
 - [Luxembourg](atlas-luxembourg.md){ data-iso="LUX" }
 - [Mexico](atlas-mexico.md){ data-iso="MEX" }
+- [Moldova](atlas-moldova.md){ data-iso="MDA" }
+- [Montenegro](atlas-montenegro.md){ data-iso="MNE" }
 - [Morocco](atlas-morocco.md){ data-iso="MAR" }
 - [Namibia](atlas-namibia.md){ data-iso="NAM" }
 - [Netherlands](atlas-netherlands.md){ data-iso="NLD" }
