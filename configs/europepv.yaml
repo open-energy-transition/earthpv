@@ -29,21 +29,12 @@ members_from: configs/combined/europe.yaml
 overrides:
   # The published page (2026-11-19, 983c897) is the localized ResNet run, not data/predictions.
   denmark: {pred_dir: data/predictions_resnet_20261119}
-  # The OSM-lifecycle rebuild (2026-12-17: planned and disused plants out of the national
-  # pulls) rewrites data/labels/<aoi>_national_osm_solar.parquet ahead of republishing the
-  # pages. Until a country's page is republished, its member reads the file its published
-  # page was built from, so the control holds; drop each line when its page is republished.
-  hungary: {osm_solar: data/labels/hungary_national_osm_solar_PRE_lifecycle_20261217.parquet}
-  # Copies of the files the published pages were built from (2026-11-10), taken while the
-  # lifecycle pull for Portugal was running, so this build does not race it.
-  netherlands: {osm_solar: data/europepv/pinned_inputs/netherlands_national_osm_solar_20261110.parquet}
-  portugal: {osm_solar: data/europepv/pinned_inputs/portugal_national_osm_solar_20261110.parquet}
 # Run on another machine (PR #53): only its page's cells are here, split by area.
 page_only: [sweden]
 
 # PyPSA-Eur config.default.yaml `countries`, ISO2 -> EarthPV AOI (null: no atlas yet).
 countries:
-  AL: null            # lead files only (v28), no atlas
+  AL: albania
   AT: austria
   BA: bosnia_herzegovina
   BE: belgium
@@ -65,7 +56,7 @@ countries:
   LT: lithuania
   LU: luxembourg
   LV: latvia
-  ME: null            # lead files only (v28), no atlas
+  ME: montenegro
   MK: north_macedonia
   NL: netherlands
   "NO": norway
@@ -76,7 +67,7 @@ countries:
   SE: sweden
   SI: slovenia
   SK: slovakia
-  XK: null            # lead files only (v28), no atlas
+  XK: kosovo
 
 # The half below 400 m2 where a register prices it and the country's page has none yet
 # (scripts/europepv_below400.py, then europepv_layout.py): release 1 of

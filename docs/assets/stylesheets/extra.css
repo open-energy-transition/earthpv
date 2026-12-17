@@ -688,6 +688,8 @@
 .atlas-switch__tier--gold { --tier-colour: var(--pv-tier-gold); }
 .atlas-switch__tier--silver { --tier-colour: var(--pv-tier-silver); }
 .atlas-switch__tier--bronze { --tier-colour: var(--pv-tier-bronze); }
+/* Regions (EuropePV): an atlas of several countries, no level of its own. */
+.atlas-switch .atlas-switch__tier--region::before { display: none; }
 
 /* "What the levels mean": the link to docs/atlas-quality-levels.md, set apart from the
    countries as plain text rather than another pill. */

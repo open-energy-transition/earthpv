@@ -28,6 +28,17 @@ per-cell floor is
 grid-dependent, so a member's combined Best differs slightly from its page's. A Europe preview
 (Germany, France, Poland, Turkey) exists, unpublished and uncommitted.
 
+**The published Europe atlas is EuropePV, not `combine-atlas`** (2026-12-17,
+`docs/atlas-europe.md`): `scripts/europepv_layout.py` (control, then each member's atlas
+re-run with EuropePV's register-priced half below 400 m2 from
+`scripts/europepv_below400.py`), `scripts/europepv_atlite.py`, `scripts/europepv_page.py
+--data-release-url` (data files on a `europe-atlas-data-<date>` release, the page alone in
+`docs/assets/interactive/`). Its member cache is invalidated only by a changed half: after a
+member's page is republished, rerun the layout with `--rebuild --only <aoi>`, or its control
+is never re-checked. It is listed in `build_atlas_pages.REGIONS`, never `ATLASES` (the
+globe would count its Best twice), and not in `check_atlas_templates.PUBLISHED` (it names
+every member by design).
+
 `density` writes `gcell` on an on-lattice grid, `candidate_estimates.parquet` (every priced
 detection; `candidate_row` counts density's cap-filtered frame, not candidates.parquet, so join
 on the point) and `grid_origin`/`grid_on_global_lattice`/`n_candidates_outside_border`/

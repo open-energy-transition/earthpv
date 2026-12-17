@@ -69,6 +69,8 @@ hide:
   <a href="../atlas-washington/">Washington</a>
   <a href="../atlas-yemen/">Yemen</a>
   <span aria-current="page">Zambia</span>
+  <span class="atlas-switch__tier atlas-switch__tier--region" title="Several countries' atlases joined on one map, each country as on its own atlas">Regions</span>
+  <a href="../atlas-europe/">Europe</a>
   <a class="atlas-switch__about" href="../atlas-quality-levels/">What the levels mean</a>
 </nav>
 <div class="atlas-tier-alert atlas-tier-alert--bronze" role="note">

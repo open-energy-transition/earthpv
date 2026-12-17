@@ -148,6 +148,9 @@ PUBLISHED = {
     "moldova_pv_evidence_atlas.html": ("moldova", "Moldova"),
     "kosovo_pv_evidence_atlas.html": ("kosovo", "Kosovo"),
 }
+# Not listed, on purpose: europe_pv_evidence_atlas.html (EuropePV, scripts/europepv_page.py;
+# build_atlas_pages.REGIONS) joins the country atlases, so it names each of them by design.
+# The checks of every published page below (the Capacity switch, title links) still hold it.
 
 
 def _visible_text(html: str) -> str:

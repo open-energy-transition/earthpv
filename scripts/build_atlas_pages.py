@@ -125,6 +125,15 @@ ATLASES = [
     ("atlas-zambia", "Zambia", "zambia_pv_evidence_atlas.html", None),
 ]
 
+# Atlases joining several countries' atlases (EuropePV: scripts/europepv_page.py), listed
+# apart under "Regions". Never in ATLASES: the landing globe sums the Best of every ATLASES
+# row, and a region's Best is its members' Best again.
+REGIONS = [
+    ("atlas-europe", "Europe", "europe_pv_evidence_atlas.html",
+     "Europe's PV atlas: verified and best estimate by 0.1-degree cell, country atlases joined"),
+]
+REGIONS_DESC = "Several countries' atlases joined on one map, each country as on its own atlas"
+
 
 def tier_of(html: str) -> str:
     """The tier the atlas's own calibration badge shows."""
@@ -222,6 +231,16 @@ CTA = {
              'large installations &rarr;</a>',
 }
 
+def region_note(html: str) -> str:
+    """A region's banner (REGIONS): its members' own levels, and where its figure below
+    400 m2 is measured, read from the page (`totals.europe.countries`)."""
+    members = totals_of(html)["europe"]["countries"]
+    n, n_small = len(members), sum(1 for c in members if c["b4m"])
+    return (f"<strong>This atlas joins {n} country atlases, none yet verified.</strong> Below "
+            f"400 m&sup2; it is priced against registers in {n_small} of them and not measured "
+            f"in the other {n - n_small}.")
+
+
 def _href(stem: str) -> str:
     return f"../{stem}/"
 
@@ -240,6 +259,13 @@ def switcher(current: str) -> str:
                 lines.append(f'  <span aria-current="page">{country}</span>')
             else:
                 lines.append(f'  <a href="{_href(stem)}">{country}</a>')
+    lines.append(f'  <span class="atlas-switch__tier atlas-switch__tier--region" '
+                 f'title="{REGIONS_DESC}">Regions</span>')
+    for stem, name, *_ in REGIONS:
+        if stem == current:
+            lines.append(f'  <span aria-current="page">{name}</span>')
+        else:
+            lines.append(f'  <a href="{_href(stem)}">{name}</a>')
     lines.append('  <a class="atlas-switch__about" href="../atlas-quality-levels/">'
                  'What the levels mean</a>')
     lines.append("</nav>")
@@ -285,6 +311,8 @@ def page(stem: str, country: str, html: str, title: str | None) -> str:
         # Only mapping is a reader's to do; a model retrain is not.
         cta = CTA["leads" if "leads_mapped" in gaps else "calibrate"]
         parts.append(banner(tier, text, cta))
+    elif any(r[2] == html for r in REGIONS):
+        parts.append(banner(tier, region_note(html), CTA["calibrate"]))
     elif tier in WARNING:
         parts.append(banner(tier, TIER_NOTE.get(country, WARNING[tier]), CTA["calibrate"]))
     # `allow="fullscreen"`: the atlas map has a fullscreen button, which a frame without
@@ -308,6 +336,8 @@ def nav_block() -> str:
         if rows:          # mkdocs rejects a section with no pages
             out.append(f"      - {label}:")
             out += [f"          - {country}: {stem}.md" for stem, country, *_ in rows]
+    out.append("      - Regions:")
+    out += [f"          - {name}: {stem}.md" for stem, name, *_ in REGIONS]
     out.append("      - Quality levels: atlas-quality-levels.md")
     return "\n".join(out)
 
@@ -544,10 +574,11 @@ def main() -> int:
     a = ap.parse_args()
     import os
     os.chdir(REPO)
-    for row in ATLASES:
+    for row in ATLASES + REGIONS:
         (DOCS / f"{row[0]}.md").write_text(page(*row))
     (DOCS / "atlas-quality-levels.md").write_text(quality_page())
-    print(f"wrote {len(ATLASES)} atlas pages and atlas-quality-levels.md")
+    print(f"wrote {len(ATLASES)} atlas pages, {len(REGIONS)} region pages and "
+          "atlas-quality-levels.md")
     # The Electrify Earth globe at the site root is drawn from these same atlases.
     import build_landing_page
 

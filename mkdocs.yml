@@ -210,6 +210,8 @@ nav:
           - Washington: atlas-washington.md
           - Yemen: atlas-yemen.md
           - Zambia: atlas-zambia.md
+      - Regions:
+          - Europe: atlas-europe.md
       - Quality levels: atlas-quality-levels.md
   # How the community adds the OpenStreetMap ground truth the atlases are calibrated on,
   # right after the atlases whose Silver/Bronze notes link here. contribute/index.md keeps

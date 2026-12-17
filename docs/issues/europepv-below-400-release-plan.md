@@ -1,5 +1,14 @@
 # EuropePV below 400 m²: a release plan, country by country, 2026-12-11
 
+!!! note "PARTLY BUILT (2026-12-17)"
+
+    State 1 is built and published for seven countries on the
+    [Europe atlas](../atlas-europe.md) (2026-12-17): the Netherlands, Belgium, Luxembourg,
+    France and Greece by roofband, Portugal and Hungary by roofclf placement
+    (`scripts/europepv_below400.py`, `configs/europepv.yaml` `below400:`), beside Germany,
+    the United Kingdom and Switzerland, whose own atlases carry theirs. The rest of this page
+    is the plan of 2026-12-11 and its measurements.
+
 !!! note "PLANNED (2026-12-11)"
 
     Nothing on this page is built beyond what it names as built. It turns the 2026-12-03 plan

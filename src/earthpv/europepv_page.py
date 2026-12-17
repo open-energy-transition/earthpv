@@ -22,7 +22,8 @@ shows the rooftop estimate below 400 m2 says where it is measured and how.
 Inputs: scripts/europepv_layout.py's outputs (`layout`), the published member pages
 (configs/europepv.yaml `published_pages`) and scripts/europepv_atlite.py's summary (the
 generation tile). The 0.1 degree data files and the atlite layout are copied beside the page
-and linked from its downloads.
+and linked from its downloads; with `data_release_url` the links point at a GitHub release
+holding those files instead (about 50 MB, too much to commit beside the page on every build).
 """
 from __future__ import annotations
 
@@ -644,7 +645,8 @@ def _references(refs: dict, names: dict, national: dict) -> tuple[list[dict], li
 
 
 def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yaml"),
-          weather_year: str = "2024", references: Path = REFERENCES) -> Path:
+          weather_year: str = "2024", references: Path = REFERENCES,
+          data_release_url: str | None = None) -> Path:
     from earthpv import atlas, combine
 
     cfg = yaml.safe_load(config.read_text())
@@ -1046,10 +1048,34 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
                               f"atlite {year}: {what}",
                               f"atlite on PyPSA-Eur's cutout with {year} weather (ERA5, SARAH-3)."))
     downloads = []
+    base = data_release_url.rstrip("/") + "/" if data_release_url else ""
     for src, dst, label, note in files:
         shutil.copy2(layout / src, out_dir / dst)
-        downloads.append({"label": label, "note": note, "url": dst, "file": dst,
+        downloads.append({"label": label, "note": note, "url": base + dst, "file": dst,
                           "size_bytes": (out_dir / dst).stat().st_size})
+
+    # ── the parks OpenStreetMap tags as planned or under construction (owner, 2026-12-17:
+    # every atlas map draws both): the members' own layers (scripts/osm_lifecycle.py
+    # publish) joined, for docs/assets/labels/osm_lifecycle/europe.geojson, which the
+    # template fetches by its AOI key. A member without a layer has none mapped, or is not
+    # searched yet; rebuild after a member's layer changes.
+    lc_dir = Path(cfg["published_pages"]).parent.parent / "labels" / "osm_lifecycle"
+    lc_feats, lc_members = [], {}
+    for iso in order:
+        f = lc_dir / f"{status[iso]['aoi']}.geojson"
+        if f.exists():
+            fc = json.loads(f.read_text())
+            lc_feats += fc["features"]
+            lc_members[status[iso]["aoi"]] = (fc.get("earthpv") or {}).get("osm_as_of")
+    lc_n = {k: sum(1 for x in lc_feats if x["properties"].get("s") == k)
+            for k in ("planned", "construction")}
+    (out_dir / "osm_lifecycle_europe.geojson").write_text(json.dumps(
+        {"type": "FeatureCollection",
+         "earthpv": {"aoi": "europe", "made": dt.date.today().isoformat(), "n": lc_n,
+                     "members": lc_members},
+         "features": lc_feats}, separators=(",", ":")))
+    log.info("OSM lifecycle layer: %d planned, %d under construction, from %d members",
+             lc_n["planned"], lc_n["construction"], len(lc_members))
 
     D = summary["imagery_dates"]
     first_up = {k: tot[k] for k in ("mwp_best_ci", "mwp_verified_ci", "ci_pct")}
@@ -1112,7 +1138,8 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "__PV_DATA_JSON__": json.dumps(data, separators=(",", ":"), allow_nan=False).replace("</", "<\\/"),
         "__PAGE_TITLE__": "EuropePV: Europe's PV Atlas",
         "__H1__": "Europe's PV Atlas",
-        "__DOWNLOAD_SECTION__": atlas.download_section_html("europe", f"{stem}_capacity_by_cell.parquet"),
+        "__DOWNLOAD_SECTION__": atlas.download_section_html(
+            "europe", f"{base}{stem}_capacity_by_cell.parquet"),
         "__VALIDATION_BADGE__": badge,
         "__QUALITY_HTML__": quality_html,
         "__AOI_TITLE__": "Europe",
