@@ -13,16 +13,16 @@ Interactive: [Romania under Countries](../atlas-romania.md).
 
 | | |
 | --- | --- |
-| Verified | **3,002.8 MWp** (90% 2,093 to 4,342) |
-| Best estimate | **3,318.0 MWp** (90% 2,808 to 4,590) |
-| Generation | 4.33 TWh/yr from Best (90% 3.66 to 5.99), 1,304 kWh/kWp |
+| Verified | **2,999.8 MWp** (90% 2,091 to 4,338) |
+| Best estimate | **3,315.0 MWp** (90% 2,805 to 4,585) |
+| Generation | 4.32 TWh/yr from Best (90% 3.66 to 5.98), 1,304 kWh/kWp |
 | Grid | 2,333 imaged cells of 0.1&deg;, of the 2,798 that cover the country; 42 regions (the 41 counties and Bucharest, geoBoundaries ADM1) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 5 August 2026 |
 | Model | `v59r_resnet50_romania` epoch 18 at threshold 0.3 |
 
 !!! warning "A map of the solar parks and the largest roofs"
     Romania has **no calibration quadrats**, so there is no `roofclf` half and no instrument
-    below the 400 m&sup2; segmentation floor. Best is 19.7 MWp rooftop and 3,298.3 MWp ground.
+    below the 400 m&sup2; segmentation floor. Best is 19.7 MWp rooftop and 3,295.3 MWp ground.
     2,333 of the 2,798 cells that cover Romania hold 1,000 buildings or a mapped installation
     and were imaged. The transmission operator counts **4.6 GW** of licensed solar plants on 1
     October 2026 and the energy regulator **4.4 GW** of prosumers on 30 September 2026,
@@ -42,6 +42,17 @@ Interactive: [Romania under Countries](../atlas-romania.md).
     since 2017.
 
 None of these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 1 park as planned (under 1 MWp had it been built) and 3 parks as under
+construction (158 MWp of outline, 156 MWp of it showing panels on Sentinel-2) in Romania. The
+first build counted every one mapped with a solar source tag as built. Since 17 December 2026 a
+planned or disused park is left out and one under construction counts only for the share of its
+outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 3,002.8 to 2,999.8 MWp and Best from
+3,318.0 to 3,315.0 MWp. The map draws the planned parks with a dotted outline and the parks
+under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -68,12 +79,12 @@ general model's 27.4, so the whole-cell guard keeps it. The decisions are record
 
 ## What the page holds
 
-- **Verified** is 1,091 OpenStreetMap features: 666 installations of 400 m&sup2; and up hold
-  2,997.9 MWp and 425 smaller ones 4.9 MWp. Best adds 315.2 MWp; the per-cell floor
+- **Verified** is 1,090 OpenStreetMap features: 665 installations of 400 m&sup2; and up hold
+  2,994.9 MWp and 425 smaller ones 4.9 MWp. Best adds 315.2 MWp; the per-cell floor
   (Verified plus whatever a person judged solar) lifts Best in 315 cells.
 - Parks are priced by site area times a fixed density measured on parks elsewhere, which is
   why the 90% range runs from 0.85 to 1.4 times Best.
-- By county, Giurgiu (516.5 MWp), Olt (172.4), Călărași (171.2), Dolj (166.3), Mureș (156.4)
+- By county, Giurgiu (515.0 MWp), Olt (172.4), Călărași (171.2), Dolj (166.3), Mureș (156.4)
   and Prahova (156.2) lead; the regulator publishes prosumers by county (on the page), the
   licensed plants only nationally.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.

@@ -13,16 +13,16 @@ Interactive: [Finland under Countries](../atlas-finland.md).
 
 | | |
 | --- | --- |
-| Verified | **408.0 MWp** (90% 300 to 569) |
-| Best estimate | **482.6 MWp** (90% 421 to 608) |
-| Generation | 0.46 TWh/yr from Best (90% 0.40 to 0.58), 953 kWh/kWp |
+| Verified | **364.5 MWp** (90% 270 to 505) |
+| Best estimate | **439.1 MWp** (90% 386 to 549) |
+| Generation | 0.42 TWh/yr from Best (90% 0.37 to 0.53), 957 kWh/kWp |
 | Grid | 1,449 imaged cells of 0.1&deg;, of the 6,364 that cover the country; 19 regions (maakunnat with the Åland Islands, geoBoundaries ADM1) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 16 July 2026 |
 | Model | `v28_resnet50_south_africa` (the released general model) at threshold 0.3 |
 
 !!! warning "A map of the parks and the largest roofs"
     Finland has **no calibration quadrats**, so there is no `roofclf` half and no instrument
-    below the 400 m&sup2; segmentation floor. Best is 64.0 MWp rooftop and 418.6 MWp ground.
+    below the 400 m&sup2; segmentation floor. Best is 64.0 MWp rooftop and 375.1 MWp ground.
     1,449 of the 6,364 cells that cover Finland hold 1,000 buildings or a mapped installation
     and were imaged; most of the north and the forests are not. The energy authority counts
     **about 1,600 MW** of solar PV at the end of 2025 in its preliminary figures: 1,251 MW of
@@ -30,11 +30,11 @@ Interactive: [Finland under Countries](../atlas-finland.md).
     as inverter capacity, and an estimated 24 MW off grid, mostly on holiday cabins
     ([Energiavirasto, 11 June
     2026](https://energiavirasto.fi/-/aurinkosahkon-tuotantokapasiteetti-kasvoi-yli-neljanneksen-vuonna-2025-eniten-kasvua-teollisessa-mittaluokassa)),
-    nine months before the imagery window ends, so Best is about 30% of it. Nearly all of the
+    nine months before the imagery window ends, so Best is about 27% of it. Nearly all of the
     gap is the small systems below the floor. The renewable energy industry association counts
     **842 MW** of parks of 1 MW and over at the end of June 2026, 478 MW of them added in the
     first half of 2026 ([Suomen Uusiutuvat](https://suomenuusiutuvat.fi/media/aurinkovoima-30.6.2026.pdf)),
-    against Best's 418.6 MWp on the ground: many of the new parks are among the model outlines
+    against Best's 375.1 MWp on the ground: many of the new parks are among the model outlines
     still waiting for review (below). Panels imported from China from January 2017 to August
     2026 come to **1,320 MW** ([Ember](https://ember-energy.org/data/china-solar-exports-data/)),
     but the page does not call that a ceiling: much of Finland's Chinese supply arrives through
@@ -42,6 +42,15 @@ Interactive: [Finland under Countries](../atlas-finland.md).
     imported directly from China since 2017.
 
 None of these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 8 parks as planned (about 44 MWp had they been built) in Finland. The first
+build counted every one mapped with a solar source tag as built. Since 17 December 2026 a
+planned or disused park is left out and one under construction counts only for the share of its
+outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 408.0 to 364.5 MWp and Best from 482.6
+to 439.1 MWp. The map draws the planned parks with a dotted outline.
 
 ## Localizing the detector
 
@@ -65,11 +74,11 @@ in `results/finland_checkpoint_decision.json`.
 
 ## What the page holds
 
-- **Verified** is 1,936 OpenStreetMap features, 224 of them 400 m&sup2; and up holding
-  387.2 MWp. Best adds 74.6 MWp; the per-cell floor (Verified plus whatever a person judged
+- **Verified** is 1,928 OpenStreetMap features, 216 of them 400 m&sup2; and up holding
+  343.7 MWp. Best adds 74.6 MWp; the per-cell floor (Verified plus whatever a person judged
   solar) lifts Best in 83 cells.
-- By region, Finland Proper (106.9 MWp), South Ostrobothnia (79.9), Päijät-Häme (55.9),
-  Lapland (41.6), Northern Ostrobothnia (40.6) and Uusimaa (36.2) lead; no official figure is
+- By region, Finland Proper (106.9 MWp), South Ostrobothnia (79.9), Lapland (41.6),
+  Northern Ostrobothnia (40.6) and Uusimaa (36.2) lead; no official figure is
   published by region.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.
 - **Mapping leads**: 1,741 leads and 25 blobs, none confirmed yet; the page links both files,

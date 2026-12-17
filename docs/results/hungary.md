@@ -14,16 +14,16 @@ Interactive: [Hungary under Countries](../atlas-hungary.md).
 
 | | |
 | --- | --- |
-| Verified | **4,409.9 MWp** (90% 3,078 to 6,371) |
-| Best estimate | **4,673.9 MWp** (90% 3,817 to 6,804) |
-| Generation | 5.78 TWh/yr from Best (90% 4.72 to 8.41), 1,236 kWh/kWp |
+| Verified | **4,392.3 MWp** (90% 3,066 to 6,346) |
+| Best estimate | **4,672.2 MWp** (90% 3,805 to 6,802) |
+| Generation | 5.77 TWh/yr from Best (90% 4.70 to 8.41), 1,236 kWh/kWp |
 | Grid | 1,066 imaged cells of 0.1&deg;, of the 1,135 that cover the country; 19 counties (geoBoundaries ADM1; Budapest in Pest) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 5 August 2026 |
 | Model | `v53r_resnet50_hungary` epoch 11 at threshold 0.3, a localized ResNet-50 |
 
 !!! warning "A map of the parks and the largest roofs"
     Hungary has **no calibration quadrats**, so there is no `roofclf` half and no instrument
-    below the 400 m&sup2; segmentation floor. Best is 55.3 MWp rooftop and 4,618.6 MWp ground.
+    below the 400 m&sup2; segmentation floor. Best is 55.3 MWp rooftop and 4,616.8 MWp ground.
     Nearly all of it is the industrial parks; the household-sized plants are below the
     segmentation floor. The energy regulator MEKH counts **8,349 MW** of solar PV at the end of
     2025: 4,740 MW of industrial plants, 2,913 MW of household-sized plants up to 50 kVA and 696
@@ -38,6 +38,17 @@ Interactive: [Hungary under Countries](../atlas-hungary.md).
     China since 2017.
 
 None of these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 1 park as planned (about 18 MWp had it been built) and 1 park as under
+construction (12 MWp of outline, none of it showing panels on Sentinel-2) in Hungary. The first
+build counted every one mapped with a solar source tag as built. Since 17 December 2026 a
+planned or disused park is left out and one under construction counts only for the share of its
+outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 4,409.9 to 4,392.3 MWp and Best from
+4,673.9 to 4,672.2 MWp. The map draws the planned parks with a dotted outline and the parks
+under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -68,9 +79,9 @@ not read these):
 
 ## What the page holds
 
-- **Verified** is 5,835 OpenStreetMap features, 1,765 of them 400 m&sup2; and up holding
-  4,398.3 MWp. Best adds 264.0 MWp; the per-cell floor (Verified plus whatever a person
-  judged solar) lifts Best in 478 cells.
+- **Verified** is 5,834 OpenStreetMap features, 1,764 of them 400 m&sup2; and up holding
+  4,380.7 MWp. Best adds 279.9 MWp; the per-cell floor (Verified plus whatever a person
+  judged solar) lifts Best in 477 cells.
 - By county, Jász-Nagykun-Szolnok (490.6 MWp), Borsod-Abaúj-Zemplén (471.2), Bács-Kiskun
   (398.2), Szabolcs-Szatmár-Bereg (381.7) and Pest (366.9) lead; no county holds more than a
   tenth of Best.

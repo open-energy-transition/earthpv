@@ -39,12 +39,12 @@ most of the capacity.
 | Poland | 9,110.2 | 27,105.5 (2026-08) | 34% | not measured | part 2 |
 | Turkey | 17,598.4 | 25,926.7 (2025-12-31) | 68% | not measured | not inventoried |
 | France | 13,447.1 | 24,433.1 (2024-12-31) | 55% | not measured | part 1 first, part 4a |
-| United Kingdom | 21,228.7 | 23,402.1 (2026-09-30) | 91% | roof area, DESNZ, per nation | done |
+| United Kingdom | 20,055.5 | 23,402.1 (2026-09-30) | 86% | roof area, DESNZ, per nation | done |
 | Belgium | 970.8 | 12,128.3 (2026-09-30) | 8% | not measured | part 1 |
 | Greece | 7,292.4 | 12,033.0 (2026-08-31) | 61% | not measured | parts 2 and 3 |
 | Austria | 938.2 | 10,885.1 (2026-09-30) | 9% | not measured | part 3, part 4a |
 | Switzerland | 6,087.1 | 9,498.6 (2025-12-31) | 64% | roof area, BFE register | done |
-| Hungary | 4,673.9 | 8,349.0 (2025-12-31) | 56% | not measured (fit fails) | part 2 |
+| Hungary | 4,672.2 | 8,349.0 (2025-12-31) | 56% | not measured (fit fails) | part 2 |
 | Portugal | 6,193.6 | 7,396.0 (2026-09-30) | 84% | not measured | part 1 |
 | Denmark | 2,683.1 | 5,468.0 (2026-09-30) | 49% | not measured | part 1 |
 | Czechia | 2,432.8 | 5,074.1 (2026-09-30) | 48% | not measured | part 2 |
