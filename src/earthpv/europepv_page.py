@@ -1,0 +1,1064 @@
+"""EuropePV's page: the shared evidence-atlas template, filled with the European layout.
+
+The page is the country template (`templates/pv_evidence_atlas.html`) with Europe's data and a
+set of named text patches, each asserted to match its anchor an exact number of times, so a
+template change that moves an anchor fails the build instead of shipping a page that silently
+lost a patch. The template file itself is not changed. On top of the country page it has:
+
+- a section "Sizes across Europe": where each country's capacity sits by installation size,
+  and the median installation size per country (`SIZES_HTML`, `SIZES_JS`);
+- a map layer of the median installation size per 0.1 degree cell;
+- the 31 countries in place of provinces (chart, table, map outlines, references);
+- Europe-wide figures beside the atlas: published EU and Europe totals, and per-country
+  datasets summed over the atlas's own countries (configs/external/europe_reference_capacity.yaml).
+
+Below 400 m2 rooftop PV is measured in three countries only (Germany, Switzerland and the
+United Kingdom, by roofband), so the page as a whole reads "not measured" there, and every
+surface that shows the rooftop estimate below 400 m2 says where it is measured.
+
+Inputs: scripts/europepv_layout.py's outputs (`layout`), the published member pages
+(configs/europepv.yaml `published_pages`) and scripts/europepv_atlite.py's summary (the
+generation tile). The 0.1 degree data files and the atlite layout are copied beside the page
+and linked from its downloads.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html as htmlmod
+import json
+import logging
+import math
+import re
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+log = logging.getLogger(__name__)
+
+TEMPLATE = Path(__file__).parent / "templates" / "pv_evidence_atlas.html"
+REFERENCES = Path("configs/external/europe_reference_capacity.yaml")
+DOCS = "https://open-energy-transition.github.io/earthpv"
+# The EU members (EU-27 less Cyprus and Malta, which have no atlas).
+EU27 = {"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU",
+        "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"}
+# Capitals, for the map's labels (name, lon, lat).
+CAPITALS = {
+    "AT": ("Vienna", 16.373, 48.208), "BA": ("Sarajevo", 18.413, 43.856),
+    "BE": ("Brussels", 4.352, 50.847), "BG": ("Sofia", 23.322, 42.698),
+    "CH": ("Bern", 7.447, 46.948), "CZ": ("Prague", 14.438, 50.076),
+    "DE": ("Berlin", 13.405, 52.520), "DK": ("Copenhagen", 12.568, 55.676),
+    "EE": ("Tallinn", 24.754, 59.437), "ES": ("Madrid", -3.704, 40.417),
+    "FI": ("Helsinki", 24.938, 60.170), "FR": ("Paris", 2.352, 48.857),
+    "GB": ("London", -0.128, 51.507), "GR": ("Athens", 23.728, 37.984),
+    "HR": ("Zagreb", 15.982, 45.815), "HU": ("Budapest", 19.040, 47.498),
+    "IE": ("Dublin", -6.260, 53.350), "IT": ("Rome", 12.496, 41.903),
+    "LT": ("Vilnius", 25.280, 54.687), "LU": ("Luxembourg", 6.130, 49.612),
+    "LV": ("Riga", 24.106, 56.950), "MK": ("Skopje", 21.432, 41.998),
+    "NL": ("Amsterdam", 4.904, 52.368), "NO": ("Oslo", 10.752, 59.914),
+    "PL": ("Warsaw", 21.012, 52.230), "PT": ("Lisbon", -9.139, 38.722),
+    "RO": ("Bucharest", 26.103, 44.427), "RS": ("Belgrade", 20.457, 44.787),
+    "SE": ("Stockholm", 18.069, 59.329), "SI": ("Ljubljana", 14.506, 46.057),
+    "SK": ("Bratislava", 17.107, 48.149),
+}
+# Mainland Europe: the Canary Islands, Madeira and the Azores are on the map but not framed.
+MAP_VIEW = [-11.0, 34.6, 32.0, 71.3]
+# Size classes of the "Sizes across Europe" section: the page's own size bins from 400 m2 up,
+# joined in threes (400-1k and 1k-5k; 5k-20k and 20k-100k; >=100k).
+SIZE_CLASSES = [("400–5,000 m²", (2, 3)), ("5,000–100,000 m²", (4, 5)), ("≥100,000 m²", (6,))]
+# The median installation per cell needs at least this many located installations.
+MIN_N_CELL_MEDIAN = 3
+CELL_COLS = ["lon0", "lat0", "mwp_verified", "mwp_best", "osm_mwp", "osm_n", "small_central",
+             "mwp_large", "in_domain", "n_pv_buildings", "osm_mwp_unmatched", "best_floor_lift",
+             "model_covered", "small_ground", "csp_mwp", "ci", "b4m", "med_kwp", "n_ge400"]
+
+
+def _esc(s) -> str:
+    return htmlmod.escape(str(s), quote=True)
+
+
+def _fmt(x: float) -> str:
+    return f"{x:,.0f}"
+
+
+def _kwp(x: float) -> str:
+    """A system size for prose: 270 kWp, 7.9 MWp, 43 MWp."""
+    if x >= 10000:
+        return f"{x / 1000:,.0f} MWp"
+    if x >= 1000:
+        return f"{x / 1000:,.1f} MWp"
+    return f"{x:,.0f} kWp"
+
+
+def _and(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _month(s: str) -> str:
+    d = dt.date.fromisoformat(s[:10])
+    return d.strftime("%B %Y")
+
+
+def page_data(path: Path) -> tuple[dict, str]:
+    """A published atlas's data block and its title (the page's `data-aoi`)."""
+    html = path.read_text()
+    m = re.search(r'<script id="pv" type="application/json">(.*?)</script>', html, re.S)
+    t = re.search(r'data-aoi="([^"]*)"', html)
+    if not m or not t:
+        raise ValueError(f"{path}: no atlas data block")
+    return json.loads(m.group(1)), htmlmod.unescape(t.group(1))
+
+
+# ── text patches ────────────────────────────────────────────────────────────────────────
+
+def apply_patches(text: str, patches: list[tuple]) -> str:
+    """Apply (name, old, new[, count]) in order; each `old` must occur exactly `count` times
+    (default 1) in the text as it stands, or the build fails naming the patch."""
+    for p in patches:
+        name, old, new = p[:3]
+        count = p[3] if len(p) > 3 else 1
+        n = text.count(old)
+        if n != count:
+            raise ValueError(f"patch {name!r}: anchor found {n} times, expected {count}")
+        text = text.replace(old, new)
+    return text
+
+
+def apply_regex(text: str, name: str, pattern: str, new: str, count: int) -> str:
+    n = len(re.findall(pattern, text))
+    if n != count:
+        raise ValueError(f"patch {name!r}: pattern found {n} times, expected {count}")
+    return re.sub(pattern, new, text)
+
+
+def europe_patches(eu: dict) -> list[tuple]:
+    """Every patch the country template needs to become Europe's page."""
+    nb4 = len(eu["b4m_names"])
+    n = eu["n_countries"]
+    b4 = _and(eu["b4m_names"])
+    regs = _and(eu["b4m_registers"])
+    rest = n - nb4
+    return [
+        # ── hero and KPI tiles
+        ("hero label", '<div class="hero-label">Nationwide<span',
+         f'<div class="hero-label">Europe, {n} countries<span'),
+        ("hero scope", 'el.textContent = (smallGround ? "rooftops " : "") + ">400 m² only";',
+         f'el.textContent = ">400 m² only in {rest} of {n} countries";'),
+        ("hero scope title",
+         '      : "Installations of about 400 m² and up, the smallest the satellite model can outline, "\n'
+         '        + "plus any mapped by hand in OpenStreetMap. Smaller installations, most household "\n'
+         '        + "rooftops among them, are not measured here, so the total is a floor.";',
+         f'      : "Installations of about 400 m² and up, the smallest the satellite model can outline, "\n'
+         f'        + "plus any mapped by hand in OpenStreetMap. Rooftop PV below 400 m² is "\n'
+         f'        + "measured in {b4} only (roofband, priced against {regs}); in the other {rest} "\n'
+         f'        + "countries it is not measured, so the total is a floor.";'),
+        ("kDomain tile",
+         '    kd.textContent = "not measured";\n    kd.classList.add("nm");\n'
+         '    document.getElementById("kDomainK").innerHTML =\n'
+         '      "rooftop PV below 400&nbsp;m&sup2;: no calibrated estimate in any 0.1&deg; cell yet";',
+         f'    kd.innerHTML = "{nb4}<small>/ {n}</small>";\n'
+         f'    document.getElementById("kDomainK").innerHTML =\n'
+         f'      "countries with a rooftop estimate below 400&nbsp;m&sup2; (roofband: {b4}); "\n'
+         f'      + "in the other {rest} it is not measured";'),
+        # ── countries in place of provinces
+        ("countries ranked", "Provinces, ranked by capacity", "Countries, ranked by capacity"),
+        ("country table small th", '<th id="thSmall">Small rooftop PV, checked cells</th>',
+         '<th id="thSmall">Rooftop &lt;400 m², roofband</th>'),
+        ("country chart subtitle",
+         "Province totals sum the 0.1° cells whose centre falls inside each province.",
+         "A cell on a border is split between its countries by where their installations are."),
+        ("country table body",
+         "    if (!HAS_SMALL_ROOF) document.getElementById(\"thSmall\").style.display = \"none\";\n",
+         ""),
+        ("country table small cell",
+         '      + (HAS_SMALL_ROOF ? `<td>${fmt(p.small_central)}</td>` : "")\n',
+         '      + (p.b4m ? `<td>${fmt(p.small_central)}</td>` : `<td class="nm">not measured</td>`)\n'),
+        ("country csv small", "          HAS_SMALL_ROOF ? p.small_central : \"\",",
+         "          p.b4m ? p.small_central : \"\","),
+        ("show all countries", "`Show all ${DATA.provinces.length} provinces`",
+         "`Show all ${DATA.provinces.length} countries`"),
+        ("show all countries refs", "`Show all ${rows.length} provinces`",
+         "`Show all ${rows.length} countries`"),
+        ("ref order words", "+ `provinces in <b>${orderWords(rho)}</b>",
+         "+ `countries in <b>${orderWords(rho)}</b>"),
+        ("country borders overlay", 'label: "Province boundaries"', 'label: "Country borders"'),
+        ("unimaged key", "of the country's ${fmt(T.n_cells_country)} cells, ",
+         f"of the {n} countries' ${{fmt(T.n_cells_country)}} cells, "),
+        # ── references: Europe-wide totals, atlas rows for like-for-like scopes
+        ("national total", '<div class="map-title">National total</div>',
+         '<div class="map-title">Europe-wide totals</div>'),
+        ("national aria", "this atlas's national PV capacity beside", "this atlas's PV capacity beside"),
+        ("national title", "`${AOI}: national PV capacity beside", "`${AOI}: PV capacity beside"),
+        ("refs with totals", "const REFS = Array.isArray(T.references) ? T.references : [];",
+         "const REFS_ALL = Array.isArray(T.references) ? T.references : [];\n"
+         "  // Europe: a per-country dataset that covers too few of the countries to sum (`mw`\n"
+         "  // null) is in the by-country picker only.\n"
+         "  const REFS = REFS_ALL.filter(r => r.mw != null);"),
+        ("region refs", "const REGION_REFS = REFS.filter(", "const REGION_REFS = REFS_ALL.filter("),
+        ("ref rows",
+         "    REFS.forEach(r => rows.push({label: `${r.name}, ${monthLabel(r.as_of)}`, group: \"official\",\n"
+         "      mwp: r.mw, unit: \"MW\", ci: r.range,\n"
+         "      detail: `${REF_KIND[r.kind]}, ${r.publisher}` + (r.range ? \", with its stated range\" : \"\")}));",
+         "    REFS.forEach(r => {\n"
+         "      rows.push({label: `${r.total_label || r.name}, ${monthLabel(r.as_of)}`, group: \"official\",\n"
+         "        mwp: r.mw, unit: \"MW\", ci: r.range,\n"
+         "        detail: `${REF_KIND[r.kind]}, ${r.publisher}` + (r.range ? \", with its stated range\" : \"\")\n"
+         "          + (r.current ? `, ${r.current}` : \"\") + (r.scope_short ? `\\n${r.scope_short}` : \"\")});\n"
+         "      // This atlas over the same countries as the figures that follow.\n"
+         "      (EU.atlas_rows || []).filter(a => a.after === r.id).forEach(a => rows.push({label: a.label,\n"
+         "        group: \"atlas\", mwp: a.mwp, unit: \"MWp\", ci: a.ci, detail: a.detail}));\n"
+         "    });"),
+        ("ref csv atlas rows",
+         '    if (IC) rows.push(["Panels imported from China", IC.ceiling ? "customs record, ceiling" : "customs record",',
+         '    (EU.atlas_rows || []).forEach(a => rows.push([a.label, "this atlas", "", asOf, a.mwp,\n'
+         '      ...(a.ci || ["", ""]), a.detail, ""]));\n'
+         '    if (IC) rows.push(["Panels imported from China", IC.ceiling ? "customs record, ceiling" : "customs record",'),
+        ("ref lede",
+         '        ? "For comparison: " + REFS.map(r => `${esc(r.name)}, <b>${fmt(r.mw)} MW</b> `\n'
+         '          + `(${esc(monthLabel(r.as_of))})`).join("; ") + ". "',
+         '        ? EU.ref_lede'),
+        ("downloads title", "Download the raw data and new OpenStreetMap hints behind this atlas",
+         "Download the data behind this atlas"),
+        ("downloads sub", "capacity parquets, calibration boundaries, pose survey, raw detections, model checkpoint",
+         "capacity per 0.1° cell, the atlite layout and profiles, installation sizes"),
+        ("footer season", "Sentinel-2 L2A dry-season composites", "Sentinel-2 L2A composites"),
+        ("docs roofband",
+         '<a href="https://open-energy-transition.github.io/earthpv/methods/roofclf/" target="_blank" rel="noopener">roofclf</a>',
+         '<a href="https://open-energy-transition.github.io/earthpv/methods/roofband/" target="_blank" rel="noopener">roofband</a>'),
+        ("ref notes", '    document.getElementById("refNotes").innerHTML = items.join("");',
+         '    items.push(...(EU.ref_notes || []));\n'
+         '    document.getElementById("refNotes").innerHTML = items.join("");'),
+        # ── the map: a median-size layer, the country and its rooftop method in each tip
+        ("eu consts", "  const T = DATA.totals;\n",
+         "  const T = DATA.totals;\n"
+         "  // EuropePV: the countries (`ci` indexes them), the median installation per cell.\n"
+         "  const EU = T.europe || {};\n"
+         "  const CI_IDX = COL(\"ci\"), B4M_IDX = COL(\"b4m\"), MED_IDX = COL(\"med_kwp\"), NGE_IDX = COL(\"n_ge400\");\n"),
+        ("small layer label", ': "Satellite rooftop, < 400 m²",',
+         f': "Roofband, < 400 m² ({nb4} countries)",'),
+        ("small layer desc",
+         ': "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"',
+         f': "Roofband, roof area in a building-size band priced against {regs}, for rooftop PV '
+         f'below the 400 m² segmentation floor in {b4}; not measured in the other countries"'),
+        ("median layer def",
+         "    // Where rooftop solar could still go, so no total includes it.",
+         "    // EuropePV: the median located installation from 400 m2 up, by count, in kWp.\n"
+         "    {id: \"median\", prop: \"m\", label: \"Median installation size, ≥ 400 m²\", unit: \"kWp\",\n"
+         "     title: \"median installation size\", zero: `fewer than "
+         f"{MIN_N_CELL_MEDIAN} located installations of 400 m² and up`,\n"
+         "     desc: \"Half the installations of 400 m² and up located in the cell (mapped in OpenStreetMap "
+         "or outlined by the model) are smaller than this, in kWp of module capacity\"},\n"
+         "    // Where rooftop solar could still go, so no total includes it."),
+        ("median layer value", "    g: c => Math.max(c[BEST_IDX] - c[OSM_IDX], 0),\n",
+         "    g: c => Math.max(c[BEST_IDX] - c[OSM_IDX], 0),\n"
+         "    m: c => MED_IDX >= 0 ? (c[MED_IDX] || 0) : 0,\n"),
+        ("median legend unit", "const unit = `${def.unit || \"MWp\"} per cell`;",
+         "const unit = def.id === \"median\" ? \"kWp\" : `${def.unit || \"MWp\"} per cell`;"),
+        ("median png unit", "const unit = `${def.unit || \"MWp\"} per 0.1° cell`;",
+         "const unit = def.id === \"median\" ? \"kWp, the median installation in each 0.1° cell\" : `${def.unit || \"MWp\"} per 0.1° cell`;"),
+        ("tip country",
+         "    let h = `<div class=\"th\">CELL ${clat}°N ${clon}°E · ${fmt(km2)} km²</div>`;\n",
+         "    let h = `<div class=\"th\">CELL ${clat}°N ${clon}°E · ${fmt(km2)} km²</div>`;\n"
+         "    const ctry = CI_IDX >= 0 ? (EU.countries || [])[c[CI_IDX]] : null;\n"
+         "    if (ctry) h += row(\"country\", esc(ctry.name));\n"),
+        ("tip small",
+         "    h += row(ROOF_FLOOR_UNIFORM ? `satellite rooftop ${fmt(ROOF_FLOOR)}–400 m²` : \"satellite rooftop &lt;400 m²\",\n"
+         "      HAS_SMALL_ROOF ? `${fmt5(smallTotal)} MWp` : \"not measured\");",
+         "    h += (B4M_IDX >= 0 && c[B4M_IDX]) ? row(\"roofband rooftop &lt;400 m²\", `${fmt5(smallTotal)} MWp`)\n"
+         "      : row(\"rooftop &lt;400 m²\", \"not measured\");"),
+        ("tip median", "    if (c[COVERED_IDX] === 0) h += row(\"coverage\", \"OSM-mapped only, not imaged\");",
+         "    if (MED_IDX >= 0 && c[MED_IDX] > 0) h += row(\"median installation &ge;400 m²\",\n"
+         "      `${fmt(c[MED_IDX])} kWp, of ${fmt(c[NGE_IDX])} located`);\n"
+         "    if (c[COVERED_IDX] === 0) h += row(\"coverage\", \"OSM-mapped only, not imaged\");"),
+        # ── the size chart and its notes
+        ("size note",
+         '      + "up. Rooftop installations below 400 m² are not measured in this atlas yet: areas "\n'
+         '      + "mapped panel by panel are what such an estimate is fitted on.");',
+         f'      + "up. Rooftop installations below 400 m² are measured in {b4} only, by roofband "\n'
+         f'      + "priced against {regs}; in the other {rest} countries they are not measured yet.");'),
+        ("size desc small",
+         '      : "<b>Rooftop PV below 400 m² is not measured in this atlas</b>: the rooftop classifier "\n'
+         '        + "that estimates it has not been calibrated for this country, so below 400 m² the "\n'
+         '        + "rooftop bars hold only installations mapped in OpenStreetMap and the few small arrays "\n'
+         '        + "the segmentation model outlines. Household rooftop PV is missing from them: read "\n'
+         '        + "them as a floor, not an estimate. ";',
+         f'      : "<b>Rooftop PV below 400 m² is measured in {b4} only</b>, by roofband. "\n'
+         f'        + "Elsewhere the rooftop bars below 400 m² hold only mapped installations and the few "\n'
+         f'        + "small arrays the model outlines: a floor, not an estimate. ";'),
+        ("size desc ground", "the detector for small arrays beside fields has not been run for this country. ",
+         "the detector for small arrays beside fields has not been run for any of these countries. "),
+        ("nm small", '"Rooftop PV below 400 m² needs the rooftop classifier, which has not been calibrated for this country yet"',
+         f'"Rooftop PV below 400 m² is measured in {b4} only; in the other {rest} countries it is not measured yet"'),
+        ("nm ground", '"The farm ground-PV detector has not been run for this country yet"',
+         '"The farm ground-PV detector has not been run for any of these countries yet"'),
+        ("size tile small", '(HAS_SMALL_ROOF ? "" : nmTile("small_all", "Rooftop &lt;400 m², MWp"))',
+         f'(HAS_SMALL_ROOF ? "" : nmTile("small_all", "Rooftop &lt;400 m², MWp, in {rest} of the {n} countries"))'),
+        ("size aside",
+         '(HAS_SMALL_ROOF ? "" : "The rooftop figure leaves out rooftop PV below 400 m², which is not "\n'
+         '        + "measured here.")',
+         f'(HAS_SMALL_ROOF ? "" : "The rooftop figure holds rooftop PV below 400 m² in {b4} only; "\n'
+         f'        + "in the other {rest} countries it is not measured.")'),
+        # ── how the estimate is built, the footer
+        ("method roofband",
+         "    if (hasRoofclf && ROOF_AREA) steps.push(step(\"accent\",",
+         "    steps.push(step(\"accent\", EU.method_roofband_html));\n"
+         "    if (hasRoofclf && ROOF_AREA) steps.push(step(\"accent\","),
+        ("method join",
+         "      + `<ol class=\"m-steps\">${steps.join(\"\")}</ol>`\n",
+         "      + `<ol class=\"m-steps\">${steps.join(\"\")}</ol>`\n"
+         "      + (EU.method_join_html || \"\")\n"),
+        ("footer roofband",
+         "      (T.small_ground_status || {}).measured ? `farm ground-PV detector` : \"\"].filter(Boolean).join(\" + \")",
+         f"      (T.small_ground_status || {{}}).measured ? `farm ground-PV detector` : \"\",\n"
+         f"      `roofband priced against {regs} ({nb4} countries)`].filter(Boolean).join(\" + \")"),
+        ("map help median", '        <p id="potentialNote" hidden></p>',
+         "        <p><b>Median installation size.</b> \"Show\" &rarr; \"Median installation size\" "
+         "colours each cell by its median installation of 400 m&sup2; and up, in kWp: half of the "
+         "installations located there (mapped in OpenStreetMap or outlined by the model) are "
+         f"smaller. Cells with fewer than {MIN_N_CELL_MEDIAN} such installations stay blank.</p>\n"
+         '        <p id="potentialNote" hidden></p>'),
+        # ── the new section, after the capacity section
+        ("sizes section",
+         "  </section>\n\n  <!-- Capacity and Uncertainty are off the page until",
+         "  </section>\n\n" + SIZES_HTML + "\n  <!-- Capacity and Uncertainty are off the page until"),
+        ("sizes js", "  for (const c of CHARTS) ro.observe(c.mount);",
+         SIZES_JS + "\n  for (const c of CHARTS) ro.observe(c.mount);"),
+    ]
+
+
+def province_word_patches(text: str) -> str:
+    """Province -> country in every visible string and the chart fields named for readers
+    (a tip labels each channel by its field name). Identifiers (`DATA.provinces`,
+    `provinceRows`, the "provinces" chart key) keep their names."""
+    text = apply_patches(text, [
+        ("full figures", "<summary>Full province figures</summary>", "<summary>Full country figures</summary>"),
+        ("all figures", "<summary>All province figures</summary>", "<summary>All country figures</summary>"),
+        ("by province title", '<div class="map-title" id="refRegionTitle">By province</div>',
+         '<div class="map-title" id="refRegionTitle">By country</div>'),
+    ])
+    text = apply_regex(text, "Province field", r"\bProvince\b", "Country", 13)
+    text = apply_regex(text, "province words", r"\bprovince\b", "country", 15)
+    return text
+
+
+# ── the section: installation sizes, country by country ─────────────────────────────────
+
+SIZES_HTML = """  <style>
+    #cstable .nm, #qtable .nm, #ptable .nm { font-style: italic; color: var(--muted); }
+    #qtable a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 2px; }
+  </style>
+  <section class="sec" id="countrysizes">
+    <div class="sec-head">
+      <div>
+        <div class="sec-label">Sizes across Europe</div>
+        <div class="sec-title"><a class="title-link" href="#countrysizes">How big the installations are, country by country</a></div>
+      </div>
+    </div>
+    <p class="ref-lede" id="csLede"></p>
+    <div class="pair">
+      <div class="card chart-card">
+        <div class="fig-head">
+          <div>
+            <div class="map-title">Where each country's capacity sits, by installation size</div>
+            <div class="map-sub">share of each country's capacity from 400 m&sup2; up, the part every
+              country measures &middot; right: the share below 400 m&sup2;, where measured &middot;
+              hover a bar</div>
+          </div>
+          <div class="dlbar" data-fig="country-size-shares"></div>
+        </div>
+        <div class="chart-legend" id="csLegend"></div>
+        <div id="csShareMount" class="plot-host"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="fig-head">
+          <div>
+            <div class="map-title">Median installation size, by country</div>
+            <div class="map-sub">installations of 400 m&sup2; and up &middot; kWp, log scale
+              &middot; same order as the shares &middot; hover a row</div>
+          </div>
+          <div class="dlbar" data-fig="country-median-size"></div>
+        </div>
+        <div class="chart-legend" id="cmLegend"></div>
+        <div id="csMedianMount" class="plot-host"></div>
+      </div>
+    </div>
+    <div class="card rank" style="margin-top: var(--sp-4);">
+      <div class="hero-desc" id="csNote" style="margin-top:0;"></div>
+      <details class="tablewrap">
+        <summary>All countries' size figures</summary>
+        <div style="overflow-x:auto;"><table id="cstable">
+          <thead><tr><th>Country</th><th>Best, MWp</th><th>&lt;400 m&sup2;, share of all</th>
+            <th>400&ndash;5k m&sup2;</th><th>5k&ndash;100k m&sup2;</th><th>&ge;100k m&sup2;</th>
+            <th>Median by capacity, kWp</th><th>Middle half, kWp</th>
+            <th>Median installation, kWp</th><th>Located, &ge;400 m&sup2;</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </div>
+  </section>
+"""
+
+SIZES_JS = r"""
+  // ── EuropePV: installation sizes, country by country ──────────────────────────────
+  // Two charts in one row order (by the median installation by capacity, largest first,
+  // Europe on top), so a country read on the left is found on the right. Only installations
+  // of 400 m2 and up are compared, the population every country measures; below 400 m2
+  // rooftop PV is measured in a few countries only, and its share is written beside the
+  // bars where it is. Size classes are one hue, light to dark by size (validated with the
+  // dataviz validator, ordinal, on both surfaces), chosen per mode, never flipped.
+  if (Array.isArray(EU.sizes) && EU.sizes.length) {
+    const CS_CLASSES = EU.size_classes;
+    const CS_RAMP = {light: ["#f98942", "#b55508", "#6b2f01"], dark: ["#934404", "#dd6f23", "#fdc2a2"]};
+    const csRamp = () => isDark() ? CS_RAMP.dark : CS_RAMP.light;
+    const pct = v => v == null ? "–" : `${Math.round(100 * v)}%`;
+    const kwpText = v => v == null ? "–" : v >= 10000 ? `${fmt(v / 1000)} MWp`
+      : v >= 1000 ? `${(v / 1000).toFixed(1)} MWp` : `${fmt(v)} kWp`;
+    const csRows = () => EU.sizes;   // already ordered by the builder
+    const csName = r => r.name + (r.from_bins ? "*" : "");
+    const lt400Text = r => r.lt400.measured === true ? `${pct(r.lt400.share)} of all`
+      : r.lt400.measured === "partly" ? `${r.lt400.n_measured} countries` : "not measured";
+    function csLabelMargin(width){
+      const maxChars = width < 460 ? 13 : 24;
+      return [maxChars, Math.round(Math.min(maxChars, Math.max(...csRows().map(r => csName(r).length))) * 7.2 + 14)];
+    }
+    function csShareChart(width, interactive){
+      const P = palette(), R = csRamp();
+      const rows = csRows();
+      const [maxChars, left] = csLabelMargin(width);
+      const long = rows.flatMap(r => CS_CLASSES.map((c, k) => ({Country: csName(r), Size: c,
+        share: r.ge400 > 0 ? r.cls[k] / r.ge400 : 0, mwp: r.cls[k], r})));
+      const right = 92;
+      const tipText = d => `${d.r.name}\n${d.Size}: ${pct(d.share)} of its capacity from 400 m² up`
+        + `\n${fmt5(d.mwp)} MWp of ${fmt5(d.r.ge400)} MWp from 400 m² up`
+        + (d.r.lt400.measured === true ? `\nbelow 400 m²: ${pct(d.r.lt400.share)} of all its capacity`
+          : d.r.lt400.measured === "partly" ? "" : "\nbelow 400 m²: not measured");
+      return Plot.plot({
+        width, height: rows.length * 22 + 30, marginLeft: left, marginRight: right,
+        marginTop: 24, marginBottom: 6, style: plotStyle(P),
+        ariaLabel: "Share of each country's PV capacity from 400 m² up, by installation size class",
+        x: {domain: [0, 1], axis: null},
+        y: {domain: rows.map(csName), label: null, tickSize: 0, padding: 0.24,
+          tickFormat: d => trunc(d, maxChars)},
+        color: {domain: CS_CLASSES, range: R},
+        marks: [
+          Plot.barX(long, {x: "share", y: "Country", fill: "Size", order: CS_CLASSES,
+            insetLeft: 1, insetRight: 1, rx: 2,
+            title: interactive ? tipText : undefined, tip: interactive}),
+          Plot.ruleX([0.5], {stroke: P.ink, strokeOpacity: 0.45, strokeDasharray: "3,3"}),
+          Plot.text([0, 0.5], {x: d => d, frameAnchor: "top", dy: -14, text: d => pct(d),
+            fill: P.muted, textAnchor: d => d === 0 ? "start" : "middle"}),
+          Plot.text(["below 400 m²"], {x: () => 1, frameAnchor: "top", dy: -14, dx: 10,
+            textAnchor: "start", fill: P.muted}),
+          Plot.text(rows, {x: () => 1, y: csName, text: lt400Text, dx: 10, textAnchor: "start",
+            fill: r => r.lt400.measured === true ? P.ink2 : P.muted,
+            fontStyle: r => r.lt400.measured === true ? "normal" : "italic"}),
+        ],
+      });
+    }
+    function csMedianChart(width, interactive){
+      const P = palette(), R = csRamp();
+      const rows = csRows();
+      const [maxChars, left] = csLabelMargin(width);
+      const ticks = [100, 1000, 10000, 100000];
+      const tickText = v => v >= 1000 ? `${fmt(v / 1000)} MWp` : `${fmt(v)} kWp`;
+      const withCnt = rows.filter(r => r.cnt && r.cnt[1] > 0);
+      const tipText = r => `${r.name}${r.from_bins ? " (from size-bin totals: no located installations)" : ""}`
+        + `\nmedian by capacity: ${kwpText(r.cap[1])}`
+        + `\nmiddle half of the capacity: ${kwpText(r.cap[0])} to ${kwpText(r.cap[2])}`
+        + (r.cnt && r.cnt[1] > 0 ? `\nmedian installation: ${kwpText(r.cnt[1])}, of ${fmt(r.n)} located` : "")
+        + `\nall from 400 m² up`;
+      return Plot.plot({
+        width, height: rows.length * 22 + 52, marginLeft: left, marginRight: 22,
+        marginTop: 24, marginBottom: 28, style: plotStyle(P),
+        ariaLabel: "Median PV installation size by country, from 400 m² up, kWp on a log scale",
+        x: {type: "log", domain: [40, 300000], axis: null},
+        y: {domain: rows.map(csName), label: null, tickSize: 0, padding: 0.24,
+          tickFormat: d => trunc(d, maxChars)},
+        marks: [
+          Plot.ruleX(ticks, {stroke: P.muted, strokeOpacity: 0.35}),
+          // Plot's log axis blanks most of its own labels, so the ticks are text marks.
+          Plot.text(ticks, {x: d => d, frameAnchor: "bottom", dy: 16, text: tickText, fill: P.muted}),
+          Plot.ruleY(rows, {y: csName, x1: r => r.cap[0], x2: r => r.cap[2], stroke: R[1],
+            strokeOpacity: 0.55, strokeWidth: 8, strokeLinecap: "round"}),
+          Plot.dot(withCnt, {y: csName, x: r => r.cnt[1], symbol: "diamond", r: 4.5,
+            stroke: P.ink, strokeWidth: 1.5, fill: P.panel}),
+          Plot.dot(rows, {y: csName, x: r => r.cap[1], r: 4.5, fill: P.ink, stroke: P.panel,
+            strokeWidth: 2}),
+          Plot.text(rows.filter(r => r.europe), {y: csName, x: r => r.cap[2], text: r => kwpText(r.cap[1]),
+            dx: 12, textAnchor: "start", fill: P.ink, fontWeight: 600}),
+          interactive ? Plot.tip(rows, Plot.pointerY({y: csName, x: r => r.cap[1], title: tipText})) : null,
+        ],
+      });
+    }
+    const sw = c => `<span class="comp-swatch" style="background:${c}"></span>`;
+    function csLegends(){
+      const R = csRamp();
+      document.getElementById("csLegend").innerHTML = CS_CLASSES.map((c, k) =>
+        `<div class="lk">${sw(R[k])}${esc(c)}</div>`).join("");
+      const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "currentColor";
+      document.getElementById("cmLegend").innerHTML =
+        `<div class="lk"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="${ink}"/></svg>`
+        + `median by capacity: half the capacity is in smaller installations</div>`
+        + `<div class="lk">${sw(R[1])}middle half of the capacity</div>`
+        + `<div class="lk"><svg width="14" height="14" aria-hidden="true"><path d="M7 1.5 12.5 7 7 12.5 1.5 7Z" `
+        + `fill="none" stroke="${ink}" stroke-width="1.5"/></svg>median installation: half the installations are smaller</div>`;
+    }
+    function csTable(){
+      document.querySelector("#cstable tbody").innerHTML = csRows().map(r => {
+        const s = k => r.ge400 > 0 ? pct(r.cls[k] / r.ge400) : "–";
+        const lt = r.lt400.measured === true ? pct(r.lt400.share)
+          : r.lt400.measured === "partly" ? `${r.lt400.n_measured} countries` : `<span class="nm">not measured</span>`;
+        return `<tr><td>${esc(csName(r))}</td><td>${fmt(r.best)}</td><td>${lt}</td>`
+          + `<td>${s(0)}</td><td>${s(1)}</td><td>${s(2)}</td><td>${fmt(r.cap[1])}</td>`
+          + `<td>${fmt(r.cap[0])}–${fmt(r.cap[2])}</td>`
+          + `<td>${r.cnt && r.cnt[1] > 0 ? fmt(r.cnt[1]) : "–"}</td><td>${fmt(r.n)}</td></tr>`;
+      }).join("");
+    }
+    document.getElementById("csLede").innerHTML = EU.sizes_lede || "";
+    document.getElementById("csNote").innerHTML = EU.sizes_note || "";
+    csLegends();
+    csTable();
+    registerPlot("country-size-shares", "csShareMount", needsPlot(csShareChart), {
+      title: () => `${AOI}: where each country's PV capacity sits, by installation size`,
+      subtitle: () => `Share of each country's capacity from 400 m² up in three size classes; `
+        + `right, the share of all its capacity below 400 m², where measured. ${totalLine()}.`,
+      csv: () => [["country", "mwp_best", "mwp_ge400", ...CS_CLASSES.map(c => `share ${c}`),
+        ...CS_CLASSES.map(c => `mwp ${c}`), "below400_measured", "below400_mwp", "below400_share_of_all"],
+        csRows().map(r => [r.name, r.best, r.ge400, ...r.cls.map(v => r.ge400 > 0 ? +(v / r.ge400).toFixed(4) : ""),
+          ...r.cls, String(r.lt400.measured), r.lt400.measured === true ? r.lt400.mwp : "",
+          r.lt400.measured === true ? +r.lt400.share.toFixed(4) : ""])],
+    });
+    registerPlot("country-median-size", "csMedianMount", needsPlot(csMedianChart), {
+      title: () => `${AOI}: median PV installation size, by country`,
+      subtitle: () => `Installations of 400 m² and up, kWp. Dot: median by capacity, with the middle half of `
+        + `the capacity; diamond: median located installation.`,
+      csv: () => [["country", "cap_p25_kwp", "cap_median_kwp", "cap_p75_kwp", "count_p25_kwp",
+        "count_median_kwp", "count_p75_kwp", "n_located_ge400", "from_size_bins",
+        "all_sizes_cap_median_kwp"],
+        csRows().map(r => [r.name, ...r.cap.map(v => Math.round(v)),
+          ...(r.cnt ? r.cnt.map(v => v == null ? "" : Math.round(v)) : ["", "", ""]), r.n,
+          r.from_bins ? 1 : 0, r.all ? Math.round(r.all[1]) : ""])],
+    });
+    // The legends carry this mode's ramp: redraw them when the mode changes.
+    new MutationObserver(csLegends).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme", "class"]});
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", csLegends);
+  }
+"""
+
+
+# ── data ────────────────────────────────────────────────────────────────────────────────
+
+def _unimaged_runs(borders: dict, imaged: set[tuple[int, int]]) -> list[list]:
+    """Lattice cells whose centre is inside a member's border and that no composite imaged,
+    as runs [lon0, lat0, n] along each row, as the country pages draw them."""
+    import shapely
+
+    out: set[tuple[int, int]] = set()
+    for geom in borders.values():
+        x0, y0, x1, y1 = geom.bounds
+        ix = np.arange(math.floor(x0 / 0.1 + 1e-9), math.floor(x1 / 0.1 + 1e-9) + 1)
+        iy = np.arange(math.floor(y0 / 0.1 + 1e-9), math.floor(y1 / 0.1 + 1e-9) + 1)
+        gx, gy = np.meshgrid(ix, iy)
+        gx, gy = gx.ravel(), gy.ravel()
+        shapely.prepare(geom)
+        inside = shapely.contains_xy(geom, gx * 0.1 + 0.05, gy * 0.1 + 0.05)
+        out.update(zip(gx[inside].tolist(), gy[inside].tolist()))
+    cells = sorted((y, x) for x, y in out if (x, y) not in imaged)
+    runs: list[list] = []
+    for y, x in cells:
+        if runs and runs[-1][1] == y and runs[-1][0] + runs[-1][2] == x:
+            runs[-1][2] += 1
+        else:
+            runs.append([x, y, 1])
+    return [[round(x * 0.1, 1), round(y * 0.1, 1), n] for x, y, n in runs]
+
+
+def _references(refs: dict, names: dict, national: dict) -> tuple[list[dict], list[dict]]:
+    """The page's references: per-country datasets summed over this atlas's countries (with
+    their country figures, for the by-country picker), then the published EU and Europe
+    totals. And the atlas rows that put this atlas beside each scope."""
+    isos = set(names)
+    out = []
+    per = {p["id"]: p for p in refs["per_country"]}
+    tot = {t["id"]: t for t in refs["totals"]}
+
+    def country_ref(pid, name, total=True, total_label=None):
+        p = per[pid]
+        vals = {iso: float(v) for iso, v in p["mw"].items() if iso in isos and v is not None}
+        missing = sorted(names[i] for i in isos - set(vals))
+        scope = (f"Summed over {len(vals)} of this atlas's {len(isos)} countries"
+                 + (f" (no figure for {_and(missing)})" if missing else "") + ". ")
+        return {"id": pid, "name": name, "total_label": total_label, "title": p["title"],
+                "publisher": p["publisher"],
+                "kind": p["kind"], "as_of": p["as_of"], "url": p["url"],
+                "mw": round(sum(vals.values()), 1) if total else None,
+                "current": None if p.get("current") in (None, "unstated") else p["current"],
+                "scope": scope + p.get("scope", ""), "scope_short": scope.strip(),
+                "regions": {names[i]: round(v, 1) for i, v in vals.items()},
+                "regions_scope": p.get("current_note", "")}
+
+    out.append(country_ref("ember_2025", "Ember", total_label="Ember, this atlas's countries"))
+    out.append(country_ref("irenastat_2025", "IRENA", total_label="IRENA, this atlas's countries"))
+    out.append(country_ref("eurostat_2024", "Eurostat", total_label="Eurostat, this atlas's countries"))
+    pv = country_ref("pvps_2025", "IEA PVPS", total=False)
+    pv["regions_scope"] = ("IEA PVPS gives module (DC) capacity, rounded, for its member "
+                           "countries only. " + pv["regions_scope"])
+    out.append(pv)
+    out.append({"id": "national", "name": "National figures",
+                "title": "Each country's own register or statistics office", "publisher":
+                "national registers and statistics offices", "kind": "statistics",
+                "as_of": max(v["as_of"] for v in national.values()), "url": "", "mw": None,
+                "scope": "", "regions": {names[i]: v["mw"] for i, v in national.items()},
+                "regions_scope": "Each country's figure is the first one its own atlas shows, "
+                "as of the date there; the dates differ by up to a year and a half."})
+    short = {"spe_eu27_2025": "SolarPower Europe, EU-27", "ember_eu27_2025": "Ember, EU-27",
+             "irena_eu_2025": "IRENA, European Union", "eurostat_eu27_2024": "Eurostat, EU-27",
+             "irena_europe_2025": "IRENA, Europe", "ember_europe_2025": "Ember, Europe",
+             "pvps_europe_2025": "IEA PVPS, Europe"}
+    scope_short = {
+        "spe_eu27_2025": "EU-27, with Cyprus and Malta; module (DC) capacity",
+        "ember_eu27_2025": "EU-27, with Cyprus and Malta; includes solar thermal plants",
+        "irena_eu_2025": "EU-27, with Cyprus, Malta and France's overseas regions",
+        "eurostat_eu27_2024": "EU-27, with Cyprus and Malta, end of 2024",
+        "irena_europe_2025": "IRENA's Europe: with Ukraine, Belarus, Moldova, Albania, "
+                             "Montenegro, Kosovo; without Turkey and Russia",
+        "ember_europe_2025": "Ember's Europe: with Turkey, Russia, Belarus, Moldova, Ukraine; "
+                             "includes solar thermal plants",
+        "pvps_europe_2025": "IEA's Europe: with Turkey; module (DC) capacity",
+    }
+    for tid, name in short.items():
+        t = tot[tid]
+        out.append({"id": tid, "name": name, "title": t["title"], "publisher": t["publisher"],
+                    "kind": t["kind"], "as_of": t["as_of"], "url": t["url"], "mw": float(t["mw"]),
+                    "current": None if t.get("current") in (None, "unstated") else t["current"],
+                    "scope": t["scope"], "scope_short": scope_short[tid]})
+    return out
+
+
+def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yaml"),
+          weather_year: str = "2024", references: Path = REFERENCES) -> Path:
+    from earthpv import atlas, combine
+
+    cfg = yaml.safe_load(config.read_text())
+    summary = json.loads((layout / "summary.json").read_text())
+    refs = yaml.safe_load(references.read_text())
+    status = {iso: st for iso, st in summary["countries"].items() if st.get("aoi")}
+    pages = {}
+    for iso, st in status.items():
+        pages[iso] = page_data(Path(cfg["published_pages"].format(aoi=st["aoi"])))
+    names = {iso: pages[iso][1] for iso in status}
+    order = sorted(status, key=lambda i: names[i])
+    index = {iso: k for k, iso in enumerate(order)}
+    n_c = len(order)
+    b4m = [i for i in order if status[i].get("below400_measured")]
+    b4m_names = [names[i] for i in b4m]
+    b4m_regs = [status[i].get("below400_register") or "its register" for i in b4m]
+    # The registers by their own names, as the country pages call them.
+    reg_names = {"MaStR": "MaStR", "Pronovo": "Pronovo", "MCS": "MCS"}
+    b4m_regs = [reg_names.get(r, r) for r in b4m_regs]
+
+    # ── cells
+    cells = pd.read_parquet(layout / "europepv_cells_0p1.geoparquet").drop(columns="geometry")
+    cells["ci"] = cells["country"].map(index).astype(int)
+    cells["b4m"] = cells["below400_measured"].astype(int)
+    cells["in_domain"] = 0
+    ok = cells["n_located_ge400"] >= MIN_N_CELL_MEDIAN
+    cells["med_kwp"] = np.where(ok, cells["median_kwp_ge400"].fillna(0).round(0), 0)
+    cells["n_ge400"] = cells["n_located_ge400"].astype(int)
+    cells["model_covered"] = cells["model_covered"].astype(int)
+    for c in ("osm_n", "n_pv_buildings"):
+        cells[c] = cells[c].round(1)
+    rows = cells[CELL_COLS].copy()
+    for c in ("mwp_verified", "mwp_best", "osm_mwp", "small_central", "mwp_large",
+              "osm_mwp_unmatched", "best_floor_lift", "small_ground", "csp_mwp"):
+        rows[c] = rows[c].round(3)
+    cell_list = [[(int(v) if isinstance(v, (np.integer,)) or (isinstance(v, float) and v.is_integer()) else v)
+                  for v in r] for r in rows.itertuples(index=False, name=None)]
+
+    # ── countries (provinces on the country template)
+    byc = pd.read_parquet(layout / "europepv_cells_0p1_by_country.parquet")
+    agg = byc.groupby("country")[["mwp_best", "mwp_verified", "osm_mwp", "mwp_large",
+                                  "small_central", "csp_mwp", "n_pv_buildings"]].sum()
+    borders = {}
+    provinces = []
+    for iso in order:
+        borders[iso] = combine.country_border(status[iso]["aoi"])
+        a = agg.loc[iso]
+        provinces.append({
+            "name": names[iso], "iso": iso, "mwp_verified": round(float(a["mwp_verified"]), 1),
+            "mwp_best": round(float(a["mwp_best"]), 1), "osm_mwp": round(float(a["osm_mwp"]), 1),
+            "mwp_large": round(float(a["mwp_large"]), 1),
+            "small_central": round(float(a["small_central"]), 1), "small_ground": 0.0,
+            "csp_mwp": round(float(a["csp_mwp"]), 1), "nb": int(a["n_pv_buildings"]),
+            "b4m": iso in b4m,
+            "rings": atlas._rings(borders[iso], tolerance=0.03, min_part_km2=150.0),
+        })
+        if abs(a["mwp_best"] - status[iso]["layout_mwp_best"]) > 0.2:
+            raise RuntimeError(f"{iso}: country sum {a['mwp_best']:.1f} != layout "
+                               f"{status[iso]['layout_mwp_best']:.1f}")
+    provinces.sort(key=lambda p: -p["mwp_best"])
+    imaged = set(zip(np.floor(cells.loc[cells["imaged_frac"] > 0, "lon0"] / 0.1 + 1e-6).astype(int),
+                     np.floor(cells.loc[cells["imaged_frac"] > 0, "lat0"] / 0.1 + 1e-6).astype(int)))
+    unimaged = _unimaged_runs(borders, imaged)
+    n_unimaged = sum(r[2] for r in unimaged)
+
+    # ── totals from the cells (the in-border figures; each page's beyond-border
+    #    detections are left out)
+    tot = summary["totals"]
+    best = float(cells["mwp_best"].sum())
+    verified = float(cells["mwp_verified"].sum())
+    if abs(best - tot["best_mw"]) > 0.5 or abs(verified - tot["verified_mw"]) > 0.5:
+        raise RuntimeError(f"cells {best:.1f}/{verified:.1f} != layout {tot['best_mw']}/{tot['verified_mw']}")
+    inst = pd.read_parquet(layout / "europepv_installations.parquet")
+    osm = inst[inst["source"] == "osm"]
+    es = summary["europe_sizes"]
+    bins = [{k: (round(v, 2) if isinstance(v, float) else v) for k, v in b.items()} for b in es["bins"]]
+    unb = es["unbinned"]
+    mwp_roof = sum(b["roof_mwp"] for b in bins) + unb["roof"]
+    mwp_ground = sum(b["ground_mwp"] for b in bins) + unb["ground"]
+    T0 = {iso: pages[iso][0]["totals"] for iso in order}
+    csp_plants = [p for iso in order for p in ((T0[iso].get("csp_status") or {}).get("plants") or [])]
+    csp_unchecked = [names[i] for i in order if status[i].get("csp_checked") is not True]
+
+    # ── generation: atlite on the layout, this weather year
+    gen_path = layout / "atlite" / weather_year / "summary.json"
+    generation = None
+    if gen_path.exists():
+        g = json.loads(gen_path.read_text())
+        per = [v["kwh_per_kwp"] for v in g["countries"].values() if v["mw"] > 1]
+        gwh = g["twh"] * 1000.0
+        ci = tot["mwp_best_ci"]
+        generation = {
+            "gwh": round(gwh, 1), "kwh_per_kwp": round(g["kwh_per_kwp"]),
+            "kwh_range": [round(min(per)), round(max(per))],
+            "n_probes": int(pd.read_parquet(layout / "europepv_cutout_cells.geoparquet",
+                                            columns=["best_mw"]).shape[0]),
+            "gwh_ci": [round(gwh * ci[0] / best, 1), round(gwh * ci[1] / best, 1)],
+            "source": (f"atlite on PyPSA-Eur's 0.3° cutout, ERA5 and SARAH-3 weather of "
+                       f"{weather_year}, crystalline panels at {cfg['pv']['orientation']['slope']}° "
+                       f"facing south, no system losses, so it leans high; the {_fmt(g['mw'])} MWp "
+                       f"of PV inside the cutout (solar thermal plants and "
+                       f"{_fmt(tot['outside_cutout_mw'])} MWp on the Canary Islands, Madeira "
+                       f"and the Azores are left out)"),
+        }
+
+    # ── references and the import record
+    national = {}
+    for iso in order:
+        r0 = (T0[iso].get("references") or [None])[0]
+        if r0:
+            national[iso] = {"mw": round(float(r0["mw"]), 1), "as_of": str(r0["as_of"])}
+    ref_list = _references(refs, names, national)
+    draws = {iso: np.load(layout / "members" / status[iso]["aoi"] / "draws.npz")
+             for iso in order if (layout / "members" / status[iso]["aoi"] / "draws.npz").exists()}
+    eu_iso = [i for i in order if i in EU27]
+    eu_best = float(agg.loc[eu_iso, "mwp_best"].sum())
+    eu_ci = None
+    if all(i in draws for i in eu_iso):
+        d = sum(draws[i]["mwp_best"] for i in eu_iso)
+        eu_ci = [round(float(np.percentile(d, 5)), 1), round(float(np.percentile(d, 95)), 1)]
+    missing_eu = sorted(EU27 - set(eu_iso))
+    atlas_rows = [{
+        "after": "eurostat_2024",
+        "label": f"This atlas: Best, its {len(eu_iso)} EU members",
+        "mwp": round(eu_best, 1), "ci": eu_ci,
+        "detail": (f"The EU-27 less {_and(missing_eu)}, which have no atlas; 90% credible interval"),
+    }]
+    ics = [T0[i]["import_ceiling"] for i in order if T0[i].get("import_ceiling")]
+    no_ic = [names[i] for i in order if not T0[i].get("import_ceiling")]
+    import_ceiling = {
+        "mwp": round(sum(float(c["mwp"]) for c in ics), 1),
+        "from": min(c["from"] for c in ics), "to": max(c["to"] for c in ics), "ceiling": False,
+        "why_not": ("Chinese customs record each shipment's declared destination, and much of "
+                    "Europe's supply lands in a few ports (the Netherlands alone "
+                    f"{_fmt(float(T0['NL']['import_ceiling']['mwp']))} MWp) and moves on; Europe "
+                    "also buys panels from South-East Asia and India and makes some itself"
+                    + (f"; {_and(no_ic)} has no record here" if no_ic else "")),
+        "url": ics[0].get("url"),
+    }
+    same = [r for r in ref_list if r.get("total_label") and r["mw"] is not None]
+    ref_lede = ("For comparison, the same countries add up to "
+                + "; ".join(f"<b>{_fmt(r['mw'])} MW</b> in {r['name']} ({_month(r['as_of'])})"
+                            for r in same)
+                + ". The EU and Europe totals below cover other sets of countries, named in "
+                "each figure's note. ")
+    ref_notes = [
+        "<li><b>Same countries, same date.</b> The first figures are each dataset's own "
+        "country figures summed over this atlas's countries, so they compare with this atlas "
+        "directly; the EU and Europe totals that follow cover other sets of countries, named "
+        "in each note. Most count AC (inverter) capacity, as declared, which for large plants "
+        "is often below the module (DC) capacity this atlas measures; SolarPower Europe and "
+        "IEA PVPS count DC.</li>",
+        "<li><b>Not independent of each other.</b> Ember takes its 2025 capacity from IRENA's "
+        "March 2026 statistics, and IEA PVPS's EU-27 figure equals SolarPower Europe's "
+        f"({_fmt(406000)} MW), so it is not shown twice.</li>",
+    ]
+
+    # ── sizes, country by country
+    def size_row(r, name, iso=None, europe=False):
+        bins_ = r["bins"]
+        cls = [round(sum(bins_[j]["roof_mwp"] + bins_[j]["ground_mwp"] for j in js), 1)
+               for _, js in SIZE_CLASSES]
+        ge = round(sum(cls), 1)
+        lt = sum(b["roof_mwp"] + b["ground_mwp"] for b in bins_[:2]) + sum(r["unbinned"].values())
+        if europe:
+            lt400 = {"measured": "partly", "n_measured": len(b4m)}
+        elif iso in b4m:
+            lt400 = {"measured": True, "mwp": round(lt, 1), "share": lt / (lt + ge)}
+        else:
+            lt400 = {"measured": False}
+        cnt = [r.get("count_ge400_p25_kwp"), r.get("count_median_ge400_kwp"), r.get("count_ge400_p75_kwp")]
+        return {
+            "name": name, "iso": iso, "europe": europe,
+            "best": round(float(agg["mwp_best"].sum() if europe else agg.loc[iso, "mwp_best"]), 1),
+            "ge400": ge, "cls": cls, "lt400": lt400,
+            "cap": [round(r[f"cap_ge400_{k}_kwp"], 1) for k in ("p25", "median", "p75")],
+            "cnt": None if not cnt[1] else [round(v, 1) if v else None for v in cnt],
+            "n": int(r.get("n_located_ge400") or 0),
+            "from_bins": not europe and int(r.get("n_located_ge400") or 0) == 0,
+            "all": ([round(r[k], 1) for k in ("cap_p25_kwp", "cap_median_kwp", "cap_p75_kwp")]
+                    if (europe is False and iso in b4m) else None),
+        }
+
+    sizes = [size_row(summary["sizes"][iso], names[iso], iso) for iso in order]
+    sizes.sort(key=lambda r: -r["cap"][1])
+    eu_row = size_row(es, f"Europe, {n_c} countries", europe=True)
+    sizes.insert(0, eu_row)
+    srt = sizes[1:]
+    big, small = srt[0], srt[-1]
+    from_bins = [r["name"] for r in srt if r["from_bins"]]
+    park_heavy = [r["name"] for r in srt if r["ge400"] > 0 and r["cls"][2] / r["ge400"] >= 0.8]
+    roof_heavy = [r["name"] for r in srt if r["ge400"] > 0 and r["cls"][0] / r["ge400"] >= 0.3]
+    sizes_lede = (
+        f"From 400 m² up, half of Europe's capacity is in installations larger than "
+        f"<b>{_kwp(eu_row['cap'][1])}</b>, but the typical installation is far smaller: half the "
+        f"{_fmt(eu_row['n'])} located are below <b>{_kwp(eu_row['cnt'][1])}</b>. Country by "
+        f"country the capacity median runs from <b>{_kwp(small['cap'][1])}</b> in {small['name']} "
+        f"to <b>{_kwp(big['cap'][1])}</b> in {big['name']}. "
+        + (f"In {_and(park_heavy)} at least four fifths of it is in solar parks of 100,000 m² "
+           f"and more; " if park_heavy else "")
+        + (f"in {_and(roof_heavy)} at least three tenths is in installations of 400 to "
+           f"5,000 m²." if roof_heavy else "")
+    )
+    sizes_note = (
+        "<b>How the sizes are measured.</b> Every installation of 400 m² and up located on the "
+        "map, mapped in OpenStreetMap or outlined by the model, converts to capacity by its "
+        "area, as everywhere on this page: 0.18 kWp per m² of panel on a roof, 0.05 kWp per m² "
+        "of site for a ground-mounted park (400 m² is 72 kWp on a roof, 20 kWp on the ground). "
+        "The <i>median by capacity</i> splits each country's capacity in two: half of it is in "
+        "installations smaller than the median. Each size bin's capacity is spread over the "
+        "installations located in it, so it includes the model's estimate of the arrays it "
+        "misses. The <i>median installation</i> counts the located installations, each once, "
+        "whatever its size. Below 400 m² rooftop PV is measured in "
+        f"{_and(b4m_names)} only, by roofband, which estimates capacity per cell, not per "
+        "installation; its share is beside the bars and the median of all sizes is in the "
+        "table's download."
+        + (f" * {_and(from_bins)}: no located installations are at hand, so its sizes are "
+           "spread over its size bins' totals." if from_bins else "")
+    )
+
+    # ── method text
+    reg_text = _and([f"{names[i]}'s {status[i].get('below400_register')}" for i in b4m])
+    method_roofband_html = (
+        f"<b>Smaller rooftop arrays, by roofband, in {_and(b4m_names)}.</b> Below about 400 m² "
+        "an array is smaller than the pixels it sits in and cannot be outlined. Where a "
+        f"national register records every installation ({reg_text}), roofband multiplies "
+        "the roof area of every building in a size band by a constant fitted against the "
+        "register, so that the band stands for the rooftop PV below 400 m². Nothing is "
+        "observed on any one roof. Each country's band and constant are on its own atlas. In "
+        f"the other {n_c - len(b4m)} countries rooftop PV below 400 m² is not measured.")
+    method_join_html = (
+        f"<p><b>Joining {n_c} countries.</b> Each country is its own atlas, with its own "
+        "segmentation model fine-tuned on its own mapping and its own calibration; this page "
+        "adds their 0.1° cells on one global lattice. A country's page also counts the "
+        "model's detections just across its border; here they are left out "
+        f"({_fmt(sum(s.get('beyond_border_left_out_mwp', 0) or 0 for s in status.values()))} "
+        "MWp), so nothing is counted twice. Germany's and France's pages sit on grids of their "
+        "own and are moved onto the lattice installation by installation, and by area for "
+        "what has no location. The 90% range adds each country's own uncertainty, drawn "
+        "independently apart from the two area-to-capacity constants they share.</p>")
+
+    # ── confidence and quality
+    img = {i: (pages[i][0]["totals"].get("imagery_dates") or {}).get("median") for i in order}
+    older = sorted((i for i in order if img[i] and img[i] < "2026-01-01"), key=lambda i: img[i])
+    confidence_html = (
+        f"<p><b>Every country in this atlas is Bronze.</b> Each is a first estimate whose "
+        "model has not been checked against enough mapped ground truth to rise a level; "
+        "<i>What has been checked so far</i> above lists each country's state, and each "
+        "country's own atlas says what it still needs.</p>"
+        f"<p><b>Not measured.</b> Rooftop PV below 400 m² is measured in {_and(b4m_names)} only; "
+        f"in the other {n_c - len(b4m)} countries the total is a floor. Small farm ground PV below "
+        "400 m² is measured nowhere. "
+        + (f"Solar thermal plants have not been checked in {_and(csp_unchecked)}. " if csp_unchecked else "")
+        + "</p>"
+        "<p><b>Dates differ.</b> The Sentinel-2 composites were taken in different years: "
+        + _and([f"{names[i]} {_month(img[i])}" for i in older])
+        + (" at the median, every other country in 2026" if older else "")
+        + ". The page's date pools the countries, weighted by the cells each imaged.</p>"
+        f"<p><b>The 90% range</b> ({_fmt(tot['mwp_best_ci'][0])} to {_fmt(tot['mwp_best_ci'][1])} "
+        "MWp) combines each country's measured uncertainty. Errors that would run the same "
+        "way in every country, a shared bias of the segmentation models for example, are not "
+        "in it, so it is narrower than the true uncertainty.</p>"
+        "<p><b>Not in this atlas:</b> Cyprus and Malta (EU members), Albania, Montenegro and "
+        "Kosovo (PyPSA-Eur countries whose atlases are not built yet), and Iceland, Ukraine, "
+        "Moldova and Turkey.</p>")
+    q_rows = []
+    for iso in sorted(order, key=lambda i: names[i]):
+        st = status[iso]
+        url = f"{DOCS}/atlas-{st['aoi'].replace('_', '-')}/"
+        b4 = (f"roofband ({_esc(st.get('below400_register'))})" if iso in b4m
+              else '<span class="nm">not measured</span>')
+        csp = {True: "checked", False: "not checked", None: "not checked"}[st.get("csp_checked")]
+        q_rows.append(
+            f'<tr><td><a href="{url}" target="_blank" rel="noopener">{_esc(names[iso])}</a></td>'
+            f"<td>{_esc(st.get('tier', 'bronze')).title()}</td><td>{b4}</td>"
+            f'<td><span class="nm">not measured</span></td><td>{csp}</td>'
+            f"<td>{_month(img[iso]) if img[iso] else '–'}</td>"
+            f"<td>{_fmt(status[iso]['layout_mwp_best'])}</td></tr>")
+    quality_html = (
+        f'<p class="qa-sum">Europe\'s level is its countries\': <b>all {n_c} are Bronze</b>. '
+        "A country rises when its model is retrained on the mapping its leads prompted and its "
+        "smaller installations are checked by people; each country's atlas lists its own 16 "
+        "checks. Below, what differs between them.</p>"
+        '<div style="overflow-x:auto;"><table id="qtable"><thead><tr><th>Country</th>'
+        "<th>Level</th><th>Rooftop &lt;400 m²</th><th>Farm ground &lt;400 m²</th>"
+        "<th>Solar thermal plants</th><th>Median imagery date</th><th>Best, MWp</th></tr></thead>"
+        f"<tbody>{''.join(q_rows)}</tbody></table></div>"
+        f'<p class="qa-foot">As of {dt.date.today().strftime("%-d %B %Y")}. Each country\'s name links its own atlas; '
+        f'<a href="{DOCS}/atlas-quality-levels/" target="_blank" rel="noopener">what the levels mean</a>.</p>')
+
+    # ── downloads: the 0.1 degree data and the atlite layout, beside the page
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = "europe_pv_evidence_atlas"
+    files = [
+        ("europepv_cells_0p1.geoparquet", f"{stem}_capacity_by_cell.parquet",
+         "Capacity per 0.1° cell, GeoParquet",
+         "Every cell of the map on the global 0.1° lattice, with its country, the Best and "
+         "Verified estimates and their parts, as on each country's atlas. The cell polygon "
+         "is in EPSG:4326."),
+        ("europepv_cells_0p1.csv", "europepv_cells_0p1.csv", "Capacity per 0.1° cell, CSV",
+         "The same table without geometry; <code>lon0</code>/<code>lat0</code> are the "
+         "south-west corner."),
+        ("europepv_cells_0p1_by_country.parquet", "europepv_cells_0p1_by_country.parquet",
+         "Capacity per 0.1° cell and country",
+         "A cell on a border has a row per country, split by where the installations are."),
+        ("europepv_layout.nc", "europepv_layout.nc", "atlite layout, PyPSA-Eur's 0.3° cutout",
+         "Installed MW per cutout cell (x, y as the cutout's cell centres), by placement and "
+         "below 400 m², NaN where nothing was imaged: pass <code>best_mw</code> as atlite's "
+         "<code>layout</code>, or the rooftop and ground layers apart."),
+        ("europepv_cutout_by_country.parquet", "europepv_cutout_by_country.parquet",
+         "Cutout cells by country", "The layout split by country (cell indices kx, ky from the "
+         "cutout's south-west centre), the rows scripts/europepv_atlite.py turns into atlite's "
+         "matrix."),
+        ("europepv_cutout_cells.geoparquet", "europepv_cutout_cells.geoparquet",
+         "Cutout cells, GeoParquet", "The layout as polygons, for GIS."),
+        ("europepv_sizes_by_country.csv", "europepv_sizes_by_country.csv",
+         "Installation sizes by country", "Capacity by size bin and placement and the size "
+         "quartiles of every country, as in <i>Sizes across Europe</i>."),
+        ("europepv_installations.parquet", "europepv_installations.parquet",
+         "Located installations", "Every installation located on the map: OpenStreetMap's "
+         "at their priced capacity and the model's outlines at their estimate, with position, "
+         "area, placement and country."),
+        ("summary.json", "europepv_summary.json", "Layout summary",
+         "Totals, per-country reconciliation with each country's page, sizes and imagery dates."),
+    ]
+    for year in sorted(p.name for p in (layout / "atlite").iterdir() if p.is_dir()):
+        for f, what in (("profiles.nc", "hourly generation per country and placement"),
+                        ("capacity_factor.nc", "mean capacity factor per cutout cell"),
+                        ("summary.json", "TWh and kWh/kWp per country")):
+            if (layout / "atlite" / year / f).exists():
+                files.append((f"atlite/{year}/{f}", f"europepv_atlite_{year}_{f.replace('.', '_', f.count('.') - 1)}",
+                              f"atlite {year}: {what}",
+                              f"atlite on PyPSA-Eur's cutout with {year} weather (ERA5, SARAH-3)."))
+    downloads = []
+    for src, dst, label, note in files:
+        shutil.copy2(layout / src, out_dir / dst)
+        downloads.append({"label": label, "note": note, "url": dst, "file": dst,
+                          "size_bytes": (out_dir / dst).stat().st_size})
+
+    D = summary["imagery_dates"]
+    first_up = {k: tot[k] for k in ("mwp_best_ci", "mwp_verified_ci", "ci_pct")}
+    T = {
+        "mwp_verified": round(verified, 1), "mwp_best": round(best, 1),
+        "mwp_large": round(float(cells["mwp_large"].sum()), 1),
+        "osm_mwp": round(float(cells["osm_mwp"].sum()), 1),
+        "osm_mwp_unmatched": round(float(cells["osm_mwp_unmatched"].sum()), 1),
+        "osm_n": int(round(cells["osm_n"].sum())),
+        "osm_n_ge400": int((osm["area_m2"] >= 400).sum()),
+        "osm_n_lt400": int((osm["area_m2"] < 400).sum()),
+        "small_central": round(float(cells["small_central"].sum()), 1),
+        "small_ground": None, "small_ground_status": {"measured": False},
+        "csp_mwp": round(float(cells["csp_mwp"].sum()), 1), "csp_n": len(csp_plants),
+        "csp_status": {"checked": True, "n_plants": len(csp_plants),
+                       "mw": round(float(cells["csp_mwp"].sum()), 1), "mw_per_km2": 27.2,
+                       "plants": csp_plants},
+        "small_rooftop_status": {"measured": False, "europe_measured": b4m},
+        "pv_buildings": int(round(cells["n_pv_buildings"].sum())),
+        "n_cells": int(len(cells)), "n_cells_country": int(len(imaged) + n_unimaged),
+        "n_cells_processed": int(len(imaged)), "n_domain_cells": 0,
+        "kwp_per_m2": 0.18, "roofclf_weighting": {}, "n_calib_boxes": 0, "n_calib_rule1": 0,
+        **first_up,
+        "uncertainty": {"n_draws": tot["n_draws"], **first_up, "components": {},
+                        "best_floor_offset_mwp": round(float(cells["best_floor_lift"].sum()), 1)},
+        "generated_at": dt.date.today().isoformat(),
+        "import_ceiling": import_ceiling, "references": ref_list, "imagery_dates": D,
+        "mwp_roof": round(mwp_roof, 1), "mwp_ground": round(mwp_ground, 1),
+        "size_unbinned_roof_mwp": round(unb["roof"], 1),
+        "size_unbinned_ground_mwp": round(unb["ground"], 1),
+        "downloads": downloads,
+        "europe": {
+            "countries": [{"iso": i, "name": names[i], "aoi": status[i]["aoi"],
+                           "b4m": i in b4m} for i in order],
+            "size_classes": [c for c, _ in SIZE_CLASSES], "sizes": sizes,
+            "sizes_lede": sizes_lede, "sizes_note": sizes_note,
+            "atlas_rows": atlas_rows, "ref_notes": ref_notes, "ref_lede": ref_lede,
+            "method_roofband_html": method_roofband_html, "method_join_html": method_join_html,
+        },
+    }
+    if generation:
+        T["generation"] = generation
+    data = {"bounds": MAP_VIEW, "cells": cell_list, "cell_cols": CELL_COLS,
+            "unimaged": unimaged, "provinces": provinces,
+            "cities": [list(CAPITALS[i]) for i in sorted(order, key=lambda i: -status[i]["layout_mwp_best"])
+                       if i in CAPITALS],
+            "calibBoxes": [], "totals": T, "bins": bins}
+
+    # ── the page
+    eu = {"n_countries": n_c, "b4m_names": b4m_names, "b4m_registers": b4m_regs}
+    text = TEMPLATE.read_text()
+    text = apply_patches(text, europe_patches(eu))
+    text = province_word_patches(text)
+    iso_re = "|".join(sorted(order))
+    badge = atlas.validation_badge_html(
+        "bronze", sub=f"All {n_c} countries are Bronze: first estimates, not yet checked "
+                      "against enough mapped ground truth")
+    fills = {
+        "__PV_DATA_JSON__": json.dumps(data, separators=(",", ":"), allow_nan=False).replace("</", "<\\/"),
+        "__PAGE_TITLE__": "EuropePV: Europe's PV Atlas",
+        "__H1__": "Europe's PV Atlas",
+        "__DOWNLOAD_SECTION__": atlas.download_section_html("europe", f"{stem}_capacity_by_cell.parquet"),
+        "__VALIDATION_BADGE__": badge,
+        "__QUALITY_HTML__": quality_html,
+        "__AOI_TITLE__": "Europe",
+        "__AOI_KEY__": "europe",
+        "__AOI_OVERPASS_AREA_TAGS__": ('["boundary"="administrative"]\n  ["admin_level"="2"]\n'
+                                       f'  ["ISO3166-1"~"^({iso_re})$"]'),
+        "__LAYERS_JSON__": "[]",
+        "__SMALL_ROOF_JSON__": json.dumps({"method": "per_country", "measured_in": b4m}),
+        "__COMPOSITION_NOTE__": "",
+        "__CONFIDENCE_HTML__": confidence_html,
+    }
+    for k, v in fills.items():
+        if k not in text:
+            raise ValueError(f"template has no {k}")
+        text = text.replace(k, v)
+    left = re.findall(r"__[A-Z0-9_]+__", text)
+    if left:
+        raise ValueError(f"unfilled placeholders: {sorted(set(left))}")
+    out = out_dir / f"{stem}.html"
+    out.write_text(text)
+    log.info("EuropePV page: %s (%.1f MB), %d cells, %d unimaged, Best %.1f MWp",
+             out, out.stat().st_size / 1e6, len(cells), n_unimaged, best)
+    return out

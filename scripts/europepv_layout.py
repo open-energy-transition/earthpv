@@ -1,0 +1,531 @@
+#!/usr/bin/env python
+"""EuropePV's data: PyPSA-Eur's countries on the global 0.1 degree lattice and on PyPSA-Eur's
+atlite cutout grid.
+
+Every country in `configs/europepv.yaml` with a published evidence atlas is rebuilt from its
+own inputs (or, where they are not on this machine, from its page's cells) and split by
+`earthpv.cutout_layout`, from the same located items, onto two grids:
+
+- the **global 0.1 degree lattice**, the resolution of every country atlas: the map and the
+  per-cell data on the EuropePV page, with the same columns as a country page's cells;
+- **PyPSA-Eur's atlite cutout** (0.3 degree): the layout atlite reads.
+
+Countries are then summed, each keeping only what it detected inside its own border, so
+the two grids carry the same totals. Writes, under --out:
+
+- `europepv_cells_0p1.geoparquet` / `.csv`: every 0.1 degree cell, the atlas's columns plus
+  the country it belongs to and its located installations' typical size;
+  `europepv_cells_0p1_by_country.parquet`, the same per country where cells are shared.
+- `europepv_layout.nc`: the layout atlite reads (MW per cutout cell, on the cutout's own
+  x/y). NaN is "not measured" (no member imaged the cell), never 0: fill it explicitly.
+- `europepv_cutout_by_country.parquet`: per country and cutout cell (the atlite step's
+  matrix); `europepv_cutout_cells.geoparquet` / `.csv`: every layer per cutout cell.
+- `europepv_sizes_by_country.csv`: each country's capacity by installation size.
+- `summary.json`: per-country totals, each checked against its published page, and
+  Europe's joint 90% interval.
+
+    pixi run python scripts/europepv_layout.py               # every member, cached
+    pixi run python scripts/europepv_layout.py --only denmark --rebuild
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import logging
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from earthpv import cutout_layout as cl  # noqa: E402
+
+log = logging.getLogger("europepv_layout")
+
+CACHE_VERSION = 2
+LAYERS = {  # NetCDF variable -> (cells column, long name)
+    "best_mw": ("best_mw", "Best estimate, all solar (MWp; CSP at its electric MW)"),
+    "best_rooftop_mw": ("best_roof_mw", "Best estimate, rooftop PV (MWp)"),
+    "best_ground_mw": ("best_ground_mw", "Best estimate, ground-mounted PV (MWp)"),
+    "best_unsplit_mw": ("best_unk_mw", "Best estimate, PV whose placement is not split "
+                                       "(a member built from its page cells; MWp)"),
+    "csp_mw": ("best_csp_mw", "Solar thermal power plants (CSP), electric MW; not PV"),
+    "best_below400_mw": ("best_below400_mw", "Part of best_rooftop_mw on roofs below 400 m2 "
+                                             "(register-priced roof area or roofclf; MWp)"),
+    "verified_mw": ("verified_mw", "Verified: PV hand-mapped in OpenStreetMap (MWp)"),
+}
+# The atlas pages' size bins (atlas.SIZE_BIN_EDGES_M2), m2 of installation outline.
+BIN_EDGES_M2 = [0.0, 100.0, 400.0, 1000.0, 5000.0, 20000.0, 100000.0, np.inf]
+# Where a bin holds capacity but no located installation, its sizes are spread evenly on a
+# log scale between these outline areas (the open ends closed at 10 m2 and 1 km2).
+BIN_SPAN_M2 = [10.0, 100.0, 400.0, 1000.0, 5000.0, 20000.0, 100000.0, 1.0e6]
+KWP_PER_M2 = {"roof": 0.18, "ground": 0.05}
+CI_PCT = (5.0, 95.0)
+
+
+def load_config(path: Path) -> dict:
+    cfg = yaml.safe_load(path.read_text())
+    specs = yaml.safe_load(Path(cfg["members_from"]).read_text())["members"]
+    cfg["specs"] = {aoi: {**(specs.get(aoi) or {}), **(cfg.get("overrides", {}).get(aoi) or {})}
+                    for aoi in cfg["countries"].values() if aoi}
+    return cfg
+
+
+def cutout_grid(cfg: dict) -> cl.CutoutGrid:
+    c = cfg["cutout"]
+    nx = int(round((c["x"][1] - c["x"][0]) / c["dx"])) + 1
+    ny = int(round((c["y"][1] - c["y"][0]) / c["dy"])) + 1
+    return cl.CutoutGrid(x0=c["x"][0], y0=c["y"][0], dx=c["dx"], dy=c["dy"], nx=nx, ny=ny)
+
+
+def page_data(page: Path) -> dict:
+    """The published page's data block, its small-rooftop method and its quality level."""
+    html = page.read_text()
+    d = json.loads(re.search(r'<script id="pv" type="application/json">(.*?)</script>',
+                             html, re.S).group(1))
+    m = re.search(r'<script id="pv-smallroof" type="application/json">(.*?)</script>', html,
+                  re.S)
+    try:
+        d["small_roof"] = json.loads(m.group(1)) if m else {}
+    except json.JSONDecodeError:
+        d["small_roof"] = {}
+    tier = re.search(r'class="vscore vscore--(\w+)', html)
+    d["tier"] = tier.group(1) if tier else None
+    return d
+
+
+# --------------------------------------------------------------------------------------
+# Members
+# --------------------------------------------------------------------------------------
+
+def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) -> dict | None:
+    from earthpv.combine import member_inputs
+
+    page = Path(cfg["published_pages"].format(aoi=aoi))
+    if not page.exists():
+        return None
+    d = out / "members" / aoi
+    meta_p = d / "meta.json"
+    if not rebuild and meta_p.exists() and \
+            json.loads(meta_p.read_text()).get("cache_version") == CACHE_VERSION:
+        dr = np.load(d / "draws.npz")
+        return {"long": {g: pd.read_parquet(d / f"long_{g}.parquet") for g in grids},
+                "imaged": {g: pd.read_parquet(d / f"imaged_{g}.parquet") for g in grids},
+                "inst": pd.read_parquet(d / "inst.parquet"),
+                "beyond": pd.read_parquet(d / "beyond.parquet"),
+                "draws": {k: dr[k] for k in dr.files},
+                "meta": json.loads(meta_p.read_text())}
+    d.mkdir(parents=True, exist_ok=True)
+    if aoi in cfg.get("page_only", []):
+        m = cl.page_member(grids, aoi, page)
+    else:
+        m = cl.build_member(grids, member_inputs(aoi, cfg["specs"][aoi]), page, d)
+    for g in grids:
+        m["long"][g].to_parquet(d / f"long_{g}.parquet")
+        m["imaged"][g].to_parquet(d / f"imaged_{g}.parquet")
+    m["inst"].astype({"kwp": float, "area_m2": float}).to_parquet(d / "inst.parquet")
+    m["beyond"].astype({"area_m2": float, "mwp": float}).to_parquet(d / "beyond.parquet")
+    np.savez(d / "draws.npz", **m["draws"])
+    m["meta"]["cache_version"] = CACHE_VERSION
+    meta_p.write_text(json.dumps(m["meta"], indent=2))
+    return m
+
+
+# --------------------------------------------------------------------------------------
+# Sizes
+# --------------------------------------------------------------------------------------
+
+def _bin_of(area) -> np.ndarray:
+    return np.clip(np.searchsorted(BIN_EDGES_M2, np.asarray(area, float), side="right") - 1,
+                   0, len(BIN_EDGES_M2) - 2)
+
+
+def member_bins(pd_: dict, beyond: pd.DataFrame, beyond_mwp: float) -> tuple[list[dict], dict]:
+    """The page's own size bins, less the detections it counted beyond its border, by
+    their own size and placement, scaled to what the map leaves out (`beyond_mwp`: their
+    share of each cell's detection figure, which is not the sum of their own estimates)."""
+    bins = [dict(b) for b in pd_["bins"]]
+    if len(beyond) and beyond["mwp"].sum() > 0:
+        beyond = beyond.assign(mwp=beyond["mwp"] * beyond_mwp / beyond["mwp"].sum())
+    if len(bins) != len(BIN_EDGES_M2) - 1:
+        raise RuntimeError(f"{len(bins)} size bins on the page, expected {len(BIN_EDGES_M2) - 1}")
+    removed = {"roof": 0.0, "ground": 0.0}
+    if len(beyond):
+        b = beyond.assign(bin=_bin_of(beyond["area_m2"]))
+        for (bi, pl), g in b.groupby(["bin", "placement"]):
+            key = "roof" if pl == "roof" else "ground"
+            take = min(float(g["mwp"].sum()), bins[bi][f"{key}_mwp"])
+            bins[bi][f"{key}_mwp"] = round(bins[bi][f"{key}_mwp"] - take, 3)
+            bins[bi][f"{key}_n"] = max(0, bins[bi][f"{key}_n"] - len(g))
+            removed[key] += take
+    t = pd_["totals"]
+    unbinned = {"roof": float(t.get("size_unbinned_roof_mwp") or 0.0),
+                "ground": float(t.get("size_unbinned_ground_mwp") or 0.0)}
+    return bins, {"unbinned": unbinned, "beyond_removed": removed}
+
+
+def size_population(bins: list[dict], unbinned: dict, inst: pd.DataFrame) -> pd.DataFrame:
+    """Capacity by installation size, as weighted sizes (kWp, MW): each (placement, bin)'s
+    MWp spread over the country's located installations in it in proportion to their
+    capacity, or evenly on a log scale where none is located; the capacity below 400 m2
+    estimated as a total (Germany's, Switzerland's and the UK's roofband half) over the
+    located rooftop installations below 400 m2."""
+    rows = []
+    loc = inst.assign(bin=_bin_of(inst["area_m2"])) if len(inst) else inst
+    for pl in ("roof", "ground"):
+        mine = loc[loc["placement"] == pl] if len(loc) else loc
+        for bi, b in enumerate(bins):
+            mwp = float(b[f"{pl}_mwp"])
+            if mwp <= 0:
+                continue
+            here = mine[mine["bin"] == bi] if len(mine) else mine
+            if len(here) and here["kwp"].sum() > 0:
+                rows.append(pd.DataFrame({"kwp": here["kwp"].to_numpy(float),
+                                          "mw": mwp * here["kwp"] / here["kwp"].sum(),
+                                          "ge400": bi >= 2}))
+            else:
+                a = np.exp(np.linspace(np.log(BIN_SPAN_M2[bi]), np.log(BIN_SPAN_M2[bi + 1]), 24))
+                rows.append(pd.DataFrame({"kwp": a * KWP_PER_M2[pl], "mw": mwp / len(a),
+                                          "ge400": bi >= 2}))
+        u = unbinned[pl]
+        if u > 0:
+            small = mine[mine["area_m2"] < 400.0] if len(mine) else mine
+            if len(small) and small["kwp"].sum() > 0:
+                rows.append(pd.DataFrame({"kwp": small["kwp"].to_numpy(float),
+                                          "mw": u * small["kwp"] / small["kwp"].sum(),
+                                          "ge400": False}))
+            else:
+                a = np.exp(np.linspace(np.log(10.0), np.log(400.0), 24))
+                rows.append(pd.DataFrame({"kwp": a * KWP_PER_M2[pl], "mw": u / len(a),
+                                          "ge400": False}))
+    return (pd.concat(rows, ignore_index=True) if rows
+            else pd.DataFrame(columns=["kwp", "mw", "ge400"]))
+
+
+def _q(values, weights=None) -> list[float | None]:
+    w = np.ones(len(values)) if weights is None else weights
+    return cl.weighted_quantiles(values, w, (0.25, 0.5, 0.75))
+
+
+def size_stats(bins: list[dict], unbinned: dict, inst: pd.DataFrame,
+               pop: pd.DataFrame | None = None) -> dict:
+    """Each country's sizes, as quartiles (kWp): where its capacity sits, all sizes and from
+    400 m2 up (weighted by capacity: half of it is in installations smaller than the
+    median), and its located installations from 400 m2 up (counted). From 400 m2 up is the
+    population every country measures, so only those figures compare country to country;
+    below 400 m2 rooftop PV is measured in a few only."""
+    if pop is None:
+        pop = size_population(bins, unbinned, inst)
+    q25, q50, q75 = _q(pop["kwp"], pop["mw"])
+    ge = pop[pop["ge400"]]
+    g25, g50, g75 = _q(ge["kwp"], ge["mw"])
+    big = inst[inst["area_m2"] >= 400.0] if len(inst) else inst
+    c25, c50, c75 = _q(big["kwp"]) if len(big) else (None, None, None)
+    roof = sum(b["roof_mwp"] for b in bins) + unbinned["roof"]
+    ground = sum(b["ground_mwp"] for b in bins) + unbinned["ground"]
+    tot = roof + ground
+    lt400 = sum(b["roof_mwp"] + b["ground_mwp"] for b in bins[:2]) + unbinned["roof"] + \
+        unbinned["ground"]
+    return {
+        "cap_p25_kwp": q25, "cap_median_kwp": q50, "cap_p75_kwp": q75,
+        "cap_ge400_p25_kwp": g25, "cap_ge400_median_kwp": g50, "cap_ge400_p75_kwp": g75,
+        "count_ge400_p25_kwp": c25, "count_median_ge400_kwp": c50, "count_ge400_p75_kwp": c75,
+        "n_located_ge400": int(len(big)), "n_located": int(len(inst)),
+        "mwp_binned_total": round(tot, 1), "share_roof": round(roof / tot, 4) if tot else None,
+        "share_lt400": round(lt400 / tot, 4) if tot else None,
+        "share_ge100k": round((bins[-1]["roof_mwp"] + bins[-1]["ground_mwp"]) / tot, 4)
+        if tot else None,
+    }
+
+
+def cell_median_kwp(inst: pd.DataFrame, grid: cl.CutoutGrid) -> pd.DataFrame:
+    """Per lattice cell: the capacity-weighted median size of the located installations of
+    400 m2 and up (half the cell's located capacity of that size sits in smaller ones), and
+    how many there are."""
+    big = inst[inst["area_m2"] >= 400.0].copy()
+    big["kx"], big["ky"] = grid.kx(big["x"]), grid.ky(big["y"])
+    big = big.sort_values(["kx", "ky", "kwp"])
+    g = big.groupby(["kx", "ky"])["kwp"]
+    big["cum"] = g.cumsum() / g.transform("sum")
+    med = big[big["cum"] >= 0.5].groupby(["kx", "ky"], as_index=False).first()
+    med = med[["kx", "ky", "kwp"]].rename(columns={"kwp": "median_kwp_ge400"})
+    n = big.groupby(["kx", "ky"]).size().rename("n_located_ge400").reset_index()
+    return med.merge(n, on=["kx", "ky"])
+
+
+# --------------------------------------------------------------------------------------
+# Outputs
+# --------------------------------------------------------------------------------------
+
+def write_layout(cells: pd.DataFrame, grid: cl.CutoutGrid, path: Path, attrs: dict) -> None:
+    """The layout on the full cutout grid, x and y ascending as atlite stores them."""
+    import xarray as xr
+
+    ds = xr.Dataset(coords={"x": grid.x(np.arange(grid.nx)), "y": grid.y(np.arange(grid.ny))})
+    ix, iy = cells["kx"].to_numpy(), cells["ky"].to_numpy()
+    ok = (ix >= 0) & (ix < grid.nx) & (iy >= 0) & (iy < grid.ny)
+    imaged = np.zeros((grid.ny, grid.nx), "float32")
+    imaged[iy[ok], ix[ok]] = cells["imaged_frac"].to_numpy(float)[ok]
+    for name, (col, desc) in LAYERS.items():
+        a = np.full((grid.ny, grid.nx), np.nan, "float32")
+        a[imaged > 0] = 0.0
+        a[iy[ok], ix[ok]] = cells[col].to_numpy(float)[ok]
+        a[imaged == 0] = np.nan
+        ds[name] = (("y", "x"), a, {"units": "MW", "long_name": desc})
+    ds["imaged_frac"] = (("y", "x"), imaged, {
+        "units": "1", "long_name": "Share of the cell imaged and run through the detectors"})
+    ds["x"].attrs.update(units="degrees_east", long_name="cutout cell centre longitude")
+    ds["y"].attrs.update(units="degrees_north", long_name="cutout cell centre latitude")
+    ds.attrs.update(attrs)
+    ds.to_netcdf(path)
+
+
+def _ci(d: np.ndarray) -> list[float]:
+    lo, hi = np.percentile(d, CI_PCT)
+    return [round(float(lo), 1), round(float(hi), 1)]
+
+
+def pooled_imagery_dates(dates: dict[str, dict]) -> dict | None:
+    """One date summary for Europe from the countries' own: their quartiles pooled, each
+    country weighted by the cells it imaged (an approximation of the scenes' distribution)."""
+    pts, w = [], []
+    for d in dates.values():
+        if not d or not d.get("median"):
+            continue
+        for k in ("p25", "median", "p75"):
+            pts.append(dt.date.fromisoformat(d[k]).toordinal())
+            w.append(d.get("n_cells", 1) / 3)
+    if not pts:
+        return None
+    o = np.argsort(pts)
+    p, ww = np.asarray(pts, float)[o], np.asarray(w, float)[o]
+    # Step quantiles: a pooled quartile is always one of the countries' own dates, never a
+    # date interpolated between two countries' imagery windows.
+    c = np.cumsum(ww) / ww.sum()
+    q = [dt.date.fromordinal(int(p[min(np.searchsorted(c, x), len(p) - 1)])).isoformat()
+         for x in (0.25, 0.5, 0.75)]
+    vals = [d for d in dates.values() if d and d.get("median")]
+    return {"median": q[1], "p25": q[0], "p75": q[2],
+            "first": min(d["first"] for d in vals), "last": max(d["last"] for d in vals),
+            "windows": sorted({w for d in vals for w in d.get("windows", [])}),
+            "n_cells": int(sum(d.get("n_cells", 0) for d in vals)),
+            "n_cells_sampled": int(sum(d.get("n_cells_sampled", 0) for d in vals)),
+            "n_scene_days": int(sum(d.get("n_scene_days", 0) for d in vals)),
+            "pooled": "the countries' quartiles pooled, weighted by the cells each imaged"}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--config", type=Path, default=Path("configs/europepv.yaml"))
+    ap.add_argument("--out", type=Path, default=Path("data/europepv"))
+    ap.add_argument("--only", nargs="*", help="build only these members (others from cache)")
+    ap.add_argument("--rebuild", action="store_true", help="rebuild cached members")
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    for noisy in ("earthpv.density", "earthpv.export", "earthpv.atlas"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
+
+    cfg = load_config(args.config)
+    grids = {"lattice": cl.CutoutGrid.lattice(), "cutout": cutout_grid(cfg)}
+    lattice, cutout = grids["lattice"], grids["cutout"]
+    args.out.mkdir(parents=True, exist_ok=True)
+    lat_frames, cut_frames, insts, status, sizes = [], [], [], {}, {}
+    draws_b, draws_v, dates, pops = [], [], {}, []
+    for iso2, aoi in cfg["countries"].items():
+        if not aoi:
+            status[iso2] = {"aoi": None, "status": "not measured (no EarthPV atlas)"}
+            continue
+        rebuild = args.rebuild and (not args.only or aoi in args.only)
+        if args.only and aoi not in args.only and not (args.out / "members" / aoi).exists():
+            continue
+        m = build_or_load(grids, aoi, cfg, args.out, rebuild)
+        if m is None:
+            status[iso2] = {"aoi": aoi, "status": "not measured (no published atlas)"}
+            continue
+        meta = m["meta"]
+        pdata = page_data(Path(meta["published_page"]))
+        t = pdata["totals"]
+
+        # The atlite grid.
+        c = cl.member_cells(m["long"]["cutout"]).merge(m["imaged"]["cutout"], on=["kx", "ky"],
+                                                         how="outer").fillna(0.0)
+        c.insert(0, "country", iso2)
+        cut_frames.append(c)
+        # The atlas grid.
+        lc = cl.lattice_cells(m["long"]["lattice"], m["imaged"]["lattice"])
+        lc.insert(0, "country", iso2)
+        lat_frames.append(lc)
+        if len(m["inst"]):
+            insts.append(m["inst"].assign(country=iso2))
+
+        layout_best = round(float(c["best_mw"].sum()), 1)
+        lattice_best = round(float(lc["mwp_best"].sum()), 1)
+        gap = meta["page_mwp_best"] - meta["beyond_border_mwp"] - layout_best
+        if abs(gap) > 0.2 or abs(lattice_best - layout_best) > 0.2:
+            raise RuntimeError(f"{aoi}: page {meta['page_mwp_best']} - beyond border "
+                               f"{meta['beyond_border_mwp']} != layout {layout_best} "
+                               f"(0.1 degree: {lattice_best})")
+        # The joint interval: Best's draws less what lies beyond the border, in proportion.
+        keep = layout_best / meta["page_mwp_best"] if meta["page_mwp_best"] else 1.0
+        draws_b.append(np.asarray(m["draws"]["mwp_best"], float) * keep)
+        draws_v.append(np.asarray(m["draws"]["mwp_verified"], float))
+
+        bins, extra = member_bins(pdata, m["beyond"], meta["beyond_border_mwp"])
+        pop = size_population(bins, extra["unbinned"], m["inst"])
+        pops.append(pop)
+        st = size_stats(bins, extra["unbinned"], m["inst"], pop)
+        sr = pdata.get("small_roof") or {}
+        roof_status = t.get("small_rooftop_status") or {}
+        sizes[iso2] = {"bins": bins, **extra, **st}
+        dates[iso2] = t.get("imagery_dates")
+        status[iso2] = {
+            "aoi": aoi, "status": "page cells only" if meta.get("page_only") else "rebuilt",
+            "tier": pdata.get("tier"),
+            "page_mwp_best": meta["page_mwp_best"], "page_mwp_verified": meta["page_mwp_verified"],
+            "page_mwp_best_ci": t.get("mwp_best_ci"),
+            "layout_mwp_best": layout_best,
+            "beyond_border_left_out_mwp": meta["beyond_border_mwp"],
+            "below400_measured": bool(roof_status.get("measured")),
+            "below400_method": (("roofband" if sr.get("method") == "roof_area" else "roofclf")
+                                if roof_status.get("measured") else None),
+            "below400_register": sr.get("register") if sr.get("method") == "roof_area" else None,
+            "farm_ground_measured": bool((t.get("small_ground_status") or {}).get("measured")),
+            "csp_checked": (t.get("csp_status") or {}).get("checked"),
+            **{k: round(float(c[v].sum()), 1) for k, (v, _) in LAYERS.items()},
+            "share_split_by_area": meta["share_split_by_area"],
+        }
+
+    # ---- 0.1 degree lattice: the atlas's cells
+    by_lat = pd.concat(lat_frames, ignore_index=True)
+    num = [c for c in by_lat.columns if c not in ("country", "kx", "ky", "model_covered")]
+    cells = by_lat.groupby(["kx", "ky"], as_index=False)[num].sum()
+    cells["imaged_frac"] = cells["imaged_frac"].clip(upper=1.0)
+    cells["model_covered"] = cells["imaged_frac"] > 0
+    lead = by_lat.sort_values(["mwp_best", "imaged_frac"]).groupby(["kx", "ky"]).tail(1)
+    cells = cells.merge(lead[["kx", "ky", "country"]], on=["kx", "ky"], how="left")
+    share = by_lat.groupby(["kx", "ky"])["country"].agg(lambda s: ",".join(sorted(set(s))))
+    cells = cells.merge(share.rename("countries").reset_index(), on=["kx", "ky"])
+    measured400 = {iso for iso, s in status.items() if s.get("below400_measured")}
+    cells["below400_measured"] = cells["countries"].map(
+        lambda s: all(c in measured400 for c in s.split(",")))
+    inst = pd.concat(insts, ignore_index=True)
+    cells = cells.merge(cell_median_kwp(inst, lattice), on=["kx", "ky"], how="left")
+    cells["n_located_ge400"] = cells["n_located_ge400"].fillna(0).astype(int)
+    from earthpv import global_grid
+    cells["gcell"] = global_grid.name(cells["kx"], cells["ky"])
+    cells["lon0"], cells["lat0"] = global_grid.corners(cells["kx"], cells["ky"])
+    cells = cells[(cells["imaged_frac"] > 0) | (cells["mwp_best"] > 0)].reset_index(drop=True)
+    first = ["gcell", "lon0", "lat0", "country", "countries", "mwp_best", "mwp_verified",
+             "osm_mwp", "osm_n", "mwp_large", "small_central", "small_ground", "csp_mwp",
+             "osm_mwp_unmatched", "best_floor_lift", "n_pv_buildings", "imaged_frac",
+             "model_covered", "below400_measured", "median_kwp_ge400", "n_located_ge400",
+             "beyond_border_mwp", "kx", "ky"]
+    cells = cells[first]
+
+    import geopandas as gpd
+    from shapely.geometry import box
+    geo = [box(x, y, x + 0.1, y + 0.1) for x, y in zip(cells["lon0"], cells["lat0"])]
+    gpd.GeoDataFrame(cells.drop(columns=["kx", "ky", "beyond_border_mwp"]), geometry=geo,
+                     crs="EPSG:4326").to_parquet(args.out / "europepv_cells_0p1.geoparquet")
+    cells.drop(columns=["kx", "ky", "beyond_border_mwp"]).to_csv(
+        args.out / "europepv_cells_0p1.csv", index=False, float_format="%.4f")
+    by_lat.assign(gcell=global_grid.name(by_lat["kx"], by_lat["ky"])).drop(
+        columns=["kx", "ky"]).to_parquet(args.out / "europepv_cells_0p1_by_country.parquet")
+    inst.to_parquet(args.out / "europepv_installations.parquet")
+
+    # ---- atlite cutout
+    by_cut = pd.concat(cut_frames, ignore_index=True).rename(columns={"img": "imaged_frac"})
+    by_cut.to_parquet(args.out / "europepv_cutout_by_country.parquet")
+    num = [c for c in by_cut.columns if c not in ("country", "kx", "ky")]
+    ccells = by_cut.groupby(["kx", "ky"], as_index=False)[num].sum()
+    ccells["imaged_frac"] = ccells["imaged_frac"].clip(upper=1.0)
+    lead = by_cut.sort_values("best_mw").groupby(["kx", "ky"]).tail(1)
+    ccells = ccells.merge(lead[["kx", "ky", "country"]], on=["kx", "ky"], how="left")
+    ccells["typical_class"] = cl.typical_class(ccells)
+    ccells["x"], ccells["y"] = cutout.x(ccells["kx"]), cutout.y(ccells["ky"])
+    ccells = ccells[ccells["imaged_frac"] > 0].reset_index(drop=True)
+    # Capacity outside the cutout (the Canary Islands, Madeira, the Azores: PyPSA-Eur leaves
+    # them out too) is in no layout: say how much, per country.
+    off = ~((by_cut["kx"] >= 0) & (by_cut["kx"] < cutout.nx) & (by_cut["ky"] >= 0)
+            & (by_cut["ky"] < cutout.ny))
+    outside = by_cut[off].groupby("country")["best_mw"].sum()
+    for iso, v in outside.items():
+        if iso in status and v > 0:
+            status[iso]["outside_cutout_mw"] = round(float(v), 1)
+    hx, hy = cutout.dx / 2, cutout.dy / 2
+    gpd.GeoDataFrame(ccells, geometry=[box(x - hx, y - hy, x + hx, y + hy) for x, y in
+                                       zip(ccells["x"], ccells["y"])], crs="EPSG:4326").to_parquet(
+        args.out / "europepv_cutout_cells.geoparquet")
+    ccells.to_csv(args.out / "europepv_cutout_cells.csv", index=False, float_format="%.4f")
+    c = cfg["cutout"]
+    write_layout(ccells, cutout, args.out / "europepv_layout.nc", {
+        "title": "EuropePV: solar capacity on PyPSA-Eur's atlite cutout grid",
+        "cutout": c["name"], "grid": f"x {c['x']}, y {c['y']}, dx {c['dx']}, dy {c['dy']}",
+        "source": "EarthPV evidence atlases (https://github.com/open-energy-transition/earthpv)",
+        "capacity": "module (DC) capacity, MWp; CSP in electric MW",
+        "not_measured": "NaN = no country imaged the cell; fill 0 explicitly. Below 400 m2 of "
+                        "roof is measured only where below400_measured is listed",
+        "below400_measured": ",".join(sorted(measured400)),
+        "outside_cutout_mw": round(float(outside.sum()), 1),
+        "outside_cutout": ", ".join(f"{k} {v:.1f} MW" for k, v in outside.items() if v > 0),
+        "crs": "EPSG:4326"})
+
+    # ---- sizes and totals
+    rows = []
+    for iso, s in sizes.items():
+        r = {"country": iso, "aoi": status[iso]["aoi"],
+             "below400_measured": status[iso]["below400_measured"],
+             **{k: v for k, v in s.items() if k not in ("bins", "unbinned", "beyond_removed")},
+             "unbinned_roof_mwp": s["unbinned"]["roof"],
+             "unbinned_ground_mwp": s["unbinned"]["ground"]}
+        for b in s["bins"]:
+            r[f"roof_mwp {b['label']}"] = b["roof_mwp"]
+            r[f"ground_mwp {b['label']}"] = b["ground_mwp"]
+        rows.append(r)
+    pd.DataFrame(rows).to_csv(args.out / "europepv_sizes_by_country.csv", index=False,
+                              float_format="%.4f")
+    db, dv = sum(draws_b), sum(draws_v)
+    # Europe as one population: every country's sizes pooled.
+    eu_bins = [{k: (sum(sizes[i]["bins"][j][k] for i in sizes) if k != "label"
+                    else sizes[next(iter(sizes))]["bins"][j]["label"])
+                for k in sizes[next(iter(sizes))]["bins"][j]}
+               for j in range(len(BIN_EDGES_M2) - 1)]
+    eu_unb = {k: sum(sizes[i]["unbinned"][k] for i in sizes) for k in ("roof", "ground")}
+    europe_sizes = {"bins": eu_bins, "unbinned": eu_unb,
+                    **size_stats(eu_bins, eu_unb, inst, pd.concat(pops, ignore_index=True))}
+    summary = {
+        "made": dt.date.today().isoformat(),
+        "grids": {"lattice": "global 0.1 degree lattice (earthpv.global_grid)", "cutout": c},
+        "countries": status,
+        "sizes": sizes, "europe_sizes": europe_sizes,
+        "imagery_dates": pooled_imagery_dates(dates),
+        "totals": {
+            **{k: round(float(ccells[v].sum()), 1) for k, (v, _) in LAYERS.items()},
+            "mwp_best_0p1": round(float(cells["mwp_best"].sum()), 1),
+            "mwp_verified_0p1": round(float(cells["mwp_verified"].sum()), 1),
+            "mwp_best_ci": _ci(db), "mwp_verified_ci": _ci(dv), "ci_pct": list(CI_PCT),
+            "layout_mw_inside_cutout": round(float(ccells.loc[
+                (ccells["kx"] < cutout.nx) & (ccells["ky"] >= 0) & (ccells["ky"] < cutout.ny)
+                & (ccells["kx"] >= 0), "best_mw"].sum()), 1),
+            "outside_cutout_mw": round(float(outside.sum()), 1),
+            "n_draws": int(len(db)),
+        },
+        "interval": ("each country's tier draws from its own control (kWp constants shared, its "
+                     "other terms on its own permutation, as earthpv.combine), Best's scaled to "
+                     "the share inside its border, summed"),
+        "n_cells_0p1": int(len(cells)), "n_cells_cutout": int(len(ccells)),
+        "n_installations": int(len(inst)),
+    }
+    (args.out / "summary.json").write_text(json.dumps(summary, indent=2))
+    log.info("EuropePV: %d 0.1 degree cells, %d cutout cells, Best %.1f (90%% %s), Verified "
+             "%.1f MWp", len(cells), len(ccells), summary["totals"]["mwp_best_0p1"],
+             summary["totals"]["mwp_best_ci"], summary["totals"]["mwp_verified_0p1"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,70 @@
+# EuropePV: the EarthPV evidence atlases of PyPSA-Eur's countries, on PyPSA-Eur's own atlite
+# cutout grid, as layouts atlite reads directly (scripts/europepv_layout.py), with their
+# weather-driven generation (scripts/europepv_atlite.py), shown on one page built from the
+# shared country atlas template (scripts/europepv_page.py, earthpv.europepv_page).
+name: europepv
+title: EuropePV
+
+# PyPSA-Eur config.default.yaml `atlite.cutouts` (checked 2026-12-16): x -12..42, y 33..72,
+# dx = dy = 0.3. Its pre-built cutouts come from data.pypsa.org/workflows/cutout/v1.0/.
+cutout:
+  name: europe-2013-sarah3-era5
+  x: [-12.0, 40.8]   # the pre-built cutout's own x: 177 columns (PyPSA-Eur's config says 42.0)
+  y: [33.0, 72.0]
+  dx: 0.3
+  dy: 0.3
+  weather:
+    "2013": data/cutouts/europe-2013-sarah3-era5.nc   # PyPSA-Eur's default weather year
+    "2024": data/cutouts/europe-2024-sarah3-era5.nc
+
+# PyPSA-Eur `renewable.solar.resource`, less its dc_ac_ratio (1.25): EarthPV's capacities are
+# module (DC) MWp, and with a dc_ac_ratio atlite reads a layout as AC capacity.
+pv:
+  panel: CSi
+  orientation: {slope: 35.0, azimuth: 180.0}
+
+published_pages: docs/assets/interactive/{aoi}_pv_evidence_atlas.html
+# Member inputs (pred_dir, osm_solar, the below-400 half) as the combined atlas names them.
+members_from: configs/combined/europe.yaml
+overrides:
+  # The published page (2026-11-19, 983c897) is the localized ResNet run, not data/predictions.
+  denmark: {pred_dir: data/predictions_resnet_20261119}
+# Run on another machine (PR #53): only its page's cells are here, split by area.
+page_only: [sweden]
+
+# PyPSA-Eur config.default.yaml `countries`, ISO2 -> EarthPV AOI (null: no atlas yet).
+countries:
+  AL: null            # lead files only (v28), no atlas
+  AT: austria
+  BA: bosnia_herzegovina
+  BE: belgium
+  BG: bulgaria
+  CH: switzerland
+  CZ: czechia
+  DE: germany
+  DK: denmark
+  EE: estonia
+  ES: spain
+  FI: finland
+  FR: france
+  GB: united_kingdom
+  GR: greece
+  HR: croatia
+  HU: hungary
+  IE: ireland
+  IT: italy
+  LT: lithuania
+  LU: luxembourg
+  LV: latvia
+  ME: null            # lead files only (v28), no atlas
+  MK: north_macedonia
+  NL: netherlands
+  "NO": norway
+  PL: poland
+  PT: portugal
+  RO: romania
+  RS: serbia
+  SE: sweden
+  SI: slovenia
+  SK: slovakia
+  XK: null            # lead files only (v28), no atlas
