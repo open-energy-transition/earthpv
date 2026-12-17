@@ -78,6 +78,33 @@ SIZE_CLASSES = [("400–100,000 m²", (2, 3, 4, 5)), ("≥100,000 m²", (6,))]
 MIN_N_CELL_MEDIAN = 3
 # The below-400 methods of docs/issues/europepv-below-400-release-plan.md, as the page names them.
 FAMILY_LABEL = {"M1": "roofband", "M2": "roofclf placement"}
+
+
+def _state2_note(r: dict) -> str:
+    """A state 2 register's line: which gate it missed."""
+    q = r.get("truth_over_pred_by_size_quintile") or []
+    off = [v for v in q if not 0.75 <= v <= 1.33]
+    return (", state 2 (beats roofband, but "
+            + (f"a settlement-size quintile holds {min(off, key=lambda v: abs(np.log(v))):.2f} "
+               "of what it is given" if off else "its median error misses the gate")
+            + ")")
+
+
+def _overlap_note(ov: dict) -> str:
+    """An every-size register's line: what was taken off its level."""
+    parts = []
+    if ov.get("roof_detected_mwp") is not None:
+        parts.append(f"{_fmt(ov['roof_detected_mwp'] + ov.get('roof_mapped_ge72kwp_mwp', 0))} "
+                     "MWp of rooftop arrays from 400 m²")
+    ground = ov.get("ground_beyond_mapped_mwp")
+    if ground:
+        parts.append(f"{_fmt(ground)} MWp of ground PV beyond the mapped parks")
+    note = (f"; every size, so the {_and(parts)} already in this atlas "
+            f"{'is' if len(parts) == 1 else 'are'} taken off its {_fmt(ov['register_mwp'])} MW "
+            "first")
+    if ground is not None and not ground:
+        note += " (it credits no ground PV there beyond the mapped parks)"
+    return note
 CELL_COLS = ["lon0", "lat0", "mwp_verified", "mwp_best", "osm_mwp", "osm_n", "small_central",
              "mwp_large", "in_domain", "n_pv_buildings", "osm_mwp_unmatched", "best_floor_lift",
              "model_covered", "small_ground", "csp_mwp", "ci", "b4m", "med_kwp", "n_ge400"]
@@ -1144,13 +1171,26 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
             f"{_esc(r['short'])} ({_esc(r['vintage'])}): "
             f"{FAMILY_LABEL.get(r['family'], r['family'])}, leave-one-out median error "
             f"{100 * r['loo_median_ape']:.0f}% over {r['units_tested']:,} units"
+            + (_state2_note(r) if r.get("state") == 2 else "")
+            + (_overlap_note(r["level_overlap"]) if r.get("level_overlap") else "")
+            + (f"; the {r['partly_imaged']['municipalities']:,} units its atlas imaged only in "
+               "part are priced at their own register figure times the share imaged, not at "
+               "the constant" if (r.get("partly_imaged") or {}).get("municipalities") else "")
             for r in regs_i)
         nm = st.get("below400_not_measured")
         b4_items.append(
             f"<li><b>{_esc(names[i])}</b>: {_esc(st.get('below400_class') or '')}, tested per "
             f"{_esc(st.get('below400_tested_per') or 'municipality')}. {reg_bits}. "
             f"{_fmt(st.get('below400_central_mwp') or 0)} MWp after mapped rooftop PV"
+            + (". Its atlas was built on another machine, so the half is added to the cells "
+               "its page imaged, under the same per-cell floor, and roofs under its model's "
+               "detections are not left out (elsewhere that removes under 0.5%)"
+               if st.get("below400_page_only") else "")
             + (f". Not measured: {_esc(nm)}" if nm else "") + ".</li>")
+    state2 = [names[i] for i in eu_added
+              if any(r.get("state") == 2 for r in status[i].get("below400_registers") or [])]
+    every_size = [names[i] for i in eu_added
+                  if any(r.get("level_overlap") for r in status[i].get("below400_registers") or [])]
     method_b4_html = (
         "<p><b>Below 400 m², country by country.</b> "
         + (f"{_and([names[i] for i in page_half])} carry the half their own atlases publish. "
@@ -1159,9 +1199,19 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
            "atlases do not have yet (release 1 of the EuropePV plan below 400 m²), so their "
            "totals here are higher than on their atlases. A state 1 fit passed the plan's "
            "gates at the unit named: a median error per unit no worse than Germany's 35.6%, "
-           "and no settlement-size quintile off by more than a third. A register's size class "
-           "is what it measures; between its edge and about 72 kWp (400 m² of modules) the "
-           "rooftop PV is not measured." if eu_added else "")
+           "and no settlement-size quintile off by more than a third."
+           + (f" {_and(state2)} {'is' if len(state2) == 1 else 'are'} state 2: the placement "
+              "beat roofband on the register, with a paired 90% bootstrap interval clear of "
+              "zero on the median and the capacity-weighted error, but missed a state 1 gate, "
+              "so the geography is modelled more than measured." if state2 else "")
+           + " A register's size class is what it measures; between its edge and about 72 kWp "
+           "(400 m² of modules) the rooftop PV is not measured."
+           + (f" The {'register' if len(every_size) == 1 else 'registers'} of "
+              f"{_and(every_size)} {'counts' if len(every_size) == 1 else 'count'} "
+              "installations of every size, so what this atlas already counts there is taken "
+              "off the register's level first (combined, not added), and the rooftops of 72 kWp "
+              "and up the model missed stay inside the half." if every_size else "")
+           if eu_added else "")
         + f"</p><ul>{''.join(b4_items)}</ul>")
     method_join_html = (
         f"<p><b>Joining {n_c} countries.</b> Each country is its own atlas, with its own "

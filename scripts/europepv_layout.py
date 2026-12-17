@@ -139,7 +139,8 @@ def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) ->
                 "meta": json.loads(meta_p.read_text())}
     d.mkdir(parents=True, exist_ok=True)
     if aoi in cfg.get("page_only", []):
-        m = cl.page_member(grids, aoi, page)
+        m = cl.page_member(grids, aoi, page, below400_cells=half)
+        m["meta"]["below400_record"] = half_meta
     else:
         m = cl.build_member(grids, member_inputs(aoi, cfg["specs"][aoi]), page, d,
                             below400_cells=half)
@@ -175,7 +176,8 @@ def below400_status(meta: dict, sr: dict, roof_status: dict, spec: dict | None) 
             "family", "method", "state", "kwp_per_unit", "unit", "band_m2", "loo_median_ape",
             "loo_weighted_ape", "truth_over_pred_by_size_quintile", "units_tested",
             "register_mw_tested", "register_mw_all", "municipalities_in_register",
-            "roofs_priced", "priced_mw_before_dedup")} for r in rec["registers"]]
+            "roofs_priced", "priced_mw_before_dedup", "level_overlap",
+            "kwp_per_unit_fitted", "partly_imaged")} for r in rec["registers"]]
         return {
             "below400_measured": True, "below400_source": "europepv",
             "below400_method": _and(sorted({FAMILY_NAME[r["family"]] for r in regs})),
@@ -188,6 +190,10 @@ def below400_status(meta: dict, sr: dict, roof_status: dict, spec: dict | None) 
             "below400_dedup_dropped_mwp": rec["dedup_dropped_mw"],
             "below400_osm_small_rooftop_mwp": rec["osm_small_rooftop_in_registers_mw"],
             "below400_central_mwp": rec["central_mwp"],
+            # its inputs are not here: the half went onto its page's own cells
+            "below400_page_only": bool(rec.get("page_only")),
+            "below400_absorbed_by_floor_mwp": (meta.get("below400_page_half") or {}).get(
+                "absorbed_by_floor_mwp"),
         }
     measured = bool(roof_status.get("measured"))
     return {
