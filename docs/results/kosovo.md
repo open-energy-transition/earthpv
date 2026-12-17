@@ -6,7 +6,7 @@ recent country follows: no calibration quadrats, no register used, the segmentat
 here for that: no district holds enough mapped installations to be held out, so no localized
 model was trained, and the page runs on the general `v28` at 0.3, the setting of the lead files
 the project owner checked before publishing. It was published on 17 December 2026 as a **first
-iteration**, after two mapped parks whose names mark them as planned were excluded (below).
+iteration**, without two mapped parks whose names mark them as planned (below).
 
 Interactive: [Kosovo under Countries](../atlas-kosovo.md).
 
@@ -40,19 +40,21 @@ Interactive: [Kosovo under Countries](../atlas-kosovo.md).
 
 None of these figures is ground truth for this map.
 
-## Two planned parks excluded
+## Two planned parks left out
 
-The label pull takes every OpenStreetMap feature tagged `plant:source=solar` or
-`generator:source=solar` and does not read lifecycle tags. Two `power=plant` outlines in Kosovo
-are named as planned projects: way 1211804964, "Solar4Kosovo 1 PV - planned" (operator KEK,
-Obiliq, 2.67 km&sup2;), and way 1362823334, "Parku Solar 100MW - Planned" (near Gjakova, 1.25
-km&sup2;). The large-perimeter screen (`screen_osm_ground_perimeters.py`) finds no PV-like pixel
+Two `power=plant` outlines in Kosovo are named as planned projects: way 1211804964,
+"Solar4Kosovo 1 PV - planned" (operator KEK, Obiliq, 2.67 km&sup2;), and way 1362823334,
+"Parku Solar 100MW - Planned" (near Gjakova, 1.25 km&sup2;). Their tags say built, so the label
+pull counted them; the ground screen (`screen_osm_ground_perimeters.py`) finds no PV-like pixel
 in either (fully imaged, `det_frac` and `p_max` both 0.0), and the regulator lists no plant
 above 6 MW. Counted, they would have put about 196 MWp into Verified, 209.8 MWp against the
-regulator's 35.5 MW. The project owner excluded them on 17 December 2026; the commented list is
-`configs/kosovo_osm_ground_exclusions.txt`, applied as Zambia's is. This is not a claim that
-the projects do not exist, only that they are not built in the imagery; once mappers retag
-them, or panels appear, they leave the list.
+regulator's 35.5 MW. The project owner decided on 17 December 2026 that they are planned, and
+the same day made the rule general: parks OpenStreetMap tags as planned are not counted on any
+atlas, and parks under construction count only where Sentinel-2 shows panels
+([Planned and under-construction parks](../methods/osm-lifecycle.md)). Kosovo's two are named,
+not tagged, as planned, so the decision is recorded in `configs/osm_lifecycle_overrides.yaml`.
+The map draws both with a dotted outline. This is not a claim that the projects do not exist:
+once mappers retag them, or they are built, the entry can go.
 
 ## No localized detector
 
@@ -73,7 +75,7 @@ done.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.
 - **Mapping leads**: 500 leads and no blobs, none confirmed yet; the page links the lead file,
   unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`,
-  without the two excluded outlines.
+  without the two planned outlines.
 
 ## Open
 
@@ -82,5 +84,5 @@ done.
 - **Plausibility check**: none of the 7 districts fails and all 7 are suspect, on the
   ground-to-rooftop ratio, which has almost no rooftop capacity to divide by here.
 - **Calibration areas**: none drawn yet, so no rooftop estimate below 400 m&sup2;.
-- **Planned parks**: retag the two outlines in OpenStreetMap (or re-screen once built), then
-  empty the exclusion list.
+- **Planned parks**: retag the two outlines in OpenStreetMap as `proposed:power=plant` (or
+  re-screen once built), then drop their entries from `configs/osm_lifecycle_overrides.yaml`.

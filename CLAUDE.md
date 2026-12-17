@@ -232,6 +232,13 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   reproduce.
 - **OSM reference polygons are dissolved before use** (`labels.dissolve_overlapping`), or a
   plant with a nested generator, or a duplicate mapping pass, double-counts.
+- **OSM solar parks tagged planned or disused are not counted; one under construction counts
+  at the share of its outline the model lights up (owner, 2026-12-17).** The label pull reads no
+  lifecycle tag, so `earthpv.osm_lifecycle` does: `scripts/osm_lifecycle.py all` before
+  `export`, applied by `prepare_national_osm_solar.py`, `export` and `chips`. Every atlas map
+  draws both kinds (`docs/assets/labels/osm_lifecycle/<aoi>.geojson`, fetched at run time). A
+  park only NAMED or dated as not built is listed for a person, never dropped on its name;
+  decisions go into `configs/osm_lifecycle_overrides.yaml` (`docs/methods/osm-lifecycle.md`).
 - **The merge cap**: candidates over `postprocess.MAX_CANDIDATE_M2` (100k m²) are out of
   capacity; a model outline above it (a blob) counts only once a person has judged it or it is
   mapped (owner, 2026-11-01).

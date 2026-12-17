@@ -224,6 +224,14 @@ For each lead, which the Todo list zooms to:
         Add `name` and `operator` only from a source you may use. If you have time, trace the
         panel blocks inside as `power=generator` ways too (the step 4 tags without
         `location=roof`); the plant outline alone is already useful.
+    - **A park still being built** (cleared ground, piles, or rows on part of the site): draw
+      the site the same way, but write `construction:power=plant` where a finished park has
+      `power=plant`, and keep the other three tags. Once it is finished, change the tag back
+      to `power=plant`. A park that exists only on paper shows nothing on the imagery: leave
+      it out, or map it as `proposed:power=plant` only from a source you may use. The atlas
+      draws both on its map, counts a park under construction only where Sentinel-2 shows
+      panels, and never counts a planned one
+      ([Planned and under-construction parks](../methods/osm-lifecycle.md)).
     - **Smaller panels around the lead**: map them as well. The leads are about the large
       installations, but every installation counts.
 3. **Trace from the imagery, never from the lead.** The outline is a coarse sketch from

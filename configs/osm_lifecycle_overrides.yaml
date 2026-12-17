@@ -1,0 +1,30 @@
+# A person's decisions on OpenStreetMap solar parks whose tags call them built but whose name
+# or start date says otherwise (earthpv.osm_lifecycle; scripts/osm_lifecycle.py review lists
+# the ones still open in results/<aoi>_osm_lifecycle/review.csv). Names are free text, so no
+# park is taken out of a figure on its name alone: it counts as built until it is decided here.
+#
+#   <aoi>:
+#     osm-way/123: {status: planned | construction | disused | built, by: <who>,
+#                   decided: YYYY-MM-DD, note: <what was seen>}
+#
+# `planned` and `disused` are not counted; `construction` counts only for the share of its
+# outline where the model sees panels on Sentinel-2; `built` closes the flag. Planned and
+# under-construction parks stay on the atlas map either way. Once mappers retag a park, its
+# entry here is no longer needed and can go.
+
+kosovo:
+  # Both tagged power=plant + plant:source=solar, named as planned projects. The ground
+  # screen (v28 at 0.3, Sentinel-2 May-Sep 2026) finds no PV-like pixel in either (fully
+  # imaged, det_frac and p_max 0.0), and the regulator's annual report for 2025 (ERO,
+  # Tab. 6.5) lists no plant above 6 MW. Together 3.92 km2, about 196 MWp at the land
+  # constant: counted, Verified read 209.8 MWp against the regulator's 35.5 MW.
+  osm-way/1211804964:
+    status: planned
+    by: owner
+    decided: 2026-12-17
+    note: '"Solar4Kosovo 1 PV - planned", operator KEK, Obiliq, plant:output:electricity=100 MW'
+  osm-way/1362823334:
+    status: planned
+    by: owner
+    decided: 2026-12-17
+    note: '"Parku Solar 100MW - Planned", near Gjakova'

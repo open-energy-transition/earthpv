@@ -61,8 +61,15 @@ def _load_mapped_reference(aoi: str, cfg: dict, settings) -> gpd.GeoDataFrame | 
         cached = load_solar_labels(region_dir)
         if cached is not None and not cached.empty:
             parts.append(cached[["geometry"]])
+    # Parks OSM tags as planned or disused hold no panels (earthpv.osm_lifecycle): they
+    # hold back no lead, so a detection over one whose tag has gone stale still surfaces.
+    from earthpv.osm_lifecycle import status_by_id
+
+    gone = {i for i, s in status_by_id(aoi).items() if s in ("planned", "disused")}
     for p in sorted(Path("data/labels").glob("*_overpass_solar.parquet")):
         fresh = gpd.read_parquet(p)
+        if gone and "id" in fresh.columns:
+            fresh = fresh[~fresh["id"].isin(gone)]
         if not fresh.empty:
             parts.append(fresh[["geometry"]])
     if not parts:
@@ -143,6 +150,15 @@ def load_mapped_reference_attrs(aoi: str, cfg: dict, settings) -> gpd.GeoDataFra
     # pick among them.
     from earthpv.labels import dissolve_overlapping
 
+    # Parks OSM tags as planned or disused hold no panels (earthpv.osm_lifecycle, owner
+    # 2026-12-17): as a reference they would count as installations the model missed, and a
+    # detection over one whose tag has gone stale would never become a lead. Taken out before
+    # the dissolve, so they merge into nothing. A no-op for an AOI never pulled.
+    from earthpv.osm_lifecycle import status_by_id
+
+    gone = {i for i, s in status_by_id(aoi).items() if s in ("planned", "disused")}
+    if gone:
+        out = out[~out["id"].isin(gone)].reset_index(drop=True)
     out = dissolve_overlapping(out, group_col="placement")
     return out
 

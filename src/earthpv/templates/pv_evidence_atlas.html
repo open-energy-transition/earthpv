@@ -399,6 +399,11 @@
   .sw.live { background: color-mix(in srgb, var(--domain) 35%, transparent);
     border: 1.4px solid var(--domain); }
   .sw.line { height: 2px; border-radius: 1px; background: var(--prov-stroke); }
+  /* Solar parks OpenStreetMap tags as not built, in the map's OSM colour: planned dotted and
+     empty, under construction dashed over a light fill. */
+  .sw.lcplan { border: 1.6px dotted var(--domain); background: none; border-radius: 2px; }
+  .sw.lccons { border: 1.6px dashed var(--domain); border-radius: 2px;
+    background: color-mix(in srgb, var(--domain) 22%, transparent); }
   /* A cell no detector looked at: the map's own hatch over the land colour. */
   .sw.hatch { border-radius: 2px; border: 1px solid var(--prov-stroke);
     background: repeating-linear-gradient(135deg, var(--muted) 0 1.2px, var(--land) 1.2px 4px); }
@@ -2207,6 +2212,15 @@ out geom;</div>
      on: true, avail: false, sw: "cand", key: "candidate area, not yet mapped (click to map it)"},
     // A legend key only: farm candidates draw in the candidate layer and follow its switch.
     {id: "farmcand", follows: "cand", avail: false, sw: "cand farm", key: "farm candidate area, not yet mapped"},
+    // Filled by loadLifecycle() from docs/assets/labels/osm_lifecycle/<aoi>.geojson, so a
+    // page moved onto this template shows its parks without a rebuild. Two legend keys
+    // follow the one switch.
+    {id: "lifecycle", label: "Solar parks tagged planned or under construction (OSM)",
+     layers: ["lc-fill", "lc-cons", "lc-plan", "lc-pt"], on: true, avail: false},
+    {id: "lcplan", follows: "lifecycle", avail: false, sw: "lcplan",
+     key: "solar park OSM tags as planned: not counted"},
+    {id: "lccons", follows: "lifecycle", avail: false, sw: "lccons",
+     key: "solar park OSM tags as under construction: counted where Sentinel-2 shows panels"},
     {id: "live", label: "OSM solar today, live (zoom in)", layers: ["live-fill", "live-line", "live-pt"], on: false,
      avail: true, sw: "live", key: "OpenStreetMap solar features, live from Overpass", status: true},
     {id: "glow", label: "Glow round bright cells and hot spots", layers: GLOW_LAYERS, on: true, avail: true},
@@ -2249,6 +2263,8 @@ out geom;</div>
       candpolys: {type: "geojson", data: {type: "FeatureCollection", features: []}},
       candpts: {type: "geojson", data: {type: "FeatureCollection", features: []}},
       proposal: {type: "geojson", data: {type: "FeatureCollection", features: []}},
+      // OpenStreetMap features: the page's own attribution already credits OpenStreetMap.
+      lifecycle: {type: "geojson", data: {type: "FeatureCollection", features: []}},
       live: {type: "geojson", data: {type: "FeatureCollection", features: []},
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'},
     };
@@ -2342,6 +2358,26 @@ out geom;</div>
        layout: {visibility: OV.live.on ? "visible" : "none"},
        paint: {"circle-color": P.domain, "circle-radius": 3.5, "circle-stroke-color": P.mapBg,
                "circle-stroke-width": 1}},
+      // Solar parks OSM tags as not built: outlines, and a marker that keeps a park findable
+      // at country zoom where its outline is a pixel.
+      {id: "lc-fill", type: "fill", source: "lifecycle",
+       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "s"], "construction"]],
+       layout: {visibility: OV.lifecycle.on ? "visible" : "none"},
+       paint: {"fill-color": P.domain, "fill-opacity": 0.22}},
+      {id: "lc-cons", type: "line", source: "lifecycle",
+       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "s"], "construction"]],
+       layout: {visibility: OV.lifecycle.on ? "visible" : "none"},
+       paint: {"line-color": P.domain, "line-width": 2, "line-dasharray": [2.4, 1.4]}},
+      {id: "lc-plan", type: "line", source: "lifecycle",
+       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "s"], "planned"]],
+       layout: {visibility: OV.lifecycle.on ? "visible" : "none"},
+       paint: {"line-color": P.domain, "line-width": 2.2, "line-dasharray": [0.6, 1.3]}},
+      {id: "lc-pt", type: "circle", source: "lifecycle", maxzoom: 11,
+       filter: ["==", ["geometry-type"], "Point"],
+       layout: {visibility: OV.lifecycle.on ? "visible" : "none"},
+       paint: {"circle-radius": 5, "circle-stroke-width": 2, "circle-stroke-color": P.domain,
+               "circle-color": ["case", ["==", ["get", "s"], "construction"], P.domain, "rgba(0,0,0,0)"],
+               "circle-opacity": ["case", ["==", ["get", "s"], "construction"], 0.45, 1]}},
       // A reader's own proposed area, in the colour this page gives reader-added layers.
       {id: "proposal-fill", type: "fill", source: "proposal", paint: {"fill-color": P.user, "fill-opacity": 0.12}},
       {id: "proposal-line", type: "line", source: "proposal",
@@ -2460,6 +2496,10 @@ out geom;</div>
     ensureCalibIcon(m);
     for (const id of ["live-fill", "live-line", "live-pt"])
       m.setPaintProperty(id, id === "live-line" ? "line-color" : id === "live-fill" ? "fill-color" : "circle-color", P.domain);
+    m.setPaintProperty("lc-fill", "fill-color", P.domain);
+    for (const id of ["lc-cons", "lc-plan"]) m.setPaintProperty(id, "line-color", P.domain);
+    m.setPaintProperty("lc-pt", "circle-stroke-color", P.domain);
+    m.setPaintProperty("lc-pt", "circle-color", ["case", ["==", ["get", "s"], "construction"], P.domain, "rgba(0,0,0,0)"]);
     for (const [k, b] of Object.entries(BASEMAPS)){
       // Swapping a source's tiles refetches them, so only when the theme actually changed.
       if (MAP.tileTheme !== P.dark){
@@ -2623,13 +2663,33 @@ out geom;</div>
     return h;
   }
 
+  // A park OpenStreetMap tags as not built (scripts/osm_lifecycle.py publish's properties).
+  function lifecycleTip(p){
+    const cons = p.s === "construction";
+    let h = `<div class="th">${cons ? "SOLAR PARK UNDER CONSTRUCTION" : "PLANNED SOLAR PARK"}`
+      + `${p.nm ? ": " + esc(String(p.nm).slice(0, 60)) : ""}</div>`;
+    h += row("OpenStreetMap", esc(p.tag || (cons ? "under construction" : "planned")));
+    if (p.by) h += row("Status", `${cons ? "under construction" : "planned"}, decided by a person (the tags say built)`);
+    h += row("Outline", `${fmt(p.ha)} ha`);
+    h += row("If built", `about ${fmt(p.mwp)} MWp (0.05 kWp/m²)`);
+    if (p.rated) h += row("Rated, in OSM", esc(p.rated));
+    if (p.sd) h += row("Start date, in OSM", esc(p.sd));
+    if (p.det != null) h += row("Panels on Sentinel-2", `${fmt(100 * p.det)}% of the outline`);
+    h += row("Counted on this page", !cons ? "No: not built yet"
+      : !p.lab ? "No: OSM does not tag it as solar yet"
+      : p.cnt ? `${fmt(p.cnt)} MWp, where the panels are` : "Nothing yet: no panels seen");
+    if (!cons && p.det >= 0.2)
+      h += `<div class="t-desc">The model sees panels over part of it: the tag may be out of date.</div>`;
+    return h + `<div class="t-desc">Click to open it in OpenStreetMap.</div>`;
+  }
+
   function wireMapHover(){
     const m = MAP.map;
     const userIds = () => [...CFG_LAYERS, ...USER_LAYERS].filter(L => L.on && L.kind !== "raster")
       .flatMap(L => L.layerIds);
     m.on("mousemove", (e) => {
-      const ids = ["calib-dot", "farm-dot", "cand-dot", "live-fill", "live-line", "live-pt", ...userIds(), "cells",
-                   "unimaged"]
+      const ids = ["calib-dot", "farm-dot", "cand-dot", "lc-pt", "lc-fill", "lc-cons", "lc-plan",
+                   "live-fill", "live-line", "live-pt", ...userIds(), "cells", "unimaged"]
         .filter(id => m.getLayer(id) && m.getLayoutProperty(id, "visibility") !== "none");
       const feats = m.queryRenderedFeatures(e.point, {layers: ids});
       // The hatch draws over the cells, but a cell holding hand-mapped OSM has more to say.
@@ -2672,6 +2732,8 @@ out geom;</div>
           + (p.priority ? row("Mapping order", `${p.priority} of ${AREAS.nRanked}`) : "")
           + row("Status", "Not yet mapped")
           + `<div class="t-desc">${p.start_here ? "The area to map first. " : ""}Click to map it in JOSM or iD.</div>`);
+      } else if (f.layer.id.startsWith("lc-")){
+        showTip(ev.clientX, ev.clientY, lifecycleTip(f.properties));
       } else if (f.layer.id.startsWith("live-")){
         showTip(ev.clientX, ev.clientY, liveTip(f.properties));
       } else {
@@ -2727,6 +2789,31 @@ out geom;</div>
     return b ? [b[0][0], b[0][1], b[1][0], b[1][1]] : null;
   }
   const centerOf = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+
+  // Solar parks OSM tags as planned or under construction, fetched like the calibration
+  // areas (scripts/osm_lifecycle.py publish), so a page moved onto this template by
+  // retemplate_atlas.py shows them without a rebuild. A page with none has no file.
+  async function loadLifecycle(){
+    const rel = location.protocol.startsWith("http")
+      ? new URL("../labels/osm_lifecycle/", location.href).href : null;
+    let fc = null;
+    for (const base of [rel, SITE + "assets/labels/osm_lifecycle/"]){
+      if (!base) continue;
+      try {
+        const res = await fetch(base + AOI_KEY + ".geojson");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        fc = await res.json();
+        break;
+      } catch (err){ /* no file: no such parks mapped here, or never searched */ }
+    }
+    if (!fc || !(fc.features || []).length) return;
+    MAP.map.getSource("lifecycle").setData(fc);
+    const has = s => fc.features.some(f => f.properties.s === s);
+    OV.lifecycle.avail = true;
+    OV.lcplan.avail = has("planned");
+    OV.lccons.avail = has("construction");
+    renderLayerLists(); renderLegend();
+  }
 
   async function loadAreas(){
     const rel = location.protocol.startsWith("http")
@@ -3104,12 +3191,18 @@ out geom;</div>
     const m = MAP.map;
     m.on("click", (e) => {
       if (PROPOSE.armed){ proposeAt(e.lngLat); return; }
-      const ids = ["calib-dot", "farm-dot", "cand-dot", "proposal-fill", "calib-hit", "farm-hit", "cand-hit"]
+      const ids = ["calib-dot", "farm-dot", "cand-dot", "proposal-fill", "calib-hit", "farm-hit", "cand-hit",
+                   "lc-pt", "lc-fill", "lc-cons", "lc-plan"]
         .filter(id => m.getLayer(id) && m.getLayoutProperty(id, "visibility") !== "none");
       const f = m.queryRenderedFeatures(e.point, {layers: ids})[0];
       if (!f) return;
       hideTip();
-      if (f.layer.id === "proposal-fill"){
+      if (f.layer.id.startsWith("lc-")){
+        // osm-way/123 -> https://www.openstreetmap.org/way/123
+        const id = String(f.properties.id || "").replace(/^osm-/, "");
+        if (/^(node|way|relation)\/\d+$/.test(id))
+          window.open("https://www.openstreetmap.org/" + id, "_blank", "noopener");
+      } else if (f.layer.id === "proposal-fill"){
         if (PROPOSE.last) showAreaPopup(PROPOSE.last.lngLat, PROPOSE.last.spec);
       } else if (f.layer.id.startsWith("calib") || f.layer.id.startsWith("farm")){
         const b = DATA.calibBoxes[f.properties.k];
@@ -3676,6 +3769,7 @@ out geom;</div>
       wireMapHover();
       wireMapClick();
       loadAreas();
+      loadLifecycle();
       for (const spec of EXTRA){
         const L = Object.assign({id: "c" + CFG_LAYERS.length, on: !!spec.visible,
           opacity: spec.opacity == null ? (spec.type === "raster" ? 0.75 : 1) : spec.opacity,
@@ -4426,8 +4520,24 @@ out geom;</div>
       + (HAS_CSP ? `Solar thermal plants add their electric rating in MW. ` : "")
       + (CS.checked === false ? `This country's map has not yet been checked for solar thermal power plants. ` : "")
       + `The Verified floor is the hand-mapped capacity alone. `
+      + lifecycleSentence()
       + `The 90% range combines the measured uncertainties listed in the next section, which `
       + `also says what the range leaves out.</p>`;
+  }
+
+  // What the OSM file did with parks OSM tags as not built (atlas._osm_lifecycle_summary);
+  // nothing for a page built before the rule.
+  function lifecycleSentence(){
+    const L = T.osm_lifecycle;
+    if (!L || !L.applied || !L.pulled) return "";
+    const P = L.planned, C = L.construction;
+    let s = `Solar parks OpenStreetMap tags (or names) as planned or disused are not counted`;
+    s += P.n ? ` (${fmt(P.n)} planned, about ${fmt(P.mwp_if_built)} MWp had they been built)` : "";
+    s += `, and a park tagged as under construction counts only for the share of its outline `
+      + `where the model sees panels on Sentinel-2`;
+    s += C.n ? ` (${fmt(C.n)} parks, ${fmt(C.mwp_counted)} of the ${fmt(C.mwp_outline)} MWp their outlines would hold)` : "";
+    s += (P.n || C.n) ? `. The map draws both. ` : `; none is tagged either way here. `;
+    return s;
   }
 
   // ── uncertainty: each part's 90% range as % below and above its own figure ───────

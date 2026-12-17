@@ -49,7 +49,11 @@ _ESC = re.compile(r"%([0-9a-fA-F]+)%")
 
 
 def osmium_bin() -> str:
-    for p in OSMIUM_CANDIDATES:
+    import os
+
+    # A worktree's REPO.parent is not the drive the sibling project sits on.
+    env = os.environ.get("EARTHPV_OSMIUM")
+    for p in ([Path(env)] if env else []) + OSMIUM_CANDIDATES:
         if p.exists():
             return str(p)
     raise SystemExit("no osmium binary found (looked in " +
@@ -107,12 +111,14 @@ def is_solar(tags: dict) -> bool:
     return tags.get("generator:source") == "solar" or tags.get("plant:source") == "solar"
 
 
-def to_elements(objs, way_coords) -> list[dict]:
+def to_elements(objs, way_coords, keep=is_solar) -> list[dict]:
+    """Overpass-shaped element dicts for the objects whose tags `keep` accepts (solar by
+    default; `scripts/osm_lifecycle.py` passes its own test)."""
     els = []
     for o in objs:
         f = o["f"]
         tags = _tags(f.get("T", ""))
-        if not is_solar(tags):
+        if not keep(tags):
             continue
         meta = {"timestamp": f.get("t") or None,
                 "version": int(f["v"]) if f.get("v") else None,
@@ -143,15 +149,19 @@ def to_elements(objs, way_coords) -> list[dict]:
     return els
 
 
-def extract_solar_opl(pbfs: list[Path], work: Path) -> Path:
+SOLAR_FILTERS = ("nwr/generator:source=solar", "nwr/plant:source=solar")
+
+
+def extract_solar_opl(pbfs: list[Path], work: Path, filters=SOLAR_FILTERS) -> Path:
     """`osmium tags-filter` each extract to its solar objects (referenced nodes and member
-    ways kept), merge, and write node locations onto the ways as OPL."""
+    ways kept), merge, and write node locations onto the ways as OPL. `filters` are
+    osmium's expressions (the two source tags by default)."""
     osm = osmium_bin()
     parts = []
     for i, pbf in enumerate(pbfs):
         out = work / f"solar_{i}.osm.pbf"
-        subprocess.run([osm, "tags-filter", str(pbf), "nwr/generator:source=solar",
-                        "nwr/plant:source=solar", "-o", str(out), "--overwrite"], check=True)
+        subprocess.run([osm, "tags-filter", str(pbf), *filters, "-o", str(out), "--overwrite"],
+                       check=True)
         parts.append(out)
     merged = parts[0]
     if len(parts) > 1:

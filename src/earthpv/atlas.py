@@ -1809,6 +1809,38 @@ def _osm_traced_ground(osm: pd.DataFrame) -> np.ndarray:
     return osm["panel_traced"].fillna(False).to_numpy(bool) & (osm["placement"] != "rooftop").to_numpy()
 
 
+def _osm_lifecycle_summary(aoi: str, osm_solar_path: Path, labels_dir: Path) -> dict:
+    """What the OSM file did with parks OpenStreetMap tags as not built
+    (`prepare_national_osm_solar.py`, `earthpv.osm_lifecycle`): planned and disused ones
+    left out (their outlines' capacity at the land constant, had they been built), and
+    under-construction ones counted at the share of the outline with panels. `applied`
+    False for a file built before the rule (no `lifecycle` column); `pulled` False for an
+    AOI whose OSM was never searched for them. The map draws the parks from
+    docs/assets/labels/osm_lifecycle/<aoi>.geojson, not from here."""
+    import pyarrow.parquet as pq
+
+    from earthpv import osm_lifecycle as lc
+
+    if "lifecycle" not in pq.read_schema(osm_solar_path).names:
+        return {"applied": False}
+    g = lc.load(aoi, labels_dir)
+    if g is None:
+        return {"applied": True, "pulled": False}
+    nat = pd.read_parquet(osm_solar_path, columns=["lifecycle", "area_m2"])
+    poly = g[g.geometry.geom_type.isin(("Polygon", "MultiPolygon"))]
+    mwp = lambda a: round(float(a) * lc.KWP_PER_M2_LAND / 1e3, 1)  # noqa: E731
+    out = {"applied": True, "pulled": True,
+           "osm_as_of": str(g["osm_as_of"].iloc[0])[:10] if len(g) else None}
+    for st in ("planned", "disused"):
+        s = poly[poly["status"] == st]
+        out[st] = {"n": int(len(s)), "mwp_if_built": mwp(s["area_m2"].sum())}
+    c = poly[poly["status"] == "construction"]
+    out["construction"] = {
+        "n": int(len(c)), "mwp_outline": mwp(c["area_m2"].sum()),
+        "mwp_counted": mwp(nat.loc[nat["lifecycle"] == "construction", "area_m2"].sum())}
+    return out
+
+
 def _apply_screen_credit(osm: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Credit a ground outline above the 5 km2 cap at the share `prepare_national_osm_solar.py`
     measured for it (`screen_credit`), after this page's own dissolve.
@@ -3335,6 +3367,12 @@ def build_evidence_atlas(
             "csp_mwp": round(float(grid.csp_mwp.sum()), 1),
             "csp_n": int(in_grid_osm["csp"].astype(bool).sum()),
             "csp_status": csp_status,
+            # Parks OSM tags as not built (earthpv.osm_lifecycle, owner 2026-12-17): what the
+            # OSM file left out or credited in part. Absent for a file built before the rule,
+            # so a page built from one equals a page published before it, key for key
+            # (scripts/patch_atlas_figures.py needs that of its control).
+            **({"osm_lifecycle": lcs} if (lcs := _osm_lifecycle_summary(
+                aoi, osm_solar_path, labels_dir)).get("applied") else {}),
             # Rooftop PV below 400 m2 exists only where a roofclf half ran; without one
             # small_central above is 0.0 by construction, and the page says "not measured".
             # `size_floor_m2` (one per density band, split at `size_floor_density_breaks`

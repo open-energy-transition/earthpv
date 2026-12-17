@@ -3301,7 +3301,7 @@ INTERACTIVE = [
     ("results/montenegro_pv_evidence_atlas.html", "montenegro_pv_evidence_atlas.html"),
     ("results/moldova_pv_evidence_atlas.html", "moldova_pv_evidence_atlas.html"),
     # Kosovo (2026-12-17), the same way, published once two OSM parks whose names mark them
-    # as planned were excluded by the owner (configs/kosovo_osm_ground_exclusions.txt).
+    # as planned were left out by the owner (configs/osm_lifecycle_overrides.yaml).
     # docs/results/kosovo.md explains.
     ("results/kosovo_pv_evidence_atlas.html", "kosovo_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
