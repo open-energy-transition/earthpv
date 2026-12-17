@@ -67,6 +67,16 @@ Page rules worth knowing before touching the template:
   column, which holds capacity with no per-installation size: farm ground PV, Germany's per-cell
   rooftop half, `totals.size_unbinned_*_mwp`). The hero total carries a scope chip, ">400 m²
   only" or "rooftops >400 m² only", from the same statuses.
+- **Farm ground PV below 400 m² is named only where it is relevant (owner, 2026-12-17)**: where
+  its detector ran (`HAS_GROUND`), where the page carries farm calibration areas
+  (`calibBoxes[].farm`: Pakistan, Egypt, India, Yemen) or where `configs/atlas/<aoi>.yaml` sets
+  `farm_ground_relevant: true` (read into `totals.small_ground_status.relevant` at the next
+  build). The template's `GROUND_RELEVANT`/`GROUND_NM` gate the "not measured" tile, the size
+  chart's sentence, notes and fade, the map help and the groundclf link, and
+  `quality.checklist(farm_areas=...)` reads it the same way (a page with rooftops measured and
+  farm ground not relevant has its below-400 check done). Elsewhere no surface mentions it,
+  the Europe atlas included. Carried onto the published pages by
+  `patch_atlas_hunks.py --context 0` (pages lag the template in neighbouring lines).
 - **Colour means method**: OSM teal, segmentation blue, roofclf amber, farm ground PV green;
   hatching means ground-mount. Farm calibration areas (`_farm_calib_`) are green diamonds,
   building areas ink diamonds.
@@ -141,7 +151,8 @@ Page rules worth knowing before touching the template:
   the map, carried as `csp_mwp` and `totals.csp_*`. Capacity is `plant:output:electricity`, else
   site x `CSP_MW_PER_KM2` 27.2 (also for a tag > 3x that density on >= 0.5 km², e.g. a whole
   complex's rating on one plant). A PV outline at least half inside a plant is dropped as mirror
-  field. A country without a table reads `csp_status.checked: false`.
+  field. A country without a table reads `csp_status.checked: false`, which no page reports
+  (owner, 2026-12-17: a solar thermal check status is not relevant anywhere).
 - **Downloads**: every figure as PNG/SVG/CSV, re-rendered at 960 px, never serialised from
   screen; plus the release files below. **Every export carries the page's quality level
   (owner, 2026-11-19)**: `<country>_pv_atlas_<level>_<what>.<ext>` (`exportName`), the

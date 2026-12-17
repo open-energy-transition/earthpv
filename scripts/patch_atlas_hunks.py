@@ -18,6 +18,7 @@ docs/assets/labels/osm_lifecycle/<aoi>.geojson.
     pixi run python scripts/patch_atlas_hunks.py --old-template HEAD \\
         docs/assets/interactive/*_pv_evidence_atlas.html results/*_pv_evidence_atlas.html
     pixi run python scripts/patch_atlas_hunks.py --old-template <rev> --new-template <rev> PAGE --dry-run
+    pixi run python scripts/patch_atlas_hunks.py --context 1 ...   # older pages, narrower hunks
 
 `--old-template` and `--new-template` take a git revision or a file; the new one defaults to
 the working tree's template. Patch the sync sources in results/ too, or `pixi run
@@ -51,6 +52,9 @@ def hunks(old: str, new: str, context: int = 2) -> list[tuple[str, str]]:
     out = []
     for g in sm.get_grouped_opcodes(context):
         i1, i2, j1, j2 = g[0][1], g[-1][2], g[0][3], g[-1][4]
+        if i1 == i2 and i1 > 0:
+            # A pure insertion with no context (`--context 0`) is anchored on the line before.
+            i1, j1 = i1 - 1, j1 - 1
         o, n = "".join(a[i1:i2]), "".join(b[j1:j2])
         if old.count(o) != 1:
             raise SystemExit(f"a hunk's old text is not unique in the old template: {o[:120]!r}")
@@ -78,9 +82,13 @@ def main() -> int:
     ap.add_argument("--new-template", default=TEMPLATE,
                     help="git revision or file: the template with the change (default: the "
                          "working tree's)")
+    ap.add_argument("--context", type=int, default=2,
+                    help="lines of context around each change (default 2); fewer reach pages "
+                         "built from older templates whose neighbouring lines differ, as long "
+                         "as each hunk's old text stays unique")
     ap.add_argument("--dry-run", action="store_true", help="check every page, write none")
     args = ap.parse_args()
-    hs = hunks(read_template(args.old_template), read_template(args.new_template))
+    hs = hunks(read_template(args.old_template), read_template(args.new_template), args.context)
     print(f"{len(hs)} hunks")
     failed = 0
     for page in args.pages:

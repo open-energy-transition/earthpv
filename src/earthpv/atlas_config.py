@@ -76,6 +76,7 @@ silently drop the section it was meant to fill):
       - al_bayda_s3w2_calib_2km            # a bare stem: placed, no sentence
     map_view: [-9.3, 35.1, 4.4, 43.8]      # [west, south, east, north] the map opens on
     region_min_part_km2: 1                 # region outlines leave out islands below this
+    farm_ground_relevant: true             # small farm arrays matter here, not measured yet
 
 `map_view` frames the map where it opens, sets its height, and is where the reset button
 returns. Without it the map frames the whole country with every unimaged cell. It is for a
@@ -87,6 +88,14 @@ in every total and table, a pan away.
 (geodesic) out of the page, for a country whose boundary file draws every islet: Canada's
 holds about 176,000, which made its outlines 14.6 MB of a 13.7 MB page. It changes the
 drawing only; every cell, total and table keeps its islands. Without it every part is drawn.
+
+`farm_ground_relevant` marks a country where small ground-mounted arrays beside fields
+(solar pumps and the like, below 400 m²) matter but the farm ground-PV detector has not run.
+A page names farm ground PV only where the detector ran, where farm calibration areas are
+mapped (`_farm_calib_`), or where this key is set, the last two as "not measured";
+everywhere else no surface mentions it (owner, 2026-12-17). It is for a country with no farm
+area mapped yet, and reaches the page through `totals.small_ground_status.relevant`, so it
+takes effect at the next build.
 
 `start_here` names a candidate (`candidate_quadrats/<stem>_candidate.geojson`) when which
 one to map first is a judgement. `scripts/publish_calibration_areas.py` ranks it first and
@@ -172,7 +181,7 @@ NO_STAR = "none"
 
 _TOP_KEYS = {"title", "composition_page", "cities", "calibration_boxes", "confidence", "layers",
              "validation", "start_here", "mapping_order", "map_view", "quality",
-             "small_rooftop", "region_min_part_km2"}
+             "small_rooftop", "region_min_part_km2", "farm_ground_relevant"}
 # How the rooftop estimate below 400 m2 is made: roofclf's scores (the default), or
 # `roof_area`, the roof area of a building-size band at a constant fitted against a register,
 # with no classifier (Germany since 2026-09-13, docs/results/germany.md).
@@ -244,6 +253,10 @@ class AtlasConfig:
     map_view: tuple = ()
     # `region_min_part_km2`: region outline parts below this area are not drawn; None: all.
     region_min_part_km2: float | None = None
+    # `farm_ground_relevant`: small farm arrays below 400 m2 matter here and are not measured
+    # yet, so the page says "not measured"; False: the page names farm ground PV only where
+    # the detector ran or farm calibration areas are mapped.
+    farm_ground_relevant: bool = False
     # `quality`: (check, status, note) rows the quality checklist takes from the config.
     quality: tuple = ()
     # `small_rooftop`: how the rooftop estimate below 400 m2 is made. `roof_area` also names
@@ -286,6 +299,15 @@ def _parse_min_part(aoi: str, raw) -> float | None:
     if isinstance(raw, bool) or not isinstance(raw, (int, float)) or raw <= 0:
         _fail(aoi, "`region_min_part_km2` must be a positive number of km²")
     return float(raw)
+
+
+def _parse_flag(aoi: str, key: str, raw) -> bool:
+    """A yes/no key as a bool, False when absent."""
+    if raw is None:
+        return False
+    if not isinstance(raw, bool):
+        _fail(aoi, f"`{key}` must be true or false")
+    return raw
 
 
 def _parse_mapping_order(aoi: str, raw) -> tuple:
@@ -611,6 +633,8 @@ def load(aoi: str, config_dir: Path = CONFIG_DIR) -> AtlasConfig:
         mapping_order=_parse_mapping_order(aoi, raw.get("mapping_order")),
         map_view=_parse_map_view(aoi, raw.get("map_view")),
         region_min_part_km2=_parse_min_part(aoi, raw.get("region_min_part_km2")),
+        farm_ground_relevant=_parse_flag(aoi, "farm_ground_relevant",
+                                         raw.get("farm_ground_relevant")),
         quality=_parse_quality(aoi, raw.get("quality")),
         **_parse_small_rooftop(aoi, raw.get("small_rooftop")),
         path=path,

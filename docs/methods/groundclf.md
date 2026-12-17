@@ -206,7 +206,10 @@ same way on every country's page, so a reader can always find it:
 - **The size chart** (on every evidence atlas since 2026-10-30) draws it in a column of its
   own, "&lt;400 m<sup>2</sup>, not split": a ratio estimate has an area but no per-array
   size, so it cannot be divided between the two bins below 400 m<sup>2</sup>. Where the
-  detector has not run, the chart frames those bins as not measured for farm ground PV.
+  detector has not run but farm calibration areas are mapped (Pakistan, Egypt, India), the
+  chart frames those bins as not measured for farm ground PV; in countries without either,
+  where small arrays beside fields are not relevant, the page does not name farm ground PV
+  at all.
 
 ## Farm calibration areas
 

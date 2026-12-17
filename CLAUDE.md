@@ -266,7 +266,10 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   every country; everything country-specific lives in `configs/atlas/<aoi>.yaml`, never in the
   builder. `scripts/check_atlas_templates.py` fails CI if a published atlas names another
   country in its visible text or links another country's page.
-- **Unmeasured is "not measured", never 0 (owner)**, on every surface of every page.
+- **Unmeasured is "not measured", never 0 (owner)**, on every surface of every page. **Only
+  what is relevant is named (owner, 2026-12-17)**: farm ground PV below 400 m² only where its
+  detector ran, farm calibration areas are mapped (Pakistan, Egypt, India) or the config sets
+  `farm_ground_relevant`; whether a country was checked for solar thermal plants, nowhere.
 - **The import ceiling (Ember) is context, never a judge of an estimate.**
 - **Published pages are changed, not rebuilt**: `scripts/retemplate_atlas.py` moves them onto
   a new template (after a template commit pass the revision the pages were last built from, not

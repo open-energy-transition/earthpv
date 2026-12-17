@@ -3307,6 +3307,10 @@ def build_evidence_atlas(
     )
     if ground_status["measured"]:
         ground_status["interval"] = uncertainty["small_ground_interval"]
+    elif atlas_config.load(aoi).farm_ground_relevant:
+        # Small farm arrays matter here and are not measured yet: the page says so. Without
+        # it the page names farm ground PV nowhere (owner, 2026-12-17).
+        ground_status["relevant"] = True
     log.info(
         "Evidence atlas: Verified %.1f MWp (90%% %.0f-%.0f), Best %.1f MWp (90%% %.0f-%.0f)",
         total_verified, *uncertainty["mwp_verified_ci"], total_best, *uncertainty["mwp_best_ci"],
@@ -3363,7 +3367,7 @@ def build_evidence_atlas(
             "small_ground_status": ground_status,
             # Solar thermal power plants (CSP) from OpenStreetMap, at their electric rating, inside
             # osm_mwp, Verified and Best (2026-11-07). `csp_status.checked` False: the country's
-            # OSM was never checked for them, and the page says so instead of showing 0.
+            # OSM was never checked for them; no page reports that (owner, 2026-12-17).
             "csp_mwp": round(float(grid.csp_mwp.sum()), 1),
             "csp_n": int(in_grid_osm["csp"].astype(bool).sum()),
             "csp_status": csp_status,
@@ -3521,7 +3525,9 @@ def build_evidence_atlas(
         "__VALIDATION_BADGE__": badge,
         # What has been checked and what is open (`earthpv.quality`); the patch scripts
         # recompute it whenever they touch the page.
-        "__QUALITY_HTML__": quality.checklist_html(aoi, data["totals"], badge, density_dir),
+        "__QUALITY_HTML__": quality.checklist_html(
+            aoi, data["totals"], badge, density_dir,
+            farm_areas=any(b.get("farm") for b in data.get("calibBoxes") or [])),
         "__AOI_TITLE__": title,
         # The page fetches docs/assets/labels/calibration_areas/<aoi>.geojson by this key
         # (scripts/publish_calibration_areas.py), so editor links work without a rebuild.

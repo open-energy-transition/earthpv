@@ -960,7 +960,6 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     mwp_ground = sum(b["ground_mwp"] for b in bins) + unb["ground"]
     T0 = {iso: pages[iso][0]["totals"] for iso in order}
     csp_plants = [p for iso in order for p in ((T0[iso].get("csp_status") or {}).get("plants") or [])]
-    csp_unchecked = [names[i] for i in order if status[i].get("csp_checked") is not True]
 
     # ── generation: atlite on the layout, this weather year
     gen_path = layout / "atlite" / weather_year / "summary.json"
@@ -1189,8 +1188,6 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
            + "; ".join(f"{names[i]}, {status[i].get('below400_class')}"
                        for i in eu_added if status[i].get("below400_class"))
            + ". " if eu_added else "")
-        + "Small farm ground PV below 400 m² is measured nowhere. "
-        + (f"Solar thermal plants have not been checked in {_and(csp_unchecked)}. " if csp_unchecked else "")
         + "</p>"
         "<p><b>Dates differ.</b> The Sentinel-2 composites were taken in different years: "
         + _and([f"{names[i]} {_month(img[i])}" for i in older])
@@ -1215,11 +1212,9 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         best_cell = _fmt(status[iso]["layout_mwp_best"]) + (
             f"*<br><small>its atlas {_fmt(st['page_mwp_best'])}</small>"
             if iso in eu_added else "")
-        csp = {True: "checked", False: "not checked", None: "not checked"}[st.get("csp_checked")]
         q_rows.append(
             f'<tr><td><a href="{url}" target="_blank" rel="noopener">{_esc(names[iso])}</a></td>'
             f"<td>{_esc(st.get('tier', 'bronze')).title()}</td><td>{b4}</td>"
-            f'<td><span class="nm">not measured</span></td><td>{csp}</td>'
             f"<td>{_month(img[iso]) if img[iso] else '–'}</td>"
             f"<td>{best_cell}</td></tr>")
     quality_html = (
@@ -1228,8 +1223,8 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "smaller installations are checked by people; each country's atlas lists its own 16 "
         "checks. Below, what differs between them.</p>"
         '<div style="overflow-x:auto;"><table id="qtable"><thead><tr><th>Country</th>'
-        "<th>Level</th><th>Rooftop &lt;400 m²</th><th>Farm ground &lt;400 m²</th>"
-        "<th>Solar thermal plants</th><th>Median imagery date</th><th>Best, MWp</th></tr></thead>"
+        "<th>Level</th><th>Rooftop &lt;400 m²</th>"
+        "<th>Median imagery date</th><th>Best, MWp</th></tr></thead>"
         f"<tbody>{''.join(q_rows)}</tbody></table></div>"
         + ('<p class="qa-foot">* A half below 400 m² this page adds and the country\'s own '
            "atlas does not carry yet; its atlas's Best is beneath (with the detections just "

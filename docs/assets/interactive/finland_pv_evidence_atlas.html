@@ -1428,8 +1428,9 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
       <div class="xbody">
         <p><b>Layers.</b> "Show" picks the quantity the cells are coloured by: the Best
         estimate, the OSM-mapped capacity alone, the satellite detections above 400 m&sup2;,
-        rooftop PV below it, farm ground PV below it (arrays beside fields, where the farm
-        detector has run), or the gap between the Best estimate and what is already mapped, which
+        rooftop PV below it<span id="layersGround" hidden>, farm ground PV below it (arrays
+        beside fields, where the farm detector has run)</span>, or the gap between the Best
+        estimate and what is already mapped, which
         is where mapping effort pays off most. Each cell shows its total in MWp. The colour
         scale is logarithmic and is refitted to whichever quantity is shown; the legend always
         states its range.</p>
@@ -1457,7 +1458,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="hero-desc" style="margin-top:16px;">Read more on the project's
     documentation site: <a href="https://open-energy-transition.github.io/earthpv/methods/density/" target="_blank" rel="noopener">capacity methodology</a> ·
     <a href="https://open-energy-transition.github.io/earthpv/methods/roofclf/" target="_blank" rel="noopener">roofclf</a> ·
-    <a href="https://open-energy-transition.github.io/earthpv/methods/groundclf/" target="_blank" rel="noopener">farm ground PV</a> ·
+    <span id="readGround" hidden><a href="https://open-energy-transition.github.io/earthpv/methods/groundclf/" target="_blank" rel="noopener">farm ground PV</a> ·</span>
     <a href="https://open-energy-transition.github.io/earthpv/methods/glint/" target="_blank" rel="noopener">Sentinel-2 glint &amp; panel pose</a> ·
     <a href="https://open-energy-transition.github.io/earthpv/methods/calibration-quadrats/" target="_blank" rel="noopener">calibration quadrats</a> ·
     <a href="https://open-energy-transition.github.io/earthpv/experiments/" target="_blank" rel="noopener">experiment register</a>.</div>
@@ -4017,7 +4018,8 @@ out geom;</div>
   //
   // Below 400 m2 the chart is whole only where both detectors for that range ran: roofclf
   // for rooftops (HAS_SMALL_ROOF) and the farm detector for ground PV beside fields
-  // (HAS_GROUND). Where one did not, those bins hold only OSM-mapped installations and the
+  // (HAS_GROUND), the latter only where farm ground PV is relevant (GROUND_NM marks it
+  // relevant and not measured; owner, 2026-12-17). Where one did not, those bins hold only OSM-mapped installations and the
   // few small arrays segmentation outlines, so a short bar there must not read as a small
   // market. Such a bar continues past its measured top, in the same column, as a fade that
   // goes invisible with no top edge: more is missing, by an unknown amount, so its height is
@@ -4037,7 +4039,7 @@ out geom;</div>
   }
   const roofFloorBin = bin => ROOF_FLOOR > 0 && bin !== SIZE_UNSPLIT && binLower(bin) < ROOF_FLOOR;
   function sizeMissing(){
-    return [HAS_SMALL_ROOF ? null : "rooftop", HAS_GROUND ? null : "farm ground"].filter(Boolean);
+    return [HAS_SMALL_ROOF ? null : "rooftop", GROUND_NM ? "farm ground" : null].filter(Boolean);
   }
   // From the builder's labels (`_size_bin_display_labels`): "<100 m²", "100–400 m²", ...
   function binBelow400(label){
@@ -4059,7 +4061,7 @@ out geom;</div>
     const ground = part === "Ground-mount";
     if (!ground && !HAS_SMALL_ROOF) return `rooftop PV below 400 m² not measured: ${SIZE_FLOOR_NOTE}`;
     if (!ground && roofFloorBin(bin)) return `rooftop PV on ${roofFloorText()} not measured`;
-    if (ground && !HAS_GROUND) return `farm ground PV not measured: ${SIZE_FLOOR_NOTE}`;
+    if (ground && GROUND_NM) return `farm ground PV not measured: ${SIZE_FLOOR_NOTE}`;
     return null;
   }
   // The bins whose bar fades on: every bin below 400 m2 where a detector is missing, the
@@ -4079,7 +4081,7 @@ out geom;</div>
         `The rooftop part of the bins reaching below ${fmt(ROOF_FLOOR)} m² counts larger roofs only`
         + (sizeFadeBins().length ? "; a fading top means more is missing, by an unknown amount" : "")]
       : [];
-    const what = !HAS_SMALL_ROOF && !HAS_GROUND ? "The bars hold"
+    const what = !HAS_SMALL_ROOF && GROUND_NM ? "The bars hold"
       : !HAS_SMALL_ROOF ? "Rooftop here is" : "Ground-mount here is";
     return [`Below 400 m²: ${missing.join(" and ")} PV not measured`
       + (ROOF_FLOOR > 0 ? `, nor rooftop PV on ${roofFloorText()}` : ""),
@@ -4655,7 +4657,6 @@ out geom;</div>
       + `the same two constants as the map, and MWp means the panels' rated peak power, not what `
       + `they generate. `
       + (HAS_CSP ? `Solar thermal plants add their electric rating in MW. ` : "")
-      + (CS.checked === false ? `This country's map has not yet been checked for solar thermal power plants. ` : "")
       + `The Verified floor is the hand-mapped capacity alone. `
       + lifecycleSentence()
       + `The 90% range combines the measured uncertainties listed in the next section, which `
@@ -5160,6 +5161,21 @@ out geom;</div>
   // Farm ground PV gets its column wherever the detector ran, zeros included: a measured
   // zero in a province is information, an unmeasured one is not.
   const HAS_GROUND = T.small_ground != null;
+  // Farm ground PV below 400 m2 is named only where it is relevant (owner, 2026-12-17): where
+  // the farm detector ran (HAS_GROUND), where farm calibration areas are mapped (Pakistan,
+  // Egypt, India), or where the country's config says small arrays beside fields matter
+  // there and are not measured yet (`farm_ground_relevant`, carried as
+  // `totals.small_ground_status.relevant`). Elsewhere no surface mentions it, not even as
+  // "not measured": no tile, sentence, fade, column or link. `quality.py` reads it the same way.
+  const GROUND_RELEVANT = HAS_GROUND || !!(T.small_ground_status && T.small_ground_status.relevant)
+    || (DATA.calibBoxes || []).some(b => b.farm);
+  const GROUND_NM = GROUND_RELEVANT && !HAS_GROUND;
+  {
+    const lg = document.getElementById("layersGround");
+    if (lg) lg.hidden = !HAS_GROUND;
+    const rg = document.getElementById("readGround");
+    if (rg) rg.hidden = !GROUND_RELEVANT;
+  }
 
   function drawProvinceTable(){
     if (!HAS_SMALL_ROOF) document.getElementById("thSmall").style.display = "none";
@@ -5203,9 +5219,9 @@ out geom;</div>
         + "rooftop bars hold only installations mapped in OpenStreetMap and the few small arrays "
         + "the segmentation model outlines. Household rooftop PV is missing from them: read "
         + "them as a floor, not an estimate. ";
-    h += HAS_GROUND
-      ? "Small ground arrays beside fields come from the farm ground-PV detector. "
-      : `<b>Farm ground PV below 400 m² is not measured${HAS_SMALL_ROOF ? "" : " either"}</b>: `
+    // Farm ground PV is named only where it is relevant (GROUND_RELEVANT).
+    if (HAS_GROUND) h += "Small ground arrays beside fields come from the farm ground-PV detector. ";
+    else if (GROUND_NM) h += `<b>Farm ground PV below 400 m² is not measured${HAS_SMALL_ROOF ? "" : " either"}</b>: `
         + "the detector for small arrays beside fields has not been run for this country. ";
     if (u.roof > 0 || u.ground > 0)
       h += `The first column, ${SIZE_UNSPLIT}, holds capacity below 400 m² that is estimated as `
@@ -5335,7 +5351,7 @@ out geom;</div>
         ? `, incl. ${fmt(T.size_unbinned_ground_mwp)} farm ground &lt;400 m² not split by size` : "")
       + `</div></div>`
       + (HAS_SMALL_ROOF ? "" : nmTile("small_all", "Rooftop &lt;400 m², MWp"))
-      + (HAS_GROUND ? "" : nmTile("small_ground", "Farm ground &lt;400 m², MWp"));
+      + (GROUND_NM ? nmTile("small_ground", "Farm ground &lt;400 m², MWp") : "");
     // Each claim only where this page's own bins bear it out (Yemen's largest bin is empty).
     const u = sizeUnsplit(), last = DATA.bins[DATA.bins.length - 1];
     const smallSum = k => DATA.bins.filter(b => binBelow400(b.label)).reduce((a, b) => a + b[k], 0);

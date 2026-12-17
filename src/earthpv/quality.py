@@ -239,8 +239,10 @@ def _roofclf_log(aoi: str) -> tuple[int, int] | None:
 
 
 def checklist(aoi: str, totals: dict, shown: str, earned: str,
-              density_dir: Path | None = None) -> list[dict]:
-    """The checks for one page: dicts of id, stage, label, tier, status, detail (HTML)."""
+              density_dir: Path | None = None, farm_areas: bool = False) -> list[dict]:
+    """The checks for one page: dicts of id, stage, label, tier, status, detail (HTML).
+    `farm_areas`: the page carries farm calibration areas (`calibBoxes[].farm`), which makes
+    farm ground PV relevant there even before its detector runs."""
     from earthpv import atlas
 
     cfg = atlas_config.load(aoi)
@@ -354,9 +356,17 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
                   if len(set(floors)) == 1 else
                   f" Rooftop PV on roofs under {max(floors):,.0f} m&sup2; is not measured in "
                   "the denser cells.")
+    # Farm arrays count only where they are relevant (owner, 2026-12-17): where the farm
+    # detector ran, where farm calibration areas are mapped, or where the config says they
+    # matter and are not measured yet. As the template's GROUND_RELEVANT.
+    ground_relevant = ground or farm_areas or cfg.farm_ground_relevant or bool(
+        (T.get("small_ground_status") or {}).get("relevant"))
     if rooftop and ground:
         rows["small"] = ("partial" if floor_note else "done",
                          "Rooftop and farm arrays below 400 m&sup2; are estimated." + floor_note)
+    elif rooftop and not ground_relevant:
+        rows["small"] = ("partial" if floor_note else "done",
+                         "Rooftops below 400 m&sup2; are estimated." + floor_note)
     elif rooftop or ground:
         have, lack = (("Rooftops", "farm arrays") if rooftop else ("Farm arrays", "rooftops"))
         rows["small"] = ("partial", f"{have} below 400 m&sup2; are estimated; {lack} below "
@@ -505,13 +515,14 @@ def leads_detail(leads: dict) -> str:
 
 
 def checklist_html(aoi: str, totals: dict, badge_html: str,
-                   density_dir: Path | None = None, today: str | None = None) -> str:
+                   density_dir: Path | None = None, today: str | None = None,
+                   farm_areas: bool = False) -> str:
     """The checklist section's body, from the page's `totals` and its badge (the tier shown,
     and the tier earned where the badge shows a lower one)."""
     m = BADGE.search(badge_html or "")
     shown = m.group(1) if m else "bronze"
     earned = (m.group(2) or m.group(1)) if m else shown
-    items = checklist(aoi, totals, shown, earned, density_dir)
+    items = checklist(aoi, totals, shown, earned, density_dir, farm_areas)
     today = today or dt.date.today().isoformat()
     parts = [f'<p class="qa-sum">{summary(items, shown)}</p>', '<div class="qa-grid">']
     for stage, title in STAGES:
