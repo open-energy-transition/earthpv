@@ -37,7 +37,11 @@ re-run with EuropePV's register-priced half below 400 m2 from
 member's page is republished, rerun the layout with `--rebuild --only <aoi>`, or its control
 is never re-checked. It is listed in `build_atlas_pages.REGIONS`, never `ATLASES` (the
 globe would count its Best twice), and not in `check_atlas_templates.PUBLISHED` (it names
-every member by design).
+every member by design). **Its map draws no park OSM tags as under construction (owner,
+2026-12-17)**: `europepv_page.py` joins only the members' planned parks into
+`docs/assets/labels/osm_lifecycle/europe.geojson`, and `LIFECYCLE_PATCHES` drop the legend
+key and filter the page's layer as well. The members' own pages still draw them, and the
+totals still count them at `det_frac`.
 
 `density` writes `gcell` on an on-lattice grid, `candidate_estimates.parquet` (every priced
 detection; `candidate_row` counts density's cap-filtered frame, not candidates.parquet, so join

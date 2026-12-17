@@ -2401,14 +2401,12 @@ out geom;</div>
     // A legend key only: farm candidates draw in the candidate layer and follow its switch.
     {id: "farmcand", follows: "cand", avail: false, sw: "cand farm", key: "farm candidate area, not yet mapped"},
     // Filled by loadLifecycle() from docs/assets/labels/osm_lifecycle/<aoi>.geojson, so a
-    // page moved onto this template shows its parks without a rebuild. Two legend keys
-    // follow the one switch.
-    {id: "lifecycle", label: "Solar parks tagged planned or under construction (OSM)",
+    // page moved onto this template shows its parks without a rebuild. Europe draws
+    // planned parks only, no park tagged as under construction (owner, 2026-12-17).
+    {id: "lifecycle", label: "Solar parks tagged planned (OSM)",
      layers: ["lc-fill", "lc-cons", "lc-plan", "lc-pt"], on: true, avail: false},
     {id: "lcplan", follows: "lifecycle", avail: false, sw: "lcplan",
      key: "solar park OSM tags as planned: not counted"},
-    {id: "lccons", follows: "lifecycle", avail: false, sw: "lccons",
-     key: "solar park OSM tags as under construction: counted where Sentinel-2 shows panels"},
     {id: "live", label: "OSM solar today, live (zoom in)", layers: ["live-fill", "live-line", "live-pt"], on: false,
      avail: true, sw: "live", key: "OpenStreetMap solar features, live from Overpass", status: true},
     {id: "glow", label: "Glow round bright cells and hot spots", layers: GLOW_LAYERS, on: true, avail: true},
@@ -2999,12 +2997,13 @@ out geom;</div>
         break;
       } catch (err){ /* no file: no such parks mapped here, or never searched */ }
     }
+    // Europe draws no park tagged as under construction (owner, 2026-12-17).
+    if (fc) fc.features = (fc.features || []).filter(f => f.properties.s !== "construction");
     if (!fc || !(fc.features || []).length) return;
     MAP.map.getSource("lifecycle").setData(fc);
     const has = s => fc.features.some(f => f.properties.s === s);
     OV.lifecycle.avail = true;
     OV.lcplan.avail = has("planned");
-    OV.lccons.avail = has("construction");
     renderLayerLists(); renderLegend();
   }
 

@@ -332,7 +332,34 @@ def europe_patches(eu: dict) -> list[tuple]:
          "  </section>\n\n" + SIZES_HTML + "\n  <!-- Capacity and Uncertainty are off the page until"),
         ("sizes js", "  for (const c of CHARTS) ro.observe(c.mount);",
          SIZES_JS + "\n  for (const c of CHARTS) ro.observe(c.mount);"),
+        # ── the OSM lifecycle layer: planned parks only. Europe's map draws no park tagged
+        # as under construction, neither outline nor marker nor legend key (owner, 2026-12-17).
+        *LIFECYCLE_PATCHES,
     ]
+
+
+# Applied on their own to the published page on 2026-12-17 (apply_patches), not rebuilt.
+LIFECYCLE_PATCHES = [
+    ("lifecycle label",
+     '    // page moved onto this template shows its parks without a rebuild. Two legend keys\n'
+     '    // follow the one switch.\n'
+     '    {id: "lifecycle", label: "Solar parks tagged planned or under construction (OSM)",\n',
+     '    // page moved onto this template shows its parks without a rebuild. Europe draws\n'
+     '    // planned parks only, no park tagged as under construction (owner, 2026-12-17).\n'
+     '    {id: "lifecycle", label: "Solar parks tagged planned (OSM)",\n'),
+    ("lifecycle construction key",
+     '    {id: "lccons", follows: "lifecycle", avail: false, sw: "lccons",\n'
+     '     key: "solar park OSM tags as under construction: counted where Sentinel-2 shows panels"},\n',
+     ""),
+    ("lifecycle construction data",
+     '    if (!fc || !(fc.features || []).length) return;\n'
+     '    MAP.map.getSource("lifecycle").setData(fc);\n',
+     '    // Europe draws no park tagged as under construction (owner, 2026-12-17).\n'
+     '    if (fc) fc.features = (fc.features || []).filter(f => f.properties.s !== "construction");\n'
+     '    if (!fc || !(fc.features || []).length) return;\n'
+     '    MAP.map.getSource("lifecycle").setData(fc);\n'),
+    ("lifecycle construction avail", '    OV.lccons.avail = has("construction");\n', ""),
+]
 
 
 def province_word_patches(text: str) -> str:
@@ -1100,28 +1127,30 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         downloads.append({"label": label, "note": note, "url": base + dst, "file": dst,
                           "size_bytes": (out_dir / dst).stat().st_size})
 
-    # ── the parks OpenStreetMap tags as planned or under construction (owner, 2026-12-17:
-    # every atlas map draws both): the members' own layers (scripts/osm_lifecycle.py
-    # publish) joined, for docs/assets/labels/osm_lifecycle/europe.geojson, which the
-    # template fetches by its AOI key. A member without a layer has none mapped, or is not
-    # searched yet; rebuild after a member's layer changes.
+    # ── the parks OpenStreetMap tags as planned: the members' own layers
+    # (scripts/osm_lifecycle.py publish) joined, for
+    # docs/assets/labels/osm_lifecycle/europe.geojson, which the template fetches by its AOI
+    # key. Europe's map draws no park tagged as under construction (owner, 2026-12-17), so
+    # those are left out here and filtered by the page as well (europe_patches); the member
+    # pages still draw them, and their Best still counts them where Sentinel-2 shows panels.
+    # A member without a layer has none mapped, or is not searched yet; rebuild after a
+    # member's layer changes.
     lc_dir = Path(cfg["published_pages"]).parent.parent / "labels" / "osm_lifecycle"
     lc_feats, lc_members = [], {}
     for iso in order:
         f = lc_dir / f"{status[iso]['aoi']}.geojson"
         if f.exists():
             fc = json.loads(f.read_text())
-            lc_feats += fc["features"]
+            lc_feats += [x for x in fc["features"] if x["properties"].get("s") != "construction"]
             lc_members[status[iso]["aoi"]] = (fc.get("earthpv") or {}).get("osm_as_of")
-    lc_n = {k: sum(1 for x in lc_feats if x["properties"].get("s") == k)
-            for k in ("planned", "construction")}
+    lc_n = {"planned": sum(1 for x in lc_feats if x["properties"].get("s") == "planned")}
     (out_dir / "osm_lifecycle_europe.geojson").write_text(json.dumps(
         {"type": "FeatureCollection",
          "earthpv": {"aoi": "europe", "made": dt.date.today().isoformat(), "n": lc_n,
                      "members": lc_members},
          "features": lc_feats}, separators=(",", ":")))
-    log.info("OSM lifecycle layer: %d planned, %d under construction, from %d members",
-             lc_n["planned"], lc_n["construction"], len(lc_members))
+    log.info("OSM lifecycle layer: %d planned parks from %d members (none under construction "
+             "on Europe's map)", lc_n["planned"], len(lc_members))
 
     D = summary["imagery_dates"]
     first_up = {k: tot[k] for k in ("mwp_best_ci", "mwp_verified_ci", "ci_pct")}
