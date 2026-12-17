@@ -14,9 +14,9 @@ Interactive: [the Netherlands under Countries](../atlas-netherlands.md).
 
 | | |
 | --- | --- |
-| Verified | **3,708.6 MWp** (90% 2,710 to 5,198) |
-| Best estimate | **5,161.4 MWp** (90% 4,158 to 6,668) |
-| Generation | 5.6 TWh/yr from Best (90% 4.5 to 7.2), 1,079 kWh/kWp |
+| Verified | **3,675.4 MWp** (90% 2,688 to 5,149) |
+| Best estimate | **5,131.8 MWp** (90% 4,133 to 6,641) |
+| Generation | 5.5 TWh/yr from Best (90% 4.5 to 7.2), 1,079 kWh/kWp |
 | Grid | 541 imaged cells of 0.1&deg;, of the 587 that cover the country; 12 provinces (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 10 July |
 | Model | `v5_combined_france` epoch 25 at threshold 0.98, general (the localized `v32` lost; see below) |
@@ -58,29 +58,40 @@ Interactive: [the Netherlands under Countries](../atlas-netherlands.md).
 
 | Province | Verified (MWp) | Best (MWp) | CBS, end of 2025 (MWp) | Best as a share of CBS |
 | --- | ---: | ---: | ---: | ---: |
-| Noord-Brabant | 441.3 | 725.5 | 4,998.1 | 14.5% |
-| Gelderland | 508.6 | 657.0 | 3,918.7 | 16.8% |
+| Noord-Brabant | 425.3 | 710.8 | 4,998.1 | 14.2% |
+| Gelderland | 501.3 | 649.7 | 3,918.7 | 16.6% |
 | Zuid-Holland | 178.1 | 450.4 | 3,464.7 | 13.0% |
-| Noord-Holland | 209.9 | 382.0 | 2,662.0 | 14.4% |
+| Noord-Holland | 208.1 | 382.0 | 2,662.0 | 14.4% |
 | Overijssel | 261.8 | 320.3 | 2,395.5 | 13.4% |
 | Limburg | 221.1 | 358.4 | 2,222.6 | 16.1% |
-| Groningen | 515.3 | 561.2 | 1,984.0 | 28.3% |
+| Groningen | 511.3 | 557.3 | 1,984.0 | 28.1% |
 | Drenthe | 427.7 | 467.4 | 1,816.1 | 25.7% |
 | Utrecht | 74.8 | 164.4 | 1,576.9 | 10.4% |
 | Fryslân | 211.3 | 251.3 | 1,470.7 | 17.1% |
-| Flevoland | 302.0 | 346.2 | 1,350.2 | 25.6% |
-| Zeeland | 227.4 | 273.3 | 1,121.1 | 24.4% |
-| **Netherlands** | **3,708.6** | **5,161.4** | **29,426.5** | **17.5%** |
+| Flevoland | 298.6 | 343.2 | 1,350.2 | 25.4% |
+| Zeeland | 226.8 | 272.7 | 1,121.1 | 24.3% |
+| **Netherlands** | **3,675.4** | **5,131.8** | **29,426.5** | **17.4%** |
 
-The provinces sum to 3,579.3 MWp Verified and 4,957.4 MWp Best; the rest of the national
+The provinces sum to 3,546.2 MWp Verified and 4,927.9 MWp Best; the rest of the national
 totals lies in border cells outside them. CBS assigns 445.9 MWp to no province. The shares are
 highest in Groningen, Drenthe, Flevoland and Zeeland, where large ground-mounted systems are
 37% to 50% of CBS's figure, and low in Utrecht and the two Hollands, where they are 7% to
 13%; Spearman's rho between Best and CBS over the twelve is
 0.72 (0.56 before the roof leads were priced at this run's own ratio). CBS splits its national figure into 6,222.2 MWp of large ground-mounted systems,
 10,564.4 MWp of large rooftop systems and 12,639.9 MWp of systems up to 15 kWp; Best places
-3,636.1 MWp on the ground and 1,525.3 MWp on roofs. CBS counts panel (DC) capacity. None of
+3,607.2 MWp on the ground and 1,524.6 MWp on roofs. CBS counts panel (DC) capacity. None of
 these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 1 park as planned (about 4 MWp had it been built) and 10 parks as under
+construction (143 MWp of outline, 141 MWp of it showing panels on Sentinel-2) in the Netherlands.
+The first build counted every one mapped with a solar source tag as built. Since 17 December
+2026 a planned or disused park is left out and one under construction counts only for the share
+of its outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 3,708.6 to 3,675.4 MWp and Best from
+5,161.4 to 5,131.8 MWp. The map draws the planned parks with a dotted outline and the parks
+under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -111,13 +122,13 @@ them.
 ground-mounted to rooftop capacity: segmentation finds 121 MWp on roofs against 2,851 MWp on
 the ground. As in [Belgium](belgium.md), rooftop systems are mostly below what the sensor
 resolves, so the rooftop denominator is small. Whether the model's unmapped ground outlines are
-themselves right has **not been checked by eye in the Netherlands**; Best adds 1,452.8 MWp over
+themselves right has **not been checked by eye in the Netherlands**; Best adds 1,456.4 MWp over
 Verified, most of it the judged large roofs.
 
 ## What is counted
 
-- **OpenStreetMap:** 13,882 reference features inside the border after the solar thermal
-  filter, 1,875 of them 400 m&sup2; and up. Verified is all mapped capacity.
+- **OpenStreetMap:** 13,877 reference features inside the border after the solar thermal
+  filter, 1,870 of them 400 m&sup2; and up. Verified is all mapped capacity.
 - **Model:** 5,206 candidates. 25 outlines above the 100,000 m&sup2; merge cap (5.8% of
   candidate area, the largest 1.13 km&sup2;) are excluded from capacity until judged; 7 of
   them wait on the solar farm review, none judged yet. 185 OSM-verified oversize parks

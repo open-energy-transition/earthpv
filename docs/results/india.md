@@ -18,8 +18,8 @@ Interactive: [India PV evidence atlas](../atlas-india.md).
 
 | | |
 | --- | --- |
-| Verified | **70,266.0 MWp** (90% 49,412 to 100,926) |
-| Best estimate | **102,779.7 MWp** (90% 83,451 to 132,694) |
+| Verified | **70,240.7 MWp** (90% 49,395 to 100,889) |
+| Best estimate | **102,754.4 MWp** (90% 83,425 to 132,669) |
 | Grid | all 29,171 selected cells of 0.1&deg; (97.1% of India's 30,056), 35 of 36 states and union territories (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, November 2025 to March 2026 |
 | Model | `v5_combined_france` epoch 25 (the localized `v10_combined_india` lost; see below) |
@@ -101,6 +101,18 @@ Interactive: [India PV evidence atlas](../atlas-india.md).
     ([Energetica India](https://www.energetica-india.net/news/pm-surya-ghar-crosses-39-38-lakh-rooftop-solar-installations-capacity-reaches-14-07-gw)).
     A 3.6 kW system is about 20 m&sup2; of panel, a fifth of one Sentinel-2 pixel: the same
     size regime in which [France](france.md) showed this sensor cannot see rooftop PV.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 4 parks as under construction (730 MWp of outline, 309 MWp of it showing
+panels on Sentinel-2) in India. The first build counted every one mapped with a solar source
+tag as built. Since 17 December 2026 a planned or disused park is left out and one under
+construction counts only for the share of its outline the model lights up ([Planned and
+under-construction parks](../methods/osm-lifecycle.md)): Verified went from 70,266.0 to
+70,240.7 MWp and Best from 102,779.7 to 102,754.4 MWp. The change is small because the
+largest of the four, 7.9 km&sup2; with almost no panels yet, already counted only where the model
+sees them, as every mapped outline above 5 km&sup2; does; the other three show panels on 90% to
+95% of their outlines. The map draws the parks under construction with a dashed outline.
 
 ## Localizing the detector, and why v5 ships
 

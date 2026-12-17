@@ -35,7 +35,7 @@ most of the capacity.
 | Germany | 86,009.9 | 111,960.5 (2025-09-30) | 77% | roof area, MaStR | done |
 | Spain | 41,776.7 | 49,900.0 (2025-12-31) | 84% | not measured | part 1 (Catalonia), part 2 |
 | Italy | 19,972.6 | 43,687.0 (2025-12-31) | 46% | not measured | part 2 |
-| Netherlands | 4,567.3 | 29,426.5 (2025-12-31) | 16% | not measured | part 1 |
+| Netherlands | 5,131.8 | 29,426.5 (2025-12-31) | 17% | not measured | part 1 |
 | Poland | 9,110.2 | 27,105.5 (2026-08) | 34% | not measured | part 2 |
 | Turkey | 17,598.4 | 25,926.7 (2025-12-31) | 68% | not measured | not inventoried |
 | France | 13,447.1 | 24,433.1 (2024-12-31) | 55% | not measured | part 1 first, part 4a |
@@ -45,7 +45,7 @@ most of the capacity.
 | Austria | 938.2 | 10,885.1 (2026-09-30) | 9% | not measured | part 3, part 4a |
 | Switzerland | 6,087.1 | 9,498.6 (2025-12-31) | 64% | roof area, BFE register | done |
 | Hungary | 4,672.2 | 8,349.0 (2025-12-31) | 56% | not measured (fit fails) | part 2 |
-| Portugal | 6,193.6 | 7,396.0 (2026-09-30) | 84% | not measured | part 1 |
+| Portugal | 5,580.5 | 7,396.0 (2026-09-30) | 75% | not measured | part 1 |
 | Denmark | 2,683.1 | 5,468.0 (2026-09-30) | 49% | not measured | part 1 |
 | Czechia | 2,432.8 | 5,074.1 (2026-09-30) | 48% | not measured | part 2 |
 | Slovenia | 140.9 | 1,571.0 (2025-12-31) | 9% | not measured | part 2 |
