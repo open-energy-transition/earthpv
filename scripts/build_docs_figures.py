@@ -3288,6 +3288,10 @@ INTERACTIVE = [
     # v71r). Shandong is a Chinese province run as an AOI. docs/results/ explains.
     ("results/canada_pv_evidence_atlas.html", "canada_pv_evidence_atlas.html"),
     ("results/shandong_pv_evidence_atlas.html", "shandong_pv_evidence_atlas.html"),
+    # Jiangsu (2026-12-17), the second Chinese province, a first iteration published before
+    # its blob and large-installation reviews: segmentation-only, on its localized ResNet-50
+    # (v70r). docs/results/jiangsu.md explains.
+    ("results/jiangsu_pv_evidence_atlas.html", "jiangsu_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

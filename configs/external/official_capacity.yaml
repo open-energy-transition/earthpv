@@ -648,6 +648,19 @@ aois:
       Yamagata: 387.0
       Yamaguchi: 1692.7
       Yamanashi: 809.5
+  jiangsu:
+  - id: nea
+    name: NEA
+    title: Photovoltaic construction in the first three quarters of 2026, by province
+    publisher: National Energy Administration of China
+    kind: statistics
+    url: https://www.nea.gov.cn/20261116/f5a85af49499420598ce8e0adfdbba9f/c.html
+    as_of: '2026-09-30'
+    mw: 102477.0
+    scope: 'Grid-connected solar capacity in Jiangsu at the end of September 2026, two months before the
+      imagery window ends: 31.5 GW of centralized plants and 71.0 GW of distributed systems, 25.1 GW of
+      them on households. Not stated as panel (DC) or inverter (AC) capacity. No breakdown below the province
+      is published.'
   latvia:
   - id: csp
     name: CSP

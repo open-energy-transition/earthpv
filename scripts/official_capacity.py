@@ -942,6 +942,26 @@ PUBLISHED: dict[str, list[dict]] = {
             "Saskatchewan": 110.8, "Yukon": 14.8,
         },
     }],
+    "jiangsu": [{
+        "id": "nea",
+        "name": "NEA",
+        "title": "Photovoltaic construction in the first three quarters of 2026, by province",
+        "publisher": "National Energy Administration of China",
+        "kind": "statistics",
+        "url": "https://www.nea.gov.cn/20261116/f5a85af49499420598ce8e0adfdbba9f/c.html",
+        "as_of": "2026-09-30",
+        # The page's table is an image, in 10 MW (wan kW); Jiangsu's row: added Q1-Q3 1,279.3
+        # (centralized 584.0, distributed 695.3, of which household 278.2); cumulative grid-
+        # connected 10,247.7 (centralized 3,151.1, distributed 7,096.6, of which household
+        # 2,506.1), the largest of any province. NEA publishes no breakdown by prefecture or
+        # county.
+        "mw": 102477.0,
+        "scope": "Grid-connected solar capacity in Jiangsu at the end of September 2026, two "
+                 "months before the imagery window ends: 31.5 GW of centralized plants and "
+                 "71.0 GW of distributed systems, 25.1 GW of them on households. Not stated as "
+                 "panel (DC) or inverter (AC) capacity. No breakdown below the province is "
+                 "published.",
+    }],
     "shandong": [{
         "id": "nea",
         "name": "NEA",

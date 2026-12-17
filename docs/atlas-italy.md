@@ -35,6 +35,7 @@ hide:
   <a href="../atlas-ireland/">Ireland</a>
   <span aria-current="page">Italy</span>
   <a href="../atlas-japan/">Japan</a>
+  <a href="../atlas-jiangsu/">Jiangsu</a>
   <a href="../atlas-latvia/">Latvia</a>
   <a href="../atlas-lithuania/">Lithuania</a>
   <a href="../atlas-luxembourg/">Luxembourg</a>

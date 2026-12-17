@@ -1,0 +1,77 @@
+# Jiangsu's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Jiangsu, a Chinese province run as an AOI of its own, set up 2026-12-04 by
+# /home/tobi/earthpv_data/stage_japan_20261204/china_provinces_setup.py. No calibration areas and
+# no register used yet. The segmentation is a ResNet-50 localized on the province's own
+# OpenStreetMap labels and ships only if it beats v28 on a held-out region
+# (results/jiangsu_checkpoint_decision.json). Building footprints are CMAB's (data/vida/CHN.parquet
+# since 2026-12-09, filled from OSM where it has none), which maps cities only, so villages were
+# not imaged. Numbers belong in docs/results/jiangsu.md.
+#
+# Published 2026-12-17 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Jiangsu
+
+cities:
+  - ["Nanjing", 118.797, 32.06]
+  - ["Suzhou", 120.585, 31.299]
+  - ["Wuxi", 120.312, 31.491]
+  - ["Changzhou", 119.974, 31.811]
+  - ["Xuzhou", 117.285, 34.205]
+  - ["Nantong", 120.894, 31.981]
+  - ["Yancheng", 120.163, 33.348]
+  - ["Yangzhou", 119.413, 32.394]
+  - ["Lianyungang", 119.222, 34.597]
+  - ["Huai'an", 119.015, 33.61]
+  - ["Taizhou", 119.925, 32.456]
+  - ["Zhenjiang", 119.425, 32.188]
+  - ["Suqian", 118.275, 33.963]
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Jiangsu's solar parks, not its rooftops.</b> No area of Jiangsu has
+      been mapped panel by panel, so there is nothing to calibrate a per-building rooftop
+      classifier against here. Everything on the map is either hand-mapped in OpenStreetMap or
+      an array the segmentation model outlined directly, which in practice means installations
+      of roughly 400 m&sup2; and up. Distributed solar, on factory and village roofs, holds most
+      of Jiangsu's capacity, and almost all of it is missing from Best. OpenStreetMap holds
+      almost no rooftop solar here, so the model's outlines on roofs have nothing to be priced
+      against and count for close to nothing.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined many of Jiangsu's solar parks. A site's capacity is its area times a fixed
+      density of panels per square metre of site, measured on parks elsewhere, so a single
+      park can read high or low, and the range around Best is wide for that reason.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Jiangsu has about
+      290 of them waiting, together about two fifths of all the area the model outlined, as
+      well as about 1,800 large model outlines below that size. Many of them are likely real
+      parks nobody has mapped yet. None has been checked, so they are missing from Best, and
+      some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>The model still misses installations.</b> On the held-out Huaiyin county, a model
+      trained on Jiangsu's own OpenStreetMap labels and the general model found almost the same
+      share of the mapped installations of 500 m&sup2; and up, and a tie goes to the local
+      model, which also outlines far fewer unmapped objects on open land. The mapped
+      installations count anyway; the unmapped ones it misses are missing from Best.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A park
+      built on empty land that nobody has mapped yet falls outside both rules and is not on this
+      page. Cells that were not imaged are hatched on the map. The building footprints used here
+      map cities only, so in Jiangsu the villages and the open country between them were not
+      imaged: about half the province's cells are hatched, and parks on that land are on the
+      page only where they are mapped.
+    - >-
+      <b>Regions are counties, and border cells are kept whole.</b> Jiangsu is run as a
+      province, so the regions on this page are its counties and county-level cities. A map cell
+      that straddles the border with Shandong, Anhui, Zhejiang or Shanghai is counted in full,
+      so a few panels outside Jiangsu are in this page's total.
+    - >-
+      <b>The plausibility check cannot vouch for the county figures here.</b> It compares each
+      county's ground-mounted capacity with its rooftop capacity, and most counties are flagged.
+      That is expected where rooftop systems are mostly too small for the model to see, since
+      the comparison then has little to divide by. It also means the check says little either
+      way about false detections on open ground.

@@ -2104,6 +2104,40 @@ aois:
       "0306_0086", "0308_0107", "0308_0128", "0309_0128", "0310_0090", "0310_0116",
     ]
 
+  # 2026-12-04 (owner: "2 Chinese Provinces with lots of PV"): Jiangsu, a Chinese province run as an
+  # AOI of its own (division.subtype region: compose clips to its geoBoundaries CHN ADM1 polygon
+  # by name; its regions are the ADM2 units inside it, as Texas's counties). Jiangsu's PV fleet
+  # was first among China's provinces at 2026-09-30, 102.5 GW (NEA, via the Jiangsu renewable
+  # energy industry association). Localized ResNet v70r_resnet50_jiangsu (run_country_compute.sh's generic
+  # case); labels from the Geofabrik extract (asia/china). VIDA holds no footprint in Jiangsu or
+  # Shandong (its 2.7M Chinese rows, nearly all Google's, lie elsewhere), so
+  # data/vida/CHN.parquet is VIDA plus OSM buildings and cells cannot be chosen by buildings:
+  # floor 1 (configs/queue/china.rows) and `ring_cells: 40` dilate the selection to every cell
+  # inside the province. Window Mar-Nov 2026, as Japan's (preflight in
+  # /home/tobi/earthpv_data/stage_japan_20261204/cn_window.txt: Apr-Sep left Nanjing 7, Suzhou
+  # 8, Nantong 8; Mar-Nov gives Suzhou 14, Nanjing and Nantong 15).
+  jiangsu:
+    bbox: [116.4, 30.8, 122.0, 35.2]
+    division: { name: Jiangsu Province, country: CN, subtype: region, iso3: CHN }
+    # On the global 0.1 degree lattice (earthpv.global_grid). Never change it once compose
+    # has run: it names every cell.
+    grid_origin: [116.4, 30.8]
+    compose_window: ["2026-03-01", "2026-11-30"]
+    cell_selection: duckdb
+    # 2026-12-11: `ring_cells: 40` (every cell in the province, ~2,744 cells for both) dropped
+    # for the standard rule, >= 1000 buildings + every OSM solar cell (Jiangsu 528, Shandong
+    # 619 cells): data/vida/CHN.parquet is CMAB since 2026-12-09, so cells can be chosen by
+    # buildings, and at the 36-scene default the link composes ~45 cells/h, too slow for every
+    # cell within the week the owner gave (CMAB maps cities only: villages are not imaged).
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Huaiyinxian (geoBoundaries ADM2 inside the AOI), 5 cells: 42 of 497 dissolved
+    # >= 400 m2 positives (8.5%). 2026-12-16: pick_val_region.py first chose Nanjingshi, whose 4
+    # val chips fell short of the chain's minimum of 8; Huaiyinxian is its rule's next region,
+    # set before any model was trained (as Luxembourg's Mersch). Yixingshi is the core.
+    val_tiles: [
+      "0024_0027", "0025_0028", "0025_0029", "0025_0030", "0026_0028",
+    ]
+
   # 2026-12-04 (owner: "2 Chinese Provinces with lots of PV"): Shandong, a Chinese province run as an
   # AOI of its own (division.subtype region: compose clips to its geoBoundaries CHN ADM1 polygon
   # by name; its regions are the ADM2 units inside it, as Texas's counties). Shandong's PV fleet

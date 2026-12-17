@@ -1953,6 +1953,39 @@
         "leads": 0,
         "blobs": 72
       }
+    },
+    "jiangsu": {
+      "file": "jiangsu_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_new_leads.geojson",
+      "n": 7642,
+      "size_bytes": 8498307,
+      "osm_as_of": "2026-12-03",
+      "min_distance_m": 100,
+      "made": "2026-12-17",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 1,
+        "review": 0,
+        "no_dem": 5
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 1455
+      },
+      "blobs": {
+        "file": "jiangsu_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_blob_leads.geojson",
+        "n": 294,
+        "size_bytes": 1683082,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
     }
   },
   "release": "https://github.com/open-energy-transition/earthpv/releases/tag/pv-new-leads-2026-11-02"

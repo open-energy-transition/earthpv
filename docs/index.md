@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 54
+n_atlases: 55
 search:
   exclude: true
 ---
@@ -34,6 +34,7 @@ search:
 - [Ireland](atlas-ireland.md){ data-iso="IRL" }
 - [Italy](atlas-italy.md){ data-iso="ITA" }
 - [Japan](atlas-japan.md){ data-iso="JPN" }
+- [Jiangsu](atlas-jiangsu.md){ data-iso="CHN" }
 - [Latvia](atlas-latvia.md){ data-iso="LVA" }
 - [Lithuania](atlas-lithuania.md){ data-iso="LTU" }
 - [Luxembourg](atlas-luxembourg.md){ data-iso="LUX" }
