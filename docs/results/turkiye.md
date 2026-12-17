@@ -13,8 +13,8 @@ Interactive: [Turkey PV evidence atlas](../atlas-turkiye.md).
 
 | | |
 | --- | --- |
-| Verified | **10,714.9 MWp** (90% 8,036 to 14,647) |
-| Best estimate | **17,598.4 MWp** (90% 14,329 to 22,247) |
+| Verified | **10,681.4 MWp** (90% 8,013 to 14,599) |
+| Best estimate | **17,564.9 MWp** (90% 14,303 to 22,214) |
 | Grid | 5,534 imaged cells of 0.1&deg;, of the 8,319 that cover the country; 81 provinces (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, May to September 2026; median scene 31 July, middle half 9 July to 27 August |
 | Model | `v19_combined_turkiye` epoch 12, localized (tied `v5_combined_france` on holdout recall, better outlines; see below) |
@@ -46,6 +46,17 @@ Interactive: [Turkey PV evidence atlas](../atlas-turkiye.md).
     ([Ember](https://ember-energy.org/data/china-solar-exports-data/)). That is not a ceiling
     here: China shipped Turkey about six times as much capacity in cells, which Turkish
     factories assemble into modules. Neither figure is ground truth for the map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 15 parks as planned (about 34 MWp had they been built) and 1 park as under
+construction (326 MWp of outline, none of it showing panels on Sentinel-2) in Turkey. The first
+build counted every one mapped with a solar source tag as built. Since 17 December 2026 a
+planned or disused park is left out and one under construction counts only for the share of its
+outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 10,714.9 to 10,681.4 MWp and Best from
+17,598.4 to 17,564.9 MWp. The map draws the planned parks with a dotted outline and the park
+under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -147,8 +158,8 @@ The model's own estimate is **10,916.8 MWp** (`est_mwp_rc`, 90% 7,617 to 15,504)
 it ground; 6,427.1 (90% 4,656 to 8,909) before the 396 judged parks. Without a recall
 reference it equals the precision-weighted `est_mwp_cal`.
 
-**Verified is the hand-mapped layer at the two constants.** 4,307 reference features after
-dissolving: 8,773.7 MWp of ground and 1,935.4 of rooftop. 3,085 of them are matched by a
+**Verified is the hand-mapped layer at the two constants.** 4,305 reference features after
+dissolving: 8,740.2 MWp of ground and 1,935.4 of rooftop. 3,085 of them are matched by a
 candidate. Best is floored at Verified plus the judged parks in 983 cells.
 
 | Province | Verified (MWp) | Best (MWp) |

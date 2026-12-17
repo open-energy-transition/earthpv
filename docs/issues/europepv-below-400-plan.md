@@ -37,7 +37,7 @@ most of the capacity.
 | Italy | 19,972.6 | 43,687.0 (2025-12-31) | 46% | not measured | part 2 |
 | Netherlands | 5,131.8 | 29,426.5 (2025-12-31) | 17% | not measured | part 1 |
 | Poland | 9,085.4 | 27,105.5 (2026-08) | 34% | not measured | part 2 |
-| Turkey | 17,598.4 | 25,926.7 (2025-12-31) | 68% | not measured | not inventoried |
+| Turkey | 17,564.9 | 25,926.7 (2025-12-31) | 68% | not measured | not inventoried |
 | France | 13,447.1 | 24,433.1 (2024-12-31) | 55% | not measured | part 1 first, part 4a |
 | United Kingdom | 20,055.5 | 23,402.1 (2026-09-30) | 86% | roof area, DESNZ, per nation | done |
 | Belgium | 970.8 | 12,128.3 (2026-09-30) | 8% | not measured | part 1 |
