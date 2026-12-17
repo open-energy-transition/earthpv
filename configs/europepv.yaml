@@ -29,6 +29,15 @@ members_from: configs/combined/europe.yaml
 overrides:
   # The published page (2026-11-19, 983c897) is the localized ResNet run, not data/predictions.
   denmark: {pred_dir: data/predictions_resnet_20261119}
+  # The OSM-lifecycle rebuild (2026-12-17: planned and disused plants out of the national
+  # pulls) rewrites data/labels/<aoi>_national_osm_solar.parquet ahead of republishing the
+  # pages. Until a country's page is republished, its member reads the file its published
+  # page was built from, so the control holds; drop each line when its page is republished.
+  hungary: {osm_solar: data/labels/hungary_national_osm_solar_PRE_lifecycle_20261217.parquet}
+  # Copies of the files the published pages were built from (2026-11-10), taken while the
+  # lifecycle pull for Portugal was running, so this build does not race it.
+  netherlands: {osm_solar: data/europepv/pinned_inputs/netherlands_national_osm_solar_20261110.parquet}
+  portugal: {osm_solar: data/europepv/pinned_inputs/portugal_national_osm_solar_20261110.parquet}
 # Run on another machine (PR #53): only its page's cells are here, split by area.
 page_only: [sweden]
 
@@ -68,3 +77,51 @@ countries:
   SI: slovenia
   SK: slovakia
   XK: null            # lead files only (v28), no atlas
+
+# The half below 400 m2 where a register prices it and the country's page has none yet
+# (scripts/europepv_below400.py, then europepv_layout.py): release 1 of
+# docs/issues/europepv-below-400-release-plan.md. Each register is priced by the method
+# `register_placement_test.py choose` picked for it (owner, 2026-12-16: "for the European
+# atlas use for now the best scoring method"), at the constant the test fitted, and only
+# inside its own municipalities. Germany, the United Kingdom and Switzerland keep the
+# roofband halves their pages publish. `class` is the register's own size class: what lies
+# between its edge and about 72 kWp (400 m2 of modules) is not measured. `tested_per` is the
+# unit the gates were read at (decision 9). `states`: release-1 states allowed (default [1]).
+below400:
+  netherlands:
+    registers: [netherlands]
+    class: installations up to 15 kWp (panel, DC)
+    tested_per: municipality (gemeente)
+    not_measured: rooftops of 15 to about 72 kWp, published only with larger roofs
+  belgium:
+    registers: [belgium, wallonia]
+    class: up to 72 kVA in Flanders, up to 10 kVA in Wallonia (inverter, AC)
+    tested_per: municipality (gemeente, commune)
+    not_measured: >-
+      Brussels and the Walloon communes outside ORES's grid; in Wallonia, rooftops of 10 to
+      about 72 kVA
+  luxembourg:
+    registers: [luxembourg]
+    class: installations up to 72 kW, rooftop and ground together
+    tested_per: commune
+  france:
+    registers: [france_departement]
+    class: units up to 72 kW, rooftop and ground together, read back to 31 July 2024
+    tested_per: departement (per commune it fails the gates)
+  portugal:
+    registers: [portugal_concelho]
+    class: self-consumption units up to 30 kW
+    tested_per: municipality (concelho; per parish it fails the gates)
+    not_measured: the Azores and Madeira; rooftops of 30 to about 72 kWp
+  hungary:
+    registers: [hungary_district]
+    class: household-sized plants up to 50 kVA (inverter, AC)
+    tested_per: district (jaras; per settlement it fails the gates)
+    not_measured: rooftops of 50 kVA to about 72 kWp
+  greece:
+    registers: [greece_pe]
+    class: net-metered PV on buildings up to 72 kW
+    tested_per: regional unit (per municipality it sits on the gate)
+    not_measured: >-
+      the old rooftop programme (up to 10 kW, feed-in, 375.4 MW nationally), a separate
+      scheme in no municipal table

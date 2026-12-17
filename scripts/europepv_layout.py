@@ -102,16 +102,34 @@ def page_data(page: Path) -> dict:
 # Members
 # --------------------------------------------------------------------------------------
 
+def below400_half(aoi: str, cfg: dict) -> tuple[Path | None, dict | None]:
+    """EuropePV's own half below 400 m2 for a country (`below400:` in the config, built by
+    scripts/europepv_below400.py): the cells file and its record, or (None, None)."""
+    if aoi not in (cfg.get("below400") or {}):
+        return None, None
+    d = Path(cfg.get("below400_dir", "data/europepv/below400")) / aoi
+    cells, meta = d / "sub400_central_incremental_buildings.parquet", d / "sub400_band_meta.json"
+    if not cells.exists() or not meta.exists():
+        raise SystemExit(f"{aoi}: no half below 400 m2 in {d}; run "
+                         f"scripts/europepv_below400.py --only {aoi}")
+    return cells, json.loads(meta.read_text())
+
+
 def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) -> dict | None:
     from earthpv.combine import member_inputs
 
     page = Path(cfg["published_pages"].format(aoi=aoi))
     if not page.exists():
         return None
+    half, half_meta = below400_half(aoi, cfg)
     d = out / "members" / aoi
     meta_p = d / "meta.json"
-    if not rebuild and meta_p.exists() and \
-            json.loads(meta_p.read_text()).get("cache_version") == CACHE_VERSION:
+    cached = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    # A cached member is stale when its half below 400 m2 changed (added, removed, rebuilt).
+    same_half = (cached.get("below400_cells") == (str(half) if half else None)
+                 and (cached.get("below400_record") or {}).get("central_mwp")
+                 == (half_meta or {}).get("central_mwp"))
+    if not rebuild and cached.get("cache_version") == CACHE_VERSION and same_half:
         dr = np.load(d / "draws.npz")
         return {"long": {g: pd.read_parquet(d / f"long_{g}.parquet") for g in grids},
                 "imaged": {g: pd.read_parquet(d / f"imaged_{g}.parquet") for g in grids},
@@ -123,7 +141,9 @@ def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) ->
     if aoi in cfg.get("page_only", []):
         m = cl.page_member(grids, aoi, page)
     else:
-        m = cl.build_member(grids, member_inputs(aoi, cfg["specs"][aoi]), page, d)
+        m = cl.build_member(grids, member_inputs(aoi, cfg["specs"][aoi]), page, d,
+                            below400_cells=half)
+        m["meta"]["below400_record"] = half_meta
     for g in grids:
         m["long"][g].to_parquet(d / f"long_{g}.parquet")
         m["imaged"][g].to_parquet(d / f"imaged_{g}.parquet")
@@ -133,6 +153,62 @@ def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) ->
     m["meta"]["cache_version"] = CACHE_VERSION
     meta_p.write_text(json.dumps(m["meta"], indent=2))
     return m
+
+
+# The plan's method families (docs/issues/europepv-below-400-release-plan.md).
+FAMILY_NAME = {"M1": "roofband", "M2": "roofclf placement"}
+
+
+def _and(xs: list[str]) -> str:
+    xs = [x for x in xs if x]
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1] if xs else ""
+
+
+def below400_status(meta: dict, sr: dict, roof_status: dict, spec: dict | None) -> dict:
+    """How a country's rooftop PV below 400 m2 is measured: by its own page (Germany, the
+    United Kingdom and Switzerland: roofband), by EuropePV's register-priced half
+    (`below400:` in the config), or not at all."""
+    if meta.get("below400_source") == "europepv":
+        rec, spec = meta["below400_record"], spec or {}
+        regs = [{k: r.get(k) for k in (
+            "register", "short", "name", "publisher", "url", "licence", "vintage", "quantity",
+            "family", "method", "state", "kwp_per_unit", "unit", "band_m2", "loo_median_ape",
+            "loo_weighted_ape", "truth_over_pred_by_size_quintile", "units_tested",
+            "register_mw_tested", "register_mw_all", "municipalities_in_register",
+            "roofs_priced", "priced_mw_before_dedup")} for r in rec["registers"]]
+        return {
+            "below400_measured": True, "below400_source": "europepv",
+            "below400_method": _and(sorted({FAMILY_NAME[r["family"]] for r in regs})),
+            "below400_register": _and([r["short"] for r in regs]),
+            "below400_registers": regs,
+            "below400_class": spec.get("class"), "below400_tested_per": spec.get("tested_per"),
+            "below400_not_measured": " ".join(str(spec.get("not_measured") or "").split())
+            or None,
+            "below400_priced_mwp": rec["priced_mw_before_dedup"],
+            "below400_dedup_dropped_mwp": rec["dedup_dropped_mw"],
+            "below400_osm_small_rooftop_mwp": rec["osm_small_rooftop_in_registers_mw"],
+            "below400_central_mwp": rec["central_mwp"],
+        }
+    measured = bool(roof_status.get("measured"))
+    return {
+        "below400_measured": measured, "below400_source": "page" if measured else None,
+        "below400_method": (("roofband" if sr.get("method") == "roof_area" else "roofclf")
+                            if measured else None),
+        "below400_register": sr.get("register") if sr.get("method") == "roof_area" else None,
+    }
+
+
+def below400_domain(aoi: str, cfg: dict) -> tuple[set[str], object]:
+    """A EuropePV half's measured cells: global cells with half their roofs or more inside a
+    priced municipality, and the municipalities' union (a cell with no roof is measured
+    where its centre lies in it)."""
+    import geopandas as gpd
+
+    d = Path(cfg.get("below400_dir", "data/europepv/below400")) / aoi
+    dom = pd.read_parquet(d / "below400_domain.parquet")
+    union = gpd.read_parquet(d / "below400_municipalities.geoparquet").geometry.union_all()
+    return set(dom.loc[dom["share_in_register"] >= 0.5, "gcell"]), \
+        (set(dom["gcell"]), union)
 
 
 # --------------------------------------------------------------------------------------
@@ -364,22 +440,29 @@ def main() -> int:
 
         layout_best = round(float(c["best_mw"].sum()), 1)
         lattice_best = round(float(lc["mwp_best"].sum()), 1)
-        gap = meta["page_mwp_best"] - meta["beyond_border_mwp"] - layout_best
+        # The run split: the page's own, or the page's inputs with EuropePV's half below 400 m2.
+        run_best = meta.get("mwp_best", meta["page_mwp_best"])
+        gap = run_best - meta["beyond_border_mwp"] - layout_best
         if abs(gap) > 0.2 or abs(lattice_best - layout_best) > 0.2:
-            raise RuntimeError(f"{aoi}: page {meta['page_mwp_best']} - beyond border "
+            raise RuntimeError(f"{aoi}: run {run_best} - beyond border "
                                f"{meta['beyond_border_mwp']} != layout {layout_best} "
                                f"(0.1 degree: {lattice_best})")
         # The joint interval: Best's draws less what lies beyond the border, in proportion.
-        keep = layout_best / meta["page_mwp_best"] if meta["page_mwp_best"] else 1.0
+        keep = layout_best / run_best if run_best else 1.0
         draws_b.append(np.asarray(m["draws"]["mwp_best"], float) * keep)
         draws_v.append(np.asarray(m["draws"]["mwp_verified"], float))
 
+        if meta.get("size_bins"):
+            # The bins of the run with EuropePV's half (the page's own do not hold it).
+            pdata = {**pdata, "bins": meta["size_bins"],
+                     "totals": {**t, **meta["size_totals"]}}
         bins, extra = member_bins(pdata, m["beyond"], meta["beyond_border_mwp"])
         pop = size_population(bins, extra["unbinned"], m["inst"])
         pops.append(pop)
         st = size_stats(bins, extra["unbinned"], m["inst"], pop)
         sr = pdata.get("small_roof") or {}
         roof_status = t.get("small_rooftop_status") or {}
+        b4 = below400_status(meta, sr, roof_status, cfg.get("below400", {}).get(aoi))
         sizes[iso2] = {"bins": bins, **extra, **st}
         dates[iso2] = t.get("imagery_dates")
         status[iso2] = {
@@ -387,12 +470,11 @@ def main() -> int:
             "tier": pdata.get("tier"),
             "page_mwp_best": meta["page_mwp_best"], "page_mwp_verified": meta["page_mwp_verified"],
             "page_mwp_best_ci": t.get("mwp_best_ci"),
+            "run_mwp_best": run_best,
+            "run_mwp_best_ci": meta.get("control_mwp_best_ci"),
             "layout_mwp_best": layout_best,
             "beyond_border_left_out_mwp": meta["beyond_border_mwp"],
-            "below400_measured": bool(roof_status.get("measured")),
-            "below400_method": (("roofband" if sr.get("method") == "roof_area" else "roofclf")
-                                if roof_status.get("measured") else None),
-            "below400_register": sr.get("register") if sr.get("method") == "roof_area" else None,
+            **b4,
             "farm_ground_measured": bool((t.get("small_ground_status") or {}).get("measured")),
             "csp_checked": (t.get("csp_status") or {}).get("checked"),
             **{k: round(float(c[v].sum()), 1) for k, (v, _) in LAYERS.items()},
@@ -410,12 +492,35 @@ def main() -> int:
     share = by_lat.groupby(["kx", "ky"])["country"].agg(lambda s: ",".join(sorted(set(s))))
     cells = cells.merge(share.rename("countries").reset_index(), on=["kx", "ky"])
     measured400 = {iso for iso, s in status.items() if s.get("below400_measured")}
-    cells["below400_measured"] = cells["countries"].map(
-        lambda s: all(c in measured400 for c in s.split(",")))
+    # Per country and cell: a page's half covers its whole country; EuropePV's covers the
+    # registers' municipalities only (Brussels, the Azores and Madeira are not measured).
+    import shapely
+
+    from earthpv import global_grid
+    by_lat["gcell"] = global_grid.name(by_lat["kx"], by_lat["ky"])
+    meas = by_lat["country"].isin(measured400).to_numpy().copy()
+    for iso, s in status.items():
+        if s.get("below400_source") != "europepv":
+            continue
+        inside, (with_roofs, union) = below400_domain(s["aoi"], cfg)
+        rows = (by_lat["country"] == iso).to_numpy()
+        g = by_lat.loc[rows, "gcell"]
+        ok = g.isin(inside).to_numpy().copy()  # pandas hands out a read-only view
+        no_roof = ~g.isin(with_roofs).to_numpy()
+        if no_roof.any():
+            x0, y0 = global_grid.corners(by_lat.loc[rows, "kx"], by_lat.loc[rows, "ky"])
+            shapely.prepare(union)
+            ok |= no_roof & shapely.contains_xy(union, np.asarray(x0) + 0.05,
+                                                np.asarray(y0) + 0.05)
+        meas[rows] = ok
+        s["below400_cells_measured"] = int(ok.sum())
+        s["below400_cells_not_measured"] = int((~ok).sum())
+    by_lat["below400_measured"] = meas
+    cells = cells.merge(by_lat.groupby(["kx", "ky"], as_index=False)["below400_measured"].all(),
+                        on=["kx", "ky"], how="left")
     inst = pd.concat(insts, ignore_index=True)
     cells = cells.merge(cell_median_kwp(inst, lattice), on=["kx", "ky"], how="left")
     cells["n_located_ge400"] = cells["n_located_ge400"].fillna(0).astype(int)
-    from earthpv import global_grid
     cells["gcell"] = global_grid.name(cells["kx"], cells["ky"])
     cells["lon0"], cells["lat0"] = global_grid.corners(cells["kx"], cells["ky"])
     cells = cells[(cells["imaged_frac"] > 0) | (cells["mwp_best"] > 0)].reset_index(drop=True)
@@ -433,8 +538,8 @@ def main() -> int:
                      crs="EPSG:4326").to_parquet(args.out / "europepv_cells_0p1.geoparquet")
     cells.drop(columns=["kx", "ky", "beyond_border_mwp"]).to_csv(
         args.out / "europepv_cells_0p1.csv", index=False, float_format="%.4f")
-    by_lat.assign(gcell=global_grid.name(by_lat["kx"], by_lat["ky"])).drop(
-        columns=["kx", "ky"]).to_parquet(args.out / "europepv_cells_0p1_by_country.parquet")
+    by_lat.drop(columns=["kx", "ky"]).to_parquet(
+        args.out / "europepv_cells_0p1_by_country.parquet")
     inst.to_parquet(args.out / "europepv_installations.parquet")
 
     # ---- atlite cutout

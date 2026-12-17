@@ -12,9 +12,12 @@ lost a patch. The template file itself is not changed. On top of the country pag
 - Europe-wide figures beside the atlas: published EU and Europe totals, and per-country
   datasets summed over the atlas's own countries (configs/external/europe_reference_capacity.yaml).
 
-Below 400 m2 rooftop PV is measured in three countries only (Germany, Switzerland and the
-United Kingdom, by roofband), so the page as a whole reads "not measured" there, and every
-surface that shows the rooftop estimate below 400 m2 says where it is measured.
+Below 400 m2 rooftop PV is measured only where a register prices it: Germany, Switzerland and
+the United Kingdom by the roofband halves their own pages carry, and the countries under
+`below400:` in configs/europepv.yaml by EuropePV's own register-priced half (release 1 of
+docs/issues/europepv-below-400-release-plan.md; roofband or roofclf placement, whichever the
+register test picked). The page as a whole reads "not measured" there, and every surface that
+shows the rooftop estimate below 400 m2 says where it is measured and how.
 
 Inputs: scripts/europepv_layout.py's outputs (`layout`), the published member pages
 (configs/europepv.yaml `published_pages`) and scripts/europepv_atlite.py's summary (the
@@ -70,6 +73,8 @@ MAP_VIEW = [-11.0, 34.6, 32.0, 71.3]
 SIZE_CLASSES = [("400–5,000 m²", (2, 3)), ("5,000–100,000 m²", (4, 5)), ("≥100,000 m²", (6,))]
 # The median installation per cell needs at least this many located installations.
 MIN_N_CELL_MEDIAN = 3
+# The below-400 methods of docs/issues/europepv-below-400-release-plan.md, as the page names them.
+FAMILY_LABEL = {"M1": "roofband", "M2": "roofclf placement"}
 CELL_COLS = ["lon0", "lat0", "mwp_verified", "mwp_best", "osm_mwp", "osm_n", "small_central",
              "mwp_large", "in_domain", "n_pv_buildings", "osm_mwp_unmatched", "best_floor_lift",
              "model_covered", "small_ground", "csp_mwp", "ci", "b4m", "med_kwp", "n_ge400"]
@@ -138,7 +143,7 @@ def europe_patches(eu: dict) -> list[tuple]:
     nb4 = len(eu["b4m_names"])
     n = eu["n_countries"]
     b4 = _and(eu["b4m_names"])
-    regs = _and(eu["b4m_registers"])
+    how = eu["b4m_how"]
     rest = n - nb4
     return [
         # ── hero and KPI tiles
@@ -152,7 +157,7 @@ def europe_patches(eu: dict) -> list[tuple]:
          '        + "rooftops among them, are not measured here, so the total is a floor.";',
          f'      : "Installations of about 400 m² and up, the smallest the satellite model can outline, "\n'
          f'        + "plus any mapped by hand in OpenStreetMap. Rooftop PV below 400 m² is "\n'
-         f'        + "measured in {b4} only (roofband, priced against {regs}); in the other {rest} "\n'
+         f'        + "measured in {b4} only ({how}); in the other {rest} "\n'
          f'        + "countries it is not measured, so the total is a floor.";'),
         ("kDomain tile",
          '    kd.textContent = "not measured";\n    kd.classList.add("nm");\n'
@@ -160,12 +165,12 @@ def europe_patches(eu: dict) -> list[tuple]:
          '      "rooftop PV below 400&nbsp;m&sup2;: no calibrated estimate in any 0.1&deg; cell yet";',
          f'    kd.innerHTML = "{nb4}<small>/ {n}</small>";\n'
          f'    document.getElementById("kDomainK").innerHTML =\n'
-         f'      "countries with a rooftop estimate below 400&nbsp;m&sup2; (roofband: {b4}); "\n'
+         f'      "countries with a register-priced rooftop estimate below 400&nbsp;m&sup2; ({b4}); "\n'
          f'      + "in the other {rest} it is not measured";'),
         # ── countries in place of provinces
         ("countries ranked", "Provinces, ranked by capacity", "Countries, ranked by capacity"),
         ("country table small th", '<th id="thSmall">Small rooftop PV, checked cells</th>',
-         '<th id="thSmall">Rooftop &lt;400 m², roofband</th>'),
+         '<th id="thSmall">Rooftop &lt;400 m², register-priced</th>'),
         ("country chart subtitle",
          "Province totals sum the 0.1° cells whose centre falls inside each province.",
          "A cell on a border is split between its countries by where their installations are."),
@@ -237,11 +242,11 @@ def europe_patches(eu: dict) -> list[tuple]:
          "  const EU = T.europe || {};\n"
          "  const CI_IDX = COL(\"ci\"), B4M_IDX = COL(\"b4m\"), MED_IDX = COL(\"med_kwp\"), NGE_IDX = COL(\"n_ge400\");\n"),
         ("small layer label", ': "Satellite rooftop, < 400 m²",',
-         f': "Roofband, < 400 m² ({nb4} countries)",'),
+         f': "Register-priced, < 400 m² ({nb4} countries)",'),
         ("small layer desc",
          ': "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"',
-         f': "Roofband, roof area in a building-size band priced against {regs}, for rooftop PV '
-         f'below the 400 m² segmentation floor in {b4}; not measured in the other countries"'),
+         f': "Rooftop PV below the 400 m² segmentation floor, {how}, in {b4}; not measured in '
+         f'the other countries"'),
         ("median layer def",
          "    // Where rooftop solar could still go, so no total includes it.",
          "    // EuropePV: the median located installation from 400 m2 up, by count, in kWp.\n"
@@ -266,7 +271,8 @@ def europe_patches(eu: dict) -> list[tuple]:
         ("tip small",
          "    h += row(ROOF_FLOOR_UNIFORM ? `satellite rooftop ${fmt(ROOF_FLOOR)}–400 m²` : \"satellite rooftop &lt;400 m²\",\n"
          "      HAS_SMALL_ROOF ? `${fmt5(smallTotal)} MWp` : \"not measured\");",
-         "    h += (B4M_IDX >= 0 && c[B4M_IDX]) ? row(\"roofband rooftop &lt;400 m²\", `${fmt5(smallTotal)} MWp`)\n"
+         "    h += (B4M_IDX >= 0 && c[B4M_IDX])\n"
+         "      ? row(`rooftop &lt;400 m², ${(ctry && ctry.b4) || \"register-priced\"}`, `${fmt5(smallTotal)} MWp`)\n"
          "      : row(\"rooftop &lt;400 m²\", \"not measured\");"),
         ("tip median", "    if (c[COVERED_IDX] === 0) h += row(\"coverage\", \"OSM-mapped only, not imaged\");",
          "    if (MED_IDX >= 0 && c[MED_IDX] > 0) h += row(\"median installation &ge;400 m²\",\n"
@@ -276,15 +282,15 @@ def europe_patches(eu: dict) -> list[tuple]:
         ("size note",
          '      + "up. Rooftop installations below 400 m² are not measured in this atlas yet: areas "\n'
          '      + "mapped panel by panel are what such an estimate is fitted on.");',
-         f'      + "up. Rooftop installations below 400 m² are measured in {b4} only, by roofband "\n'
-         f'      + "priced against {regs}; in the other {rest} countries they are not measured yet.");'),
+         f'      + "up. Rooftop installations below 400 m² are measured in {b4} only, {how}; "\n'
+         f'      + "in the other {rest} countries they are not measured yet.");'),
         ("size desc small",
          '      : "<b>Rooftop PV below 400 m² is not measured in this atlas</b>: the rooftop classifier "\n'
          '        + "that estimates it has not been calibrated for this country, so below 400 m² the "\n'
          '        + "rooftop bars hold only installations mapped in OpenStreetMap and the few small arrays "\n'
          '        + "the segmentation model outlines. Household rooftop PV is missing from them: read "\n'
          '        + "them as a floor, not an estimate. ";',
-         f'      : "<b>Rooftop PV below 400 m² is measured in {b4} only</b>, by roofband. "\n'
+         f'      : "<b>Rooftop PV below 400 m² is measured in {b4} only</b>, {how}. "\n'
          f'        + "Elsewhere the rooftop bars below 400 m² hold only mapped installations and the few "\n'
          f'        + "small arrays the model outlines: a floor, not an estimate. ";'),
         ("size desc ground", "the detector for small arrays beside fields has not been run for this country. ",
@@ -312,7 +318,7 @@ def europe_patches(eu: dict) -> list[tuple]:
         ("footer roofband",
          "      (T.small_ground_status || {}).measured ? `farm ground-PV detector` : \"\"].filter(Boolean).join(\" + \")",
          f"      (T.small_ground_status || {{}}).measured ? `farm ground-PV detector` : \"\",\n"
-         f"      `roofband priced against {regs} ({nb4} countries)`].filter(Boolean).join(\" + \")"),
+         f"      `rooftop PV below 400 m² priced against registers ({nb4} countries)`].filter(Boolean).join(\" + \")"),
         ("map help median", '        <p id="potentialNote" hidden></p>',
          "        <p><b>Median installation size.</b> \"Show\" &rarr; \"Median installation size\" "
          "colours each cell by its median installation of 400 m&sup2; and up, in kWp: half of the "
@@ -658,6 +664,20 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     # The registers by their own names, as the country pages call them.
     reg_names = {"MaStR": "MaStR", "Pronovo": "Pronovo", "MCS": "MCS"}
     b4m_regs = [reg_names.get(r, r) for r in b4m_regs]
+    # How each measured country prices it: roofband everywhere a page carries a half; for
+    # EuropePV's own halves, the method the register test picked (roofband or roofclf
+    # placement).
+    b4_method = {i: status[i].get("below400_method") or "roofband" for i in b4m}
+    by_method: dict[str, list[str]] = {}
+    for i in b4m:
+        by_method.setdefault(b4_method[i], []).append(names[i])
+    b4m_how = ("each priced against its own register: "
+               + "; ".join(f"by {m} in {_and(v)}" for m, v in sorted(
+                   by_method.items(), key=lambda kv: -len(kv[1])))
+               if len(by_method) > 1 else
+               f"by {next(iter(by_method), 'roofband')}, priced against {_and(b4m_regs)}")
+    eu_added = [i for i in b4m if status[i].get("below400_source") == "europepv"]
+    page_half = [i for i in b4m if i not in eu_added]
 
     # ── cells
     cells = pd.read_parquet(layout / "europepv_cells_0p1.geoparquet").drop(columns="geometry")
@@ -852,23 +872,62 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "installations located in it, so it includes the model's estimate of the arrays it "
         "misses. The <i>median installation</i> counts the located installations, each once, "
         "whatever its size. Below 400 m² rooftop PV is measured in "
-        f"{_and(b4m_names)} only, by roofband, which estimates capacity per cell, not per "
-        "installation; its share is beside the bars and the median of all sizes is in the "
-        "table's download."
+        f"{_and(b4m_names)} only, priced against registers per cell, not per installation; "
+        "its share is beside the bars and the median of all sizes is in the table's "
+        "download."
         + (f" * {_and(from_bins)}: no located installations are at hand, so its sizes are "
            "spread over its size bins' totals." if from_bins else "")
     )
 
     # ── method text
-    reg_text = _and([f"{names[i]}'s {status[i].get('below400_register')}" for i in b4m])
+    m2 = by_method.get("roofclf placement", [])
     method_roofband_html = (
-        f"<b>Smaller rooftop arrays, by roofband, in {_and(b4m_names)}.</b> Below about 400 m² "
-        "an array is smaller than the pixels it sits in and cannot be outlined. Where a "
-        f"national register records every installation ({reg_text}), roofband multiplies "
-        "the roof area of every building in a size band by a constant fitted against the "
-        "register, so that the band stands for the rooftop PV below 400 m². Nothing is "
-        "observed on any one roof. Each country's band and constant are on its own atlas. In "
-        f"the other {n_c - len(b4m)} countries rooftop PV below 400 m² is not measured.")
+        f"<b>Smaller rooftop arrays, priced against registers, in {len(b4m)} countries.</b> "
+        "Below about 400 m² an array is smaller than the pixels it sits in and cannot be "
+        "outlined. Where a register counts small installations per municipality, its total "
+        "is shared out over buildings. <i>Roofband</i> multiplies the roof area of every "
+        "building in a size band by one constant fitted against the register"
+        + (f"; <i>roofclf placement</i> ({_and(m2)}) weights each roof also by the "
+           "probability Pakistan's rooftop classifier gives it from its Sentinel-2 "
+           "reflectance, where that placed the register's municipalities better than roof "
+           "area alone" if m2 else "")
+        + ". Nothing is observed on any one roof: the register sets the level, the buildings "
+        "the geography. Mapped rooftop PV below 400 m² is combined with it per cell, not "
+        "added, and roofs under a detected or mapped installation are left to it. Each "
+        "country's register, size class and test are listed below the steps. In the other "
+        f"{n_c - len(b4m)} countries rooftop PV below 400 m² is not measured.")
+    b4_items = []
+    for i in b4m:
+        st = status[i]
+        if st.get("below400_source") != "europepv":
+            b4_items.append(
+                f"<li><b>{_esc(names[i])}</b>: roofband, priced against "
+                f"{_esc(st.get('below400_register') or 'its register')}, as on its own atlas.</li>")
+            continue
+        regs_i = st.get("below400_registers") or []
+        reg_bits = "; ".join(
+            f"{_esc(r['short'])} ({_esc(r['vintage'])}): "
+            f"{FAMILY_LABEL.get(r['family'], r['family'])}, leave-one-out median error "
+            f"{100 * r['loo_median_ape']:.0f}% over {r['units_tested']:,} units"
+            for r in regs_i)
+        nm = st.get("below400_not_measured")
+        b4_items.append(
+            f"<li><b>{_esc(names[i])}</b>: {_esc(st.get('below400_class') or '')}, tested per "
+            f"{_esc(st.get('below400_tested_per') or 'municipality')}. {reg_bits}. "
+            f"{_fmt(st.get('below400_central_mwp') or 0)} MWp after mapped rooftop PV"
+            + (f". Not measured: {_esc(nm)}" if nm else "") + ".</li>")
+    method_b4_html = (
+        "<p><b>Below 400 m², country by country.</b> "
+        + (f"{_and([names[i] for i in page_half])} carry the half their own atlases publish. "
+           if page_half else "")
+        + (f"{_and([names[i] for i in eu_added])} carry a half this page adds and their own "
+           "atlases do not have yet (release 1 of the EuropePV plan below 400 m²), so their "
+           "totals here are higher than on their atlases. A state 1 fit passed the plan's "
+           "gates at the unit named: a median error per unit no worse than Germany's 35.6%, "
+           "and no settlement-size quintile off by more than a third. A register's size class "
+           "is what it measures; between its edge and about 72 kWp (400 m² of modules) the "
+           "rooftop PV is not measured." if eu_added else "")
+        + f"</p><ul>{''.join(b4_items)}</ul>")
     method_join_html = (
         f"<p><b>Joining {n_c} countries.</b> Each country is its own atlas, with its own "
         "segmentation model fine-tuned on its own mapping and its own calibration; this page "
@@ -878,7 +937,8 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "MWp), so nothing is counted twice. Germany's and France's pages sit on grids of their "
         "own and are moved onto the lattice installation by installation, and by area for "
         "what has no location. The 90% range adds each country's own uncertainty, drawn "
-        "independently apart from the two area-to-capacity constants they share.</p>")
+        "independently apart from the two area-to-capacity constants they share.</p>"
+        + method_b4_html)
 
     # ── confidence and quality
     img = {i: (pages[i][0]["totals"].get("imagery_dates") or {}).get("median") for i in order}
@@ -889,8 +949,12 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "<i>What has been checked so far</i> above lists each country's state, and each "
         "country's own atlas says what it still needs.</p>"
         f"<p><b>Not measured.</b> Rooftop PV below 400 m² is measured in {_and(b4m_names)} only; "
-        f"in the other {n_c - len(b4m)} countries the total is a floor. Small farm ground PV below "
-        "400 m² is measured nowhere. "
+        f"in the other {n_c - len(b4m)} countries the total is a floor. "
+        + ("Where it is measured, only each register's size class and area is: "
+           + "; ".join(f"{names[i]}, {status[i].get('below400_class')}"
+                       for i in eu_added if status[i].get("below400_class"))
+           + ". " if eu_added else "")
+        + "Small farm ground PV below 400 m² is measured nowhere. "
         + (f"Solar thermal plants have not been checked in {_and(csp_unchecked)}. " if csp_unchecked else "")
         + "</p>"
         "<p><b>Dates differ.</b> The Sentinel-2 composites were taken in different years: "
@@ -900,7 +964,9 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         f"<p><b>The 90% range</b> ({_fmt(tot['mwp_best_ci'][0])} to {_fmt(tot['mwp_best_ci'][1])} "
         "MWp) combines each country's measured uncertainty. Errors that would run the same "
         "way in every country, a shared bias of the segmentation models for example, are not "
-        "in it, so it is narrower than the true uncertainty.</p>"
+        "in it, so it is narrower than the true uncertainty. The register-priced half below "
+        "400 m² carries the spread of the module constant only, not its fit's error per "
+        "municipality.</p>"
         "<p><b>Not in this atlas:</b> Cyprus and Malta (EU members), Albania, Montenegro and "
         "Kosovo (PyPSA-Eur countries whose atlases are not built yet), and Iceland, Ukraine, "
         "Moldova and Turkey.</p>")
@@ -908,15 +974,19 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     for iso in sorted(order, key=lambda i: names[i]):
         st = status[iso]
         url = f"{DOCS}/atlas-{st['aoi'].replace('_', '-')}/"
-        b4 = (f"roofband ({_esc(st.get('below400_register'))})" if iso in b4m
+        b4 = (f"{_esc(b4_method[iso])} ({_esc(st.get('below400_register'))})"
+              + ("*" if iso in eu_added else "") if iso in b4m
               else '<span class="nm">not measured</span>')
+        best_cell = _fmt(status[iso]["layout_mwp_best"]) + (
+            f"*<br><small>its atlas {_fmt(st['page_mwp_best'])}</small>"
+            if iso in eu_added else "")
         csp = {True: "checked", False: "not checked", None: "not checked"}[st.get("csp_checked")]
         q_rows.append(
             f'<tr><td><a href="{url}" target="_blank" rel="noopener">{_esc(names[iso])}</a></td>'
             f"<td>{_esc(st.get('tier', 'bronze')).title()}</td><td>{b4}</td>"
             f'<td><span class="nm">not measured</span></td><td>{csp}</td>'
             f"<td>{_month(img[iso]) if img[iso] else '–'}</td>"
-            f"<td>{_fmt(status[iso]['layout_mwp_best'])}</td></tr>")
+            f"<td>{best_cell}</td></tr>")
     quality_html = (
         f'<p class="qa-sum">Europe\'s level is its countries\': <b>all {n_c} are Bronze</b>. '
         "A country rises when its model is retrained on the mapping its leads prompted and its "
@@ -926,7 +996,10 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "<th>Level</th><th>Rooftop &lt;400 m²</th><th>Farm ground &lt;400 m²</th>"
         "<th>Solar thermal plants</th><th>Median imagery date</th><th>Best, MWp</th></tr></thead>"
         f"<tbody>{''.join(q_rows)}</tbody></table></div>"
-        f'<p class="qa-foot">As of {dt.date.today().strftime("%-d %B %Y")}. Each country\'s name links its own atlas; '
+        + ('<p class="qa-foot">* A half below 400 m² this page adds and the country\'s own '
+           "atlas does not carry yet; its atlas's Best is beneath (with the detections just "
+           "across its border, left out here).</p>" if eu_added else "")
+        + f'<p class="qa-foot">As of {dt.date.today().strftime("%-d %B %Y")}. Each country\'s name links its own atlas; '
         f'<a href="{DOCS}/atlas-quality-levels/" target="_blank" rel="noopener">what the levels mean</a>.</p>')
 
     # ── downloads: the 0.1 degree data and the atlite layout, beside the page
@@ -1010,7 +1083,7 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
         "downloads": downloads,
         "europe": {
             "countries": [{"iso": i, "name": names[i], "aoi": status[i]["aoi"],
-                           "b4m": i in b4m} for i in order],
+                           "b4m": i in b4m, "b4": b4_method.get(i)} for i in order],
             "size_classes": [c for c, _ in SIZE_CLASSES], "sizes": sizes,
             "sizes_lede": sizes_lede, "sizes_note": sizes_note,
             "atlas_rows": atlas_rows, "ref_notes": ref_notes, "ref_lede": ref_lede,
@@ -1026,7 +1099,8 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
             "calibBoxes": [], "totals": T, "bins": bins}
 
     # ── the page
-    eu = {"n_countries": n_c, "b4m_names": b4m_names, "b4m_registers": b4m_regs}
+    eu = {"n_countries": n_c, "b4m_names": b4m_names, "b4m_registers": b4m_regs,
+          "b4m_how": b4m_how}
     text = TEMPLATE.read_text()
     text = apply_patches(text, europe_patches(eu))
     text = province_word_patches(text)

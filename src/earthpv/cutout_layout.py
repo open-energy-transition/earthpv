@@ -126,10 +126,12 @@ def size_class(kwp) -> np.ndarray:
 # 1. The control: the member's atlas recomputed, keeping the joins it made
 # --------------------------------------------------------------------------------------
 
-def control(inp: dict, work: Path, published_page: Path) -> tuple[dict, list[pd.DataFrame]]:
+def control(inp: dict, work: Path, published_page: Path,
+            check: bool = True) -> tuple[dict, list[pd.DataFrame]]:
     """`build_evidence_atlas(cells_only=True)` on the member's own inputs, keeping every
     frame it joined to its cells (OSM installations, judged parks). Refuses a member whose
-    recomputed Verified or Best misses its published page by more than rounding."""
+    recomputed Verified or Best misses its published page by more than rounding, unless
+    `check` is off (the run with EuropePV's own half below 400 m2, after the control)."""
     import geopandas
 
     from earthpv.atlas import build_evidence_atlas
@@ -155,6 +157,10 @@ def control(inp: dict, work: Path, published_page: Path) -> tuple[dict, list[pd.
             **_atlas_kwargs(inp, global_roofclf=False))
     finally:
         geopandas.sjoin = orig
+    if not check:
+        log.info("%s: with EuropePV's half below 400 m2, Verified %.1f, Best %.1f MWp",
+                 inp["aoi"], res["total_verified"], res["total_best"])
+        return res, captured
     pub = published_totals(published_page)
     got = {"mwp_verified": res["total_verified"], "mwp_best": res["total_best"]}
     bad = {k: (round(v, 1), pub[k]) for k, v in got.items() if abs(v - pub[k]) > CONTROL_TOL_MWP}
@@ -350,14 +356,46 @@ def _imaged(parts: pd.DataFrame, cells: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_member(grids: dict[str, CutoutGrid], inp: dict, published_page: Path,
-                 work: Path) -> dict:
+                 work: Path, below400_cells: Path | None = None) -> dict:
     """One country on every target grid: `long[name]` (kx, ky, comp, sub, v: every
     component's pieces), `imaged[name]`, `inst` (located installations, positions),
-    `beyond` (detections beyond the border), `draws` (the tier draw vectors) and `meta`."""
+    `beyond` (detections beyond the border), `draws` (the tier draw vectors) and `meta`.
+
+    With `below400_cells` (EuropePV's own register-priced half below 400 m2,
+    `scripts/europepv_below400.py`, for a country whose page has none), the member's own
+    inputs must first reproduce its published page (the control); the atlas is then run
+    again with the half as its `--sub400-central-cells`, exactly as a country page would
+    carry it, and that run is the one split onto the grids. `meta` keeps both totals, and
+    the size bins of the run with the half (`size_bins`, `size_totals`), since the page's
+    own bins do not hold it."""
     from earthpv.combine import country_border
 
     aoi = inp["aoi"]
     res, captured = control(inp, work, published_page)
+    page = {"mwp_best": res["total_best"], "mwp_verified": res["total_verified"]}
+    size = None
+    if below400_cells is not None:
+        if inp.get("sub400_central_cells"):
+            raise RuntimeError(f"{aoi}: its page already carries a half below 400 m2 "
+                               f"({inp['sub400_central_cells']}); EuropePV adds none")
+        inp = {**inp, "sub400_central_cells": str(below400_cells)}
+        res, captured = control(inp, work, published_page, check=False)
+        if abs(res["total_verified"] - page["mwp_verified"]) > 0.05:
+            raise RuntimeError(f"{aoi}: the half below 400 m2 moved Verified "
+                               f"({page['mwp_verified']} -> {res['total_verified']})")
+        from earthpv.atlas import _size_distribution_data, size_totals
+        from earthpv.combine import _atlas_kwargs
+
+        kw = _atlas_kwargs(inp, global_roofclf=False)
+        size = _size_distribution_data(
+            aoi, Path(inp["density_dir"]), kw["osm_solar_path"], kw["candidates_path"],
+            central_buildings_path=kw["central_buildings_path"],
+            ge400_roof_buildings_path=kw["ge400_roof_buildings_path"],
+            legacy_osm_addition=kw["legacy_osm_addition"],
+            include_offgrid_osm=kw["include_offgrid_osm"], labels_dir=kw["labels_dir"])
+        ground = float(res["cells"]["small_ground"].sum()) if "small_ground" in res["cells"] \
+            else 0.0
+        size = {"size_bins": size["bins"], "size_totals": size_totals(size["totals"], ground)}
     cells = res["cells"].drop(columns="geometry").copy()
     cells["cell"] = cells["cell"].astype(str)
     border = country_border(aoi)
@@ -384,8 +422,14 @@ def build_member(grids: dict[str, CutoutGrid], inp: dict, published_page: Path,
     draws = res["uncertainty"].get("_draws") or {}
     meta = {
         "aoi": aoi, "published_page": str(published_page),
-        "page_mwp_best": round(res["total_best"], 1),
-        "page_mwp_verified": round(res["total_verified"], 1),
+        "page_mwp_best": round(page["mwp_best"], 1),
+        "page_mwp_verified": round(page["mwp_verified"], 1),
+        # Best of the run split here: the page's, or with EuropePV's half below 400 m2.
+        "mwp_best": round(res["total_best"], 1),
+        "below400_source": ("europepv" if below400_cells is not None
+                            else "page" if inp.get("sub400_central_cells") else None),
+        "below400_cells": str(below400_cells) if below400_cells is not None else None,
+        **(size or {}),
         "control_mwp_best_ci": res["uncertainty"]["mwp_best_ci"],
         "control_mwp_verified_ci": res["uncertainty"]["mwp_verified_ci"],
         "below400_mwp": round(float(vals["small_central"].sum()), 1),

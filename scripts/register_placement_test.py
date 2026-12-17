@@ -325,6 +325,31 @@ def cmd_features(args) -> int:
 # ---------------------------------------------------------------------------------------
 # pricing
 # ---------------------------------------------------------------------------------------
+def roof_weight(name: str, a: np.ndarray, p: np.ndarray, band) -> np.ndarray:
+    """Each roof's weight under a placement estimator: what is summed per municipality and
+    priced by one constant (kW per unit of it). `a` is the footprint area (m2), `p` the
+    donor's probability (gaps already filled), `band` the register's own band. The same
+    definitions price the test (`price`) and build EuropePV's half
+    (`scripts/europepv_below400.py`)."""
+    in_band = (a >= band[0]) & (a < band[1])
+    ge50 = a >= PLACE_MIN_M2
+    w = {"band": lambda: np.where(in_band, a, 0.0),
+         "band200_400": lambda: np.where(a >= 200, a, 0.0),
+         "area50_400": lambda: np.where(ge50, a, 0.0),
+         "donor_p_area": lambda: np.where(ge50, p * a, 0.0),
+         "donor_p": lambda: np.where(ge50, p, 0.0),
+         "donor_p_area_band": lambda: np.where(in_band, p * a, 0.0)}
+    if name not in w:
+        raise ValueError(f"{name}: not a buildable estimator ({sorted(w)})")
+    return w[name]()
+
+
+def fill_donor_p(p: pd.Series, cell: pd.Series) -> pd.Series:
+    """The donor's probability where a roof had no clear pixel: its cell's mean, else the
+    country's (as `price` fills it)."""
+    return p.fillna(p.groupby(cell).transform("mean")).fillna(float(np.nanmean(p)))
+
+
 def _feature_files(wd: Path) -> list[Path]:
     """Every non-empty cell file, in the one order all readers use."""
     import pyarrow.parquet as pq
@@ -539,17 +564,14 @@ def cmd_price(args) -> int:
         out[f"auc_within_size_{c}"] = round(float(auc_within_size(yv[sub], s[sub], a[sub])[0]), 4)
 
     # per municipality
-    in_band = (a >= band[0]) & (a < band[1])
     ge50 = a >= PLACE_MIN_M2
+    pd_ = t.p_donor.to_numpy(float)
     est = pd.DataFrame({
         "muni_id": t.muni_id.to_numpy(),
-        "band": np.where(in_band, a, 0.0),
-        "band200_400": np.where(a >= 200, a, 0.0),
-        "area50_400": np.where(ge50, a, 0.0),
+        **{x: roof_weight(x, a, pd_, band) for x in ("band", "band200_400", "area50_400",
+                                                      "donor_p_area", "donor_p",
+                                                      "donor_p_area_band")},
         "size_p_area": np.where(ge50, t.p_size * a, 0.0),
-        "donor_p_area": np.where(ge50, t.p_donor * a, 0.0),
-        "donor_p": np.where(ge50, t.p_donor, 0.0),
-        "donor_p_area_band": np.where(in_band, t.p_donor * a, 0.0),
         "n50": ge50.astype(float),
         "osm_pv_roofs": yv.astype(float),
     })
