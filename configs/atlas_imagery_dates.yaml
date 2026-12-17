@@ -395,6 +395,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 3558
     made: '2026-12-17'
+  kosovo:
+    median: '2026-07-29'
+    p25: '2026-06-24'
+    p75: '2026-08-25'
+    first: '2026-05-02'
+    last: '2026-09-27'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 106
+    n_cells_sampled: 106
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3573
+    made: '2026-12-17'
   latvia:
     median: '2026-06-29'
     p25: '2026-05-30'

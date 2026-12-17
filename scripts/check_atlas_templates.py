@@ -146,6 +146,7 @@ PUBLISHED = {
     "albania_pv_evidence_atlas.html": ("albania", "Albania"),
     "montenegro_pv_evidence_atlas.html": ("montenegro", "Montenegro"),
     "moldova_pv_evidence_atlas.html": ("moldova", "Moldova"),
+    "kosovo_pv_evidence_atlas.html": ("kosovo", "Kosovo"),
 }
 
 
