@@ -14,16 +14,16 @@ Interactive: [Croatia under Countries](../atlas-croatia.md).
 
 | | |
 | --- | --- |
-| Verified | **291.3 MWp** (90% 205 to 418) |
-| Best estimate | **369.0 MWp** (90% 309 to 488) |
-| Generation | 0.52 TWh/yr from Best (90% 0.43 to 0.69), 1,406 kWh/kWp |
+| Verified | **289.2 MWp** (90% 204 to 415) |
+| Best estimate | **366.8 MWp** (90% 307 to 486) |
+| Generation | 0.52 TWh/yr from Best (90% 0.43 to 0.68), 1,406 kWh/kWp |
 | Grid | 597 imaged cells of 0.1&deg;, of the 720 that cover the country; 21 counties (geoBoundaries ADM1, Zagreb city included) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 12 August 2026 |
 | Model | `v28_resnet50_south_africa` (the released general model) at threshold 0.85 |
 
 !!! warning "A map of the parks and the largest roofs"
     Croatia has **no calibration quadrats**, so there is no `roofclf` half and no instrument
-    below the 400 m&sup2; segmentation floor. Best is 15.7 MWp rooftop and 353.3 MWp ground. The
+    below the 400 m&sup2; segmentation floor. Best is 15.7 MWp rooftop and 351.2 MWp ground. The
     distribution operator HEP ODS counts 1,065.5 MW of solar PV on its grid at the end of
     September 2025, household self-supply included, and the transmission operator HOPS 119.2 MW
     at the end of 2025: **1,184.7 MW**, both as connection power ([HEP ODS ten-year
@@ -33,6 +33,17 @@ Interactive: [Croatia under Countries](../atlas-croatia.md).
     ceiling on what was built since 2017.
 
 None of these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 1 park as planned (about 6 MWp had it been built) and 1 park as under
+construction (10 MWp of outline, 8 MWp of it showing panels on Sentinel-2) in Croatia. The
+first build counted every one mapped with a solar source tag as built. Since 17 December 2026 a
+planned or disused park is left out and one under construction counts only for the share of its
+outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 291.3 to 289.2 MWp and Best from 369.0
+to 366.8 MWp. The map draws the planned parks with a dotted outline and the parks under
+construction with a dashed one.
 
 ## Localizing the detector
 
@@ -62,8 +73,8 @@ not read these):
 
 ## What the page holds
 
-- **Verified** is 369 OpenStreetMap features, 93 of them 400 m&sup2; and up holding 287.8
-  MWp. Best adds 77.7 MWp; the per-cell floor (Verified plus whatever a person judged solar)
+- **Verified** is 369 OpenStreetMap features, 93 of them 400 m&sup2; and up holding 285.7
+  MWp. Best adds 77.6 MWp; the per-cell floor (Verified plus whatever a person judged solar)
   lifts Best in 46 cells.
 - By county, Zadar (120.6 MWp) and Split-Dalmatia (63.3) hold 50% of Best, then Varaždin
   (23.2), Osijek-Baranja (21.0) and Međimurje (20.0).

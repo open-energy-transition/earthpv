@@ -112,20 +112,21 @@ Each page was rebuilt twice from one tree, once with its OpenStreetMap file as p
 
 | Country | Planned, not counted (MWp had they been built) | Under construction (MWp counted of the outline's) | Disused | Verified, MWp | Best, MWp |
 | --- | --- | --- | --- | --- | --- |
-| Australia | 2 (113 MWp) | 9 (603 of 1,570 MWp) | 6 | 17,848.4 &rarr; 17,848.4 | 43,444.2 &rarr; 43,444.2 |
-| Austria | none | 4 (94 of 157 MWp) | none | 687.8 &rarr; 687.8 | 878.5 &rarr; 878.5 |
-| Bulgaria | none | 12 (18 of 23 MWp) | none | 2,655.9 &rarr; 2,655.9 | 2,923.1 &rarr; 2,923.1 |
-| Finland | 8 (44 MWp) | none | none | 364.5 &rarr; 364.5 | 439.1 &rarr; 439.1 |
-| Hungary | 1 (18 MWp) | 1 (0 of 12 MWp) | none | 4,392.3 &rarr; 4,392.3 | 4,672.2 &rarr; 4,672.2 |
-| India | none | 4 (309 of 730 MWp) | none | 70,240.7 &rarr; 70,240.7 | 102,754.4 &rarr; 102,754.4 |
-| Ireland | 20 (668 MWp) | 6 (34 of 135 MWp) | none | 1,162.5 &rarr; 1,162.5 | 1,258.0 &rarr; 1,258.0 |
+| Australia | 2 (113 MWp) | 9 (603 of 1,570 MWp) | 6 | 17,965.3 &rarr; 17,848.4 | 43,561.1 &rarr; 43,444.2 |
+| Austria | none | 4 (94 of 157 MWp) | none | 750.7 &rarr; 687.8 | 938.2 &rarr; 878.5 |
+| Bulgaria | none | 12 (18 of 23 MWp) | none | 2,661.2 &rarr; 2,655.9 | 2,928.3 &rarr; 2,923.1 |
+| Croatia | 1 (6 MWp) | 1 (8 of 10 MWp) | none | 291.3 &rarr; 289.2 | 369.0 &rarr; 366.8 |
+| Finland | 8 (44 MWp) | none | none | 408.0 &rarr; 364.5 | 482.6 &rarr; 439.1 |
+| Hungary | 1 (18 MWp) | 1 (0 of 12 MWp) | none | 4,409.9 &rarr; 4,392.3 | 4,673.9 &rarr; 4,672.2 |
+| India | none | 4 (309 of 730 MWp) | none | 70,266.0 &rarr; 70,240.7 | 102,779.7 &rarr; 102,754.4 |
+| Ireland | 20 (668 MWp) | 6 (34 of 135 MWp) | none | 1,312.2 &rarr; 1,162.5 | 1,403.0 &rarr; 1,258.0 |
 | Kosovo | 2 (196 MWp) | none | none | 13.9 &rarr; 13.9 | 22.2 &rarr; 22.2 |
-| Netherlands | 1 (4 MWp) | 10 (141 of 143 MWp) | none | 3,675.4 &rarr; 3,675.4 | 5,131.8 &rarr; 5,131.8 |
-| Poland | 1 (73 MWp) | 6 (8 of 11 MWp) | none | 6,531.3 &rarr; 6,531.3 | 9,085.4 &rarr; 9,085.4 |
-| Portugal | 32 (2,359 MWp) | 21 (116 of 1,283 MWp) | none | 5,209.3 &rarr; 5,209.3 | 5,580.5 &rarr; 5,580.5 |
-| Romania | 1 (under 1 MWp) | 3 (156 of 158 MWp) | none | 2,999.8 &rarr; 2,999.8 | 3,315.0 &rarr; 3,315.0 |
-| Spain | 1 (2 MWp) | 9 (63 of 418 MWp) | none | 39,193.6 &rarr; 39,193.6 | 41,591.0 &rarr; 41,591.0 |
+| Netherlands | 1 (4 MWp) | 10 (141 of 143 MWp) | none | 3,708.6 &rarr; 3,675.4 | 5,161.4 &rarr; 5,131.8 |
+| Poland | 1 (73 MWp) | 6 (8 of 11 MWp) | none | 6,604.1 &rarr; 6,531.3 | 9,110.2 &rarr; 9,085.4 |
+| Portugal | 32 (2,359 MWp) | 21 (116 of 1,283 MWp) | none | 5,830.5 &rarr; 5,209.3 | 6,193.6 &rarr; 5,580.5 |
+| Romania | 1 (under 1 MWp) | 3 (156 of 158 MWp) | none | 3,002.8 &rarr; 2,999.8 | 3,318.0 &rarr; 3,315.0 |
+| Spain | 1 (2 MWp) | 9 (63 of 418 MWp) | none | 39,379.3 &rarr; 39,193.6 | 41,776.7 &rarr; 41,591.0 |
 | Turkey | 15 (34 MWp) | 1 (0 of 326 MWp) | none | 10,714.9 &rarr; 10,681.4 | 17,598.4 &rarr; 17,564.9 |
-| United Kingdom | 22 (1,056 MWp) | 41 (640 of 1,338 MWp) | 2 | 13,313.4 &rarr; 13,313.4 | 20,055.5 &rarr; 20,055.5 |
+| United Kingdom | 22 (1,056 MWp) | 41 (640 of 1,338 MWp) | 2 | 14,680.7 &rarr; 13,313.4 | 21,228.7 &rarr; 20,055.5 |
 
 Kosovo's two planned parks were left out by the owner's decision before its first publication, so its figures do not change; the rule now draws them.
