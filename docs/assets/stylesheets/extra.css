@@ -752,9 +752,10 @@
    `region_campaign`, owner 2026-12-17; a continuous meter since 2026-12-18): the line and its
    call to action, then the solar PV mapped in OpenStreetMap as a share of Ember's total, the
    countries with leads to check as links to their lead files, and one closing line. The
-   meter's fill is the accent and its track a lighter step of the same hue, outlined so the
-   whole reads on the tinted banner; the share is printed in the fill and the whole at the
-   track's end, so neither rests on colour alone. */
+   meter's mapped part is the accent, the atlas's Best beyond it a middle step and the track
+   a lighter step of the same hue, outlined so the whole reads on the tinted banner; each part
+   prints its share (and its name where there is room), the sentence above names both with
+   swatches and the whole is printed at the track's end, so nothing rests on colour alone. */
 .atlas-campaign {
   --tier-colour: var(--pv-accent);
   --seg-done-ink: #fff;
@@ -816,18 +817,56 @@
   cursor: default;
 }
 
-.atlas-campaign__fill {
+.atlas-campaign__fill,
+.atlas-campaign__best {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   min-width: 2.6rem;
   padding: 0 0.55rem;
-  border-radius: 6px 0 0 6px;
-  background: var(--tier-colour);
-  color: var(--seg-done-ink);
+  overflow: hidden;
   font-size: 0.78rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.atlas-campaign__fill {
+  border-radius: 6px 0 0 6px;
+  background: var(--tier-colour);
+  color: var(--seg-done-ink);
+}
+
+/* The atlas's Best beyond the mapped: a middle step of the same hue (72% of the accent on
+   the light page, 55% on the dark; dataviz ordinal check PASS against the banner), with a
+   2px gap where the mapped part ends. */
+.atlas-campaign__best,
+.atlas-campaign__sw.is-best {
+  background: color-mix(in srgb, var(--tier-colour) 72%, var(--pv-panel));
+}
+
+[data-md-color-scheme="slate"] .atlas-campaign__best,
+[data-md-color-scheme="slate"] .atlas-campaign__sw.is-best {
+  background: color-mix(in srgb, var(--tier-colour) 55%, var(--pv-panel));
+}
+
+.atlas-campaign__best {
+  margin-left: 2px;
+  color: var(--pv-ink);
+}
+
+.atlas-campaign__sw.is-mapped {
+  background: var(--tier-colour);
+}
+
+/* Swatches naming the meter's two parts in the sentence above it. */
+.atlas-campaign__sw {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.3rem;
+  border-radius: 3px;
+  vertical-align: -0.05rem;
 }
 
 .atlas-campaign__whole {

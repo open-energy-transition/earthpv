@@ -53,8 +53,9 @@ every member by design). Owner, 2026-12-17:
   Rebuild and re-upload it whenever a member's lead files change.
 - **Its banner is the #tracethesun campaign meter** (`build_atlas_pages.region_campaign`;
   continuous since 2026-12-18, owner): the solar PV mapped in OpenStreetMap (the page's
-  Verified, from `provinces`) against Ember's total (`totals.references` `ember_2025`), both
-  over the members Ember has a figure for; then every member with unchecked leads, most
+  Verified, from `provinces`) and the atlas's Best beyond it, against Ember's total
+  (`totals.references` `ember_2025`), all over the members Ember has a figure for (Ember is
+  the bar's scale, never a target the estimate is checked against); then every member with unchecked leads, most
   first, each linked to its atlas's lead files (`../atlas-<x>/#downloads`), from
   `totals.leads.by_country`; then the confirmed leads to trace and the members still
   without a measure below 400 m2. The call to action is checking leads in OpenStreetMap

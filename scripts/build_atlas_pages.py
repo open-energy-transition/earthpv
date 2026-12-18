@@ -238,9 +238,9 @@ CTA = {
 }
 
 # A region's banner is the #tracethesun mapping campaign (owner, 2026-12-17). Its bar is
-# continuous (owner, 2026-12-18): the solar PV mapped in OpenStreetMap (the page's Verified,
-# summed over the members Ember has a figure for) against Ember's total for the same
-# countries, then every member with mapping leads still to check, most first, each linked to
+# continuous (owner, 2026-12-18): the solar PV mapped in OpenStreetMap (the page's Verified)
+# and the atlas's Best, both summed over the members Ember has a figure for, against Ember's
+# total for the same countries, then every member with mapping leads still to check, most first, each linked to
 # its own atlas's lead files. The call to action is checking leads in OpenStreetMap; the
 # members still without a measure below 400 m2 close it in one line.
 CAMPAIGN = "#tracethesun"
@@ -284,31 +284,45 @@ def region_campaign(html: str) -> str:
     if lost:
         raise SystemExit(f"{html}: no Verified, atlas page or lead counts for {lost}")
 
-    # The meter: mapped and whole over the same countries (Ember has none for some).
+    # The meter: mapped, the atlas's Best and the whole over the same countries (Ember has
+    # none for some). Best is never below Verified (the per-cell floor), so its part starts
+    # where the mapped part ends (owner, 2026-12-18).
+    best_of = {p["name"]: p["mwp_best"] for p in data["provinces"]}
     whole_of = ref["regions"]
     counted = [c for c in members if c["name"] in whole_of]
     no_whole = [c["name"] for c in members if c["name"] not in whole_of]
     mapped = sum(verified[c["name"]] for c in counted)
+    best = sum(best_of[c["name"]] for c in counted)
     whole = sum(whole_of[c["name"]] for c in counted)
-    share = 100 * mapped / whole
+    share, bshare = 100 * mapped / whole, 100 * best / whole
+    if best < mapped:
+        raise SystemExit(f"{html}: Best {best:.1f} MWp is below Verified {mapped:.1f} MWp")
     year = ref["as_of"][:4]
     which = (f"the {len(counted)} countries {ref['name']} has a figure for"
              + (f" ({_and(no_whole)} have none)" if no_whole else ""))
     tip = (f"Mapped: this atlas's Verified, the capacity of the solar PV mapped in "
-           f"OpenStreetMap, from each installation's mapped area, in {which}. "
-           f"{ref['name']}'s figures for the end of {year} are IRENA's: AC capacity for some "
-           "countries, DC for others. Europe has installed more since. Every real lead mapped "
-           "adds to the bar at the atlas's next build.")
+           f"OpenStreetMap, from each installation's mapped area. Best estimate: this atlas's "
+           "Best, the mapped solar plus what its model detects and, where measured, rooftop PV "
+           "below 400 m²; the part beyond the mapped is what the atlas estimates OpenStreetMap "
+           f"does not have yet. Both in {which}. {ref['name']}'s figures for the end of {year} "
+           "are IRENA's: AC capacity for some countries, DC for others, and Europe has "
+           "installed more since. They are context, not a target the estimate is checked "
+           "against. Every real lead mapped adds to the mapped part at the atlas's next build.")
     meter = (
         '  <div class="atlas-campaign__meter">\n'
-        f'    <p class="atlas-campaign__figure"><b>{_gw(mapped)}</b> of solar PV is mapped in '
-        f'OpenStreetMap: <b>{share:.0f}%</b> of the {_gw(whole)} {ref["name"]} counts for '
+        f'    <p class="atlas-campaign__figure"><i class="atlas-campaign__sw is-mapped"></i>'
+        f'<b>{_gw(mapped)}</b> of solar PV is mapped in OpenStreetMap ({share:.0f}%), and '
+        f'<i class="atlas-campaign__sw is-best"></i>this atlas\'s best estimate is '
+        f"<b>{_gw(best)}</b> ({bshare:.0f}%), of the {_gw(whole)} {ref['name']} counts for "
         f"these countries at the end of {year}.</p>\n"
-        f'    <div class="atlas-campaign__track" role="progressbar" aria-label="Solar PV mapped '
-        f'in OpenStreetMap" aria-valuemin="0" aria-valuemax="{whole:.0f}" '
-        f'aria-valuenow="{mapped:.0f}" aria-valuetext="{mapped / 1000:,.1f} GW of '
-        f'{whole / 1000:,.1f} GW, {share:.0f}%" title="{htmlmod.escape(tip)}">'
-        f'<div class="atlas-campaign__fill" style="width: {share:.1f}%">{share:.0f}%</div>'
+        f'    <div class="atlas-campaign__track" role="img" aria-label="{mapped / 1000:,.1f} GW '
+        f"mapped in OpenStreetMap ({share:.0f}%) and a best estimate of {best / 1000:,.1f} GW "
+        f"({bshare:.0f}%), of {ref['name']}'s {whole / 1000:,.1f} GW\" "
+        f'title="{htmlmod.escape(tip)}">'
+        f'<div class="atlas-campaign__fill" style="width: {share:.1f}%">'
+        f'<span class="atlas-campaign__long">Mapped&nbsp;</span>{share:.0f}%</div>'
+        f'<div class="atlas-campaign__best" style="width: {bshare - share:.1f}%">'
+        f'<span class="atlas-campaign__long">Best estimate&nbsp;</span>{bshare:.0f}%</div>'
         f'<span class="atlas-campaign__whole"><span class="atlas-campaign__long">'
         f'{ref["name"]}, end of {year}: </span>{_gw(whole)}</span></div>\n'
         "  </div>\n")
@@ -336,7 +350,8 @@ def region_campaign(html: str) -> str:
         if k.get("confirmed"):
             t += f" {k['confirmed']:,} more judged solar, ready to trace."
         if c["name"] in whole_of:
-            t += (f" Mapped so far: {verified[c['name']] / 1000:,.1f} GW of {ref['name']}'s "
+            t += (f" Mapped so far: {verified[c['name']] / 1000:,.1f} GW, best estimate "
+                  f"{best_of[c['name']] / 1000:,.1f} GW, {ref['name']} "
                   f"{whole_of[c['name']] / 1000:,.1f} GW.")
         t += " Opens its atlas at its lead files."
         rows.append((-n_check, c["name"], n_check, c, t))
