@@ -595,9 +595,11 @@ SIZES_JS = r"""
   // each country's capacity on this atlas, below 400 m2 first: solid where a register prices
   // it, hatched where it is not measured and holds only mapped installations and the few
   // small arrays the model outlines (a floor: more is missing there, by an unknown amount).
-  // Its share is also written beside the bars. Size classes are one hue, light to dark by
-  // size (three steps, validated with the dataviz validator, ordinal, on both surfaces),
-  // chosen per mode, never flipped; the hatch is the lightest step over the panel.
+  // Its share is also written beside the bars where a register prices it; where it is not
+  // measured the column stays empty and the hatch and its legend say so (owner, 2026-12-18).
+  // Size classes are one hue, light to dark by size (three steps, validated with the dataviz
+  // validator, ordinal, on both surfaces), chosen per mode, never flipped; the hatch is the
+  // lightest step over the panel.
   if (Array.isArray(EU.sizes) && EU.sizes.length) {
     const CS_CLASSES = EU.size_classes;
     const CS_PRICED = "below 400 m², priced against a register";
@@ -613,7 +615,7 @@ SIZES_JS = r"""
     const csRows = () => EU.sizes;   // already ordered by the builder
     const csName = r => r.name + (r.from_bins ? "*" : "");
     const lt400Text = r => r.lt400.measured === true ? `${pct(r.lt400.share)} of all`
-      : r.lt400.measured === "partly" ? `${r.lt400.n_measured} countries` : "not measured";
+      : `${r.lt400.n_measured} countries`;
     function csLabelMargin(width){
       const maxChars = width < 460 ? 13 : 24;
       return [maxChars, Math.round(Math.min(maxChars, Math.max(...csRows().map(r => csName(r).length))) * 7.2 + 14)];
@@ -659,7 +661,8 @@ SIZES_JS = r"""
             fill: P.muted, textAnchor: d => d === 0 ? "start" : "middle"}),
           Plot.text(["below 400 m²"], {x: () => 1, frameAnchor: "top", dy: -14, dx: 10,
             textAnchor: "start", fill: P.muted}),
-          Plot.text(rows, {x: () => 1, y: csName, text: lt400Text, dx: 10, textAnchor: "start",
+          Plot.text(rows.filter(r => r.lt400.measured), {x: () => 1, y: csName, text: lt400Text,
+            dx: 10, textAnchor: "start",
             fill: r => r.lt400.measured === true ? P.ink2 : P.muted,
             fontStyle: r => r.lt400.measured === true ? "normal" : "italic"}),
         ],
