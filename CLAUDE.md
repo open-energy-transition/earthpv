@@ -191,7 +191,10 @@ An AOI is only fully usable where its `source_region` has composites. `germany` 
 - **Compare checkpoints on installation recall at matched pixel precision, never on one
   val/mIoU or one fixed threshold** (`scripts/compare_backbones.py`,
   `evaluate(extra_thresholds=...)`). **Chip-level holdouts cannot measure large false sheets**;
-  `scripts/sheet_scan.py` compares whole cells.
+  `scripts/sheet_scan.py` compares whole cells, and `scripts/wholecell_guard.py` puts that in
+  every country run after the ship rule (2026-12-10): over 150 random cells holding no training
+  chip, the shipped model may draw at most 1.5x the other's unmapped objects + 1 per 1,000 km²,
+  or the other ships.
 - **Inference deliberately keeps PyTorch's default SDPA kernel** (training on the 1060 uses the
   math kernel): the kernels agree only to rounding, so switching would break byte-for-byte
   reproduction of published rasters.
@@ -337,11 +340,11 @@ The queue, `scripts/run_country_compute.sh` and per-country rerun notes are in t
   sets `snapshots: {keep_last: 12}`** (a slim checkpoint per epoch, EMA weights where the run has
   EMA) is picked by `scripts/pick_checkpoint_by_recall.py`: installation recall at the
   val/mIoU pick's precision, chosen on half the val chips and confirmed on the other, a
-  false-alarm guard, and the best+last weight average as a candidate. The `pick`/`decide`
-  markers then hold the checkpoint AND its threshold (line 2; absent means 0.3), which
-  postprocess, the ground screen and density take. `PICK_BY_RECALL=0` opts out. The shipped
-  threshold is the matched one, which for an averaged candidate can be ~0.97 and loses arrays
-  over whole cells; not yet changed.
+  false-alarm guard, and the best+last weight average as a candidate. It ships at 0.3 where
+  the chosen candidate's chip false alarms pass the guard there, else at the matched threshold
+  (2026-12-10). The `pick`/`decide`/`wholecell` markers then hold the checkpoint AND its
+  threshold (line 2; absent means 0.3), which postprocess, the ground screen and density take.
+  `PICK_BY_RECALL=0` opts out.
 - **`scripts/merge_chip_index.py` writes `data/chips/combined/index.parquet` unless `--out` is
   given**, which is an existing corpus: pass `--out` or back it up first.
 - **`roofclf.discover_quadrats` globs `*_calib_*_boundary.geojson`.** A quadrat stem without
