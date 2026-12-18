@@ -467,12 +467,54 @@ def europe_leads(members: list[tuple[str, str, str]], leads_dirs: list[Path], ou
     log.info("Europe's lead file: %s, %d leads (%d confirmed, %d unchecked, %d blobs) from %d "
              "countries, %.1f MB", out_path, meta["n"], counts["confirmed"], counts["lead"],
              counts["blob"], len(per_country), out_path.stat().st_size / 1e6)
+    return _leads_entry(meta, out_path, url)
+
+
+def _leads_entry(meta: dict, path: Path, url: str) -> dict:
+    """The page's `totals.leads` entry for the lead file at `path`, from its header `meta`.
+    `by_country` (iso -> its counts by kind and the date its leads were checked against
+    OpenStreetMap, in page order) feeds the region banner's list of the countries with leads
+    to check (scripts/build_atlas_pages.py `region_campaign`)."""
+    countries = meta["countries"]
+    by_country = {v["iso"]: {k: v.get(k, 0) for k in ("confirmed", "lead", "blob")}
+                  | {"osm_as_of": v.get("osm_as_of")} for v in countries.values()}
     return {
-        "file": out_path.name, "url": url, "n": meta["n"],
-        "size_bytes": out_path.stat().st_size, "made": made, "n_by_kind": counts,
-        "n_countries": len(per_country), "osm_as_of_range": meta["osm_as_of"],
-        "note": _leads_note(meta, len(per_country)),
+        "file": path.name, "url": url, "n": meta["n"],
+        "size_bytes": path.stat().st_size, "made": meta["made"], "n_by_kind": meta["n_by_kind"],
+        "n_countries": len(countries), "osm_as_of_range": meta["osm_as_of"],
+        "by_country": by_country,
+        "note": _leads_note(meta, len(countries)),
     }
+
+
+def leads_entry_from_file(path: Path, url: str) -> dict:
+    """The `totals.leads` entry of a lead file `europe_leads` made earlier (the one on the data
+    release), read from its header line instead of joining the members' files again: a
+    member's files may have changed since, and the page must describe the file it links."""
+    with path.open() as f:
+        head = f.readline().rstrip("\n")
+    tail = ', "features": ['
+    if not head.endswith(tail):
+        raise ValueError(f"{path}: its first line is not europe_leads' header")
+    meta = json.loads(head[:-len(tail)] + "}")["earthpv"]
+    return _leads_entry(meta, path, url)
+
+
+def relink_leads(page: Path, leads: dict) -> None:
+    """The published page with only its `totals.leads` replaced (patch_published also moves
+    the map view and drops the lifecycle layer, which a patched page no longer holds)."""
+    text = page.read_text()
+    m = re.search(r'(<script id="pv" type="application/json">)(.*?)(</script>)', text, re.S)
+    raw = m.group(2)
+
+    def dump(d):
+        return json.dumps(d, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
+
+    data = json.loads(raw)
+    if dump(data) != raw:
+        raise ValueError(f"{page}: its data block does not round-trip; not patched")
+    data["totals"]["leads"] = leads
+    page.write_text(text[:m.start(2)] + dump(data) + text[m.end(2):])
 
 
 def _leads_note(meta: dict, n_countries: int) -> str:

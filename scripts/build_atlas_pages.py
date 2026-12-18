@@ -42,6 +42,7 @@ levels follow (`quality_page`); the switcher links it.
 from __future__ import annotations
 
 import argparse
+import html as htmlmod
 import json
 import re
 import sys
@@ -157,11 +158,16 @@ def aoi_of(html: str) -> str:
     return re.sub(r"(_pv)?_evidence_atlas\.html$", "", html)
 
 
-def totals_of(html: str) -> dict:
-    """The page's own `totals` block."""
+def data_of(html: str) -> dict:
+    """The page's whole data block (`totals`, `provinces`, ...)."""
     text = (DOCS / "assets" / "interactive" / html).read_text()
     m = re.search(r'<script id="pv" type="application/json">(.*?)</script>', text, re.S)
-    return json.loads(m.group(1)).get("totals", {}) if m else {}
+    return json.loads(m.group(1)) if m else {}
+
+
+def totals_of(html: str) -> dict:
+    """The page's own `totals` block."""
+    return data_of(html).get("totals", {})
 
 
 # The banner on a Silver or Bronze page: two short sentences saying what is not yet
@@ -231,64 +237,141 @@ CTA = {
              'large installations &rarr;</a>',
 }
 
-# A region's banner is the #tracethesun mapping campaign (owner, 2026-12-17): instead of a
-# sentence naming what is missing, a bar of its member countries, filled where rooftop PV
-# below 400 m2 is measured (priced against a register) and an empty outline where it still
-# needs a register or mapped calibration areas, then a call to help map PV.
+# A region's banner is the #tracethesun mapping campaign (owner, 2026-12-17). Its bar is
+# continuous (owner, 2026-12-18): the solar PV mapped in OpenStreetMap (the page's Verified,
+# summed over the members Ember has a figure for) against Ember's total for the same
+# countries, then every member with mapping leads still to check, most first, each linked to
+# its own atlas's lead files. The call to action is checking leads in OpenStreetMap; the
+# members still without a measure below 400 m2 close it in one line.
 CAMPAIGN = "#tracethesun"
-CAMPAIGN_CTA = (f'<a class="atlas-tier-cta" href="../contribute/">Join {CAMPAIGN}: '
-                'help map PV across Europe &rarr;</a>')
+CAMPAIGN_REF = "ember_2025"     # the `totals.references` entry that is the bar's whole
+CAMPAIGN_CTA = (f'<a class="atlas-tier-cta" href="../contribute/leads/">Join {CAMPAIGN}: '
+                'check leads in OpenStreetMap &rarr;</a>')
+# Country names read with an article inside a sentence.
+_THE = {"Netherlands", "United Kingdom"}
 
 
-def _calibration_areas(aoi: str) -> tuple[int, int]:
-    """A member's calibration areas on its atlas: (mapped, proposed and not yet mapped)."""
-    f = DOCS / "assets" / "labels" / "calibration_areas" / f"{aoi}.geojson"
-    if not f.exists():
-        return 0, 0
-    st = [x["properties"].get("status") for x in json.loads(f.read_text()).get("features", [])]
-    return sum(s in ("rule1", "corroborated") for s in st), st.count("candidate")
+def _gw(mw: float) -> str:
+    return f"{mw / 1000:,.1f}&nbsp;GW"
+
+
+def _in_text(name: str) -> str:
+    return f"the {name}" if name in _THE else name
+
+
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def region_campaign(html: str) -> str:
-    """A region's banner (REGIONS): the campaign bar, one segment per member read from the
-    page (`totals.europe.countries`), the measured countries first, each named on hover.
-    Closable like the tier banners (docs/assets/javascripts/atlas-banner.js)."""
-    members = totals_of(html)["europe"]["countries"]
-    done = sorted((c for c in members if c["b4m"]), key=lambda c: c["name"])
-    todo = sorted((c for c in members if not c["b4m"]), key=lambda c: c["name"])
-    n = len(members)
-    segs = []
-    for c in done:
-        tip = (f"{c['name']}: rooftop PV below 400 m² measured, priced against its register "
-               f"({c.get('b4') or 'roofband'})")
-        segs.append(f'<span class="atlas-campaign__seg is-done" title="{tip}">{c["iso"]}</span>')
-    for c in todo:
-        mapped, proposed = _calibration_areas(c["aoi"])
-        tip = (f"{c['name']}: rooftop PV below 400 m² not measured yet; it needs a register or "
-               "mapped calibration areas")
-        if mapped:
-            tip += f" ({mapped} mapped so far)"
-        elif proposed:
-            tip += f" ({proposed} proposed on its atlas, none mapped yet)"
-        segs.append(f'<span class="atlas-campaign__seg is-todo" title="{tip}">{c["iso"]}</span>')
-    label = (f"Rooftop PV below 400 m² is measured in {len(done)} of {n} countries: "
-             + ", ".join(c["name"] for c in done) + ". Still to do: "
-             + ", ".join(c["name"] for c in todo) + ".")
+    """A region's banner (REGIONS): the campaign meter and the countries with leads to check,
+    read from the page (`totals.references`, `provinces`, `totals.leads.by_country`, written
+    by scripts/europepv_leads.py). Closable like the tier banners
+    (docs/assets/javascripts/atlas-banner.js)."""
+    data = data_of(html)
+    T = data["totals"]
+    members = T["europe"]["countries"]
+    ref = next((r for r in T.get("references", []) if r.get("id") == CAMPAIGN_REF), None)
+    by_country = T.get("leads", {}).get("by_country")
+    if not ref or not by_country:
+        raise SystemExit(f"{html}: the campaign banner needs totals.references "
+                         f"{CAMPAIGN_REF!r} and totals.leads.by_country (scripts/europepv_leads"
+                         ".py --from-file <the released lead file> --relink-page <page>)")
+    verified = {p["name"]: p["mwp_verified"] for p in data["provinces"]}
+    stem_of = {aoi_of(r[2]): r[0] for r in ATLASES}
+    lost = [c["name"] for c in members
+            if c["name"] not in verified or c["aoi"] not in stem_of or c["iso"] not in by_country]
+    if lost:
+        raise SystemExit(f"{html}: no Verified, atlas page or lead counts for {lost}")
+
+    # The meter: mapped and whole over the same countries (Ember has none for some).
+    whole_of = ref["regions"]
+    counted = [c for c in members if c["name"] in whole_of]
+    no_whole = [c["name"] for c in members if c["name"] not in whole_of]
+    mapped = sum(verified[c["name"]] for c in counted)
+    whole = sum(whole_of[c["name"]] for c in counted)
+    share = 100 * mapped / whole
+    year = ref["as_of"][:4]
+    which = (f"the {len(counted)} countries {ref['name']} has a figure for"
+             + (f" ({_and(no_whole)} have none)" if no_whole else ""))
+    tip = (f"Mapped: this atlas's Verified, the capacity of the solar PV mapped in "
+           f"OpenStreetMap, from each installation's mapped area, in {which}. "
+           f"{ref['name']}'s figures for the end of {year} are IRENA's: AC capacity for some "
+           "countries, DC for others. Europe has installed more since. Every real lead mapped "
+           "adds to the bar at the atlas's next build.")
+    meter = (
+        '  <div class="atlas-campaign__meter">\n'
+        f'    <p class="atlas-campaign__figure"><b>{_gw(mapped)}</b> of solar PV is mapped in '
+        f'OpenStreetMap: <b>{share:.0f}%</b> of the {_gw(whole)} {ref["name"]} counts for '
+        f"these countries at the end of {year}.</p>\n"
+        f'    <div class="atlas-campaign__track" role="progressbar" aria-label="Solar PV mapped '
+        f'in OpenStreetMap" aria-valuemin="0" aria-valuemax="{whole:.0f}" '
+        f'aria-valuenow="{mapped:.0f}" aria-valuetext="{mapped / 1000:,.1f} GW of '
+        f'{whole / 1000:,.1f} GW, {share:.0f}%" title="{htmlmod.escape(tip)}">'
+        f'<div class="atlas-campaign__fill" style="width: {share:.1f}%">{share:.0f}%</div>'
+        f'<span class="atlas-campaign__whole"><span class="atlas-campaign__long">'
+        f'{ref["name"]}, end of {year}: </span>{_gw(whole)}</span></div>\n'
+        "  </div>\n")
+
+    # The countries with leads to check, most first; confirmed leads (judged solar by a
+    # person) need tracing, not checking, so they get the closing sentence.
+    def link(c: dict) -> str:
+        return f"../{stem_of[c['aoi']]}/#downloads"
+
+    rows, confirmed = [], []
+    for c in members:
+        k = by_country[c["iso"]]
+        n_check = k.get("lead", 0) + k.get("blob", 0)
+        if k.get("confirmed"):
+            confirmed.append((k["confirmed"], c))
+        if not n_check:
+            continue
+        what = [f"{k['lead']:,} leads"] if k.get("lead") else []
+        if k.get("blob"):
+            what.append(f"{k['blob']:,} outlines above 100,000 m²")
+        t = f"{c['name']}: {' and '.join(what)} to check"
+        if k.get("osm_as_of"):
+            t += f", against OpenStreetMap as of {k['osm_as_of']}"
+        t += "."
+        if k.get("confirmed"):
+            t += f" {k['confirmed']:,} more judged solar, ready to trace."
+        if c["name"] in whole_of:
+            t += (f" Mapped so far: {verified[c['name']] / 1000:,.1f} GW of {ref['name']}'s "
+                  f"{whole_of[c['name']] / 1000:,.1f} GW.")
+        t += " Opens its atlas at its lead files."
+        rows.append((-n_check, c["name"], n_check, c, t))
+    rows.sort(key=lambda r: r[:2])
+    n_check = sum(r[2] for r in rows)
+    chips = "".join(
+        f'<li><a href="{link(c)}" title="{htmlmod.escape(t)}">{c["name"]} <b>{n:,}</b></a></li>'
+        for _, _, n, c, t in rows)
+    leads = (
+        f'  <p class="atlas-campaign__leads"><b>{n_check:,} mapping leads</b> wait to be '
+        f"checked in {len(rows)} countries. Open a country's leads, check each on recent "
+        "imagery, and map the real ones: every one moves the bar.</p>\n"
+        f'  <ul class="atlas-campaign__countries" aria-label="Countries with leads to check, '
+        f'most first">{chips}</ul>\n')
+
+    confirmed.sort(key=lambda r: (-r[0], r[1]["name"]))
+    done = [c["name"] for c in members if c["b4m"]]
+    todo = [c["name"] for c in members if not c["b4m"]]
+    key = []
+    if confirmed:
+        names = _and([f'<a href="{link(c)}" title="{n:,} judged solar">{_in_text(c["name"])}'
+                      "</a>" for n, c in confirmed])
+        key.append(f"Ready to trace: {sum(n for n, _ in confirmed):,} installations a person "
+                   f"has judged solar, in {names}.")
+    key.append(f'<span title="Measured in {htmlmod.escape(_and(done))}">Rooftop PV below '
+               f"400&nbsp;m&sup2; is measured in {len(done)} of {len(members)} countries</span>; "
+               f'the other {len(todo)} need a <a href="../contribute/local-data/">register</a> '
+               'or <a href="../contribute/calibration-areas/">mapped calibration areas</a>.')
     return (
         '<div class="atlas-tier-alert atlas-campaign" role="note">\n'
         f'  <p class="atlas-campaign__lede"><strong>{CAMPAIGN}</strong> Help map Europe\'s '
         "solar PV in OpenStreetMap.</p>\n"
         f'  <p class="atlas-campaign__cta">{CAMPAIGN_CTA}</p>\n'
-        '  <div class="atlas-campaign__meter">\n'
-        f'    <div class="atlas-campaign__bar" role="img" aria-label="{label}">'
-        + "".join(segs) + "</div>\n"
-        '    <p class="atlas-campaign__key">'
-        f'<span><i class="atlas-campaign__sw is-done"></i><b>{len(done)}</b> of {n} countries '
-        "measure rooftop PV below 400&nbsp;m&sup2;, priced against a register</span> "
-        f'<span><i class="atlas-campaign__sw is-todo"></i><b>{len(todo)}</b> to go: each needs '
-        'a <a href="../contribute/local-data/">register</a> or '
-        '<a href="../contribute/calibration-areas/">mapped calibration areas</a></span></p>\n'
-        "  </div>\n"
+        + meter + leads
+        + f'  <p class="atlas-campaign__key">{" ".join(key)}</p>\n'
         '  <button class="atlas-tier-close" type="button" aria-label="Close this notice" '
         'title="Close" hidden>&times;</button>\n</div>')
 

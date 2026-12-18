@@ -51,9 +51,16 @@ every member by design). Owner, 2026-12-17:
   confirmed first. A full build makes it when the config names `leads_dirs`;
   `scripts/europepv_leads.py --patch-page` links it on the published page without a rebuild.
   Rebuild and re-upload it whenever a member's lead files change.
-- **Its banner is the #tracethesun campaign bar** (`build_atlas_pages.region_campaign`): one
-  segment per member, filled where rooftop PV below 400 m2 is measured, outlined where it
-  still needs a register or mapped calibration areas, then a call to help map PV.
+- **Its banner is the #tracethesun campaign meter** (`build_atlas_pages.region_campaign`;
+  continuous since 2026-12-18, owner): the solar PV mapped in OpenStreetMap (the page's
+  Verified, from `provinces`) against Ember's total (`totals.references` `ember_2025`), both
+  over the members Ember has a figure for; then every member with unchecked leads, most
+  first, each linked to its atlas's lead files (`../atlas-<x>/#downloads`), from
+  `totals.leads.by_country`; then the confirmed leads to trace and the members still
+  without a measure below 400 m2. The call to action is checking leads in OpenStreetMap
+  (`contribute/leads`). `by_country` is written by `europe_leads`; on a published page
+  without a rebuild, `scripts/europepv_leads.py --from-file <the released lead file>
+  --relink-page <page>` reads it from the file's header and replaces only `totals.leads`.
 
 `density` writes `gcell` on an on-lattice grid, `candidate_estimates.parquet` (every priced
 detection; `candidate_row` counts density's cap-filtered frame, not candidates.parquet, so join

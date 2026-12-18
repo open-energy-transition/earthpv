@@ -6,6 +6,10 @@
     # and on the published page, which is not rebuilt: the lead card, the map view and no
     # OSM lifecycle layer (europepv_page.patch_published)
     pixi run python scripts/europepv_leads.py ... --patch-page docs/assets/interactive/europe_pv_evidence_atlas.html
+    # a page that has all that already: re-link the file made earlier (the release's copy),
+    # replacing only `totals.leads`, without joining the members' files again
+    pixi run python scripts/europepv_leads.py ... --from-file data/europepv/page/europe_pv_leads.geojson \
+        --relink-page docs/assets/interactive/europe_pv_evidence_atlas.html
 
 The members are the published page's own (`totals.europe.countries`), their files the ones
 each country's atlas links (configs/atlas_leads.json), found in configs/europepv.yaml's
@@ -21,7 +25,8 @@ from pathlib import Path
 
 import yaml
 
-from earthpv.europepv_page import LEADS_FILE, europe_leads, page_data, patch_published
+from earthpv.europepv_page import (LEADS_FILE, europe_leads, leads_entry_from_file, page_data,
+                                   patch_published, relink_leads)
 
 PAGE = Path("docs/assets/interactive/europe_pv_evidence_atlas.html")
 
@@ -36,17 +41,29 @@ def main() -> None:
     ap.add_argument("--patch-page", type=Path, default=None,
                     help="also link the file on this published page (with its map view and "
                          "no lifecycle layer)")
+    ap.add_argument("--from-file", type=Path, default=None,
+                    help="a lead file made earlier: read its entry from its header instead of "
+                         "joining the members' files")
+    ap.add_argument("--relink-page", type=Path, default=None,
+                    help="replace only `totals.leads` on this page, already patched")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    cfg = yaml.safe_load(args.config.read_text())
-    data, _ = page_data(args.page)
-    members = [(c["iso"], c["name"], c["aoi"]) for c in data["totals"]["europe"]["countries"]]
+    url = args.data_release_url.rstrip("/") + "/" + LEADS_FILE
     args.out.mkdir(parents=True, exist_ok=True)
-    entry = europe_leads(members, [Path(d) for d in cfg["leads_dirs"]], args.out / LEADS_FILE,
-                         args.data_release_url.rstrip("/") + "/" + LEADS_FILE)
+    if args.from_file:
+        entry = leads_entry_from_file(args.from_file, url)
+    else:
+        cfg = yaml.safe_load(args.config.read_text())
+        data, _ = page_data(args.page)
+        members = [(c["iso"], c["name"], c["aoi"])
+                   for c in data["totals"]["europe"]["countries"]]
+        entry = europe_leads(members, [Path(d) for d in cfg["leads_dirs"]],
+                             args.out / LEADS_FILE, url)
     (args.out / "europe_pv_leads_entry.json").write_text(json.dumps(entry, indent=1) + "\n")
     if args.patch_page:
         patch_published(args.patch_page, entry)
+    if args.relink_page:
+        relink_leads(args.relink_page, entry)
     print(json.dumps({k: v for k, v in entry.items() if k != "note"}, indent=1))
 
 

@@ -749,17 +749,17 @@
 }
 
 /* A region's banner, the #tracethesun mapping campaign (scripts/build_atlas_pages.py
-   `region_campaign`, owner 2026-12-17): the line and its call to action, then a bar of
-   the member countries. A filled segment is a country whose rooftop PV below 400 m2 is
-   measured; an outlined, lighter step of the same hue is one still to do. Every segment
-   carries its country code (dropped where the bar is too narrow), and the key gives
-   the counts, so the split never rests on colour alone. */
+   `region_campaign`, owner 2026-12-17; a continuous meter since 2026-12-18): the line and its
+   call to action, then the solar PV mapped in OpenStreetMap as a share of Ember's total, the
+   countries with leads to check as links to their lead files, and one closing line. The
+   meter's fill is the accent and its track a lighter step of the same hue, outlined so the
+   whole reads on the tinted banner; the share is printed in the fill and the whole at the
+   track's end, so neither rests on colour alone. */
 .atlas-campaign {
   --tier-colour: var(--pv-accent);
   --seg-done-ink: #fff;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "lede cta" "meter meter";
   gap: 0.35rem 1rem;
 }
 
@@ -773,7 +773,6 @@
 }
 
 .md-typeset .atlas-campaign .atlas-campaign__lede {
-  grid-area: lede;
   font-size: 0.86rem;
 }
 
@@ -783,7 +782,6 @@
 }
 
 .atlas-campaign__cta {
-  grid-area: cta;
   justify-self: end;
 }
 
@@ -792,82 +790,120 @@
   color: var(--seg-done-ink);
 }
 
-.atlas-campaign__meter {
-  grid-area: meter;
-  min-width: 0;
-}
-
-.atlas-campaign__bar {
-  display: flex;
-  gap: 2px;
-  height: 1.45rem;
-  margin: 0.1rem 0 0.35rem;
-}
-
-.atlas-campaign__seg {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 4px;
-  font: 600 0.58rem/1 var(--md-code-font-family, ui-monospace, monospace);
-  letter-spacing: 0.02em;
-  cursor: default;
-}
-
-.atlas-campaign__seg.is-done,
-.atlas-campaign__sw.is-done {
-  background: var(--tier-colour);
-  color: var(--seg-done-ink);
-}
-
-.atlas-campaign__seg.is-todo,
-.atlas-campaign__sw.is-todo {
-  background: color-mix(in srgb, var(--tier-colour) 30%, var(--pv-panel));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-colour) 60%, transparent);
-  color: var(--pv-ink-2);
-}
-
-/* A wider gap where the measured countries end. */
-.atlas-campaign__seg.is-done + .atlas-campaign__seg.is-todo {
-  margin-left: 4px;
-}
-
+.atlas-campaign__meter,
+.md-typeset .atlas-campaign .atlas-campaign__leads,
+.md-typeset .atlas-campaign ul.atlas-campaign__countries,
 .md-typeset .atlas-campaign .atlas-campaign__key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 1.2rem;
-  color: var(--pv-ink-2);
-  font-size: 0.74rem;
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
-.atlas-campaign__key b {
+.atlas-campaign__figure b,
+.atlas-campaign__leads b {
   color: var(--pv-ink);
 }
 
-.atlas-campaign__sw {
+.atlas-campaign__track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 1.6rem;
+  margin: 0.3rem 0 0.1rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tier-colour) 26%, var(--pv-panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-colour) 70%, transparent);
+  cursor: default;
+}
+
+.atlas-campaign__fill {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 2.6rem;
+  padding: 0 0.55rem;
+  border-radius: 6px 0 0 6px;
+  background: var(--tier-colour);
+  color: var(--seg-done-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-campaign__whole {
+  position: absolute;
+  top: 0;
+  right: 0.65rem;
+  line-height: 1.6rem;
+  color: var(--pv-ink-2);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__leads {
+  margin-top: 0.2rem;
+}
+
+/* One link per country, most leads first: its name, then how many leads wait there. */
+.md-typeset .atlas-campaign ul.atlas-campaign__countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .atlas-campaign ul.atlas-campaign__countries li {
+  margin: 0;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__countries a {
   display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: 0.35rem;
-  border-radius: 3px;
-  vertical-align: -0.08rem;
+  padding: 0.08rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--tier-colour) 55%, transparent);
+  border-radius: 999px;
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.atlas-campaign__countries a b {
+  margin-left: 0.15rem;
+  color: var(--pv-ink-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__countries a:hover,
+.md-typeset .atlas-campaign .atlas-campaign__countries a:focus-visible {
+  border-color: var(--tier-colour);
+  background: color-mix(in srgb, var(--tier-colour) 22%, var(--pv-panel));
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__key {
+  margin-top: 0.15rem;
+  color: var(--pv-ink-2);
+  font-size: 0.74rem;
 }
 
 @media screen and (max-width: 44em) {
   .atlas-campaign {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "lede" "meter" "cta";
   }
 
-  .atlas-campaign__cta {
-    justify-self: start;
-  }
+  /* The call to action right under the meter it moves. */
+  .atlas-campaign__meter { order: 1; }
+  .atlas-campaign__cta { order: 2; justify-self: start; }
+  .md-typeset .atlas-campaign .atlas-campaign__leads { order: 3; }
+  .md-typeset .atlas-campaign ul.atlas-campaign__countries { order: 4; }
+  .md-typeset .atlas-campaign .atlas-campaign__key { order: 5; }
 
-  .atlas-campaign__seg {
-    font-size: 0;
+  .atlas-campaign__long {
+    display: none;
   }
 }
 
