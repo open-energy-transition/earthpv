@@ -15,9 +15,9 @@ Interactive: [California under Countries](../atlas-california.md).
 
 | | |
 | --- | --- |
-| Verified | **27,118.1 MWp** (90% 19,382 to 38,488) |
-| Best estimate | **32,426.9 MWp** (90% 26,619 to 42,832) |
-| Generation | 60.3 TWh/yr from Best (90% 49.5 to 79.7), 1,861 kWh/kWp |
+| Verified | **27,019.9 MWp** (90% 19,313 to 38,348) |
+| Best estimate | **32,328.7 MWp** (90% 26,529 to 42,720) |
+| Generation | 60.2 TWh/yr from Best (90% 49.4 to 79.5), 1,861 kWh/kWp |
 | Grid | 1,405 imaged cells of 0.1&deg;, of the 4,203 that cover the state; 57 of its 58 counties hold an imaged cell (not Alpine) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 29 July |
 | Model | `v38_combined_california`, the average of epochs 32 and 40, at threshold 0.95, localized (see below) |
@@ -35,8 +35,8 @@ Interactive: [California under Countries](../atlas-california.md).
 !!! warning "A map of the parks, in panel capacity"
     California has **no calibration quadrats**, so there is no `roofclf` half and no
     instrument below the 400 m&sup2; segmentation floor, and recall was not corrected
-    (`--recall-reference none`). Best is 31,147.0 MWp ground (concentrated solar power
-    included) and 1,279.9 MWp rooftop, 883.6 MWp of it hand-mapped: the small-scale systems
+    (`--recall-reference none`). Best is 31,055.8 MWp ground (concentrated solar power
+    included) and 1,272.9 MWp rooftop, 878.7 MWp of it hand-mapped: the small-scale systems
     the U.S. Energy Information Administration estimates at **21,240.1 MW**, close to half of
     the state's solar, are almost all missing. EIA counts **46,334.9 MW** of solar power in
     California at the end of August 2026: 24,177.0 MW of utility-scale PV, 917.8 MW of solar
@@ -58,6 +58,15 @@ desert counties, Imperial (0.61), San Bernardino (0.78) and Riverside (0.86, up 
 with the 26.1 km&sup2; of Riverside parks judged on 18 November, below). None of these figures is
 ground truth for this map. Ember's customs data are national, so this page has no import
 ceiling.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 1 park as planned (under 1 MWp had it been built) and 15 parks as disused in
+California. The first build counted every one mapped with a solar source tag as built. Since 17
+December 2026 a planned or disused park is left out and one under construction counts only for
+the share of its outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 27,118.1 to 27,019.9 MWp and Best from
+32,426.9 to 32,328.7 MWp. The map draws the planned parks with a dotted outline.
 
 ## Localizing the detector
 
@@ -217,7 +226,7 @@ the EIA comparison above is their only check.
   (9.29 km&sup2;, 11 of them bright roofs), which now count nothing; 28 left unsure keep
   their size bin's price.
 - **Mapping leads and polygons:** 3,368 leads and 124 blobs in release
-  `pv-new-leads-2026-11-02`, and every model outline (5,270) with the 44,481 OSM features
+  `pv-new-leads-2026-11-02`, and every model outline (5,270) with the 44,546 OSM features
   in `pv-polygons-2026-11-11`, both linked from the page's Downloads.
 - **Footprints:** VIDA, with OSM buildings filling its empty 0.01&deg; blocks across the
   California and Texas boxes (see [Texas](texas.md)). `data/vida/USA.parquet` holds those

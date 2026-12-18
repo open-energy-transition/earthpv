@@ -115,6 +115,7 @@ Each page was rebuilt twice from one tree, once with its OpenStreetMap file as p
 | Australia | 2 (113 MWp) | 9 (603 of 1,570 MWp) | 6 | 17,965.3 &rarr; 17,848.4 | 43,561.1 &rarr; 43,444.2 |
 | Austria | none | 4 (94 of 157 MWp) | none | 750.7 &rarr; 687.8 | 938.2 &rarr; 878.5 |
 | Bulgaria | none | 12 (18 of 23 MWp) | none | 2,661.2 &rarr; 2,655.9 | 2,928.3 &rarr; 2,923.1 |
+| California | 1 (under 1 MWp) | none | 15 | 27,118.1 &rarr; 27,019.9 | 32,426.9 &rarr; 32,328.7 |
 | Croatia | 1 (6 MWp) | 1 (8 of 10 MWp) | none | 291.3 &rarr; 289.2 | 369.0 &rarr; 366.8 |
 | Finland | 8 (44 MWp) | none | none | 408.0 &rarr; 364.5 | 482.6 &rarr; 439.1 |
 | Hungary | 1 (18 MWp) | 1 (0 of 12 MWp) | none | 4,409.9 &rarr; 4,392.3 | 4,673.9 &rarr; 4,672.2 |
