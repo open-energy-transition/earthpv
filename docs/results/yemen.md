@@ -375,6 +375,29 @@ ratio up. Qa'tabah town is the least affected of the ten (the fewest high-scorin
 20) and still reads 2.5 times. Everything above inferred the level from where the high
 scores land; these two measure it.
 
+**About a third of that is an input defect (2026-10-29).** VIDA carries no `bf_confidence`
+for Yemen's buildings, and the missing value is filled with 0, about ten Pakistani
+standard deviations below Pakistan's mean, which adds 0.55 to every Yemeni roof's logit
+under Pakistan's model. With the feature at its training mean the two towns sum to 2.37
+per PV roof (111.6 over 47; Yafi' 2.80, Qa'tabah town 1.69), 2.1 times Pakistan's 1.115
+rather than 3.2. The AUCs are unchanged, since a constant shift reorders nothing. Measured
+in the [leave-one-country-out test](../experiments.md#one-roofclf-for-every-country-leave-one-country-out-2026-10-29).
+The feature has since left the model (2026-10-30). Yemen rescored with Pakistan's refit
+model gives 2.35 per PV roof in the two towns (110.3 over 47), at the same AUCs.
+
+**Ranked, but not priced (2026-10-31).** With 18 areas holding PV, Yemen's own fit ranks
+its roofs at a median AUC of 0.83 and no foreign donor improves it. Priced the way the
+capacity chain prices Pakistan, one building box held out at a time
+(`scripts/roofclf_yemen_pricing.py`), its scores do worse than roof area alone on the four
+town boxes: a median error of 0.52 against 0.16 on the calibration set the chain would use,
+Sayun at 0.12 to 0.31 of its mapped PV, and Qa'tabah s6, a sampled box with no PV, priced
+above every town. Ghayl Bawazir, mapped since with no PV, makes it plain: Yemen's model
+scores its household roofs at a mean of 0.21, against 0.004 to 0.021 in the four towns with
+panels, and with it among the areas no score cut reaches the precision the chain needs, so
+the chain would book nothing anywhere. Roof area alone prices Ghayl Bawazir at about one
+town's mapped PV. Household rooftops below 400 m&sup2; stay "not measured" on this page.
+Details in the [experiments register](../experiments.md#one-roofclf-for-every-country-leave-one-country-out-2026-10-29).
+
 ## Calibration areas
 
 **Ten PV-rich town boxes (candidates, 2026-10-28; Yafi' and Qa'tabah town mapped

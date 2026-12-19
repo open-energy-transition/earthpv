@@ -1,0 +1,30 @@
+# Washington's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Washington, national, a member of the north_america regional atlas (configs/combined/north_america.yaml),
+# set up 2026-12-11 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Washington's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/washington_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/washington.md; nothing here quotes a figure a rebuild could change.
+
+title: Washington
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Seattle", -122.33, 47.604]
+  - ["Spokane", -117.424, 47.657]
+  - ["Tacoma", -122.442, 47.256]
+  - ["Vancouver", -122.674, 45.631]
+  - ["Bellevue", -122.192, 47.614]
+  - ["Kent", -122.227, 47.383]
+  - ["Everett", -122.213, 47.979]
+  - ["Renton", -122.203, 47.48]
+  - ["Federal Way", -122.339, 47.313]
+  - ["Yakima", -120.511, 46.602]
+  - ["Bellingham", -122.479, 48.754]
+  - ["Kennewick", -119.12, 46.209]
+  - ["Pasco", -119.092, 46.231]
+  - ["Richland", -119.275, 46.28]
+  - ["Olympia", -122.895, 47.045]
+  - ["Bremerton", -122.625, 47.565]

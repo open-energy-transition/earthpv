@@ -282,6 +282,9 @@ def publish(labels_dir: Path = LABELS, configs_dir: Path = CONFIGS, out: Path = 
     aois = sorted({p.stem for p in Path(configs_dir).glob("*.yaml")}
                   | {m.group(1) for p in Path(pages).glob("*evidence_atlas.html")
                      if (m := PAGE_AOI.match(p.name))})
+    # A `publish_cells_only` country (Ukraine, owner 2026-12-17) publishes no calibration area, and
+    # any file it had is removed below as stale.
+    aois = [a for a in aois if not atlas_config.publishes_cells_only(a, configs_dir)]
     plan: dict[Path, str] = {}
     result = {}
     bronze = bronze_aois(pages)

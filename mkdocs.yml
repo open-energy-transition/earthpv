@@ -5,14 +5,15 @@ site_url: https://open-energy-transition.github.io/earthpv/
 repo_url: https://github.com/open-energy-transition/earthpv
 repo_name: open-energy-transition/earthpv
 edit_uri: edit/main/docs/
-# Kept in the repository, not published: the open-items register (CLAUDE.md points agents
-# at it), the Gujarat page the India atlas superseded, the never-run Europe campaign plan,
-# and atlas snapshots nothing links to (owner requests 2026-10-18/19).
+# Kept in the repository, not published: the Gujarat page the India atlas superseded, the
+# never-run Europe campaign plan, and atlas snapshots nothing links to (owner requests
+# 2026-10-18/19). The open-items register is published again, outside the nav (owner,
+# 2026-12-02).
 exclude_docs: |
-  /open-questions.md
   /results/gujarat.md
   /issues/europe-download-campaign.md
   /issues/europepv-synchronous-area-plan.md
+  /issues/roofrank-germany-test-plan.md
   /assets/interactive/gujarat_pv_atlas.html
   /assets/interactive/pakistan_evidence_atlas_DEFECTIVE_edgeflag_20260920.html
   /assets/interactive/pakistan_evidence_atlas_EDGEFIX_20260920.html
@@ -180,7 +181,7 @@ nav:
   # map calibration areas (4), share local data (5), then running the pipeline yourself.
   - Contribute:
       - contribute/index.md
-      - Judge large installations: contribute/review.md
+      - Check large installations: contribute/review.md
       - Map the leads: contribute/leads.md
       - Map a calibration area: contribute/calibration-areas.md
       - Map with iD: contribute/id.md
@@ -215,6 +216,7 @@ nav:
       - Pretrained model: pretrained-model.md
       - Training runs: training-runs.md
       - Tutorial: tutorial.md
+      - Agentic development environment: development-environment.md
       - Setup New Country: reproduce.md
       - Country data registry: data-registry.md
   # History last: what was tried, and what is still undecided. Every page under

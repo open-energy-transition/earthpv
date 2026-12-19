@@ -6,11 +6,12 @@ Sixteen checks in five stages, in the order a country goes through them: detecti
 space, ground truth from the map, checks by people, the installations below 400 m2, and
 checks independent of the model. Each carries the quality level that needs it
 (`docs/atlas-quality-levels.md`, `scripts/build_atlas_pages.CRITERIA`), or none where it is a
-step towards one (the two review pages) or context (official figures).
+step towards one (the two reviews) or context (official figures).
 
 Every status is read from something on record, never typed: the page's own data block
 (`totals`), the country's atlas config (`validation` declarations), its calibration table,
-the review pages' verdicts (`results/<aoi>_{oversize,large}_review/review.csv`), the
+the reviews' records (`results/<aoi>_{oversize,large}_review/review.csv`: verdicts given on
+Sentinel-2, outcomes recorded in JOSM, outlines mapped in OpenStreetMap since), the
 checkpoint decision (`results/<aoi>_checkpoint_decision.json`), the plausibility check
 (`<density>/plausibility.csv`), the rooftop classifier's random-cell log and the glint
 coverage (`results/glint_coverage/<aoi>.json`, scripts/glint_coverage.py). Where no file
@@ -57,7 +58,7 @@ CHECKS = {
     "ground_truth": ("map", "Local ground truth", "silver"),
     "leads": ("map", "Mapping leads drawn up", "bronze"),
     "blobs": ("people", "Very large outlines judged (solar farm review)", None),
-    "large_review": ("people", "Large installations judged (review page)", None),
+    "large_review": ("people", "Large installations reviewed and mapped in JOSM", None),
     "leads_mapped": ("people", "A third of the large leads checked", "silver"),
     "retrained": ("people", "Model retrained on the checked leads", "silver"),
     "small": ("small", "Installations below 400 m&sup2; estimated", "gold"),
@@ -97,31 +98,73 @@ def _strip_tags(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<br\s*/?>", " ", s)).strip()
 
 
+# How the two reviews are done (owner, 2026-11-20): the very large outlines judged on the
+# Sentinel-2 imagery the model saw, the large ones reviewed in JOSM while mapping, so that no
+# verdict rests on imagery the project may not use.
+BLOB_HOW = ("They are judged on the Sentinel-2 imagery the model saw, or mapped; one not yet "
+            "judged counts only once it is mapped.")
+LARGE_HOW = ("They are reviewed in JOSM and the real ones mapped in OpenStreetMap, which then "
+             "counts them; one not yet mapped is priced by the measured share of real outlines "
+             "of its size.")
+
+
+def leads_need(min_m2: float) -> str:
+    """What the Silver lead rule asks for, as the checklist says it."""
+    return (f"Not recorded yet. Needed: a third of the leads of {min_m2 / 1e4:g} ha and up "
+            "reviewed in JOSM, the real ones mapped in OpenStreetMap, and a third of the very "
+            "large outlines judged on Sentinel-2 or mapped.")
+
+
 def _review(aoi: str, kind: str) -> dict | None:
-    """Verdict counts of a review page: `kind` oversize (solar farm review, above the merge
-    cap) or large (10,000 m2 up to the cap). None when the country has no page."""
+    """What a review has settled: `kind` oversize (solar farm review, above the merge cap) or
+    large (10,000 m2 up to the cap). Each outline counts once, in this order: `mapped` (in
+    OpenStreetMap since the draw, by the pull `apply` last read, or marked mapped in JOSM);
+    a verdict on a Sentinel-2 page (`s2_pv`, `s2_not`; review.csv's `imagery` says so) or on a
+    review page before 2026-11-20 (`page_pv`, `page_not`); `josm_not`, found not solar in
+    JOSM; `unsure`. `checked` is all but the last. None when the country has no review."""
     p = Path("results") / f"{aoi}_{kind}_review" / "review.csv"
     if not p.exists():
         return None
+    keys = ("mapped", "s2_pv", "s2_not", "page_pv", "page_not", "josm_not", "unsure")
+    n = dict.fromkeys(("queue", *keys), 0)
     with p.open(newline="") as f:
-        verdicts = [(r.get("verdict") or "").strip() for r in csv.DictReader(f)]
-    return {"queue": len(verdicts), "pv": verdicts.count("pv"),
-            "not_pv": verdicts.count("not_pv"), "unsure": verdicts.count("unsure")}
+        for r in csv.DictReader(f):
+            v, j = (r.get("verdict") or "").strip(), (r.get("josm") or "").strip()
+            src = "s2" if (r.get("imagery") or "").startswith("Sentinel-2") else "page"
+            n["queue"] += 1
+            if (r.get("osm") or "").strip() == "mapped" or j == "mapped":
+                n["mapped"] += 1
+            elif v in ("pv", "not_pv"):
+                n[f"{src}_{'pv' if v == 'pv' else 'not'}"] += 1
+            elif j in ("not_pv", "bright_roof"):
+                n["josm_not"] += 1
+            elif "unsure" in (v, j):
+                n["unsure"] += 1
+    n["checked"] = sum(n[k] for k in keys[:-1])
+    return n
 
 
-def _review_row(r: dict | None, unjudged: str) -> tuple[str, str]:
+def _review_row(r: dict | None, how: str) -> tuple[str, str]:
     if r is None:
-        return "todo", "No review page on record for this run yet."
-    q, pv, no, uns = r["queue"], r["pv"], r["not_pv"], r["unsure"]
+        return "todo", "No review on record for this run yet."
+    q, done = r["queue"], r["checked"]
     if q == 0:
         return "na", "The model drew no outline of this size."
-    judged = pv + no
-    split = f"{_n(pv)} solar, {_n(no)} not solar" + (f", {_n(uns)} unsure" if uns else "")
-    if judged == q:
-        return "done", f"All {_n(q)} judged: {split}."
-    if judged:
-        return "partial", f"{_n(judged)} of {_n(q)} judged ({split}). {unjudged}"
-    return "todo", f"None of the {_n(q)} judged yet. {unjudged}"
+
+    def pair(pv, no, where):  # both counts whenever either is there, as pages always showed
+        return f"{_n(pv)} judged solar and {_n(no)} not solar {where}" if pv or no else ""
+
+    parts = [f"{_n(r['mapped'])} mapped in OpenStreetMap" if r["mapped"] else "",
+             pair(r["s2_pv"], r["s2_not"], "on Sentinel-2"),
+             pair(r["page_pv"], r["page_not"], "on the earlier review page"),
+             f"{_n(r['josm_not'])} found not solar in JOSM" if r["josm_not"] else "",
+             f"{_n(r['unsure'])} unsure" if r["unsure"] else ""]
+    split = "; ".join(x for x in parts if x)
+    if done == q:
+        return "done", f"All {_n(q)} checked: {split}."
+    if done:
+        return "partial", f"{_n(done)} of {_n(q)} checked: {split}. {how}"
+    return "todo", f"None of the {_n(q)} checked yet. {how}"
 
 
 def _model(aoi: str) -> tuple[str, str]:
@@ -137,6 +180,27 @@ def _model(aoi: str) -> tuple[str, str]:
         return m.get("detected_ge500"), m.get("installations_ge500")
 
     (dl, n), (dv, _) = found("local"), found("v5")
+    # The whole-cell guard (scripts/wholecell_guard.py, 2026-12-10) runs after the ship rule
+    # and can hand the page to the other model; its record says which shipped.
+    g = Path("results") / f"{aoi}_wholecell_guard.json"
+    guard = json.loads(g.read_text()) if g.exists() else None
+    if guard and winner in ("local", "v5"):
+        c, o = (guard[k]["at_threshold"]["unmapped_objects_per_1000km2"] for k in ("chosen", "other"))
+        cells = guard.get("sample", {}).get("n")
+        where = (f"over {_n(cells)} random cells away from the training data" if cells
+                 else "over random whole cells")
+        if guard.get("verdict") == "swapped":
+            won = "localized" if winner == "local" else "general"
+            kept = "general" if winner == "local" else "localized"
+            return "done", (f"A {kept} model. The {won} one did better in a region held out from "
+                            f"training, but {where} it drew {c:.1f} objects per 1,000 km&sup2; "
+                            f"that touch no mapped solar, against {o:.1f} for this one, more than "
+                            "the whole-cell check allows.")
+        tail = (f" {where.capitalize()} it drew {c:.1f} objects per 1,000 km&sup2; that touch no "
+                f"mapped solar, against {o:.1f} for the "
+                f"{'general' if winner == 'local' else 'localized'} model.")
+    else:
+        tail = ""
     if winner in ("local", "v5") and None not in (dl, dv, n):
         counts = (f"in a region held out from training it found {_n(dl if winner == 'local' else dv)} "
                   f"of {_n(n)} mapped installations of 500 m&sup2; and up, against "
@@ -144,13 +208,13 @@ def _model(aoi: str) -> tuple[str, str]:
                   f"{'general' if winner == 'local' else 'localized'} model")
         if winner == "v5":
             return "done", (f"A general model, kept over one trained on the solar mapped here: "
-                            f"{counts}.")
+                            f"{counts}.{tail}")
         if "pixel IoU differs" in reason:
             return "done", (f"Trained on the solar mapped here: {counts}, a tie it won on how "
-                            "closely its outlines match the mapped ones.")
+                            f"closely its outlines match the mapped ones.{tail}")
         if "tie goes to the localized" in reason:
-            return "done", f"Trained on the solar mapped here: {counts}, a tie, which goes to it."
-        return "done", f"Trained on the solar mapped here and kept: {counts}."
+            return "done", f"Trained on the solar mapped here: {counts}, a tie, which goes to it.{tail}"
+        return "done", f"Trained on the solar mapped here and kept: {counts}.{tail}"
     return "done", "Trained on the solar mapped here, and chosen on its mapped installations."
 
 
@@ -266,24 +330,16 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
         rows["ground_truth"] = ("todo", (
             "No calibration area mapped completely, and no recall reference yet."))
 
-    # Mappers are offered only the leads a person judged solar (owner, 2026-11-19); the
-    # model's other leads are drawn up for the review pages, counted here, never linked.
+    # Every lead file is offered to mappers (owner, 2026-12-11).
     if leads:
-        nb = (leads.get("blobs") or {}).get("n", 0)
-        nc = (leads.get("confirmed") or {}).get("n", 0)
-        rows["leads"] = ("done", (
-            f"{_n(leads.get('n', 0))} leads" + (f" and {_n(nb)} very large outlines" if nb else "")
-            + " that OpenStreetMap does not have"
-            + (f" as of {_date(leads.get('osm_as_of'))}" if leads.get("osm_as_of") else "")
-            + ". Mappers get only those a person has judged solar: "
-            + (f"{_n(nc)} so far, in the download below." if nc else "none yet.")))
+        rows["leads"] = ("done", leads_detail(leads))
     else:
         rows["leads"] = ("todo", "No leads drawn up yet.")
 
-    rows["blobs"] = _review_row(blob_r, "One not yet judged counts only once it is mapped.")
-    rows["large_review"] = _review_row(
-        large_r, "One not yet judged is priced by the measured share of real outlines of its "
-                 "size.")
+    # Verdicts are given on Sentinel-2 alone, and the large leads are reviewed in JOSM while
+    # mapping (owner, 2026-11-20): no verdict rests on imagery the project may not use.
+    rows["blobs"] = _review_row(blob_r, BLOB_HOW)
+    rows["large_review"] = _review_row(large_r, LARGE_HOW)
 
     lr = atlas.leads_retrained(aoi)
     if lr["mapped"]:
@@ -295,16 +351,14 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
             + f" of the {_date(lr['leads'])} lead file."))
     else:
         # The share counts the leads of 1 ha and up and the blobs (owner, 2026-11-19): exactly
-        # the outlines of the two review pages, so their verdicts are the progress.
-        seen = [f"{_n(r['pv'] + r['not_pv'])} of {_n(r['queue'])} {what} "
-                f"({100 * (r['pv'] + r['not_pv']) // r['queue']}%)"   # down: 99%, not 100%
+        # the outlines of the two reviews, so what they have settled is the progress.
+        seen = [f"{_n(r['checked'])} of {_n(r['queue'])} {what} "
+                f"({100 * r['checked'] // r['queue']}%)"   # down: 99%, not 100%
                 for r, what in ((blob_r, "very large outlines"), (large_r, "large installations"))
-                if r and r["queue"] and r["pv"] + r["not_pv"]]
-        need = ("Not recorded yet. Needed: a verdict, mapped in OpenStreetMap or judged not "
-                f"solar, on a third of the leads of {atlas.LEAD_RULE_MIN_M2 / 1e4:g} ha and up "
-                "and of the very large outlines, the outlines of the two review pages.")
-        rows["leads_mapped"] = (("partial", f"{need} On the review pages so far: "
-                                 f"{' and '.join(seen)}.") if seen else ("todo", need))
+                if r and r["queue"] and r["checked"]]
+        need = leads_need(atlas.LEAD_RULE_MIN_M2)
+        rows["leads_mapped"] = (("partial", f"{need} Checked so far: {' and '.join(seen)}.")
+                                if seen else ("todo", need))
     if lr["retrained"]:
         rows["retrained"] = ("done", f"{html.escape(lr['model'])}, recorded on {_date(lr['date'])}.")
     elif lr["mapped"]:
@@ -312,19 +366,48 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
     else:
         rows["retrained"] = ("todo", "Comes once the leads are checked.")
 
+    floors = [float(f) for f in (T.get("small_rooftop_status") or {}).get("size_floor_m2") or []]
+    floor_note = ("" if not rooftop or not any(floors) else
+                  f" Rooftop PV on roofs under {max(floors):,.0f} m&sup2; is not measured: the "
+                  "building score prices it no better than roof area alone."
+                  if len(set(floors)) == 1 else
+                  f" Rooftop PV on roofs under {max(floors):,.0f} m&sup2; is not measured in "
+                  "the denser cells.")
     if rooftop and ground:
-        rows["small"] = ("done", "Rooftop and farm arrays below 400 m&sup2; are estimated.")
+        rows["small"] = ("partial" if floor_note else "done",
+                         "Rooftop and farm arrays below 400 m&sup2; are estimated." + floor_note)
     elif rooftop or ground:
         have, lack = (("Rooftops", "farm arrays") if rooftop else ("Farm arrays", "rooftops"))
         rows["small"] = ("partial", f"{have} below 400 m&sup2; are estimated; {lack} below "
-                                    "400 m&sup2; are not measured.")
+                                    "400 m&sup2; are not measured." + floor_note)
     else:
         rows["small"] = ("todo", (
             "Not measured: nothing below 400 m&sup2; is estimated yet. Calibration areas "
             "mapped panel by panel, or a register, are what would price it."))
 
+    acfg = atlas_config.load(aoi)
+    band_fit = Path("results") / "sub400_band" / f"{aoi}_fit.json"
+    band = (json.loads(band_fit.read_text()) if rooftop and band_fit.exists()
+            and acfg.small_rooftop_method == "roof_area" else {})
+    page_k = acfg.small_rooftop_kwp_per_m2
+    if isinstance(page_k, dict):
+        fit_k = band.get("kwp_per_m2_by") or {}
+        if set(fit_k) != set(page_k) or any(abs(float(fit_k[r]) - float(page_k[r])) > 5e-6
+                                            for r in page_k):
+            band = {}
+    elif band and abs(float(band.get("kwp_per_m2") or 0.0) - float(page_k or 0.0)) > 5e-6:
+        band = {}
     if earned == "gold":
         rows["small_holds"] = ("done", "Judged to hold up, by the owner.")
+    elif band.get("loo_median_ape") is not None:
+        within = (f" in its {acfg.small_rooftop_constant_per}"
+                  if acfg.small_rooftop_constant_per else "")
+        rows["small_holds"] = ("partial", (
+            f"Measured against the register: each of {_n(band['n_municipalities'])} areas "
+            f"predicted from all the others{within} is off by "
+            f"{100 * band['loo_median_ape']:.0f}% at the median "
+            f"({100 * band['loo_weighted_ape']:.0f}% weighted by capacity). Not yet judged "
+            "by the owner."))
     elif rooftop or ground:
         rows["small_holds"] = ("todo", (
             "Not yet judged against its own ground truth: each mapped area left out in turn, "
@@ -333,7 +416,11 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
         rows["small_holds"] = ("todo", "Needs an estimate below 400 m&sup2; first.")
 
     log = _roofclf_log(aoi)
-    if earned == "gold":
+    if rooftop and acfg.small_rooftop_method == "roof_area":
+        rows["roofclf_checked"] = ("na", (
+            "The rooftop estimate below 400 m&sup2; is roofband, roof area priced against a "
+            "register, not a classifier, so there are no flagged roofs to review."))
+    elif earned == "gold":
         rows["roofclf_checked"] = ("done", "Random cells and point data checked by people.")
     elif not rooftop:
         rows["roofclf_checked"] = ("todo", "Needs a rooftop estimate below 400 m&sup2; first.")
@@ -406,6 +493,23 @@ def summary(items: list[dict], shown: str) -> str:
             out += f" {TIER_NAME[tier]} still needs: {listed}."
             break
     return out
+
+
+def leads_detail(leads: dict) -> str:
+    """The "Mapping leads drawn up" row's text, from the page's `totals.leads`: every lead
+    file is offered to mappers (owner, 2026-12-11), the confirmed file first, then the
+    model's unchecked leads and very large outlines. scripts/patch_atlas_all_leads.py
+    rewrites this row alone on a published page."""
+    nb = (leads.get("blobs") or {}).get("n", 0)
+    nc = (leads.get("confirmed") or {}).get("n", 0)
+    as_of = f" as of {_date(leads.get('osm_as_of'))}" if leads.get("osm_as_of") else ""
+    if "n" not in leads:
+        return (f"{_n(nc)} very large outlines a person judged solar that OpenStreetMap does "
+                f"not have{as_of}, in the downloads below. The model's other leads are not "
+                "drawn up yet.")
+    return (f"{_n(leads['n'])} leads" + (f" and {_n(nb)} very large outlines" if nb else "")
+            + f" that OpenStreetMap does not have{as_of}, in the downloads below"
+            + (f", after the {_n(nc)} a person has judged solar." if nc else "."))
 
 
 def checklist_html(aoi: str, totals: dict, badge_html: str,

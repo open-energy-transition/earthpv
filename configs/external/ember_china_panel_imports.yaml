@@ -6,12 +6,56 @@ retrieved: '2026-10-19'
 method: Sum of Ember's monthly panel capacity (MW, export value / average module price) to each country
   from the first month of the record to the end of the atlas's imagery window.
 aois:
+  australia:
+    ember_area: Australia
+    from: 2017-01
+    to: 2026-03
+    mwp: 46927.9
+    ceiling: true
+  austria:
+    ember_area: Austria
+    from: 2017-01
+    to: 2026-08
+    mwp: 1068.7
+    ceiling: false
+    why_not: 'much of Austria''s Chinese supply arrives through other EU countries: its fleet in September
+      2026 was ten times the panels it imported directly from China since 2017'
   belgium:
     ember_area: Belgium
     from: 2017-01
     to: 2026-08
     mwp: 25440.0
     ceiling: true
+  bulgaria:
+    ember_area: Bulgaria
+    from: 2017-01
+    to: 2026-08
+    mwp: 3486.3
+    ceiling: false
+    why_not: 'about 1 GW of Bulgaria''s fleet was built before 2017, and much of its Chinese supply arrives
+      through other EU countries: its fleet at the end of 2025 was nearly twice the panels it imported
+      directly from China since 2017'
+  chile:
+    ember_area: Chile
+    from: 2017-01
+    to: 2026-03
+    mwp: 18373.3
+    ceiling: true
+  croatia:
+    ember_area: Croatia
+    from: 2017-01
+    to: 2026-08
+    mwp: 3213.2
+    ceiling: true
+  czechia:
+    ember_area: Czechia
+    from: 2017-04
+    to: 2026-08
+    mwp: 816.2
+    ceiling: false
+    why_not: 'much of Czechia''s fleet was built before 2017, and most of its Chinese supply arrives through
+      other EU countries: its fleet in September 2026 was six times the panels it imported directly from
+      China since 2017'
   denmark:
     ember_area: Denmark
     from: 2017-01
@@ -27,6 +71,22 @@ aois:
     to: 2026-08
     mwp: 9106.5
     ceiling: true
+  estonia:
+    ember_area: Estonia
+    from: 2017-04
+    to: 2026-08
+    mwp: 1395.5
+    ceiling: false
+    why_not: Estonia's fleet at the end of 2025 already matched all the panels it imported directly from
+      China since 2017, so part of its supply arrives through other EU countries
+  finland:
+    ember_area: Finland
+    from: 2017-01
+    to: 2026-08
+    mwp: 1319.6
+    ceiling: false
+    why_not: 'much of Finland''s Chinese supply arrives through other EU countries: its fleet in 2026
+      was well over the panels it imported directly from China since 2017'
   france:
     ember_area: France
     from: 2017-01
@@ -43,6 +103,20 @@ aois:
     ceiling: false
     why_not: most of Germany's fleet was built before 2017, and much of the EU's Chinese supply arrives
       through the Netherlands
+  greece:
+    ember_area: Greece
+    from: 2017-01
+    to: 2026-08
+    mwp: 26809.8
+    ceiling: true
+  hungary:
+    ember_area: Hungary
+    from: 2017-02
+    to: 2026-08
+    mwp: 3260.5
+    ceiling: false
+    why_not: 'much of Hungary''s Chinese supply arrives through other EU countries: its fleet at the end
+      of 2025 was two and a half times the panels it imported directly from China since 2017'
   india:
     ember_area: India
     from: 2017-01
@@ -50,6 +124,14 @@ aois:
     mwp: 95060.1
     ceiling: false
     why_not: India makes a large share of its own panels and restricts Chinese ones for public projects
+  indonesia:
+    ember_area: Indonesia
+    from: 2017-01
+    to: 2026-08
+    mwp: 5704.9
+    ceiling: false
+    why_not: 'Indonesia assembles panels of its own: since 2017 China has shipped it about nine times
+      as much capacity in solar cells as in finished panels, nearly all of it since 2024'
   italy:
     ember_area: Italy
     from: 2017-01
@@ -59,6 +141,31 @@ aois:
     why_not: 'Italy built over 19 GW before 2017, and much of the EU''s Chinese supply arrives through
       the Netherlands: its fleet at the end of 2025 was two and a half times the panels it imported directly
       from China since 2017'
+  japan:
+    ember_area: Japan
+    from: 2017-01
+    to: 2026-08
+    mwp: 62805.1
+    ceiling: false
+    why_not: 'about half of Japan''s fleet was built before 2017: over 40 GW was already in operation
+      under the feed-in tariff by mid-2017, against 62.8 GW of panels imported directly from China since
+      2017'
+  latvia:
+    ember_area: Latvia
+    from: 2017-09
+    to: 2026-08
+    mwp: 988.8
+    ceiling: false
+    why_not: 'much of Latvia''s Chinese supply arrives through other EU countries: its fleet at the end
+      of 2025 was about a quarter larger than the panels it imported directly from China since 2017'
+  lithuania:
+    ember_area: Lithuania
+    from: 2017-01
+    to: 2026-08
+    mwp: 3553.1
+    ceiling: false
+    why_not: Lithuania's fleet in August 2026 already exceeded all the panels it imported directly from
+      China since 2017, so part of its supply arrives through other EU countries
   luxembourg:
     ember_area: Luxembourg
     from: 2017-02
@@ -67,6 +174,12 @@ aois:
     ceiling: false
     why_not: 'Luxembourg buys most of its panels through its neighbours: its installed fleet at the end
       of 2025 was nearly five times the panels it imported directly from China since 2017'
+  mexico:
+    ember_area: Mexico
+    from: 2017-01
+    to: 2026-04
+    mwp: 21633.4
+    ceiling: true
   morocco:
     ember_area: Morocco
     from: 2017-01
@@ -93,6 +206,14 @@ aois:
     to: 2026-03
     mwp: 5663.1
     ceiling: true
+  norway:
+    ember_area: Norway
+    from: 2017-01
+    to: 2026-08
+    mwp: 599.7
+    ceiling: false
+    why_not: 'much of Norway''s Chinese supply arrives through other European countries: its fleet in
+      September 2026 was 1.7 times the panels it imported directly from China since 2017'
   pakistan:
     ember_area: Pakistan
     from: 2017-01
@@ -113,6 +234,30 @@ aois:
     to: 2026-08
     mwp: 21565.7
     ceiling: true
+  romania:
+    ember_area: Romania
+    from: 2017-03
+    to: 2026-08
+    mwp: 4021.6
+    ceiling: false
+    why_not: 'much of Romania''s Chinese supply arrives through other EU countries: its fleet in September
+      2026 was more than twice the panels it imported directly from China since 2017'
+  slovakia:
+    ember_area: Slovakia
+    from: 2017-07
+    to: 2026-08
+    mwp: 98.6
+    ceiling: false
+    why_not: 'Slovakia buys nearly all its panels through other EU countries: its fleet at the end of
+      2025 was ten times the panels it imported directly from China since 2017'
+  slovenia:
+    ember_area: Slovenia
+    from: 2017-01
+    to: 2026-08
+    mwp: 20074.0
+    ceiling: false
+    why_not: 'Slovenia''s port of Koper is an entry point for central Europe: since 2017 it has imported
+      about thirteen times its installed fleet, most of it passed on to other countries'
   south_africa:
     ember_area: South Africa
     from: 2017-01
@@ -125,6 +270,14 @@ aois:
     to: 2026-08
     mwp: 59328.8
     ceiling: true
+  switzerland:
+    ember_area: Switzerland
+    from: 2017-01
+    to: 2026-08
+    mwp: 799.1
+    ceiling: false
+    why_not: 'Switzerland buys most of its panels through EU countries: its fleet at the end of 2025 was
+      about twelve times the panels it imported directly from China since 2017'
   turkiye:
     ember_area: Türkiye
     from: 2017-01
@@ -133,6 +286,14 @@ aois:
     ceiling: false
     why_not: 'Turkey assembles most of its own panels: since 2017 China has shipped it about six times
       as much capacity in solar cells as in finished panels'
+  united_kingdom:
+    ember_area: United Kingdom
+    from: 2017-01
+    to: 2026-08
+    mwp: 16313.6
+    ceiling: false
+    why_not: 'about half of the United Kingdom''s fleet was built before 2017: in September 2026 it was
+      nearly one and a half times the panels it imported directly from China since 2017'
   vietnam:
     ember_area: Viet Nam
     from: 2017-01

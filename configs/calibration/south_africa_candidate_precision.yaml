@@ -383,7 +383,7 @@ lead_review:
   pricing: a pv verdict sets the lead's P(real) to 1 on the ground and to 1/rooftop_outline_ratio
     on a roof (the model's roof outline is about that many times its array), not_pv
     to 0; its size bin's recall still applies; unsure or blank keeps the bin's P(real)
-  rooftop_outline_ratio: 2.5
+  rooftop_outline_ratio: 2.772
   min_area_m2: 10000.0
   max_candidate_m2: 100000.0
   min_distance_m: 100.0
@@ -392,3 +392,15 @@ lead_review:
   n_judged: 593
   n_pv: 344
   n_not_pv: 249
+  rooftop_outline_ratio_measured:
+    file: results/lead_roof_ratio/south_africa.json
+    derived: '2026-12-09'
+    run: data/predictions/south_africa
+    threshold: 0.3
+    n_rooftop_matched: 391
+    measured: 2.772
+    ci90:
+    - 2.622
+    - 2.942
+    rule: the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines
+      of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)

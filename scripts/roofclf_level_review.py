@@ -380,11 +380,29 @@ def write_osm(path: Path, sample: pd.DataFrame, shapes, rings) -> None:
 
 VERDICTS = {"yes": "yes", "y": "yes", "1": "yes", "true": "yes", "pv": "yes",
             "no": "no", "n": "no", "0": "no", "false": "no",
-            "unclear": "unclear", "?": "unclear", "unknown": "unclear"}
+            "unclear": "unclear", "?": "unclear", "unknown": "unclear",
+            # the review page's export (`scripts/roofclf_review_page.py level`)
+            "no_pv": "no", "bright_roof": "no", "unsure": "unclear"}
+
+
+def _csv_pairs(path: Path) -> list[tuple[str, str]]:
+    """(sample_id, verdict) from the filled review sheet, or from the review page's export
+    (`code,imagery_date,verdict,note`, code = the zero-padded sample id)."""
+    rows = list(csv.DictReader(path.open()))
+    if rows and "code" in rows[0] and "verdict" in rows[0]:
+        return [(r["code"], r["verdict"]) for r in rows if r.get("verdict")]
+    return [(r["sample_id"], r["pv"]) for r in rows if r.get("pv")]
+
+
+def read_bright_roofs(paths: list[Path]) -> set[int]:
+    """Sample ids the review page marked `bright_roof` (Not PV on a very bright roof)."""
+    return {int(sid) for p in paths if p.suffix == ".csv"
+            for sid, v in _csv_pairs(p) if str(v).strip().lower() == "bright_roof"}
 
 
 def read_verdicts(paths: list[Path]) -> pd.Series:
-    """sample_id -> yes/no/unclear from a JOSM-saved .osm, a .geojson or the sheet CSV."""
+    """sample_id -> yes/no/unclear from a JOSM-saved .osm, a .geojson, the sheet CSV or the
+    review page's export."""
     got: dict[int, str] = {}
     for path in paths:
         pairs = []
@@ -399,7 +417,7 @@ def read_verdicts(paths: list[Path]) -> pd.Series:
                 if p.get("earthpv") == "review_roof" and p.get("pv"):
                     pairs.append((p["sample_id"], p["pv"]))
         else:
-            pairs = [(r["sample_id"], r["pv"]) for r in csv.DictReader(path.open()) if r.get("pv")]
+            pairs = _csv_pairs(path)
         for sid, v in pairs:
             key = VERDICTS.get(str(v).strip().lower())
             if key is None:
@@ -425,21 +443,117 @@ def estimate(strata: pd.DataFrame, rev: pd.DataFrame) -> dict:
             "level_area": spa / t_area if t_area else math.inf}
 
 
+def rescore_frame(design: dict, scoring: Path, labels_dir: Path, out: Path) -> dict:
+    """The drawn frame's score sums under another national scoring of the same buildings, per
+    size class. A refit rescores the same VIDA rows (checked by the caller on the sample), so
+    the verdicts, which describe roofs and not scores, price any later model: its level is
+    its own frame sum over the same estimated PV-roof count. Cached beside the draw."""
+    from types import SimpleNamespace
+
+    import geopandas as gpd
+    from shapely.ops import unary_union
+
+    from earthpv.roofclf import load_boundary
+
+    cache = out / "rescore_cache.json"
+    stamp = {"scoring": str(scoring.resolve()), "mtime": scoring.stat().st_mtime}
+    if cache.exists():
+        c = json.loads(cache.read_text())
+        if c.get("stamp") == stamp:
+            return c["totals"]
+    lo, hi = design["cell_density_bldg_km2"]
+    grid = gpd.read_parquet(design["grid"])
+    cells = grid[(grid.bldg_density_km2 >= lo) & (grid.bldg_density_km2 < hi)].reset_index(drop=True)
+    if len(cells) != design["n_cells"]:
+        raise SystemExit(f"{design['grid']} now gives {len(cells)} cells, the draw had "
+                         f"{design['n_cells']}: the frame cannot be rebuilt")
+    exclusion = unary_union([load_boundary(labels_dir / f"{s}_boundary.geojson")
+                             for s in design["calibration_areas_excluded"]])
+    print(f"summing {scoring} over the drawn frame ({len(cells):,} cells)")
+    frame, notes = build_frame(SimpleNamespace(roofclf_dir=scoring), cells, exclusion)
+    totals = {"n_frame_buildings": int(len(frame)), **notes}
+    for size_i, cls in enumerate(SIZE_CLASSES):
+        part = frame[(frame["area"] >= SIZE_FLOOR_M2) == bool(size_i)]
+        p, area = part["p"].astype(float), part["area"].astype(float)
+        totals[cls] = {"n_buildings": int(len(part)), "sum_p": round(float(p.sum()), 3),
+                       "sum_p_area_m2": round(float((p * area).sum()), 1)}
+    cache.write_text(json.dumps({"stamp": stamp, "totals": totals}, indent=1) + "\n")
+    return totals
+
+
+def sampled_scores(key: pd.DataFrame, scoring: Path) -> np.ndarray:
+    """Each drawn roof's score under `scoring`, by (cell, row); refuses a scoring whose rows
+    are not the drawn buildings (roof areas must match)."""
+    p = np.full(len(key), np.nan)
+    for cell, idx in key.groupby("cell").groups.items():
+        d = pd.read_parquet(scoring / f"{cell}.parquet", columns=["p_roofclf", "roof_area_m2"])
+        rows = key.loc[idx, "row"].to_numpy()
+        if not np.allclose(d["roof_area_m2"].to_numpy()[rows], key.loc[idx, "roof_area_m2"],
+                           atol=0.06):
+            raise SystemExit(f"{scoring}/{cell}.parquet: rows are not the drawn buildings")
+        p[key.index.get_indexer(idx)] = d["p_roofclf"].to_numpy()[rows]
+    return p
+
+
+def rescored_entry(resc: dict, cls: str, st: pd.DataFrame, rev: pd.DataFrame, point: dict,
+                   boots: pd.DataFrame) -> dict:
+    """The rule's reading for the rescored model: its frame sum over the same estimated PV
+    roofs, against its own quadrats' reference. Precision above its threshold and the PV
+    roofs below it are ratio estimates over the drawn strata."""
+    tot, ref = resc["totals"][cls], resc["reference"][cls]
+    level = tot["sum_p"] / point["pv_roofs"]
+    f = ref["level_count"] / level
+    f_boot = ref["level_count"] * boots["pv_roofs"] / tot["sum_p"]
+    lo, hi = np.percentile(f_boot, [5, 95])
+    f_area = ref["level_area"] / (tot["sum_p_area_m2"] / point["pv_roof_area_m2"])
+    num = den = below = 0.0
+    for s in st.itertuples():
+        d = rev[rev["stratum"] == s.stratum]
+        y = (d["pv"] == "yes").to_numpy(float)
+        above = (d["p_rescored"] >= resc["threshold"]).to_numpy(float)
+        num += s.N * (y * above).mean()
+        den += s.N * above.mean()
+        below += s.N * (y * (1 - above)).mean()
+    return {"sum_p": round(tot["sum_p"], 1), "reference": ref,
+            "level_count": round(level, 4), "f": round(f, 4),
+            "f_ci90": [round(float(lo), 4), round(float(hi), 4)], "f_area": round(f_area, 4),
+            "precision_above_threshold": round(num / den, 4) if den else None,
+            "share_of_pv_roofs_below_threshold": round(below / point["pv_roofs"], 4)
+            if point["pv_roofs"] else None,
+            "status": ("fails" if not 0.5 <= f <= 2 else "consistent" if lo <= 1 <= hi
+                       else "biased")}
+
+
 def analyze(args) -> int:
     out = args.out_dir
     design = json.loads((out / "design.json").read_text())
     key = pd.read_csv(out / "key_open_after_review.csv")
     strata = pd.read_csv(out / "strata.csv")
     verdicts = read_verdicts(args.verdicts)
+    bright = read_bright_roofs(args.verdicts)
     unknown = sorted(set(verdicts.index) - set(key["sample_id"]))
     if unknown:
         raise SystemExit(f"verdicts for sample ids not in this draw: {unknown[:10]}")
     key = key.merge(verdicts.rename_axis("sample_id").reset_index(), on="sample_id", how="left")
+    resc = None
+    if args.scoring is not None:
+        key["p_rescored"] = sampled_scores(key, args.scoring)
+        lo_d, hi_d = design["cell_density_bldg_km2"]
+        band = pricing_band(args.scoring_pricing_summary, lo_d, hi_d)
+        resc = {"scoring": str(args.scoring), "model_dir": str(args.scoring_model_dir),
+                "pricing_summary": str(args.scoring_pricing_summary),
+                "threshold": float(json.loads((args.scoring_model_dir / "summary.json")
+                                              .read_text())["deployment_threshold"]),
+                "same_scores_as_drawn": bool(np.allclose(key["p_rescored"], key["p_roofclf"],
+                                                         atol=1e-5)),
+                "pricing_band": band,
+                "reference": reference_levels(args.scoring_model_dir, band["quadrats"]),
+                "totals": rescore_frame(design, args.scoring, args.labels_dir, out)}
     decided = key[key["pv"].isin(["yes", "no"])]
     rng = np.random.default_rng(design["seed"])
     result = {"n_drawn": int(len(key)), "n_reviewed": int(key["pv"].notna().sum()),
-              "n_unclear": int((key["pv"] == "unclear").sum()), "rule": design["rule"],
-              "classes": {}}
+              "n_unclear": int((key["pv"] == "unclear").sum()),
+              "n_bright_roof": len(bright), "rule": design["rule"], "classes": {}}
     rows = []
     for cls in SIZE_CLASSES:
         st = strata[strata["size"] == cls]
@@ -486,7 +600,12 @@ def analyze(args) -> int:
             if point["pv_roofs"] else None,
             "status": status,
         })
+        if resc is not None:
+            entry["rescored"] = rescored_entry(resc, cls, st, rev, point, b)
         result["classes"][cls] = entry
+    if resc is not None:
+        result["rescored"] = {k: v for k, v in resc.items() if k != "totals"}
+        result["rescored"]["frame"] = resc["totals"]
     pd.concat(rows).to_csv(out / "strata_result.csv", index=False)
     (out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result["classes"], indent=1))
@@ -527,9 +646,28 @@ def main() -> int:
     d.add_argument("--seed", type=int, default=DEFAULT_SEED)
     a = sub.choices["analyze"]
     a.add_argument("--verdicts", type=Path, nargs="+", required=True,
-                   help="JOSM-saved .osm, .geojson or the filled review_sheet.csv")
+                   help="JOSM-saved .osm, .geojson, the filled review_sheet.csv or the review "
+                        "page's export (scripts/roofclf_review_page.py level)")
+    a.add_argument("--scoring", type=Path, default=None,
+                   help="also read the level for this national scoring of the same buildings "
+                        "(default the published one, data/roofclf_national_with_sppi/<aoi>/prob)")
+    a.add_argument("--no-rescore", action="store_true",
+                   help="report the drawn model only")
+    a.add_argument("--scoring-model-dir", type=Path, default=Path("data/roofclf"),
+                   help="the rescored model's `roof-classifier` output (reference, threshold)")
+    a.add_argument("--scoring-pricing-summary", type=Path, default=None,
+                   help="the rescored chain's sub400_central_summary.json (its density bands)")
+    a.add_argument("--labels-dir", type=Path, default=Path("data/labels"),
+                   help="where the draw's excluded calibration areas' boundaries are")
     args = ap.parse_args()
     args.out_dir = args.out_dir or Path("results") / f"{args.aoi}_roofclf_level_review"
+    if args.cmd == "analyze":
+        if args.no_rescore:
+            args.scoring = None
+        else:
+            args.scoring = args.scoring or Path(f"data/roofclf_national_with_sppi/{args.aoi}/prob")
+        args.scoring_pricing_summary = args.scoring_pricing_summary or Path(
+            f"data/roofclf_national_with_sppi/{args.aoi}/density/sub400_central_summary.json")
     if args.cmd == "draw":
         args.grid = args.grid or Path(f"data/predictions/{args.aoi}/density/grid.geoparquet")
         args.roofclf_dir = args.roofclf_dir or Path(f"data/roofclf_national_with_sppi/{args.aoi}/prob")

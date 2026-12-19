@@ -1,0 +1,4 @@
+candidate_index,lon,lat,area_m2,region,stratum,k,code,verdict,evidence
+147,18.91646,42.76667,195616.57127577462,Nikšić Municipality,queue,0,q0000,,
+142,19.16686,42.75952,116828.77712293807,Nikšić Municipality,queue,1,q0001,,
+105,19.33575,41.98662,107935.87057219283,Ulcinj Municipality,queue,2,q0002,,

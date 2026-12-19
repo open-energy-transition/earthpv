@@ -1,0 +1,43 @@
+{
+ "aoi": "california",
+ "derived": "2026-12-09",
+ "run": "data/predictions/california",
+ "threshold": 0.95,
+ "mapped_reference": "data/labels/california_overpass_solar.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 57,
+   "outline_m2": 1553464,
+   "mapped_m2": 1734741,
+   "ratio": 0.896,
+   "ci90": [
+    0.801,
+    1.017
+   ],
+   "median_outline_over_mapped": 1.051
+  },
+  "ground": {
+   "n": 645,
+   "outline_m2": 21743704,
+   "mapped_m2": 19417885,
+   "ratio": 1.12,
+   "ci90": [
+    1.055,
+    1.183
+   ],
+   "median_outline_over_mapped": 1.257
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 1121,
+  "reproduced": 1.0,
+  "placement_agrees": 0.9982
+ },
+ "priced_ratio": 1.0,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}

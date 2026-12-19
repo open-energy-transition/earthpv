@@ -9,9 +9,13 @@ runs here are network-bound or GPU-bound for hours.
 
 ## Requirements
 
-* An NVIDIA GPU for training and inference. The project targets a **GTX 1060 (Pascal,
-  sm_61)**, which is why PyTorch is pinned to **cu126** wheels: CUDA 13 dropped Pascal
-  support. Anything newer works and needs no change.
+* A GPU for training, and ideally for inference. The project targets an NVIDIA **GTX 1060
+  (Pascal, sm_61)**, which is why PyTorch is pinned to **cu126** wheels: CUDA 13 dropped
+  Pascal support. Anything newer works and needs no change. An AMD card works through the
+  `ml-rocm` environment (ROCm 6.3), and inference with the released model also runs on the
+  CPU (`ml-cpu`), about three times slower than the 1060 and with the same detections;
+  training on a CPU is not practical. See
+  [No NVIDIA card?](contribute/new-atlas.md#no-nvidia-card).
 * Disk. `data/` is gitignored and expected on a fast local or external drive. Chips,
   composites, models and predictions run from multi-GB to multi-hundred-GB.
 * Nothing else. The already-configured AOIs reuse imagery a sibling project downloaded on
@@ -23,7 +27,7 @@ runs here are network-bound or GPU-bound for hours.
 ```bash
 pixi install              # data pipeline: DuckDB, geopandas, rasterio, odc-stac
 pixi install -e ml        # adds PyTorch cu126 and TerraTorch, a multi-GB solve
-pixi run -e ml gpu-check  # confirms torch.cuda.is_available() and the device name
+pixi run -e ml gpu-check  # names the device infer and train will use
 ```
 
 Two environments share one solve group. `default` has no PyTorch and covers every data and
@@ -31,6 +35,13 @@ network stage; `ml` adds torch and terratorch and is only needed for `train`, `i
 `evaluate` and `hard-negatives`. On long runs, calling
 `.pixi/envs/ml/bin/python -m earthpv.cli ...` directly skips pixi's per-invocation
 overhead.
+
+Without an NVIDIA card, install `ml-cpu` (PyTorch's CPU-only wheels) or `ml-rocm` (AMD, ROCm
+6.3) instead of `ml`, and use that name wherever this page says `-e ml`. Each solves on its
+own, with the model libraries (TerraTorch, Lightning, timm, segmentation-models-pytorch)
+pinned to the versions `ml` locks. The code needs no switch: `infer`, `train` and `evaluate`
+use the GPU whenever PyTorch sees one, which a ROCm build reports for an AMD card, and the
+CPU otherwise.
 
 A third environment, `docs`, builds this site and is independent of both.
 
@@ -47,7 +58,8 @@ where it is weak are on [Pretrained model](pretrained-model.md).
 ## Smoke test first
 
 A complete, minutes-long pass through every stage that touches the GPU. Do this on a fresh
-checkout before committing to a multi-hour run.
+checkout before committing to a multi-hour run. Without a GPU the training step can take an
+hour or more: skip it, and run `evaluate` on the released checkpoint instead.
 
 ```bash
 pixi run earthpv labels --aoi freiburg                    # tiny bbox, seconds
@@ -190,19 +202,24 @@ the [experiments register](experiments.md) are optional extras, not alternative 
     # The solar farm review, a step of every run. Model outlines above the 100,000 m² merge
     # cap with no mapped solar nearby count only once a person judges them solar or they are
     # mapped. `draw` queues every one, largest first, and writes a review package on disk:
-    # four panels per outline (Sentinel-2 composite, its 10 m detail, false colour, Esri with
-    # its capture date) and a page to judge them in, one key per verdict.
+    # three Sentinel-2 panels per outline (the composite, its 10 m detail, false colour) and
+    # a page to judge them in, one key per verdict, plus a JOSM layer of the same outlines.
+    # A verdict rests on Sentinel-2 alone (owner, 2026-11-20): `apply` refuses the export
+    # of an older page, which showed Esri imagery.
     pixi run blob-review draw --aoi india
     #   open data/oversize_review/index.html (every country), judge as many as you like, export
     pixi run blob-review apply --aoi india --reviewer "<name>" --verdicts <the export>
     pixi run blob-review status                         # what each country has left
-    # The large installation review, a step of every run too: the same page for the leads
-    # from 10,000 m² up to the cap, rooftop and ground. These already count at their size
-    # bin's P(real); a verdict replaces it for its own lead (solar 1, not solar 0), and the
-    # bin's recall still applies. Any named reviewer's verdict counts.
+    # The large installation review, a step of every run too, for the leads from 10,000 m²
+    # up to the cap, rooftop and ground: reviewed in JOSM while mapping them into
+    # OpenStreetMap. `draw` writes the JOSM layer (no upload, no download); a lead mapped
+    # counts from the map once the country's solar is pulled again, one marked
+    # earthpv:review=not_pv leaves the review and keeps its size bin's P(real).
     pixi run large-review draw --aoi india
-    #   open data/large_review/index.html, judge, export
-    pixi run large-review apply --aoi india --reviewer "<name>" --verdicts <the export>
+    #   open data/large_review/india/india_large_review.osm in JOSM, map, mark, save the layer
+    pixi run large-review apply --aoi india --reviewer "<name>" --josm <the saved layer>
+    #   after a new OpenStreetMap pull, apply again with it as --labels <the new pull>
+    #   (`package --page` adds a Sentinel-2 page whose verdicts replace a lead's P(real))
     pixi run earthpv density --aoi india --districts    # no --force: the cells stay valid
 
     # Optional precision upgrade for the bins below 1,000 m², where glint is blind:
@@ -264,30 +281,46 @@ the [experiments register](experiments.md) are optional extras, not alternative 
 
     **Essential, not optional** -- run this after every national scoring pass, not just
     once. The calibration quadrats are curated and industrial-leaning; this is the
-    un-curated counterpart, a fresh random sample of national cells reviewed by hand in
-    JOSM. See [Random-cell manual
-    validation](methods/roofclf-national-validation.md) for the full protocol
-    (selection, JOSM review steps, and where to record what you find) -- this is just
-    the command:
+    un-curated counterpart, a fresh random sample of national cells reviewed by hand on a
+    disk review page, like the solar farm and large installation reviews. See [Random-cell
+    manual validation](methods/roofclf-national-validation.md) for the full protocol --
+    this is just the command:
 
     ```bash
-    pixi run roofclf-tiles -- --random-cells 20 --seed 1 --mapcss
+    pixi run roofclf-review draw --aoi <aoi> --seed <fresh int>
+    # judge in data/roofclf_review/index.html, export, then
+    pixi run roofclf-review apply --aoi <aoi> --reviewer "<name>" --verdicts <the export>
     ```
 
-    No GPU. Writes complete, un-sampled GeoJSON tiles to
-    `results/<aoi>_roofclf_validation/`, one region per drawn cell, in the exact format
-    `--all-quadrats` already uses. A fresh `--seed` each run draws a new, independent
-    batch -- the point is repetition over time, building up a precision estimate on a
-    population the quadrats cannot represent by construction.
+    No GPU. Draws 20 cells uniformly from the scored cells inside the density domain that
+    steps 13/14 restrict capacity to (`--all-cells` for every scored cell), writes their
+    complete tiles to `results/<aoi>_roofclf_random_<seed>/` (also loadable in JOSM), adds
+    blank rows for them to the country's validation log, and puts 20 random flagged roofs
+    per cell on a page: each roof on Esri and Mapbox imagery side by side (Mapbox needs a
+    public access token in `~/.config/earthpv/mapbox_token`, or the page asks for one).
+    `apply` fills the log and writes the batch's precision. A fresh `--seed` each run draws
+    a new, independent batch -- the point is repetition over time, building up a precision
+    estimate on a population the quadrats cannot represent by construction. Outside
+    Pakistan pass `--calib-dir`, the `roof-classifier` fit the scoring used.
 
-    **`--random-cells` draws from every scored cell nationally, not from the
-    density-matched domain step 13/14 actually restrict capacity to** -- a batch can
-    land entirely outside it by chance (measured 2026-08-10: the first-ever batch did).
-    Draw a domain-aware batch instead by passing an explicit `--cell` list computed from
-    `sub400_capacity.national_cell_domain`; see [Random-cell manual
-    validation](methods/roofclf-national-validation.md) (its "first batch drew zero
-    domain-matched cells" section) for the exact recipe and why both an in-domain and an
-    out-of-domain batch matter.
+    **Mapped PV outside the calibration areas is a second check, after every refit or
+    national OSM pull** (2026-11-07). It is not a sample: mappers followed segmentation
+    leads and screened chosen areas. So it checks one thing, whether PV roofs the fit
+    never saw score like the quadrats' PV roofs, compared within array-size bins and
+    segmentation-lead strata. Separately, densely mapped ~1 km boxes can be
+    completeness-reviewed, so the owner can register the nearly complete ones. See
+    [Mapped PV outside the calibration areas](methods/roofclf-national-validation.md#mapped-pv-outside-the-calibration-areas)
+    for what each measures and what it cannot:
+
+    ```bash
+    pixi run python scripts/roofclf_osm_positive_check.py --aoi pakistan \
+        --osm-solar data/labels/pakistan_overpass_solar.parquet
+    pixi run python scripts/osm_sweep_completeness_review.py draw --aoi pakistan \
+        --osm-solar data/labels/pakistan_overpass_solar.parquet --window-start 2025-11-01
+    # after the JOSM review:
+    pixi run python scripts/osm_sweep_completeness_review.py analyze --aoi pakistan \
+        --verdicts results/pakistan_osm_sweep_review/review_done.osm
+    ```
 
 === "13. Sub-400 m² capacity"
 
@@ -579,7 +612,8 @@ prior both fall back to Overture, which undercounts small and informal structure
 to three orders of magnitude in exactly the places rooftop solar is growing fastest. Check
 the code before concluding the country is missing.
 
-**Imagery.** The composite is a median of the least-cloudy scenes in a window, so a wet
+**Imagery.** The composite reduces the least-cloudy scenes in a window per pixel (for a new
+country since 2026-12-04, a trimmed mean of up to 36; before, a median of up to 12), so a wet
 window gives a poor base. The default window tested is the northern dry season; adjust
 `--window` for the southern hemisphere or a monsoon climate. If the check reports no scenes
 under 40 percent cloud, pick a different window before anything else.
@@ -605,6 +639,10 @@ re-parses the file so a malformed insert fails immediately rather than three sta
   surat_thani:
     bbox: [98.5, 7.8, 101.0, 10.2]
     division: { name: Surat Thani, country: TH, subtype: region, iso3: THA }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [98.5, 7.8]
 ```
 
 The absence of a `source_region` key is what routes everything through the open fetchers.
@@ -616,6 +654,14 @@ specific to the development machine and not something a new region needs.
     `buildings.py` only covers the countries that predate this script, so a new area
     without an explicit `iso3` will fail at the density stage rather than at setup.
     `new_region.py add` writes it for you.
+
+!!! tip "Keep `grid_origin` on whole tenths of a degree"
+    Compose names every 0.1 degree cell from the area's lower-left corner. With the corner
+    on a whole tenth of a degree, the cells are the same global cells every other country
+    uses, so a regional atlas (`earthpv combine-atlas`) can sum neighbours cell by cell.
+    `new_region.py add` writes such a corner, and `compose` refuses to start an area whose
+    grid is off it (`EARTHPV_ALLOW_OFF_LATTICE=1` overrides). Never change it after the
+    first compose: it would rename every cell.
 
 ### Step 2: get the runbook
 
@@ -749,6 +795,35 @@ is not yet a measured skill estimate, just a fit. Quadrats and manual review are
 turn the whole thing from a lower bound into an estimate with an interval. See
 [Capacity density](methods/density.md) and [Calibration](methods/calibration.md).
 
+**While a country has only a few mapped areas, borrow a donor.** Another country's
+quadrat table can join the fit at a quarter of the likelihood. It trains every fold and
+the deployment fit, but it is never held out and never reaches the coverage ratio:
+
+```bash
+pixi run earthpv roof-classifier --aoi surat_thani --parcel-label \
+    --extra-table data/roofclf/buildings.geoparquet --extra-share 0.25   # Pakistan's table
+```
+
+- **Pick the donor by how well it ranks your own first areas, not by nationality.**
+  `scripts/roofclf_loco.py run` reports each donor's AUC on them (`foreign:<S>`). The
+  match is by kind of area: Pakistan's table suits towns of flat-roofed houses and added
+  about +0.02 to fits on two to four of Yemen's town boxes, while France's suits Yemen's
+  farm areas. A mismatched donor costs 0.03 to 0.08.
+- **Drop the donor once the country's own areas are enough, and let a tie go to local**,
+  as for segmentation. Yemen reached that point at 18 areas with PV: its own fit (median
+  AUC 0.833) beats every single donor, Pakistan adds +0.005 to its towns (not
+  significant) and costs 0.035 in its farm areas.
+- **A donor lends ranking, never the level.** On its own a donor's scores add up to its
+  own country's PV per roof, so capacity still needs the country's mapped areas or a
+  register. With no area mapped yet, a donor model alone is good enough for leads and for
+  drawing PV-rich boxes (`calib-candidates --pv-rich --score-dir`), not for capacity.
+- The donor table must come from the same `building_table` code: the same zonal
+  convention (area-weighted) and the same band resampling.
+  `roofclf_loco.py build` rebuilds one.
+
+Measured in the
+[leave-one-country-out test](experiments.md#one-roofclf-for-every-country-leave-one-country-out-2026-10-29).
+
 **Farm ground PV (not yet in the atlas).** Where small arrays stand beside fields rather
 than on roofs, as solar irrigation pumps do, neither instrument above sees them. The
 [farm ground-PV detector](methods/groundclf.md) is the third, trained on farm
@@ -765,6 +840,18 @@ Its leads (`ground_leads.geojson`) are useful at once for mapping. Pass
 `--ground-cells data/groundclf/surat_thani/capacity/ground_cells.parquet` to
 `earthpv atlas` to add its capacity to Best inside its calibration domain; with fewer than
 three completely mapped farm areas the page carries a stated judgement for its interval.
+
+### Combine it with its neighbours
+
+A country's atlas can join a regional one: list it under `members` in a
+`configs/combined/<name>.yaml` and run `earthpv combine-atlas --config <that file>`. Each
+member is first rebuilt from its own density run and must reproduce its published Verified
+and Best, then is rebuilt on the global grid with its detections and mapped installations
+counted inside its own border only (its own page keeps the cells touching the border
+whole, so it also counts the strip just beyond). The members are summed per cell with one
+joint 90% interval. Output: `data/combined/<name>/` (`cells.geoparquet`, `totals.json` and a
+map page). `earthpv atlas` records its inputs in `<density dir>/evidence_atlas_inputs.json`,
+so a member needs no config keys beyond those that differ.
 
 ### Step 7: publish it on this site
 
@@ -795,9 +882,10 @@ more than the plain pages it replaced.
 ### Things that will differ from Pakistan
 
 **Climate and the composite window.** A dry-season median is the right base in an arid
-climate. In a wet tropical or high-latitude region the least-cloudy twelve scenes may still
-be poor, and snow at high latitudes changes the background entirely. Test with
-`new_region.py check --window` before composing.
+climate. In a wet tropical or high-latitude region the least-cloudy scenes may still be
+poor, and up to 36 of them reach further into the wet or dark season than twelve did. Snow at
+high latitudes changes the background entirely. Test with `new_region.py check --window`
+before composing.
 
 **Roof type.** Pakistan's dominant urban roof is flat concrete, which is why the roof-axis
 orientation prior [failed there](experiments.md) and why fitted panel tilts are bimodal. A
@@ -886,9 +974,10 @@ without it a number has no evidence behind it, and it is the one step no agent c
 you. The solar farm review (`pixi run blob-review`, in the density step) is the other step of
 that kind, but you can stop it whenever you like: a very large outline nobody has judged
 stays out of the capacity figures, so the atlas is honest at any point, and each park judged
-adds to it. The large installation review (`pixi run large-review`) is its companion for the
-outlines from 1 ha up to 10 ha: those already count at their size class's share, so it can
-be left at any point too ([Judge large installations](contribute/review.md)).
+adds to it. The large installation review (`pixi run large-review`, in JOSM, mapping the real
+installations into OpenStreetMap) is its companion for the outlines from 1 ha up to 10 ha:
+those already count at their size class's share, so it can be left at any point too
+([Check large installations](contribute/review.md)).
 
 ### 3. Build the data pack
 
@@ -957,16 +1046,18 @@ whether calibration areas exist and how many, the random-cell validation result,
 figure is a floor rather than an estimate. A segmentation-only atlas that says so plainly is
 more useful than a confident number with no evidence under it.
 
-### Running this with Claude or another coding agent
+### Running this with OpenCode or another coding agent
 
 Most of this pipeline is long-running, resumable and heavily documented, which suits an
-agent well. `CLAUDE.md` in the repository root is the brief: it is the current state of the
-pipeline, its invariants and the mistakes already made, and an agent that has read it will
-avoid most of them.
+agent well. EarthPV recommends [OpenCode](https://opencode.ai/) with **Mistral 5 Nano**
+(`mistral/mistral-5-nano`) for this work. `CLAUDE.md` in the repository root is the brief: it
+is the current state of the pipeline, its invariants and the mistakes already made, and an
+agent that has read it will avoid most of them. For the remote-host, tmux, monitoring and
+sshfs setup, see [Agentic development environment](development-environment.md).
 
 ```bash
 # from the repository root, after forking
-claude
+opencode
 ```
 
 Then give it the country and let it work from the runbook, for example:

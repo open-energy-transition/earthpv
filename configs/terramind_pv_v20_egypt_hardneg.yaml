@@ -1,0 +1,60 @@
+# TerraTorch fine-tuning config for PV segmentation -- v12's Egypt corpus + Egypt's OSM
+# swimming-pool and wastewater hard negatives (open question 19).
+#
+# Identical recipe to configs/terramind_pv_v12_egypt.yaml (backbone, necks, decoder, loss,
+# lr, schedule, monitor, patience). The only variable is the corpus: v12's own index file
+# (data/chips/combined_egypt/index.parquet, unchanged since 2026-10-12) plus
+# data/chips/egypt_hard_neg at 1x, built by scripts/run_egypt_hardneg_v20.sh. The
+# hard-negative chips inside Egypt's Cairo holdout are relabelled `test` in this corpus, so
+# they neither train nor pick the epoch; scripts/compare_backbones.py scores them from their
+# own index as a clean test of the false-positive classes.
+
+data:
+  index_path: data/chips/combined_egypt_hardneg/index.parquet
+  batch_size: 8
+  num_workers: 4
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    # terramind_v1_tiny fits the GTX 1060; bump to _small if a bigger GPU is used.
+    backbone: terramind_v1_tiny
+    backbone_pretrained: true
+    backbone_modalities: [S2L2A]
+    backbone_bands:
+      S2L2A: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+              NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    necks:
+      - name: SelectIndices
+        indices: [2, 5, 8, 11]
+      - name: ReshapeTokensToImage
+        remove_cls_token: false
+      - name: LearnedInterpolateToPyramidal
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32]
+    num_classes: 2
+    rescale: true
+  # Recall-first: Tversky with beta>alpha penalises false negatives (missed PV) harder
+  # than false positives. gamma=1 = plain Tversky (no focal term).
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 60
+  accumulate_grad_batches: 2
+
+checkpoint_dir: data/models/v20_combined_egypt_hardneg
+patience: 8
+# Same monitor as v5 (val/mIoU), so the two are selected the same way.
+monitor: val/mIoU
+monitor_mode: max
+# A killed run continues from its own last.ckpt (run_egypt_hardneg_v20.sh retries).
+resume: true

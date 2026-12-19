@@ -1,0 +1,30 @@
+# Oregon's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Oregon, national, a member of the north_america regional atlas (configs/combined/north_america.yaml),
+# set up 2026-12-11 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Oregon's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/oregon_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/oregon.md; nothing here quotes a figure a rebuild could change.
+
+title: Oregon
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Portland", -122.674, 45.52]
+  - ["Eugene", -123.095, 44.051]
+  - ["Salem", -123.033, 44.939]
+  - ["Gresham", -122.433, 45.498]
+  - ["Bend", -121.315, 44.058]
+  - ["Hillsboro", -122.99, 45.523]
+  - ["Beaverton", -122.804, 45.487]
+  - ["Medford", -122.872, 42.326]
+  - ["Springfield", -123.022, 44.046]
+  - ["Corvallis", -123.262, 44.565]
+  - ["Tigard", -122.772, 45.431]
+  - ["Albany", -123.106, 44.637]
+  - ["Redmond", -121.174, 44.273]
+  - ["Klamath Falls", -121.782, 42.225]
+  - ["Hermiston", -119.289, 45.84]
+  - ["Ontario", -116.963, 44.027]

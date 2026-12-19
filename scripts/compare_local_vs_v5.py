@@ -17,10 +17,20 @@ Decision, in order:
      IOU_TIE.
   3. Otherwise the localized model.
 
-Writes `results/<aoi>_checkpoint_decision.json` and prints the chosen checkpoint path as
-the LAST line of stdout, so a shell caller can capture it with `tail -1`.
+**Both sides are scored at the same pixel precision (2026-11-06).** Recall at one fixed
+threshold rewards whichever checkpoint fires more: v14's epoch 49 "wins" by 5.6 points at 0.3
+and by 2.5 at matched precision. The local model is scored at its own operating threshold
+(`--local-threshold`, which `pick_checkpoint_by_recall.py` chose; 0.3 otherwise) and v5 at the
+lowest threshold of a grid reaching the local model's precision there. If v5 cannot reach it,
+both are scored at v5's most precise threshold (the local model at the lowest reaching that),
+and the local model, should it win, still ships at its own threshold. The winner's threshold
+is the one postprocess must use. `--fixed-threshold` restores the old comparison (both at 0.3,
+as every decision up to 2026-11-06 was made).
 
-    python scripts/compare_local_vs_v5.py --aoi vietnam --local <ckpt> [--v5 <ckpt>]
+Writes `results/<aoi>_checkpoint_decision.json` and prints the chosen checkpoint and its
+threshold as the LAST TWO lines of stdout, so a shell caller can capture them with `tail -2`.
+
+    python scripts/compare_local_vs_v5.py --aoi vietnam --local <ckpt> [--local-threshold T] [--v5 <ckpt>]
 """
 
 from __future__ import annotations
@@ -37,6 +47,10 @@ sys.path.insert(0, str(REPO / "src"))
 V5 = "data/models/v5_combined_france/terramind-pv-epoch=25-step=37986.ckpt"
 RECALL_TIE = 0.02
 IOU_TIE = 0.01
+FIXED_THRESHOLD = 0.3
+# As pick_checkpoint_by_recall.GRID: saturated probabilities, uint8 rasters.
+GRID = (0.004, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95,
+        0.97, 0.98)  # 0.004 ~ 1/255, the lowest a uint8 raster resolves
 
 
 def _summary(report) -> dict:
@@ -52,21 +66,77 @@ def _summary(report) -> dict:
     }
 
 
+def _at(report, t: float) -> dict:
+    """Pixel precision, IoU and recall >= 500 m2 at threshold `t` (one of the grid)."""
+    v = report.attrs["by_threshold"][float(t)]
+    tp, fp, fn = v["tp"], v["fp"], v["fn"]
+    areas = [r["area_m2"] for r in report.attrs["installations"]]
+    big = [h for h, a in zip(v["hits"], areas) if a >= 500]
+    return {"threshold": float(t), "precision": round(tp / max(tp + fp, 1), 4),
+            "pixel_iou": round(tp / max(tp + fp + fn, 1), 4),
+            "installations_ge500": len(big), "detected_ge500": int(sum(big)),
+            "recall_ge500": round(sum(big) / len(big), 4) if big else None}
+
+
+def _lowest_reaching(report, target: float) -> float | None:
+    return next((t for t in sorted(GRID) if _at(report, t)["precision"] >= target), None)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--aoi", required=True)
     ap.add_argument("--local", required=True, help="the localized checkpoint")
     ap.add_argument("--v5", default=V5)
+    ap.add_argument("--local-threshold", type=float, default=FIXED_THRESHOLD,
+                    help="the local checkpoint's operating threshold (pick_checkpoint_by_recall.py)")
+    ap.add_argument("--out", type=Path, help="default results/<aoi>_checkpoint_decision.json")
+    ap.add_argument("--fixed-threshold", action="store_true",
+                    help="the comparison before 2026-11-06: both at 0.3, precision not matched")
     a = ap.parse_args()
 
     from earthpv.evaluate import evaluate
 
-    scores = {}
+    grid = tuple(sorted(set(GRID) | {a.local_threshold, FIXED_THRESHOLD}))
+    scores, reports = {}, {}
     for name, ckpt in (("local", a.local), ("v5", a.v5)):
-        rep = evaluate(aoi=a.aoi, checkpoint=Path(ckpt), chips_dir=Path("data/chips"))
+        rep = evaluate(aoi=a.aoi, checkpoint=Path(ckpt), chips_dir=Path("data/chips"),
+                       extra_thresholds=grid)
+        reports[name] = rep
         scores[name] = {"checkpoint": ckpt, **_summary(rep)}
         print(f"{name}: {json.dumps({k: v for k, v in scores[name].items() if k != 'by_bucket'})}",
               flush=True)
+    grouping = reports["local"].attrs.get("installation_grouping", "feature")
+
+    ship = {"local": FIXED_THRESHOLD, "v5": FIXED_THRESHOLD}
+    if a.fixed_threshold:
+        matching = "fixed threshold 0.3 for both (pre-2026-11-06 comparison)"
+    else:
+        tl = a.local_threshold
+        target = _at(reports["local"], tl)["precision"]
+        tv = _lowest_reaching(reports["v5"], target)
+        if tv is not None:
+            matching = (f"local at {tl}, v5 at {tv}: both at pixel precision >= {target:.4f}")
+            pv = _at(reports["v5"], tv)["precision"]
+            if tv == min(GRID) and pv > target + 0.01:
+                matching += (f"; v5 stays more precise even at its lowest threshold ({pv:.4f}), "
+                             "which favours the local model's recall")
+            ship = {"local": tl, "v5": tv}
+        else:  # v5 is less precise than the local model at any threshold: meet at v5's best
+            tv = max(GRID, key=lambda t: _at(reports["v5"], t)["precision"])
+            target = _at(reports["v5"], tv)["precision"]
+            tl_cmp = _lowest_reaching(reports["local"], target) or tl
+            matching = (f"v5 never reaches the local model's precision; both compared at "
+                        f"v5's best, {target:.4f} (local at {tl_cmp}, v5 at {tv}); local would "
+                        f"ship at its own {tl}")
+            ship = {"local": tl, "v5": tv}
+            tl = tl_cmp
+        for name, t in (("local", tl), ("v5", tv)):
+            m = _at(reports[name], t)
+            # The rule below reads recall_ge500 and pixel_iou: replace them with the matched ones.
+            scores[name].update(recall_ge500=m["recall_ge500"], pixel_iou=m["pixel_iou"],
+                                detected_ge500=m["detected_ge500"], matched=m,
+                                at_fixed_threshold=_at(reports[name], FIXED_THRESHOLD))
+        print(f"matched precision: {matching}", flush=True)
 
     L, V = scores["local"], scores["v5"]
     if L["recall_ge500"] is None or V["recall_ge500"] is None:
@@ -92,13 +162,18 @@ def main() -> int:
         "rule": "owner 2026-09-23: whichever scores better on the held-out local region; "
                 "tie -> localized",
         "reason": rule, "winner": winner, "chosen_checkpoint": scores[winner]["checkpoint"],
+        "matching": matching, "thresholds": ship, "chosen_threshold": ship[winner],
+        # How label features became installations (labels.installation_grouping): "feature",
+        # or rows within N m grouped where the AOI sets `osm_row_cluster_m`.
+        "installation_grouping": grouping,
         "scores": scores,
     }
-    path = REPO / "results" / f"{a.aoi}_checkpoint_decision.json"
+    path = a.out or REPO / "results" / f"{a.aoi}_checkpoint_decision.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2))
     print(f"winner={winner}: {rule} -> {path}", flush=True)
     print(scores[winner]["checkpoint"])
+    print(ship[winner])
     return 0
 
 

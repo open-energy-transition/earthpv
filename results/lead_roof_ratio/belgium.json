@@ -1,0 +1,43 @@
+{
+ "aoi": "belgium",
+ "derived": "2026-12-09",
+ "run": "data/predictions/belgium",
+ "threshold": 0.3,
+ "mapped_reference": "data/labels/belgium_overpass_solar.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 21,
+   "outline_m2": 609560,
+   "mapped_m2": 288538,
+   "ratio": 2.113,
+   "ci90": [
+    1.719,
+    3.015
+   ],
+   "median_outline_over_mapped": 2.222
+  },
+  "ground": {
+   "n": 74,
+   "outline_m2": 2938294,
+   "mapped_m2": 1966042,
+   "ratio": 1.495,
+   "ci90": [
+    1.391,
+    1.615
+   ],
+   "median_outline_over_mapped": 1.551
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 266,
+  "reproduced": 1.0,
+  "placement_agrees": 1.0
+ },
+ "priced_ratio": 2.5,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}

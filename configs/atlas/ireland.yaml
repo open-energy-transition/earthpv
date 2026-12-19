@@ -1,0 +1,30 @@
+# Ireland's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Ireland, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-12-09 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Ireland's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/ireland_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/ireland.md; nothing here quotes a figure a rebuild could change.
+
+title: Ireland
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Dublin", -6.261, 53.349]
+  - ["Cork", -8.473, 51.899]
+  - ["Galway", -9.049, 53.274]
+  - ["Waterford", -7.112, 52.261]
+  - ["Limerick", -8.63, 52.661]
+  - ["Kilkenny", -7.251, 52.651]
+  - ["Wexford", -6.46, 52.337]
+  - ["Tallaght", -6.362, 53.288]
+  - ["Blanchardstown", -6.383, 53.384]
+  - ["Clondalkin", -6.394, 53.322]
+  - ["Drogheda", -6.352, 53.715]
+  - ["Dundalk", -6.401, 54.005]
+  - ["Swords", -6.219, 53.459]
+  - ["Dún Laoghaire", -6.136, 53.292]
+  - ["Navan", -6.684, 53.653]
+  - ["Bray", -6.111, 53.201]

@@ -1,0 +1,5 @@
+candidate_index,lon,lat,area_m2,region,stratum,k,code,verdict,evidence
+58,4.29607,51.28501,244846.6169262296,Vlaams Gewest,queue,0,q0000,,
+82,3.75467,51.15346,167422.46511580923,Vlaams Gewest,queue,1,q0001,,
+749,4.46079,50.93461,117463.51606864599,Vlaams Gewest,queue,2,q0002,,
+421,3.8241,51.18167,109878.93922407937,Vlaams Gewest,queue,3,q0003,,

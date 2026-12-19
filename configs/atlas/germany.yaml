@@ -11,6 +11,14 @@
 
 title: Germany
 
+# The rooftop estimate below 400 m2 uses no classifier: roof area in the 200-400 m2 band,
+# priced against MaStR (scripts/build_germany_sub400_atlas_inputs.py --method size_band).
+small_rooftop:
+  method: roof_area
+  roof_m2: [200, 400]
+  kwp_per_m2: 0.03493
+  register: MaStR
+
 # Silver, not Gold (owner decision 2026-10-22). On files alone Germany derives Gold: it has a
 # calibrated small-installation half. But that half is fitted to the register's municipal
 # totals and its geography does not survive the register's own check (median municipal

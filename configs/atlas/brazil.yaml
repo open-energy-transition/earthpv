@@ -1,0 +1,10 @@
+# Brazil's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Brazil, national, a member of the brazil regional atlas (configs/combined/brazil.yaml),
+# set up 2026-12-04 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Brazil's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/brazil_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/brazil.md; nothing here quotes a figure a rebuild could change.
+
+title: Brazil

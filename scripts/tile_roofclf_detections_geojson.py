@@ -30,8 +30,12 @@ region(s):
   standing part of the workflow, not a one-off. Only draws from cells with at least one
   flagged building by default (nothing to review otherwise); `--include-empty-cells` to
   sample the full national cell set including ones with zero detections, e.g. to spot
-  check true-negative regions too. Each selected cell is then handled exactly like
-  `--cell`, including the calibration-overlap exclusion below.
+  check true-negative regions too. `--in-domain` draws only from the cells inside the
+  density domain the capacity stages price (`sub400_capacity.national_cell_domain`, the
+  same cell-density table `sub400-capacity` reads), so a batch measures the roofs the
+  atlas counts. Each selected cell is then handled exactly like `--cell`, including the
+  calibration-overlap exclusion below. `pixi run roofclf-review draw` runs this with
+  `--in-domain` and puts the batch on a review page (`scripts/roofclf_review_page.py`).
 
 All output for a run lands in one folder, `results/<aoi>_roofclf_validation/` by default
 (override with `--out-dir`) -- every region's tiles side by side rather than scattered
@@ -130,6 +134,7 @@ def load_by_cell(roofclf_dir: Path, cell: str, threshold: float) -> gpd.GeoDataF
 
 def pick_random_cells(
     roofclf_dir: Path, n: int, threshold: float, seed: int, include_empty: bool,
+    domain: set[str] | None = None,
 ) -> list[str]:
     """`n` cell names drawn uniformly at random from `roofclf_dir`'s scored cells.
 
@@ -145,6 +150,10 @@ def pick_random_cells(
     all_cells = sorted(p.stem for p in roofclf_dir.glob("*.parquet"))
     if not all_cells:
         raise SystemExit(f"no cell parquets under {roofclf_dir}")
+    if domain is not None:
+        n_all = len(all_cells)
+        all_cells = [c for c in all_cells if c in domain]
+        print(f"  {len(all_cells):,}/{n_all:,} scored cells lie inside the density domain")
 
     if include_empty:
         pool = all_cells
@@ -390,6 +399,15 @@ def main() -> None:
              ">=1 flagged building, since an empty one gives a JOSM reviewer nothing "
              "to check)",
     )
+    ap.add_argument(
+        "--in-domain", action="store_true",
+        help="for --random-cells only: draw only from cells inside the density domain the "
+             "capacity stages price (sub400_capacity.national_cell_domain)",
+    )
+    ap.add_argument("--cell-density", default=None,
+                     help="for --in-domain: the cell-density table sub400-capacity reads "
+                          "(<calib-dir>/national_cell_density.parquet); derived from the "
+                          "density grid.csv when not given")
     ap.add_argument("--labels-dir", default="data/labels",
                      help="for --all-quadrats, and for the calibration-overlap exclusion "
                           "below")
@@ -424,6 +442,8 @@ def main() -> None:
         )
     if args.include_empty_cells and not args.random_cells:
         raise SystemExit("--include-empty-cells only applies to --random-cells")
+    if args.in_domain and not args.random_cells:
+        raise SystemExit("--in-domain only applies to --random-cells")
 
     roofclf_dir = Path(args.roofclf_dir) if args.roofclf_dir else (
         Path("data") / "roofclf_national_with_sppi" / args.aoi / "prob"
@@ -469,8 +489,23 @@ def main() -> None:
         else:
             print(f"drawing {args.random_cells} random cell(s) from {roofclf_dir} "
                   f"(seed={args.seed})")
+            domain = None
+            if args.in_domain:
+                from earthpv.density import calibrated_density_range
+                from earthpv.sub400_capacity import cell_density_from_grid, national_cell_domain
+
+                dens = Path(args.cell_density) if args.cell_density else None
+                if dens is None or not dens.exists():
+                    if not grid_csv.exists():
+                        raise SystemExit(f"{grid_csv} not found -- pass --grid-csv or --cell-density")
+                    import tempfile
+                    dens = Path(tempfile.mkdtemp()) / "national_cell_density.parquet"
+                    cell_density_from_grid(grid_csv).to_parquet(dens)
+                domain = national_cell_domain(dens, args.aoi)
+                domain_band = [float(v) for v in calibrated_density_range(args.aoi)]
             cells = pick_random_cells(
                 roofclf_dir, args.random_cells, threshold, args.seed, args.include_empty_cells,
+                domain,
             )
             print(f"  picked: {', '.join(cells)}")
         for cell in cells:
@@ -511,6 +546,8 @@ def main() -> None:
     for label, gdf, bbox in regions:
         out_prefix = out_dir / f"{args.aoi}_roofclf_tiles_{label}"
         region_meta = {"selection": "random", "seed": args.seed} if args.random_cells else None
+        if args.random_cells and args.in_domain:
+            region_meta["domain_bldg_km2"] = domain_band
         summaries.append(process_region(
             label, gdf, bbox, out_prefix, threshold, roofclf_dir, args.max_per_file,
             osm_solar_path, args.mapcss, region_meta,

@@ -1,0 +1,3 @@
+# Written by scripts/regional_atlas.py setup brazil from configs/combined/brazil.yaml; do not edit by hand.
+# aoi | bbox | ISO3 | Overpass tiles | building floor | compose after | Geofabrik
+brazil|-74.1,-33.8,-34.6,5.2|BRA|27x26||japan|south-america/brazil

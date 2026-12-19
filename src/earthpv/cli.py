@@ -67,6 +67,16 @@ def chips(
         None, help="Parquet of polygons (e.g. calibrate's well_mapped.parquet) restricting all "
         "chip centres to well-OSM-mapped areas"
     ),
+    register: Path = typer.Option(
+        None, help="Geolocated PV register (MaStR SQLite or GeoParquet/GeoJSON); background "
+        "pixels around its units become ignore"
+    ),
+    register_cutoff: str = typer.Option(
+        None, help="Only include register units commissioned by this YYYY-MM-DD date"
+    ),
+    register_min_kwp: float = typer.Option(
+        30.0, help="Minimum registered capacity when the register has a kWp column"
+    ),
 ) -> None:
     """Sample training chips: download S2 composites and burn PV label masks."""
     from earthpv.chips import build_chips
@@ -74,6 +84,7 @@ def chips(
     build_chips(
         aoi=aoi, labels_dir=labels_dir, out_dir=out_dir, limit=limit, seasonal=seasonal,
         fraction=fraction, max_positives=max_positives, region_filter=region_filter,
+        register=register, register_cutoff=register_cutoff, register_min_kwp=register_min_kwp,
     )
 
 
@@ -109,7 +120,15 @@ def compose(
         help="How the scene stack collapses per pixel: 'median' (every composite before "
         "2026-09-20), 'mean' (+0.0286 AUC within size band for roofclf, but a single "
         "unmasked cloud moves a pixel 9x) or 'trimmed' (drops the top and bottom decile "
-        "first). Omit it and an AOI inherits what its existing composites used.",
+        "first; the default for a FRESH AOI since 2026-12-04). Omit it and an AOI inherits "
+        "what its existing composites used.",
+    ),
+    max_scenes: int = typer.Option(
+        None, "--max-scenes",
+        help="At most this many of the least-cloudy scenes in the window per cell: 36 for a "
+        "FRESH AOI since 2026-12-04, 12 for every composite before (about three times the "
+        "download where the scenes exist). Omit it and an AOI inherits what its existing "
+        "composites used.",
     ),
     stats: bool = typer.Option(
         False, "--stats/--no-stats",
@@ -130,9 +149,20 @@ def compose(
         help="Only these cells: a text file with one cell name (e.g. 0063_0037) per line. "
         "For a sampled extra layer, such as a transfer calibration's pre-boom epoch.",
     ),
+    harmonize_offset: bool = typer.Option(
+        False, "--harmonize-offset",
+        help="Put scenes processed before baseline 04.00 (Jan 2022) on the post-2022 scale "
+        "(+1000 DN on valid pixels), as every composite and model here uses. For an early "
+        "epoch layer; off by default, and stamped as earthpv_offset_harmonized in the tags.",
+    ),
 ) -> None:
     """Build S2 composites for building-populated cells of an AOI (STAC, resumable)."""
+    import os
+
     from earthpv.compose import run_compose
+
+    if harmonize_offset:
+        os.environ["EARTHPV_HARMONIZE_OFFSET"] = "1"
 
     win = tuple(window.split(":")) if window else None
     only = ({ln.strip() for ln in cells_file.read_text().splitlines() if ln.strip()}
@@ -140,7 +170,7 @@ def compose(
     run_compose(aoi=aoi, out_dir=out_dir, min_buildings=min_buildings, limit=limit,
                 window=win, index=index, workers=workers, include_labels=label_cells,
                 use_vida=use_vida, stats=stats, resampling=resampling, reducer=reducer,
-                refresh_cells=refresh_cells, only_cells=only)
+                refresh_cells=refresh_cells, only_cells=only, max_items=max_scenes)
 
 
 @app.command()
@@ -485,13 +515,22 @@ def hard_negative_chips(
     ),
     labels_dir: Path = typer.Option(Path("data/labels")),
     out_dir: Path = typer.Option(Path("data/chips")),
+    register: Path = typer.Option(
+        None, help="Geolocated PV register whose units become ignore on background pixels"
+    ),
+    register_cutoff: str = typer.Option(None, help="Register commissioning cutoff YYYY-MM-DD"),
+    register_min_kwp: float = typer.Option(30.0, help="Minimum register capacity in kWp"),
 ) -> None:
-    """Cut real training chips at hard-negatives' confirmed centers, into `<aoi>_hard_neg/`
+    """Cut real training chips at hard-negatives' confirmed centers, into `<aoi>_hard_neg/`.
     (add it to `scripts/merge_chip_index.py`'s AOI list to include it in training)."""
     from earthpv.chips import build_hard_negative_chips
 
     centers = centers or Path("data/predictions") / aoi / "hard_negatives_confirmed.parquet"
-    build_hard_negative_chips(aoi=aoi, centers_path=centers, labels_dir=labels_dir, out_dir=out_dir)
+    build_hard_negative_chips(
+        aoi=aoi, centers_path=centers, labels_dir=labels_dir, out_dir=out_dir,
+        register=register, register_cutoff=register_cutoff, register_min_kwp=register_min_kwp,
+    )
+
 
 
 @app.command("road-hard-negatives")
@@ -941,16 +980,21 @@ def sub400_capacity_cmd(
         "--no-recall-correct reproduces the pre-2026-08-15 figure exactly.",
     ),
     size_floor_m2: str = typer.Option(
-        "0,50", help="Comma-separated per-density-band m2 floor, one value per "
-        "n-density-bands (default '0,50': no floor in the sparser calibration band, "
-        "50 m2 in the denser one). Measured 2026-08-10 "
-        "(scripts/roofclf_size_density_signal.py): a size floor buys ~2x more precision "
-        "per point of recall spent in the denser band than the sparser one, so a flat "
-        "floor is the wrong shape here; 50 m2 dense-band-only removed ~13-14k of the "
-        "smallest, most noise-prone flagged buildings nationally for <0.5% capacity cost "
-        "on either tier (100/200 m2 cost 2.5-3.8%/14-20%, not adopted as default). Pass "
-        "'' to disable (reproduces pre-2026-08-10 behavior exactly)."
+        "50,50", help="Comma-separated per-density-band m2 floor, one value per "
+        "n-density-bands (default '50,50': roofs under 50 m2 are not priced in either "
+        "band, and the atlas says 'not measured' there, never 0). Measured 2026-12-02 "
+        "(scripts/roofclf_size_floor_test.py, results/roofclf_size_floor_test/): held out "
+        "one pricing area at a time, roofclf prices roofs under 50 m2 no better than roof "
+        "area alone (closer in 10 of 19 areas, one-sided Wilcoxon p 0.43; median error "
+        "0.40 vs 0.42), against 18 of 19 and 0.12 vs 0.41 on 50-400 m2. '0,50' "
+        "reproduces the figures published 2026-11-07 to 2026-12-02 (a dense-band-only "
+        "floor set 2026-08-10 under threshold weighting); '' disables the floor "
+        "(pre-2026-08-10)."
     ),
+    quadrat_profile: Path = typer.Option(
+        None, help="Per-quadrat profile (building density per quadrat); default "
+        "results/calibration_quadrats.csv for Pakistan, results/<aoi>_calibration_quadrats.csv "
+        "otherwise"),
     ge400_roof_cells: Path = typer.Option(
         None, help="`ge400-roof-capacity`'s buildings parquet, which defines the cells where "
         "the atlas discards segmentation's rooftop figure; a flagged roof near a ROOFTOP "
@@ -994,7 +1038,7 @@ def sub400_capacity_cmd(
     from earthpv.sub400_capacity import (
         DEFAULT_RATIO_HI, DEFAULT_RATIO_LO, cell_density_from_grid,
         domain_restricted_and_gate_capacity, domain_restricted_capacity,
-        out_of_domain_and_gate_capacity,
+        out_of_domain_and_gate_capacity, quadrat_profile_for,
     )
 
     parsed_size_floor_m2 = (
@@ -1054,6 +1098,7 @@ def sub400_capacity_cmd(
         ge400_roof_buildings_path=ge400_roof_cells,
         grid_path=grid_path if grid_path.exists() else None,
         legacy_seg_dedup=legacy_seg_dedup,
+        quadrat_profile_path=quadrat_profile or quadrat_profile_for(aoi),
         **({} if coverage_boot is None else {"n_coverage_boot": coverage_boot}),
     )
 
@@ -1161,6 +1206,10 @@ def ge400_roof_capacity_cmd(
         "roofs only, one row per building, reproducing the figures published before "
         "2026-10-25. Pass the same value to `sub400-capacity`. See `sub400-capacity --help`."
     ),
+    quadrat_profile: Path = typer.Option(
+        None, help="Per-quadrat profile (building density per quadrat); default "
+        "results/calibration_quadrats.csv for Pakistan, results/<aoi>_calibration_quadrats.csv "
+        "otherwise"),
 ) -> None:
     """roofclf-based capacity for >= 400 m2 ROOFTOP buildings -- REPLACES segmentation's
     own est_mwp_rc_roof inside the density-matched domain (roofclf measured AUC 0.896 vs
@@ -1171,7 +1220,7 @@ def ge400_roof_capacity_cmd(
     import logging
 
     from earthpv.roofclf_ge400_capacity import domain_restricted_ge400_roof_capacity
-    from earthpv.sub400_capacity import cell_density_from_grid
+    from earthpv.sub400_capacity import cell_density_from_grid, quadrat_profile_for
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     roofclf_dir = Path(roofclf_dir) if roofclf_dir else Path("data/roofclf_national_with_sppi") / aoi / "prob"
@@ -1201,6 +1250,7 @@ def ge400_roof_capacity_cmd(
         max_distance_m=max_distance_m, min_area_m2=min_area_m2,
         ratio_lo=ratio_lo, ratio_hi=ratio_hi, n_coverage_boot=coverage_boot,
         recall_correct=recall_correct, weighting=weighting,
+        quadrat_profile_path=quadrat_profile or quadrat_profile_for(aoi),
     )
     flagged.to_parquet(out_dir / "ge400_roof_incremental_buildings.parquet")
     (out_dir / "ge400_roof_summary.json").write_text(json.dumps(summary, indent=2))
@@ -2291,6 +2341,33 @@ def data_sources_cmd(
                 typer.echo(f"         licence: {row.license_or_access}")
     typer.echo(f"\n{len(sel)} of {len(d)} datasets. Full table and column meanings: "
                "docs/data-registry.md")
+
+
+@app.command("combine-atlas")
+def combine_atlas_cmd(
+    config: Path = typer.Option(
+        ..., help="configs/combined/<name>.yaml: name, title and members (AOI -> inputs)"),
+    out_dir: Path = typer.Option(None, help="default data/combined/<name>"),
+    skip_controls: bool = typer.Option(
+        False, help="skip re-deriving each member's published Verified/Best first"),
+    page: bool = typer.Option(True, help="also write the combined map page"),
+) -> None:
+    """Combine countries' evidence atlases on the global 0.1 degree grid.
+
+    Each member is first recomputed from its own density run and must reproduce its
+    published page (the control). It is then rebuilt on the global lattice with its
+    detections and OSM counted inside its own border only, and the members are summed per
+    global cell, with a joint 90% interval (shared area-to-capacity constants, independent
+    per-country calibration). Writes cells.geoparquet and totals.json; see earthpv.combine.
+    """
+    from earthpv import combine
+
+    out = combine.run_combine(config, out_dir, skip_controls=skip_controls)
+    if page:
+        from earthpv import combine_page
+
+        typer.echo(f"page: {combine_page.write_page(out, combine.load_config(config))}")
+    typer.echo(f"combined atlas -> {out}")
 
 
 if __name__ == "__main__":

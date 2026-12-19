@@ -1,0 +1,166 @@
+# EuropePV: the regional atlas of Europe (owner, 2026-11-25: "finish all missing countries and
+# create a European-wide PV atlas"; plan in docs/issues/europepv-synchronous-area-plan.md).
+#
+# One file defines a regional atlas: its members, and for each member the region still lacks,
+# how to set its country run up. `scripts/regional_atlas.py` reads it:
+#
+#   python scripts/regional_atlas.py status europe            # every member's stage
+#   python scripts/regional_atlas.py setup  europe --wave 1   # AOI, ResNet config, atlas
+#                                                             # config, links, queue rows
+#   python scripts/regional_atlas.py prep   europe --wave 1   # VIDA + OSM fill, extract,
+#                                                             # cities, cell counts (one unit)
+#   python scripts/regional_atlas.py queue  europe            # the country queue for them
+#   python scripts/regional_atlas.py build  europe            # earthpv combine-atlas over every
+#                                                             # member whose atlas is built
+#
+# `earthpv combine-atlas --config configs/combined/europe.yaml` sums the built members on the
+# global grid (earthpv.combine); a member without a density run yet is listed as pending.
+# Each member names the inputs its own published page was built from. A member whose density
+# dir holds evidence_atlas_inputs.json (every `earthpv atlas` run since 2026-11-07) needs only
+# the keys that differ from that record. `global_*` are roofclf halves split per global cell,
+# for a member whose own grid is off the global lattice (Germany). `label`, `note` (the
+# below-400 m2 rooftop column) and `caveat` (under the name) are page text only. `setup` is
+# read by scripts/regional_atlas.py only: iso3/iso2, the Geofabrik region(s) of the extract
+# (building fill, labels, CSP), `wave` (wave 1 runs before wave 2; within a wave, file order is
+# the queue's priority) and optionally `compose_window` (else `setup_defaults`).
+name: europe
+title: Europe's PV Atlas
+setup_defaults:
+  # Northern summer, as Italy, Denmark and Sweden: dry-season imagery with the sun high.
+  compose_window: ["2026-05-01", "2026-09-30"]
+  min_buildings: 1000
+  # Wave 1 was set up on /home (/home/tobi/earthpv_composites, earthpv_data; its links and
+  # queue unit stay). From 2026-12-02 new datasets go on the SD card (owner; CLAUDE.md),
+  # <sd>/earthpv/<kind>/<aoi>, which run_country_queue.sh's DISK_MIN_SD_GB guards. Training
+  # chips stay off the card (slow at small random reads): `chips_root: local` keeps them as
+  # real directories in data/chips on aidisc's NVMe (a country's chips are 0.1-5 GB).
+  composites_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/composites
+  data_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv
+  chips_root: local
+members:
+  germany:
+    label: Germany
+    # The published below-400 m2 half is roof area in the 200-400 m2 band priced by a
+    # register-fitted constant (scripts/germany_sub400_topup.sh), not the classifier.
+    note: "roof area 200-400 m², fitted to the register"
+    caveat: "Best exceeds the register's ~74.8 GW; read its cells as geography"
+    osm_solar: data/labels/germany_national_osm_solar.parquet
+    sub400_central_cells: data/roofclf_national_germany_prod/germany/density/sub400_central_incremental_buildings.parquet
+    global_sub400_central_cells: data/roofclf_national_germany_prod/germany/density_gcell/sub400_central_incremental_buildings.parquet
+    include_offgrid_osm: true
+    published_page: data/predictions/germany/density/germany_pv_evidence_atlas.html
+  france:
+    label: France
+    caveat: "model detections are a lower bound, not corrected for missed arrays"
+    pred_dir: data/predictions_v5
+    osm_solar: data/labels/france_national_osm_solar.parquet
+    include_offgrid_osm: true
+    published_page: results/france_pv_evidence_atlas.html
+  italy: {label: Italy}
+  spain: {label: Spain}
+  poland:
+    label: Poland
+    osm_solar: data/labels/poland_national_osm_solar.parquet
+    include_offgrid_osm: true
+    published_page: results/poland_pv_evidence_atlas.html
+  netherlands: {label: Netherlands}
+  turkiye:
+    label: Turkey
+    caveat: "the whole country, Anatolia included"
+    osm_solar: data/labels/turkiye_national_osm_solar.parquet
+    include_offgrid_osm: true
+    published_page: results/turkiye_pv_evidence_atlas.html
+  belgium: {label: Belgium}
+  portugal: {label: Portugal}
+  denmark: {label: Denmark}
+  luxembourg: {label: Luxembourg}
+  united_kingdom: {label: United Kingdom}
+  sweden: {label: Sweden}
+
+  # ---- wave 1: the EU core and Switzerland (set up 2026-11-25) ----------------------------
+  austria:
+    label: Austria
+    setup: {iso3: AUT, iso2: AT, geofabrik: europe/austria, wave: 1}
+  switzerland:
+    label: Switzerland
+    setup: {iso3: CHE, iso2: CH, geofabrik: europe/switzerland, wave: 1}
+  czechia:
+    label: Czechia
+    setup: {iso3: CZE, iso2: CZ, geofabrik: europe/czech-republic, wave: 1}
+  hungary:
+    label: Hungary
+    setup: {iso3: HUN, iso2: HU, geofabrik: europe/hungary, wave: 1}
+  slovenia:
+    label: Slovenia
+    setup: {iso3: SVN, iso2: SI, geofabrik: europe/slovenia, wave: 1}
+  slovakia:
+    label: Slovakia
+    setup: {iso3: SVK, iso2: SK, geofabrik: europe/slovakia, wave: 1}
+  croatia:
+    label: Croatia
+    setup: {iso3: HRV, iso2: HR, geofabrik: europe/croatia, wave: 1}
+  greece:
+    label: Greece
+    setup: {iso3: GRC, iso2: GR, geofabrik: europe/greece, wave: 1}
+  bulgaria:
+    label: Bulgaria
+    setup: {iso3: BGR, iso2: BG, geofabrik: europe/bulgaria, wave: 1}
+  romania:
+    label: Romania
+    setup: {iso3: ROU, iso2: RO, geofabrik: europe/romania, wave: 1}
+
+  # ---- wave 2: the rest of Europe ---------------------------------------------------------
+  ireland:
+    label: Ireland
+    setup: {iso3: IRL, iso2: IE, geofabrik: europe/ireland-and-northern-ireland, wave: 2}
+  lithuania:
+    label: Lithuania
+    setup: {iso3: LTU, iso2: LT, geofabrik: europe/lithuania, wave: 2}
+  latvia:
+    label: Latvia
+    setup: {iso3: LVA, iso2: LV, geofabrik: europe/latvia, wave: 2}
+  estonia:
+    label: Estonia
+    setup: {iso3: EST, iso2: EE, geofabrik: europe/estonia, wave: 2}
+  serbia:
+    label: Serbia
+    setup: {iso3: SRB, iso2: RS, geofabrik: europe/serbia, wave: 2}
+  bosnia_herzegovina:
+    label: Bosnia and Herzegovina
+    setup: {iso3: BIH, iso2: BA, geofabrik: europe/bosnia-herzegovina, wave: 2}
+  montenegro:
+    label: Montenegro
+    setup: {iso3: MNE, iso2: ME, geofabrik: europe/montenegro, wave: 2}
+  north_macedonia:
+    label: North Macedonia
+    setup: {iso3: MKD, iso2: MK, geofabrik: europe/macedonia, wave: 2}
+  albania:
+    label: Albania
+    setup: {iso3: ALB, iso2: AL, geofabrik: europe/albania, wave: 2}
+  kosovo:
+    label: Kosovo
+    setup: {iso3: XKX, iso2: XK, geofabrik: europe/kosovo, wave: 2}
+  moldova:
+    label: Moldova
+    setup: {iso3: MDA, iso2: MD, geofabrik: europe/moldova, wave: 2}
+  cyprus:
+    label: Cyprus
+    setup: {iso3: CYP, iso2: CY, geofabrik: europe/cyprus, wave: 2}
+  malta:
+    label: Malta
+    setup: {iso3: MLT, iso2: MT, geofabrik: europe/malta, wave: 2}
+  # Norway and Finland take the default May-Sep window, not May-Aug (preflight 2026-12-02,
+  # Planetary Computer, best MGRS tile, scenes under 40% cloud, May-Aug -> May-Sep):
+  # Tampere 11 -> 18, Turku 16 -> 25, Bergen 13 -> 16, Bodo 11 -> 15, Trondheim 7 -> 8
+  # (Norway's cloudiest city; Apr-Sep would give it 10 but adds snow-masked April scenes to
+  # the twelve compose keeps in the north and inland). Baltics: Riga 33, Vilnius 21,
+  # Daugavpils 14 in May-Sep.
+  finland:
+    label: Finland
+    setup: {iso3: FIN, iso2: FI, geofabrik: europe/finland, wave: 2}
+  norway:
+    label: Norway
+    setup: {iso3: NOR, iso2: "NO", geofabrik: europe/norway, wave: 2}
+  ukraine:
+    label: Ukraine
+    setup: {iso3: UKR, iso2: UA, geofabrik: europe/ukraine, wave: 2}

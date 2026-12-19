@@ -66,13 +66,19 @@ GF=$(ls -d "$HOME_DATA/geofabrik/${AOI}_"* 2>/dev/null | tail -1)
 mkdir -p "$GF"
 PBFS=()
 for r in ${REGIONS//,/ }; do
-  f=$GF/$(basename "$r")-latest.osm.pbf
+  f=$(ls "$GF/$(basename "$r")"-*.osm.pbf.ok 2>/dev/null | tail -1); f=${f%.ok}
   for i in $(seq 1 10); do
-    if [ -s "$f" ] && [ -e "$f.ok" ]; then break; fi
-    curl -sSfL -A "$UA" -o "$f.md5" "https://download.geofabrik.de/$r-latest.osm.pbf.md5" &&
-      curl -sSfL -A "$UA" -C - -o "$f" "https://download.geofabrik.de/$r-latest.osm.pbf" &&
+    if [ -n "$f" ] && [ -s "$f" ] && [ -e "$f.ok" ]; then break; fi
+    # Since 2026-11 Geofabrik redirects <region>-latest.osm.pbf to a dated file in a
+    # per-region folder and publishes the .md5 only beside the dated name, so resolve the
+    # redirect first (the old flat layout resolves to itself).
+    url=$(curl -sSfIL -A "$UA" -o /dev/null -w '%{url_effective}' \
+            "https://download.geofabrik.de/$r-latest.osm.pbf") &&
+      f=$GF/$(basename "$url") &&
+      curl -sSfL -A "$UA" -o "$f.md5" "$url.md5" &&
+      curl -sSfL -A "$UA" -C - -o "$f" "$url" &&
       (cd "$GF" && md5sum -c "$(basename "$f").md5" >/dev/null) && touch "$f.ok" && break
-    say "Geofabrik $r attempt $i failed; retrying in 60 s"; rm -f "$f"; sleep 60
+    say "Geofabrik $r attempt $i failed; retrying in 60 s"; [ -n "$f" ] && rm -f "$f"; sleep 60
   done
   [ -e "$f.ok" ] || { say "FAILED: Geofabrik $r"; exit 1; }
   PBFS+=("$f")

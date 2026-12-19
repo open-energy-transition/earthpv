@@ -1,0 +1,82 @@
+# TerraTorch fine-tuning config for PV segmentation -- v22: v14's corpus and model under a new
+# training recipe (2026-10-30), step 1 of the best-base-model plan.
+#
+# Same corpus (data/chips/combined_south_africa/index.parquet, unchanged since v14 trained on
+# it), pretrained terramind_v1_tiny, bands, input (DN / 10000), necks, decoder, Tversky loss
+# and peak lr as configs/terramind_pv_v14_south_africa.yaml. What changes is how it is
+# trained, aimed at the epoch lottery: v14's two saved epochs differ by 6 points of rooftop
+# recall at near-equal val/mIoU, and v18's epochs 18 and 23 by 7 points on South African
+# rooftops at the same val/mIoU (docs/experiments.md).
+#   - A fixed budget of v14's own 79,968 optimizer steps (42 epochs), no early stopping.
+#   - 1,000 steps of linear warmup, then cosine decay from 1e-4 to 1e-6 (v14: constant 1e-4).
+#   - An exponential moving average of the weights (decay 0.9999, about the last 10,000
+#     steps), which validation and every checkpoint carry.
+#   - Per-band gain (+/-7%) and one shared offset (+/-0.01 reflectance) on half the training
+#     chips, for radiometric differences between countries' composites.
+# The model is the final averaged weights (last.ckpt), not an epoch picked on val/mIoU, which
+# is computed on the same holdouts the comparison scores. Two seeds (this file, seed 1, and
+# terramind_pv_v22_recipe_south_africa_seed2.yaml) say whether one run is enough from here on.
+# Scored by scripts/run_recipe_v22.sh against v14 epochs 41 and 49 at matched precision.
+
+data:
+  index_path: data/chips/combined_south_africa/index.parquet
+  batch_size: 8
+  num_workers: 4
+  jitter: {p: 0.5, gain: 0.07, offset: 0.01}
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    backbone: terramind_v1_tiny
+    backbone_pretrained: true
+    backbone_modalities: [S2L2A]
+    backbone_bands:
+      S2L2A: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+              NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    necks:
+      - name: SelectIndices
+        indices: [2, 5, 8, 11]
+      - name: ReshapeTokensToImage
+        remove_cls_token: false
+      - name: LearnedInterpolateToPyramidal
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32]
+    num_classes: 2
+    rescale: true
+  # Recall-first: Tversky with beta>alpha penalises false negatives (missed PV) harder
+  # than false positives. gamma=1 = plain Tversky (no focal term).
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  # Stepped per optimizer step: 30,458 train rows / batch 8 / accumulation 2 = 1,904 a epoch.
+  scheduler: SequentialLR
+  scheduler_hparams:
+    interval: step
+    schedulers:
+      LinearLR: {start_factor: 0.01, end_factor: 1.0, total_iters: 1000}
+      CosineAnnealingLR: {T_max: 78968, eta_min: 1.0e-6}
+    milestones: [1000]
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 42
+  accumulate_grad_batches: 2
+
+seed: 1
+early_stopping: false
+ema: {decay: 0.9999}
+
+# -> /home/tobi/earthpv_data/models/v22_recipe_south_africa (aidisc is the binding constraint)
+checkpoint_dir: data/models/v22_recipe_south_africa
+# Selects the two informational top-k checkpoints only; the model is last.ckpt.
+monitor: val/mIoU
+monitor_mode: max
+
+# Training is protected against systemd-oomd restarts: continue from this run's own last.ckpt.
+resume: true

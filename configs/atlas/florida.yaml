@@ -1,0 +1,30 @@
+# Florida's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Florida, national, a member of the north_america regional atlas (configs/combined/north_america.yaml),
+# set up 2026-12-11 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Florida's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/florida_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/florida.md; nothing here quotes a figure a rebuild could change.
+
+title: Florida
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Jacksonville", -81.658, 30.326]
+  - ["Miami", -80.194, 25.774]
+  - ["Orlando", -81.379, 28.542]
+  - ["Tampa", -82.458, 27.95]
+  - ["Saint Petersburg", -82.634, 27.771]
+  - ["Hialeah", -80.281, 25.827]
+  - ["Tallahassee", -84.281, 30.438]
+  - ["Fort Lauderdale", -80.143, 26.122]
+  - ["Port Saint Lucie", -80.35, 27.294]
+  - ["Cape Coral", -81.944, 26.563]
+  - ["Hollywood", -80.149, 26.011]
+  - ["Palm Bay", -80.637, 27.995]
+  - ["West Palm Beach", -80.053, 26.715]
+  - ["Gainesville", -82.325, 29.652]
+  - ["Kendall", -80.317, 25.679]
+  - ["Brandon", -82.286, 27.938]

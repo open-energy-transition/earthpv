@@ -29,6 +29,13 @@ Two corrections are applied to that placement, both measured rather than assumed
 `unknown` is left alone and converts at the land constant, which is the conservative
 choice for a feature whose placement nothing in the data establishes.
 
+**Parks OpenStreetMap tags as not built** (`earthpv.osm_lifecycle`, owner 2026-12-17), from
+`data/labels/<aoi>_osm_lifecycle.parquet` where the AOI has been pulled: planned and disused
+features are dropped before the dissolve, and a park under construction is credited at the share
+of its outline the model detects (`results/<aoi>_osm_lifecycle/screen.csv`), floored at the
+built installations mapped inside it, through the same `screen_credit` the 5 km2 cap writes. An
+AOI never pulled is unchanged; `--no-lifecycle` reproduces a file built before the rule.
+
 `panel_traced` marks polygons last edited by an account the AOI names in
 `osm_panel_tracers` (configs/aoi.yaml; Yemen's owner-mapper since 2026-10-24). They are
 traced around the panels, so the atlas converts them at the module constant even on the
@@ -78,9 +85,23 @@ GROUND_MAX_M2 = OSM_GROUND_MAX_M2
 def prepare(aoi: str, out: Path, rooftop_max_m2: float = ROOFTOP_MAX_M2,
             ground_max_m2: float = GROUND_MAX_M2, labels: Path | None = None,
             clip: bool = True, keep_detected_screen: Path | None = None,
-            keep_min_det_frac: float = SCREEN_MIN_DET_FRAC) -> Path:
+            keep_min_det_frac: float = SCREEN_MIN_DET_FRAC, lifecycle: bool = True) -> Path:
     settings = Settings.load()
     _, cfg = resolve_aoi(aoi, settings)
+    # OSM id -> planned / construction / disused, after a person's decisions; {} for an AOI
+    # never pulled (`scripts/osm_lifecycle.py pull`), which leaves the file as before.
+    status, det = {}, {}
+    if lifecycle:
+        from earthpv import osm_lifecycle as lc
+
+        status = lc.status_by_id(aoi)
+        if status:
+            lcg = lc.load(aoi)
+            det = dict(zip(lcg["id"], lcg["det_frac"]))
+            if not lc.screen_path(aoi).exists() and "construction" in status.values():
+                raise SystemExit(f"{aoi}: parks under construction but no screen at "
+                                 f"{lc.screen_path(aoi)}: run scripts/osm_lifecycle.py screen")
+    not_built_drop = {i for i, s in status.items() if s in ("planned", "disused")}
     if labels is not None:
         # `load_mapped_reference_attrs` globs `data/labels/*_overpass_solar.parquet`
         # AOI-AGNOSTICALLY (see CLAUDE.md), so for an AOI whose only reference is its own
@@ -98,11 +119,17 @@ def prepare(aoi: str, out: Path, rooftop_max_m2: float = ROOFTOP_MAX_M2,
             ref["placement"] = "unknown"
         from earthpv.labels import dissolve_overlapping
 
+        _drop_not_built(ref, not_built_drop, aoi)
+        ref = ref[~ref["id"].isin(not_built_drop)].reset_index(drop=True)
         raw = ref  # the undissolved features, for the cap's member floor below
         ref = dissolve_overlapping(ref).reset_index(drop=True)
     else:
         raw = None  # already dissolved upstream: no members to recover
         ref = load_mapped_reference_attrs(aoi, cfg, settings).reset_index(drop=True)
+        # Already dissolved upstream: a not-built park merged into a larger built cluster is
+        # not found by its id here and stays in that cluster's union.
+        _drop_not_built(ref, not_built_drop, aoi)
+        ref = ref[~ref["id"].isin(not_built_drop)].reset_index(drop=True)
     log.info("%s: %d reference features", aoi, len(ref))
 
     if clip:
@@ -185,6 +212,29 @@ def prepare(aoi: str, out: Path, rooftop_max_m2: float = ROOFTOP_MAX_M2,
     # in `screen_credit` (credited / outline, which `atlas._apply_screen_credit` reapplies
     # after its own dissolve). Only an outline that earns nothing either way is dropped.
     screen_credit = np.ones(len(ref))
+    # Parks OSM tags as under construction (owner, 2026-12-17): counted at the share of the
+    # outline the model detects, the rule the cap below applies to outlines above 5 km2,
+    # floored at the built installations mapped inside the outline. They are credited here
+    # whatever their size, so the cap does not credit them a second time.
+    is_cons = ref["id"].map(status).eq("construction").to_numpy()
+    zero_cons = np.zeros(len(ref), dtype=bool)
+    if is_cons.any():
+        outline_sum = credit_sum = 0.0
+        for i in np.flatnonzero(is_cons):
+            outline = float(ref["area_m2"].iat[i])
+            d = det.get(ref["id"].iat[i], np.nan)
+            credit = outline * (0.0 if pd.isna(d) else float(d))
+            credit = min(max(credit, _built_member_m2(raw, ref.iloc[i], status)), outline)
+            screen_credit[i] = credit / outline if outline > 0 else 0.0
+            zero_cons[i] = credit <= 0
+            outline_sum += outline
+            credit_sum += credit
+        log.warning(
+            "%d parks under construction (%.2f km2 of outline) credited at the share the model "
+            "detects, floored at built installations inside them: %.2f km2 (%d earn nothing "
+            "and are dropped)", int(is_cons.sum()), outline_sum / 1e6, credit_sum / 1e6,
+            int(zero_cons.sum()))
+        too_big = too_big & ~is_cons
     n_credited, credited_km2, outline_km2 = 0, 0.0, 0.0
     if keep_detected_screen is not None and too_big.any():
         scr = pd.read_csv(keep_detected_screen).drop_duplicates("id").set_index("id")
@@ -229,7 +279,8 @@ def prepare(aoi: str, out: Path, rooftop_max_m2: float = ROOFTOP_MAX_M2,
         )
     ref["screen_credit"] = screen_credit
     ref["area_m2"] = ref["area_m2"].to_numpy(float) * screen_credit
-    ref = ref[~too_big].reset_index(drop=True)
+    ref["lifecycle"] = np.where(is_cons, "construction", "built")
+    ref = ref[~too_big & ~zero_cons].reset_index(drop=True)
 
     log.info(
         "placement: %s (small->rooftop: %d, rooftop->ground on size: %d)",
@@ -240,15 +291,60 @@ def prepare(aoi: str, out: Path, rooftop_max_m2: float = ROOFTOP_MAX_M2,
     from earthpv.labels import panel_traced
 
     ref["panel_traced"] = panel_traced(ref, aoi)
+    # Rows and tables mapped one way each are panel area too (labels.row_traced), where the AOI
+    # groups rows (`osm_row_cluster_m`). Rows inside a plant were merged into it by the
+    # dissolve above and stay a site; a wide member near rows stays a site as well.
+    from earthpv.labels import row_cluster_m, row_traced
+
+    rows_m = row_cluster_m(aoi)
+    if rows_m:
+        rows = row_traced(ref, rows_m)
+        t = rows & (ref["placement"].to_numpy() != "rooftop")
+        log.info("%d polygons are rows of an installation mapped row by row (within %g m; "
+                 "%d ground, %.0f m2 now priced as panels)", int(rows.sum()), rows_m,
+                 int(t.sum()), float(ref["area_m2"].to_numpy()[t].sum()))
+        ref["panel_traced"] = ref["panel_traced"].to_numpy(bool) | rows
     if ref["panel_traced"].any():
         t = ref["panel_traced"].to_numpy() & (ref["placement"].to_numpy() != "rooftop")
         log.info("%d polygons traced around their panels (%d ground, %.0f m2)",
                  int(ref["panel_traced"].sum()), int(t.sum()), float(ref["area_m2"].to_numpy()[t].sum()))
     out.parent.mkdir(parents=True, exist_ok=True)
     ref[["id", "placement", "area_m2", "source", "osm_timestamp", "panel_traced", "screen_credit",
-         "geometry"]].to_parquet(out)
+         "lifecycle", "geometry"]].to_parquet(out)
     log.info("Wrote %s", out)
     return out
+
+
+def _drop_not_built(ref, ids: set, aoi: str) -> None:
+    """Log what the lifecycle rule takes out (it is dropped by the caller)."""
+    hit = ref["id"].isin(ids)
+    if hit.any():
+        log.warning(
+            "%s: dropping %d features OpenStreetMap tags as planned or disused (%.2f km2): "
+            "no panels stand there to count (earthpv.osm_lifecycle)",
+            aoi, int(hit.sum()), float(ref.loc[hit, "area_m2"].fillna(0).sum()) / 1e6)
+
+
+def _built_member_m2(raw, cluster, status: dict) -> float:
+    """Geodesic area of the union of the undissolved features inside `cluster` (at least half
+    of each) that no lifecycle tag marks as not built: what stands inside a park under
+    construction already. 0 without `raw`."""
+    import shapely
+
+    if raw is None:
+        return 0.0
+    cand = raw[raw.geometry.geom_type.isin(("Polygon", "MultiPolygon"))
+               & (raw["id"] != cluster["id"]) & ~raw["id"].isin(list(status))]
+    cand = cand[cand.intersects(cluster.geometry)]
+    if cand.empty:
+        return 0.0
+    area = np.array([geodesic_area_m2(g) for g in cand.geometry])
+    inside = np.array([geodesic_area_m2(shapely.intersection(g, cluster.geometry))
+                       for g in cand.geometry])
+    keep = inside >= 0.5 * np.maximum(area, 1e-9)
+    if not keep.any():
+        return 0.0
+    return float(geodesic_area_m2(shapely.union_all(cand.geometry.to_numpy()[keep])))
 
 
 def _sub_cap_member_m2(raw, cluster, cap_m2: float) -> float:
@@ -299,11 +395,17 @@ def main() -> None:
         "detected over at least --keep-min-det-frac of their area. Off by default.",
     )
     ap.add_argument("--keep-min-det-frac", type=float, default=SCREEN_MIN_DET_FRAC)
+    ap.add_argument(
+        "--no-lifecycle", action="store_true",
+        help="Ignore data/labels/<aoi>_osm_lifecycle.parquet: count planned, disused and "
+        "under-construction parks as built, as every file did before 2026-12-17.",
+    )
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     out = a.out or Path(f"data/labels/{a.aoi}_national_osm_solar.parquet")
     prepare(a.aoi, out, a.rooftop_max_m2, a.ground_max_m2, labels=a.labels, clip=not a.no_clip,
-            keep_detected_screen=a.keep_detected_screen, keep_min_det_frac=a.keep_min_det_frac)
+            keep_detected_screen=a.keep_detected_screen, keep_min_det_frac=a.keep_min_det_frac,
+            lifecycle=not a.no_lifecycle)
 
 
 if __name__ == "__main__":

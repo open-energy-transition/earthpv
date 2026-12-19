@@ -1,0 +1,79 @@
+# Latvia's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Latvia, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-12-02 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Latvia's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/latvia_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/latvia.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-04 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Latvia
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Riga", 24.105, 56.949]
+  - ["Daugavpils", 26.516, 55.871]
+  - ["Liepāja", 21.007, 56.505]
+  - ["Jelgava", 23.729, 56.652]
+  - ["Jūrmala", 23.789, 56.973]
+  - ["Ventspils", 21.564, 57.39]
+  - ["Rēzekne", 27.331, 56.506]
+  - ["Valmiera", 25.426, 57.539]
+  - ["Ogre", 24.607, 56.819]
+  - ["Jēkabpils", 25.869, 56.496]
+  - ["Salaspils", 24.355, 56.863]
+  - ["Mārupe", 24.044, 56.905]
+  - ["Tukums", 23.152, 56.967]
+  - ["Cēsis", 25.275, 57.313]
+  - ["Sigulda", 24.857, 57.154]
+  - ["Kuldīga", 21.961, 56.969]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Latvia's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Latvia has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up. Latvia's
+      household microgenerators are below that size and almost all missing from Best.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Latvia's large solar parks as whole sites. A site's capacity is
+      its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single site can read high or low.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Latvia has over
+      forty of them waiting, together about half of all the area the model outlined, as well
+      as over a hundred large model outlines below that size. None has been checked yet, so
+      real installations among them are missing from Best, and some of what the model outlined
+      will turn out not to be solar.
+    - >-
+      <b>The model was tested on very few installations.</b> Latvia's map holds only about a
+      hundred installations of 400 m&sup2; and up. On the held-out Bauska municipality the
+      model trained on that map found nine of ten mapped installations of 500 m&sup2; and up
+      and the general model eight, so the local model draws the outlines here, but a test of
+      ten says little either way.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map. In Latvia that leaves
+      more than half of the country's cells unimaged, and parks built there in 2026 that
+      nobody has mapped yet are missing.
+    - >-
+      <b>One heating plant is counted as solar thermal power.</b> OpenStreetMap tags the
+      collector field at Salaspils, near Riga, as a thermal plant with an electric output, so
+      the page counts it as a concentrated solar power plant of 1.8 MW. It is a district
+      heating plant that makes heat, not electricity, so those 1.8 MW should not be in Best;
+      its collector rows are rightly kept out of the photovoltaic count.
+    - >-
+      <b>The plausibility check cannot vouch for the municipality figures here.</b> It
+      compares each municipality's ground-mounted capacity with its rooftop capacity. None
+      fails it, but nearly all are suspect, which is expected where rooftop systems are mostly
+      too small for the model to see, since the comparison then has little to divide by.

@@ -284,6 +284,91 @@ def candidate_sppi(geoms, aoi: str, cfg: dict, settings) -> np.ndarray:
     return out
 
 
+def _outline_p90_cell(job: tuple) -> list[tuple[int, float]]:
+    """`outline_sppi_p90`'s worker: the outlines whose representative point falls in one cell."""
+    import rasterio
+    import rasterio.features as rfeat
+    import shapely
+    from pyproj import Transformer
+    from rasterio.windows import Window, from_bounds
+    from rasterio.windows import transform as window_transform
+    from shapely.ops import transform as shp_transform
+
+    from earthpv.config import LOCAL_BANDS
+
+    path, items = job
+    bands = [LOCAL_BANDS.index(b) + 1 for b in ("B02", "B03", "B08", "B11", "B12")]
+    out = []
+    with rasterio.open(path) as src:
+        to_src = Transformer.from_crs("EPSG:4326", src.crs, always_xy=True)
+        full = Window(0, 0, src.width, src.height)
+        for pos, wkb in items:
+            geom = shp_transform(to_src.transform, shapely.from_wkb(wkb))
+            try:
+                win = from_bounds(*geom.bounds, transform=src.transform)
+                win = win.round_offsets().round_lengths().intersection(full)
+            except rasterio.errors.WindowError:
+                continue
+            if win.width < 1 or win.height < 1:
+                continue
+            tf = window_transform(win, src.transform)
+            shp = (int(win.height), int(win.width))
+            inside = rfeat.geometry_mask([geom], out_shape=shp, transform=tf, invert=True)
+            if not inside.any():  # an outline narrower than a pixel: the pixels it touches
+                inside = rfeat.geometry_mask([geom], out_shape=shp, transform=tf, invert=True,
+                                             all_touched=True)
+            b02, b03, b08, b11, b12 = src.read(bands, window=win).astype("float32")
+            ok = inside & (b03 > 0) & (b11 > 0)
+            if ok.any():
+                sp = compute_sppi(b02[ok], b03[ok], b08[ok], b11[ok], b12[ok])
+                out.append((pos, float(np.percentile(sp, 90))))
+    return out
+
+
+def outline_sppi_p90(geoms, comp_dir, origin: tuple[float, float], workers: int = 4,
+                     cell_deg: float = 0.1) -> np.ndarray:
+    """The 90th percentile of per-pixel SPPI inside each outline (EPSG:4326 polygons), read on
+    composite_0 of the grid cell under the outline's representative point. `comp_dir` holds
+    `<i>_<j>/composite_0.tif`, cells named from `origin` at `cell_deg` as `density` names them,
+    so no cell header is scanned. Raw composite DN, as everywhere SPPI is read here.
+
+    What the review queues are ordered by (scripts/oversize_review.py, 2026-12-09), with the
+    run's `rank_score`; it may only ORDER outlines a person then judges, never remove one. On
+    Switzerland's BFE register the mean of the two percentiles ranks real large ground leads at
+    AUC 0.93 against 0.86 for `rank_score` alone and 0.30 for largest first
+    (`scripts/sppi_lead_ranking.py`, docs/experiments.md "SPPI three more ways"). Pixels are
+    taken by centre (by touch for an outline narrower than a pixel) and must have B03 and B11.
+    NaN where no composite covers the outline: unscored, never evidence against it."""
+    from collections import defaultdict
+    from concurrent.futures import ProcessPoolExecutor
+    from pathlib import Path
+
+    import shapely
+
+    geoms = np.asarray(list(geoms), dtype=object)
+    out = np.full(len(geoms), np.nan)
+    if not len(geoms):
+        return out
+    reps = shapely.point_on_surface(geoms)
+    ox, oy = origin
+    groups: dict[Path, list] = defaultdict(list)
+    for pos, (g, p) in enumerate(zip(geoms, reps)):
+        f = Path(comp_dir) / (f"{int((p.x - ox) // cell_deg):04d}_"
+                              f"{int((p.y - oy) // cell_deg):04d}") / "composite_0.tif"
+        if f.exists():
+            groups[f].append((pos, shapely.to_wkb(g)))
+    jobs = list(groups.items())
+    if workers > 1 and len(jobs) > 1:
+        with ProcessPoolExecutor(workers) as ex:
+            parts = list(ex.map(_outline_p90_cell, jobs, chunksize=4))
+    else:
+        parts = [_outline_p90_cell(j) for j in jobs]
+    for part in parts:
+        for pos, v in part:
+            out[pos] = v
+    return out
+
+
 def score_buildings_national_growth(
     aoi: str, composites, out_dir, min_roof_area_m2: float = 0.0,
     force: bool = False, limit: int = 0,

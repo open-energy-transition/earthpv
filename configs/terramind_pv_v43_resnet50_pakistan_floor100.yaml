@@ -1,0 +1,61 @@
+# TerraTorch fine-tuning config for PV segmentation -- v43_resnet50_pakistan_floor100: v24's
+# corpus and recipe with v28's ResNet-50.
+#
+# The sub-400 m2 ResNet test (owner, 2026-11-12: "check if ResNet performs better in the
+# 0-400 m2 domain when trained with data from this domain"). A 2 x 2 on one corpus, one
+# recipe and one set of splits:
+#
+#                  arrays < 400 m2 ignore         arrays of 100-400 m2 trained as PV
+#   TerraMind Tiny v16 (shipped for Pakistan)      v24 (2026-11-01, rejected)
+#   ResNet-50      v42                             v43
+#
+# v43 differs from v42 only in its masks: v24's corpus (data/chips/combined_pakistan_v24_floor100,
+# scripts/lower_floor_corpus.py), where Pakistan's 4,048 mapped train arrays of 100-400 m2 are
+# burned as PV; below 100 m2 and every array touching a calibration area stay ignore.
+# Everything else is configs/terramind_pv_v16_pakistan.yaml (v16's recipe: constant 1e-4,
+# patience 8 on val/mIoU, top-2 checkpoints) with v28's model_args (ResNet-50 pretrained by
+# MoCo on SSL4EO-S12, plain UNet from the 20 m stem), as scripts/run_resnet_local.sh builds a
+# localized ResNet. Scored by scripts/run_resnet_floor100.sh, whose header holds the rule.
+
+data:
+  index_path: data/chips/combined_pakistan_v24_floor100/index.parquet
+  batch_size: 8
+  num_workers: 4
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    backbone: ssl4eos12_resnet50_sentinel2_all_moco
+    backbone_pretrained: true
+    backbone_model_bands: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+                           NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    backbone_out_indices: [0, 1, 2, 3, 4]
+    necks: []
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32, 32]
+    num_classes: 2
+    rescale: true
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 60
+  accumulate_grad_batches: 2
+
+# -> /run/media/tobi/moreaidata/earthpv/models/v43_resnet50_pakistan_floor100 (/home and aidisc
+# are short of space)
+checkpoint_dir: data/models/v43_resnet50_pakistan_floor100
+patience: 8
+monitor: val/mIoU
+monitor_mode: max
+
+# Training is protected against systemd-oomd restarts: continue from this run's own last.ckpt.
+resume: true

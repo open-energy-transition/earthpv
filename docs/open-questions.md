@@ -82,35 +82,43 @@ same score weights. Pre-switch outputs:
 `data/roofclf_national_with_sppi/pakistan/density_PRE_probability_20261025/` and
 `results/pakistan_pv_evidence_atlas_PRE_probability_20261025.html`.
 
-### 2. Pakistan's segmentation calibration table is stale in four known ways
+### 2. Pakistan's segmentation calibration table: three inputs still missing (updated 2026-12-10)
 
-`configs/calibration/pakistan_candidate_precision.yaml` was derived 2026-08-11. Four things
-found since each move Best, in different directions, and none has been applied:
+`configs/calibration/pakistan_candidate_precision.yaml` was derived 2026-11-07 on v16's
+candidates and 41 calibration boxes. Its recall already counts an installation found by any
+candidate, so the 2026-09-02 fix that lowers Best is in the published figures (see
+[Two errors that were cancelling](methods/mastr-validation.md#two-errors-that-were-cancelling)).
+It is `interim-mapped-only`: `p_unmapped` is 0 in every bin, a floor. The three inputs that
+would lift it each raise Best by a few tenths of a GWp (estimated on v16's candidates and the
+table's recall, before the per-cell OSM floor takes some of it back), and each was measured on
+the candidates of the model before v16:
 
-- **Recall was measured against same-placement candidates only (found 2026-09-02).** A big
-  rooftop array overruns its VIDA footprint and the candidate that found it gets labelled
-  ground, so the reference counted as missed. Measured against any candidate, rooftop recall
-  moves 0.423 to 0.808 (5k-50k m&sup2;) and 0.065 to 0.952 (> 50k), ground 0.107 to 0.417
-  (500-1k). Applying it **lowers** `est_mwp_rc` and Best. See
-  [Two errors that were cancelling](methods/mastr-validation.md#two-errors-that-were-cancelling).
-- **Ground `p_unmapped` is 0.0 in every bin.** The owner's review of 120 unmapped ground
-  detections drawn by AlphaEarth change score puts their real share at 0.18-0.26 (0.46 if
-  every unsure verdict is PV; `results/aef_ground_review/owner_review_summary.json`).
-  Applying it **raises** Best, by very roughly 0.4-0.7 GWp at current recall.
-- **The 662-candidate glint sample predates two fetch fixes (2026-10-22):** tile copies of one
-  pass counted as two dates, and a cached token expiring mid-pull. It sets the rooftop
-  `p_unmapped`. Its series were never cached, so checking it needs a re-pull; the pose survey
-  suggests a few percent of its 61 validations could be tile copies. The scene-count
-  comparison in the batching study also still predates the token fix.
-- **The 100-500 m&sup2; band** has `p_real` pinned only to [0.10, 0.89]. `earthpv
-  calibrate-sample` emits a stratified sample of unmapped candidates, and about twenty
-  verdicts per bin would collapse the widest remaining term.
+- **Ground `p_unmapped`.** The owner's 2026-10-22 review of 120 unmapped ground detections
+  (`results/aef_ground_review/owner_review_summary.json`; 75 of the 120 at 5k-50k m&sup2;).
+  Every array judged real was mapped into OSM, so the mapped share of the random sample, 0.18
+  (100 m match, unknowns counted as not mapped), rests on the map alone. The 0.26 often quoted
+  also divides by not-PV judgments taken on Esri imagery, which since 2026-11-20 may not feed
+  capacity. At 0.18 to 0.26 in every ground bin: **+0.17 to +0.27 GWp** of segmentation's
+  ground estimate. The +0.4 to 0.7 GWp quoted earlier used the old same-placement recall.
+- **Rooftop `p_unmapped` from glint.** The 662-candidate sample (July 2026) was never applied.
+  Inverted at its own rates it gives 0.13 at 5k-50k m&sup2; and 0 below: about **+0.2 GWp**,
+  or +0.08 GWp with the 2.4x outline overcredit (item 17) taken out. It predates two fetch fixes
+  (2026-10-22: tile copies of one pass counted twice, a token expiring mid-pull), and so do the
+  sensitivity study and the false floor it is inverted through: a clean inversion re-pulls all
+  three, about 930 targets, with a fresh sample of v16's unmapped candidates.
+- **The 100-500 m&sup2; band.** `p_real` is pinned only to [0.10, 0.89]; across that range the
+  band is worth **+0.03 to +0.28 GWp**. A Sentinel-2 page cannot settle arrays this small and
+  commercial imagery may not give the verdict, so the map has to: a JOSM layer of a stratified
+  sample, mapped as in the large review.
 
-**What would close it:** one re-derivation that takes all four together, since each rewrites
-the same load-bearing table. It needs the calibration boxes and the glint sample (a bare
-`calibrate-candidates` run is refused by `capacity_calibration.write_table`'s downgrade
-guard), and the France pull must first be moved out of the
-`data/labels/*_overpass_solar.parquet` glob (see CLAUDE.md). Owner decision.
+**What would close it:** one JOSM mapping round on a fresh stratified sample of v16's unmapped
+candidates (ground from 500 m&sup2; and both placements at 100-500 m&sup2;, the reference
+imagery's date checked before drawing), the glint re-pull, then one re-derivation from both.
+It needs the calibration boxes (a bare `calibrate-candidates` run is refused by
+`capacity_calibration.write_table`'s downgrade guard), a source label for per-placement
+`p_unmapped` from a mapping round (the CSV route is named `mastr-geolocated`), and the France
+pull moved out of the `data/labels/*_overpass_solar.parquet` glob (see CLAUDE.md). Owner
+decision: together the three terms move Best by about 1 to 2%.
 
 ### 3. The random-cell validation has never been logged
 
@@ -205,6 +213,18 @@ More human-verified Pakistani installations, retrain, measure. In-domain trainin
 tripled large-array recall (0.18 to 0.55 at or above 1,000 m&sup2; in Punjab), and no
 architectural change has come close. For roofclf the equivalent is item 1's quadrats.
 
+**The large review's queue order costs mappers time (measured 2026-12-04,
+[register](experiments.md#sppi-three-more-ways-2026-12-04)).** `write_josm` listed open leads
+largest first. Against Switzerland's register, size order is the worst ordering measured on
+leads of 10,000 m&sup2; and up (AUC 0.37, against 0.82 for the run's `rank_score`): finding 80%
+of the real parks among 131 large ground leads takes 90% of the queue in size order and 22% in
+`rank_score` order; averaging the percentile of `rank_score` with SPPI's 90th percentile in
+the outline reaches 0.93. **Done 2026-12-09 (owner):** the solar farm page, the JOSM layer and
+the glint pull now take the open outlines in that order, most likely solar first
+(`oversize_review.review_order`); nothing is removed or priced by it. **Next step:** measure
+the order in an arid country, where SPPI is known to fire on bare ground, against truth the
+project may use (a register, or verdicts from the Sentinel-2-only page).
+
 ### 9. Small ground-mounted installations have no calibrated instrument
 
 Both sub-400 m&sup2; instruments score building footprints, and a small free-standing array
@@ -283,6 +303,13 @@ Vietnam and France at or below that), concentrated rather than spread. India's e
 outline cells (six at Khavda) were composed by the `ring_cells: 3` widening (published
 2026-10-28). Rewa's cells were not rebuilt, and its two outlines (16.0 and 10.5 km&sup2;)
 still screen as unimaged.
+
+**The scan sees only empty pixels.** A pixel can be full yet rest on fewer scenes than the
+twelve: of Pakistan's 30 calibration areas, 9 sit on composites of 1 to 9 scenes (Sanghar on
+one), measured against their scene stacks on 2026-12-10, and 7 of them are among the 19 areas
+that pin the coverage ratio. How far this reaches across the country is not measured; a
+metadata-only reconstruction of each cell's July scene selection would count it without
+downloading pixels.
 
 **What would close it:** recomposite only the affected cells (`scripts/scan_composite_defects.py`
 finds them; about two hours for all of India), re-infer and re-run the atlas chain. Mixing is
@@ -461,6 +488,34 @@ ratio where the verdicts are, by re-tracing the model's outline of mapped large 
 per m&sup2; of model outline from MaStR; where mappers outline whole roofs, the OSM route
 reads low. Pakistan's ground outlines of 5k-50k m&sup2; measure 2.56 times the mapped site,
 so whole ground leads lean high.
+
+**Measured where the verdicts are, and priced so (2026-12-04 and 2026-12-09,
+[register](experiments.md#each-runs-own-roof-outline-ratio-2026-12-09)).** A first measurement with
+`scripts/sppi_outline_share.py` read South Africa at 1.55, Belgium 1.52 and Portugal 0.80,
+but over the wrong outlines for pricing a lead: South Africa's included roof outlines above
+the 100,000 m&sup2; cap, which no review prices, and Belgium's and Portugal's spanned all
+sizes, where small outlines read low. `scripts/lead_roof_ratio.py` measures exactly the
+review's pool: each run's roof outlines from 10,000 m&sup2; up to the cap, re-drawn from its
+probability rasters as `postprocess` draws them (it reproduces every run's own outlines and
+their placement), against the dissolved OSM installations they found. **Owner decision,
+2026-12-09:** a judged roof lead counts 1/(its run's ratio), floored at 1, where at least 40
+roof outlines matched; elsewhere 1/2.5 stays.
+
+| Run | Roof outlines matched | Outline / mapped array (90%) | A judged roof lead counts |
+| --- | ---: | ---: | ---: |
+| Netherlands (v5 at 0.98) | 40 | 1.17 (1.05 to 1.38) | 1/1.17 |
+| Italy (v34 at 0.7) | 55 | 1.50 (1.32 to 1.72) | 1/1.50 |
+| California (v38 at 0.95) | 57 | 0.90 (0.80 to 1.02) | whole (the floor) |
+| South Africa (v14 at 0.3) | 391 | 2.77 (2.62 to 2.94) | 1/2.77 |
+| Belgium, Nigeria, Portugal, Yemen, Namibia, Egypt, Texas | 4 to 21 each | 1.09 to 2.87 | 1/2.5 |
+
+Best moved in four atlases, all of it rooftop: the Netherlands 4,567.3 to 5,161.4 MWp, Italy
+19,972.6 to 20,594.2, California 32,198.9 to 32,426.9, South Africa 10,075.9 to 10,050.6.
+**Still open:** six of the seven runs left at 1/2.5 read below it (1.09 to 2.20), so their
+judged roof leads lean low until more of their large roofs are mapped; the ratio's own
+uncertainty is not in the 90% interval, as 2.5's was not; and a ratio below 1, as
+California's, says the mapped outline is the larger one, which whole-roof mapping also
+produces.
 
 ### 18. Grid load as a second, physical measure of the level (scoped 2026-10-28)
 
@@ -715,7 +770,8 @@ with the next India rebuild (`drop_solar_thermal.py --aoi india --by-id`, then
 **Two segmentation checkpoints no longer exist on disk.** `v2_combined` and
 `v3_combined_india` were deleted at some point after producing their outputs. The Gujarat
 atlas is therefore built from a checkpoint that can no longer be verified against its own
-weights, which is stated on [that page](results/gujarat.md). Nothing recovers this except
+weights, as its page states (`docs/results/gujarat.md`, kept in the repository but not
+published). Nothing recovers this except
 retraining.
 
 ### 23. EuropePV: one atlas for the Continental Europe Synchronous Area (planned 2026-11-12)
@@ -858,3 +914,151 @@ rule today names OSM installations only. It overlaps 13's step that pulls four y
 the large-lead and blob review populations: if both run, they should share one pull
 rather than read the same outlines twice.
 
+
+### 26. Checks by people on imagery the project may use (2026-11-20)
+
+**The rule.** Since 2026-11-20 no verdict EarthPV uses rests on Google, Bing, Esri or Mapbox
+imagery: their terms allow it, in an editor, for tracing into OpenStreetMap, not for checking
+a published dataset (Esri's Master Agreement 3.3(b); Mapbox's product terms allow deriving
+only for OpenStreetMap). The solar farm review now shows Sentinel-2 alone, and the large
+installation review is done in JOSM, where the installation mapped is the verdict
+([Check large installations](contribute/review.md)). Four things are still at odds with it
+or undecided:
+
+- **The rooftop classifier's random-cell and level checks** (`scripts/roofclf_review_page.py`)
+  judge roofs below 400 m<sup>2</sup> on Esri and Mapbox, which 10 m pixels cannot replace.
+  The form the rule allows is the calibration area's: map every panel in each random cell in
+  OpenStreetMap from an editor, and read precision and the level from the map. A random cell
+  is then a small calibration area drawn at random, under the same imagery-date gate.
+- **Verdicts given before 2026-11-20** (4,495 blobs and 8,338 large leads, open question 25)
+  were read beside Esri World Imagery. They stand as given. Re-judging the blobs on the
+  Sentinel-2 page, or auditing them with glint (25), would put them on free imagery.
+- **Verdicts as training negatives** (`scripts/verdict_hard_negatives.py`, Texas v47) are
+  Esri-era verdicts, and both providers forbid training models on their imagery.
+- **A lead found not solar in JOSM** prices nothing today and keeps its size class's share.
+  Whether it should count at 0, as a Sentinel-2 verdict does, is the owner's call; the marks
+  are kept in review.csv's `josm` column, so it can be decided without a second look.
+
+### 27. roofrank: a sub-400 m&sup2; estimate without calibration areas (discussed 2026-11-20)
+
+**The idea.** An alternative to roofclf for countries with many mapped arrays below
+400 m&sup2; but no calibration areas. "roofrank" is a working name. Only the Germany test
+below is built, and no roof has been mapped yet. It splits roofclf's two jobs. A ranker trained on the positive-only labels (OSM small arrays, confirmed
+leads; positive-unlabelled learning) says where PV is. A random sample of roofs, stratified
+by the ranker's score and checked by people, sets the level (model-assisted survey
+estimation), in place of the coverage ratio borrowed from purposive quadrats.
+
+**Why the labels alone cannot set the level.** On Pakistan's 7,538 mapped arrays below
+400 m&sup2; outside the calibration areas, sensitivity transfers (re-measured 2026-11-27
+with the tracked check and the production label: the mean score sits within 0.03 of the
+pricing quadrats' in every array-size bin, every 90% interval containing zero), but the set
+is selected: its roofs sit near a segmentation lead three times as often, carry arrays of
+100-400 m&sup2; 1.6 times as often and read 1.2-1.3 times the quadrats' panel cover (the
+first, roof-only read on 2026-11-07 put that at 1.4-2.5x), and three accounts made the last
+edit to 89% of it. The quadrat-free
+transfer (2026-10-20) and the fraction head (2026-10-28) failed for the same reason. A level
+needs the roofs without PV, which positive-only data does not contain.
+
+**Every other route to a level without calibration areas has closed** (experiments register
+and the items named):
+
+- **A past epoch as the negative set** (2026-10-20): the same roofs flag more often in 2021
+  than today, so the adjusted count goes negative (pooled -3.71), because roofclf's 2021 score
+  predicts today's PV at AUC 0.832 against 0.870. It reads the kind of roof that adopts.
+- **The past epoch read by SPPI instead** (2026-12-04,
+  [register](experiments.md#sppi-three-more-ways-2026-12-04)): SPPI from 2016-19 scenes
+  carries less adopter signal (0.636 for today's PV, 0.586 within size bands), but roofs
+  without PV flag a median 3.2 times as often today as then, so the adjusted count errs by a
+  factor of 2 per area (sum 2.26 times mapped), against roofclf's 1.25 with its areas.
+- **Prior-shift estimators** (EM prior adjustment, adjusted counts, 2026-10-22): they fall to
+  zero in most calibration areas.
+- **The fraction head priced like roofclf** (2026-10-28): median error 0.88 on sub-400 m&sup2;
+  PV area, against roofclf's 0.11 and roof area alone 0.49.
+- **A donor country's level** (item 20): the level follows the donor, a factor of about 2.6 to
+  11 off (median |log2| error 1.4-3.5, against 0.6-1.2 for a country's own fit). In Yemen its own
+  scores price worse than roof area (0.52 against 0.16).
+- **The published price in sparse places** (item 1): the Kasur gap box reads about 2.5 times
+  low, Qilla Abdullah s6 about twice high. The error changes sign from place to place.
+
+The ranking does carry over in part (Pakistan's model on OSM-mapped arrays below 400 m&sup2;:
+AUC 0.930 at home, 0.778 in India, 0.661 in Nigeria), so a survey can borrow a ranker, never
+a level.
+
+**Simulated 2026-11-20, offline, no roof checked** (`scripts/roofclf_survey_sim.py`,
+`results/roofclf_survey_sim/README.md`). A synthetic national population (70.7
+million in-domain roofs below 400 m&sup2;, each stratum filled with calibration buildings)
+sums to 23,840 MWp against the published 24,381.
+
+- **Sample size.** About 2,400 roofs for a national 90% interval of &plusmn;20%, about 9,500 for
+  &plusmn;10%; if the country has 0.4x the quadrats' PV rate, about 5,400 and 21,000. A sample of
+  2,400 holds only about 186 PV roofs.
+- **The ranker barely matters for the level.** At 3,200 roofs a ranker of AUC 0.66 gives
+  &plusmn;19%, roofclf (AUC 0.86) &plusmn;17%, no classifier at all (density band x roof size) &plusmn;19.6%.
+  41% of PV area sits on roofs scoring below 0.05, so the sample must cover low scores
+  whatever the ranker. Positive-only training data improves geography, not the cost of the
+  level, and a country with a weak ranker (India 0.78, Nigeria 0.66) needs nearly the same
+  sample.
+- **Per area, a sample beats the borrowed price where it is weakest.** The production price
+  fitted leave-one-area-out errs by a median 0.10 in areas of 1,000 bldg/km&sup2; and up and
+  0.61 below; 100 sampled roofs beat it in 8 of 11 sparse areas.
+- **Array area must be measured on each PV roof.** Borrowing the other areas' mean area per
+  PV roof errs by a median 37.5% per area; six size classes with borrowed class means err
+  3%, if the class is right.
+- **Normal intervals under-cover** (0.84-0.89 of a nominal 90% at 800 roofs and up, far
+  worse in areas with few PV roofs): use a bootstrap.
+- **roofclf against a roof-area-only price** (2026-11-21, `scripts/roofclf_vs_roofarea_null.py`,
+  same production machinery with every score set to 1): ranking AUC 0.864 vs 0.771, the top
+  10% of roofs hold 67% vs 44% of PV area, median pricing error 0.235 vs 0.499 (sparse 0.61
+  vs 3.48). But the scatter of log error is nearly the same (sparse 1.20 vs 1.29): roofclf
+  removes the null's bias, not the place-to-place noise.
+
+Not simulated: the imagery-date gate (82% of draws passed in item 1's level review), unclear
+answers, misses against Rule-1 mapping, the dedupe against segmentation and OSM, and a level
+error that differs between strata.
+
+**Item 26 changes the form.** A yes/no check on Esri or Mapbox panels is no longer allowed,
+so the survey cannot be a keyboard page. The allowed form is the calibration area's: the
+sampled roofs (or small blocks around them) open in JOSM, a mapper maps any PV into
+OpenStreetMap, and the map is the verdict, which also measures array area. Each sample unit
+is then a tiny calibration area, and its zeros rest on a completeness statement per unit,
+the same owner decision item 26 lists for leads found not solar in JOSM. Blocks are faster to
+map than scattered roofs but correlated, which raises the sample needed; the simulation has
+not measured by how much.
+
+**What would settle it:**
+
+1. **Pilot** on the 300 roofs below 400 m&sup2; already drawn for item 1
+   (`results/pakistan_roofclf_level_review/`), mapped in JOSM under item 26. Its PV rate gives
+   the national prevalence against the quadrats', which sets the sample (2,400 roofs or more
+   than 5,000), and it measures time per roof, the gate's pass rate and the unclear share.
+2. **Simulate the block design** on the quadrats' geometry (blocks of 100-200 m inside each
+   area) to price the correlation before choosing roofs or blocks.
+3. **If the pilot holds:** generalise `roofclf_level_review.py` to a national frame (density
+   band x score x size, Neyman allocation), a bootstrap interval and verdicts read from the
+   map; merge it with item 3's random-cell review so reviewers have one task.
+4. **Atlas:** the model keeps the per-cell geography, the survey sets a level factor per
+   density band, and its interval replaces the quadrat bootstrap for the level. Adopting it
+   moves Best: owner decision.
+5. **Other countries:** India first (open data, transfer AUC 0.778, eight candidate areas),
+   then countries with no calibration areas. Check the Esri capture dates over the frame
+   first: where old imagery screens out much of the sparse population, the estimate covers
+   only recently imaged roofs, and recency probably correlates with PV.
+6. **Build the ranker itself** only once a level holds: positive-unlabelled learning on OSM
+   small arrays and confirmed leads, judged on within-area AUC and leave-one-area-out pricing
+   against roofclf and the roof-area price. Its gain is the map, not the national total.
+
+**Germany as a test country (built 2026-11-21, nothing mapped yet):**
+`docs/issues/roofrank-germany-test-plan.md`. MaStR is complete, dated and sealed from the
+estimate, so it can check the survey's level, its intervals and the reviewers, which no other
+country can. Germany is an easy case (about twice Pakistan's PV rate, better imagery), so a pass
+is necessary, not sufficient, for Pakistan and India.
+
+Built 2026-11-21 (`scripts/roofrank_germany.py`: truth, frame, imagery-dates, design, draw,
+apply, gate, estimate, evaluate; open orthophotos per Land in `configs/roofrank/germany_dop.yaml`).
+The draw is final: 2,209 roofs to the target (expected national 90% half-width about 9%) plus
+166 hidden coordinated register units as controls on the mappers, in batches for JOSM
+(`results/germany_roofrank/`); the pilot is batch 1, 300 roofs and 16 controls. The register
+is sealed under `data/roofrank_germany/sealed/` and read only by `evaluate`, which checks the
+estimate's hash. Next: map batch 1, then `apply` and `gate --batch 1`. Open for the owner: the
+OSM upload in Schleswig-Holstein, Bremen, Bayern and Thueringen (licence). Baden-Wuerttemberg
+has no flight-date source, so its truth is read across a guessed window.

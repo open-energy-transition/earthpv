@@ -1,0 +1,69 @@
+# TerraTorch fine-tuning config for PV segmentation -- v35: TerraMind Small on v22's recipe and
+# corpus (2026-11-08, owner: is the ResNet-50 of v28 better than TerraMind, larger TerraMinds
+# included?). Identical to configs/terramind_pv_v22_recipe_south_africa.yaml (seed 1) in
+# everything but the backbone and the checkpoint directory, so a difference against v22 is the
+# size of the encoder, and one against v28 is ViT against CNN at that size.
+# Scored by scripts/run_resnet_assessment.sh.
+
+data:
+  index_path: data/chips/combined_south_africa/index.parquet
+  batch_size: 8
+  num_workers: 4
+  jitter: {p: 0.5, gain: 0.07, offset: 0.01}
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    backbone: terramind_v1_small
+    backbone_pretrained: true
+    backbone_modalities: [S2L2A]
+    backbone_bands:
+      S2L2A: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+              NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    necks:
+      - name: SelectIndices
+        indices: [2, 5, 8, 11]
+      - name: ReshapeTokensToImage
+        remove_cls_token: false
+      - name: LearnedInterpolateToPyramidal
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32]
+    num_classes: 2
+    rescale: true
+  # Recall-first: Tversky with beta>alpha penalises false negatives (missed PV) harder
+  # than false positives. gamma=1 = plain Tversky (no focal term).
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  # Stepped per optimizer step: 30,458 train rows / batch 8 / accumulation 2 = 1,904 a epoch.
+  scheduler: SequentialLR
+  scheduler_hparams:
+    interval: step
+    schedulers:
+      LinearLR: {start_factor: 0.01, end_factor: 1.0, total_iters: 1000}
+      CosineAnnealingLR: {T_max: 78968, eta_min: 1.0e-6}
+    milestones: [1000]
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 42
+  accumulate_grad_batches: 2
+
+seed: 1
+early_stopping: false
+ema: {decay: 0.9999}
+
+# -> /home/tobi/earthpv_data/models/v35_small_south_africa (aidisc is the binding constraint)
+checkpoint_dir: data/models/v35_small_south_africa
+# Selects the two informational top-k checkpoints only; the model is last.ckpt.
+monitor: val/mIoU
+monitor_mode: max
+
+# Training is protected against systemd-oomd restarts: continue from this run's own last.ckpt.
+resume: true

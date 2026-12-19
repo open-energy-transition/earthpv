@@ -333,6 +333,13 @@ out-of-fold scores of the 41 areas, and it catches 64% of PV-carrying buildings 
 numbers are still leave-one-quadrat-out measurements: one threshold instead of 41 per-fold
 ones, but no building was ever scored by a model that saw its own quadrat.
 
+So half the flagged roofs carry no mapped PV by construction, and 0.50 has to be read against
+the 13.2% of the areas' roofs that carry PV at all: the same number of roofs picked by chance
+holds 0.13 PV roofs per roof, picked by size alone 0.35. [Ranking is not a
+level](../how-it-works.md#ranking-is-not-a-level) sets the three side by side area by area,
+and says why the roofs without PV do not inflate the figure where it is calibrated but can
+wherever their share differs.
+
 **Since 2026-10-25 the threshold no longer decides what Best estimate counts.** It picks
 the buildings for mapping leads and for the
 [random-cell validation](roofclf-national-validation.md). Until 2026-11-13 it also defined
@@ -537,6 +544,19 @@ Per-cell and per-size-bin sums are exact, and the atlas's size chart counts its 
 objects as the sum of scores, the expected number of PV roofs. The parcel label's
 ground-mount share is measured on the same score weights.
 
+### Roofs under 50 m<sup>2</sup> are not priced (2026-12-02)
+
+A footprint under 50 m<sup>2</sup> covers less than half of one 10 m pixel. Held out one
+pricing area at a time, the score prices the PV on such roofs no better than their roof area
+alone (closer in 10 of the 19 areas, one-sided Wilcoxon p = 0.43; median error 0.40 against
+0.42), while on roofs of 50-400 m<sup>2</sup> it is closer in 18 of 19 (0.12 against 0.41).
+So `sub400-capacity` floors both density bands at 50 m<sup>2</sup> (`--size-floor-m2`,
+default `50,50`; until 2026-12-02 only the dense band, `0,50`), and what the floor drops is
+"not measured", never 0. The rule was fixed before the test ran; the test, its sensitivity at
+25 and 75 m<sup>2</sup> and what it changes in Pakistan are in the register,
+[Roofs under 50 m<sup>2</sup> carry no price signal](../experiments.md#roofs-under-50-m2-carry-no-price-signal-2026-12-02).
+Pakistan's page still shows the figures built with `0,50` until it is rebuilt.
+
 ## Where the numbers land
 
 | Component | Pricing | Population | MWp |
@@ -620,6 +640,11 @@ Three things about that table are worth stating plainly:
   the panels. That is a sensor-resolution ceiling, not a training defect.
 - **Speak for the country.** Everything above is scoped to the calibrated domain, and the
   restriction is enforced in code rather than left to the reader.
+- **Take its level from PV mapped outside complete areas.** Arrays mapped elsewhere in
+  OpenStreetMap confirm that a PV roof scores the same outside the areas as inside, but what
+  got mapped is selected (near segmentation leads, larger arrays) and includes no roof
+  without PV, so it cannot give the coverage ratio or the level ([Ranking is not a
+  level](../how-it-works.md#ranking-is-not-a-level)).
 
 ## Running it
 
@@ -630,8 +655,9 @@ pixi run earthpv roof-classifier --aoi pakistan
 # 2. Score every building in the country. Long: two to three hours, CPU only, resumable.
 pixi run earthpv roofclf-score-national --aoi pakistan
 
-# 3. Essential, not optional: validate against randomly drawn cells in JOSM.
-pixi run roofclf-tiles -- --random-cells 20 --seed <fresh int> --mapcss
+# 3. Essential, not optional: review randomly drawn cells on the review page (Esri and
+#    Mapbox side by side), then `pixi run roofclf-review apply` with the page's export.
+pixi run roofclf-review draw --aoi pakistan --seed <fresh int>
 
 # 4. Turn probabilities into capacity, ge400 first (sub400 reads its domain). CPU only;
 #    priced by score by default, which reads every in-domain building: about 6 minutes

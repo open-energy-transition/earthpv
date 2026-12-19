@@ -40,6 +40,155 @@ MIN_PV_AREA = 400.0
 # the configs and `losses.TargetWeightedMSE`'s default, which masks it out of the loss.
 IGNORE_VALUE = -1.0
 
+MASTR_ROOFTOP_ART = "Gebäudesolaranlage"
+MASTR_CUTOFF = "2025-09-30"
+REGISTER_ROOF_DISC_M = 30.0
+REGISTER_LAND_KWP_M2 = 0.05
+REGISTER_MAX_DISC_M = 400.0
+
+
+def mastr_register_points(
+    db: Path, cutoff: str | None = MASTR_CUTOFF, min_kwp: float = 30.0
+) -> gpd.GeoDataFrame:
+    """Geolocated MaStR units with an ignore radius for each unit."""
+    import sqlite3
+
+    db = Path(db).expanduser()
+    if not db.exists():
+        raise FileNotFoundError(f"MaStR database not found: {db}")
+    con = sqlite3.connect(db)
+    try:
+        df = pd.read_sql(
+            """SELECT Laengengrad AS lon, Breitengrad AS lat, Bruttoleistung AS kwp,
+                      ArtDerSolaranlage AS art
+               FROM solar_extended
+               WHERE Laengengrad IS NOT NULL AND Breitengrad IS NOT NULL
+                 AND Inbetriebnahmedatum <= ? AND Bruttoleistung >= ?""",
+            con, params=[cutoff or MASTR_CUTOFF, min_kwp],
+        )
+    finally:
+        con.close()
+    roof = df.art.eq(MASTR_ROOFTOP_ART)
+    land = np.sqrt(df.kwp / REGISTER_LAND_KWP_M2 / np.pi) + REGISTER_ROOF_DISC_M
+    df["radius_m"] = np.where(
+        roof, REGISTER_ROOF_DISC_M, np.minimum(land, REGISTER_MAX_DISC_M)
+    )
+    return gpd.GeoDataFrame(
+        df, geometry=gpd.points_from_xy(df.lon, df.lat), crs="EPSG:4326"
+    )
+
+
+def normalize_register_points(points: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Return WGS84 points with a metric ignore radius."""
+    points = points.copy()
+    if points.crs is None:
+        points = points.set_crs("EPSG:4326")
+    points = points.to_crs("EPSG:4326")
+    if points.empty:
+        if "radius_m" not in points:
+            points["radius_m"] = pd.Series(dtype="float64")
+        return points
+    kwp_col = next(
+        (c for c in ("kwp", "capacity_kwp", "power_kwp", "Bruttoleistung") if c in points),
+        None,
+    )
+    art_col = next(
+        (c for c in ("art", "ArtDerSolaranlage", "placement", "type") if c in points), None
+    )
+    if kwp_col is not None:
+        points[kwp_col] = pd.to_numeric(points[kwp_col], errors="coerce")
+    if "radius_m" not in points:
+        if kwp_col is None:
+            raise ValueError("register units need kwp or radius_m")
+        roof = (
+            points[art_col].isin([MASTR_ROOFTOP_ART, "rooftop", "roof"])
+            if art_col is not None else pd.Series(False, index=points.index)
+        )
+        land = np.sqrt(points[kwp_col] / REGISTER_LAND_KWP_M2 / np.pi) + REGISTER_ROOF_DISC_M
+        points["radius_m"] = np.where(
+            roof, REGISTER_ROOF_DISC_M, np.minimum(land, REGISTER_MAX_DISC_M)
+        )
+    points["radius_m"] = pd.to_numeric(points["radius_m"], errors="coerce")
+    points = points[points.radius_m.notna() & (points.radius_m > 0)]
+    return points.reset_index(drop=True)
+
+
+def load_register_points(
+    path: Path, cutoff: str | None = None, min_kwp: float = 30.0
+) -> gpd.GeoDataFrame:
+    """Read a MaStR database or a geolocated register table."""
+    path = Path(path).expanduser()
+    if path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}:
+        return mastr_register_points(path, cutoff=cutoff, min_kwp=min_kwp)
+    if path.suffix.lower() == ".parquet":
+        points = gpd.read_parquet(path)
+    else:
+        points = gpd.read_file(path)
+    kwp_col = next(
+        (c for c in ("kwp", "capacity_kwp", "power_kwp", "Bruttoleistung") if c in points),
+        None,
+    )
+    date_col = next(
+        (c for c in ("commissioning_date", "Inbetriebnahmedatum", "date") if c in points),
+        None,
+    )
+    if cutoff and date_col is None:
+        raise ValueError(f"{path}: a commissioning date column is required with --cutoff")
+    if cutoff and date_col is not None:
+        dates = pd.to_datetime(points[date_col], errors="coerce")
+        points = points[dates <= pd.Timestamp(cutoff)]
+    if kwp_col is not None:
+        points[kwp_col] = pd.to_numeric(points[kwp_col], errors="coerce")
+        points = points[points[kwp_col] >= min_kwp]
+    return normalize_register_points(points)
+
+
+def burn_register_ignore(
+    mask: np.ndarray, points: gpd.GeoDataFrame, transform, crs, normalized: bool = False
+) -> tuple[np.ndarray, int]:
+    """Set background pixels around known PV units to ignore, preserving labels."""
+    from pyproj import CRS
+    from rasterio.warp import transform_bounds, transform_geom
+    from shapely.geometry import mapping, shape
+
+    out = mask.copy()
+    if points.empty:
+        return out, 0
+    if not normalized:
+        points = normalize_register_points(points)
+    bounds = transform_bounds(
+        crs, "EPSG:4326",
+        *rasterio.transform.array_bounds(mask.shape[0], mask.shape[1], transform),
+    )
+    margin = float(points.radius_m.max()) / 70_000.0
+    nearby = points.cx[
+        bounds[0] - margin:bounds[2] + margin,
+        bounds[1] - margin:bounds[3] + margin,
+    ]
+    if nearby.empty:
+        return out, 0
+    raster_crs = CRS.from_user_input(crs)
+    if raster_crs.is_projected:
+        metric_crs = raster_crs
+    else:
+        lon = float(nearby.geometry.x.mean())
+        lat = float(nearby.geometry.y.mean())
+        zone = int((lon + 180.0) // 6.0) + 1
+        metric_crs = CRS.from_epsg((32600 if lat >= 0 else 32700) + zone)
+    nearby = nearby.to_crs(metric_crs)
+    geoms = []
+    for point, radius in zip(nearby.geometry, nearby.radius_m):
+        geom = point.buffer(float(radius))
+        if metric_crs != raster_crs:
+            geom = shape(transform_geom(metric_crs, raster_crs, mapping(geom)))
+        geoms.append((geom, 1))
+    disc = rio_features.rasterize(
+        geoms, out_shape=mask.shape, transform=transform, fill=0,
+        all_touched=True, dtype="uint8",
+    ).astype(bool) & (out == 0)
+    out[disc] = int(IGNORE_VALUE)
+    return out, int(disc.sum())
+
 
 def _newest_overpass_path(aoi: str, labels_dir: Path) -> Path:
     """Newest `<aoi>_overpass_solar*.parquet` pull, dated variant wins.
@@ -104,9 +253,18 @@ def sample_chip_centers(
     # they're exactly the sub-pixel signal the regression task is meant to pick up.
     seed_placements = ["rooftop", "ground", "small"] if min_seed_area <= 0 else \
         ["rooftop", "ground"]
-    pos_polys = labels[
-        labels.placement.isin(seed_placements) & (labels.area_m2 >= min_seed_area)
-    ]
+    seed = labels.placement.isin(seed_placements) & (labels.area_m2 >= min_seed_area)
+    if "inst_area_m2" in labels.columns and min_seed_area > 0:
+        # An installation mapped row by row whose every row is under the floor seeds once,
+        # from its first member; one with a member over the floor seeds from those as before.
+        # Without row grouping inst_area_m2 == area_m2, so the set (and the RNG draws) are as
+        # they were.
+        own = labels.area_m2 >= min_seed_area
+        has_big = own.groupby(labels["installation"]).transform("any")
+        first = ~labels["installation"].duplicated()
+        seed = seed | (labels.placement.isin(seed_placements) & first & ~has_big
+                       & (labels.inst_area_m2 >= min_seed_area))
+    pos_polys = labels[seed]
     # Jitter each positive chip so the installation lands at a RANDOM position in the
     # frame, not the centre. Without this the model learns a centre bias and, at
     # sliding-window inference, fires once per window -> a regular grid of false
@@ -165,16 +323,27 @@ def sample_chip_centers(
 
 
 def _burn_mask(labels: gpd.GeoDataFrame, transform, crs, shape) -> np.ndarray:
-    """Rasterize PV polygons onto a window grid. Big arrays -> 1, small -> -1 (ignore)."""
+    """Rasterize PV polygons onto a window grid. Big arrays -> 1, small -> -1 (ignore).
+
+    Placement "ignore" is -1 at any size: a polygon known to be PV but not a trustworthy
+    outline of it (German OSM rooftop polygons over 2,000 m2 trace whole roofs, CLAUDE.md),
+    so the loss neither learns it as PV nor as background. It never seeds a positive."""
     mask = np.zeros(shape, dtype="int16")
     lab_utm = labels.to_crs(crs)
+    # The size test reads the installation's area where the labels carry one
+    # (`_overpass_labels(row_cluster_m=...)`: a row of a large array is PV); each member is
+    # still burned at its own shape, and `all_touched` covers the gaps between rows under 10 m.
+    size = labels["inst_area_m2"] if "inst_area_m2" in labels.columns else labels["area_m2"]
     big = [
-        (g, 1) for g, a in zip(lab_utm.geometry, labels.area_m2)
-        if not g.is_empty and a >= MIN_PV_AREA and g.geom_type in ("Polygon", "MultiPolygon")
+        (g, 1) for g, a, p in zip(lab_utm.geometry, size, labels.placement)
+        if not g.is_empty and a >= MIN_PV_AREA and p != "ignore"
+        and g.geom_type in ("Polygon", "MultiPolygon")
     ]
     small = [
-        (g, 1) for g, a, p in zip(lab_utm.geometry, labels.area_m2, labels.placement)
-        if not g.is_empty and a < MIN_PV_AREA and p in ("rooftop", "ground", "small")
+        (g, 1) for g, a, p in zip(lab_utm.geometry, size, labels.placement)
+        if not g.is_empty and (
+            (a < MIN_PV_AREA and p in ("rooftop", "ground", "small")) or p == "ignore"
+        )
         and g.geom_type in ("Polygon", "MultiPolygon")
     ]
     if small:
@@ -250,12 +419,20 @@ def _tile_of(lon: float, lat: float, comp_idx: CompositeIndex) -> str | None:
     return Path(hit.iloc[0].path).parent.name
 
 
-def _overpass_labels(path: Path, min_area_m2: float = 400.0) -> gpd.GeoDataFrame:
+def _overpass_labels(path: Path, min_area_m2: float = 400.0,
+                     row_cluster_m: float | None = None) -> gpd.GeoDataFrame:
     """Normalize an Overpass-fetched solar parquet (overpass.build_overpass_labels)
     to the schema load_solar_labels returns, so AOIs without a rooftopsenti dataset
     (e.g. India) can train from live OSM: polygons >= min_area keep their classified
     rooftop/ground placement (unknown -> ground, mirroring rooftopsenti's "large
-    off-building = ground-mount" rule); smaller ones become the "small" ignore class."""
+    off-building = ground-mount" rule); smaller ones become the "small" ignore class.
+
+    `row_cluster_m` (the AOI's `osm_row_cluster_m`, `labels.row_cluster_m`) groups features
+    within that distance into one installation (`labels.group_installations`): panel rows
+    mapped one way each. The size test then reads the installation's area (`inst_area_m2`),
+    so rows of a 5,000 m2 array train as PV instead of as ignore, and every member takes the
+    placement of the installation's largest member. Without it every feature is its own
+    installation (`installation` = position, `inst_area_m2` = `area_m2`), as before."""
     labels = gpd.read_parquet(path)
     labels = labels[labels.geom_type.isin(["Polygon", "MultiPolygon"])].copy()
     labels = labels.rename(columns={"id": "osm_id"})
@@ -264,15 +441,30 @@ def _overpass_labels(path: Path, min_area_m2: float = 400.0) -> gpd.GeoDataFrame
         # predate `classify_placement` -- treat as unclassified rather than crash on
         # the `.placement` access below; the big/small split still applies.
         labels["placement"] = "unknown"
-    big = labels.area_m2 >= min_area_m2
+    labels = labels.reset_index(drop=True)
+    if row_cluster_m:
+        from earthpv.labels import group_installations
+
+        labels = labels.join(group_installations(labels, row_cluster_m))
+    else:
+        labels["installation"] = np.arange(len(labels), dtype="int64")
+        labels["inst_area_m2"] = labels["area_m2"].to_numpy(float)
+    big = labels.inst_area_m2 >= min_area_m2
     labels.loc[big & (labels.placement == "unknown"), "placement"] = "ground"
+    if row_cluster_m:
+        # One placement per installation: its largest member's (a plant's, when rows sit in one).
+        lead = labels.sort_values("area_m2", ascending=False).drop_duplicates("installation")
+        labels["placement"] = labels["installation"].map(lead.set_index("installation")["placement"])
     labels.loc[~big, "placement"] = "small"
-    return labels[["osm_id", "placement", "area_m2", "geometry"]].reset_index(drop=True)
+    return labels[["osm_id", "placement", "area_m2", "installation", "inst_area_m2",
+                   "geometry"]].reset_index(drop=True)
 
 
 def build_chips(
     aoi: str, labels_dir: Path, out_dir: Path, limit: int = 0, seasonal: bool = False,
     fraction: bool = False, max_positives: int = 0, region_filter: Path | None = None,
+    register: Path | None = None, register_cutoff: str | None = None,
+    register_min_kwp: float = 30.0,
 ) -> Path:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings = Settings.load()
@@ -313,11 +505,27 @@ def build_chips(
     # otherwise (also used when a source_region exists but the AOI-named Overpass
     # file was fetched deliberately - the fresher source wins).
     if overpass_path.exists():
-        labels = _overpass_labels(overpass_path)
-        log.info("Using Overpass labels from %s", overpass_path)
+        from earthpv.labels import row_cluster_m
+
+        rows_m = row_cluster_m(aoi)
+        labels = _overpass_labels(overpass_path, row_cluster_m=rows_m)
+        # Parks OSM tags as planned, under construction or disused: ignore, not PV
+        # (earthpv.osm_lifecycle, owner 2026-12-17; a no-op for an AOI never pulled).
+        from earthpv.osm_lifecycle import ignore_not_built
+
+        labels = ignore_not_built(labels, aoi, Path(labels_dir))
+        log.info("Using Overpass labels from %s%s", overpass_path,
+                 f" (rows within {rows_m:g} m grouped: {labels.installation.nunique():,} "
+                 f"installations of {len(labels):,} features)" if rows_m else "")
     else:
         labels = load_solar_labels(Path(settings.raw["local_root"]) / source_region)
     labels = labels[labels.geometry.centroid.within(coverage)].reset_index(drop=True)
+    register_points = (
+        load_register_points(register, cutoff=register_cutoff, min_kwp=register_min_kwp)
+        if register is not None else None
+    )
+    if register_points is not None:
+        log.info("Register ignore: %d geolocated units from %s", len(register_points), register)
     log.info(
         "AOI %s: %d composite tiles, %d labels in coverage (%s)",
         aoi, len(comp_idx.index), len(labels),
@@ -378,6 +586,10 @@ def build_chips(
                     _write_tif(mask_path, mask, transform, crs, "float32")
                 else:
                     mask = _burn_mask(win_labels, transform, crs, arr.shape[-2:])
+                    if register_points is not None:
+                        mask, _ = burn_register_ignore(
+                            mask, register_points, transform, crs, normalized=True
+                        )
                     _write_tif(mask_path, mask.astype("int16"), transform, crs, "int16")
         except Exception as e:  # noqa: BLE001 - one bad chip must not kill the run
             log.warning("chip %s failed: %s", cid, e)
@@ -636,7 +848,9 @@ def build_quadrat_fraction_chips(
 
 
 def build_hard_negative_chips(
-    aoi: str, centers_path: Path, labels_dir: Path, out_dir: Path
+    aoi: str, centers_path: Path, labels_dir: Path, out_dir: Path,
+    register: Path | None = None, register_cutoff: str | None = None,
+    register_min_kwp: float = 30.0,
 ) -> Path:
     """Cut real chips at hard_negatives.py's confirmed centers, into a chip set
     parallel to the AOI's normal one (e.g. `<aoi>_hard_neg/`) so it can be added to
@@ -662,11 +876,19 @@ def build_hard_negative_chips(
     else:
         comp_idx = CompositeIndex(Path(settings.raw["local_root"]) / source_region)
     if overpass_path.exists():
-        labels = _overpass_labels(overpass_path)
+        from earthpv.osm_lifecycle import ignore_not_built
+
+        labels = ignore_not_built(_overpass_labels(overpass_path), aoi, Path(labels_dir))
     else:
         labels = load_solar_labels(Path(settings.raw["local_root"]) / source_region)
 
     centers = pd.read_parquet(centers_path)
+    register_points = (
+        load_register_points(register, cutoff=register_cutoff, min_kwp=register_min_kwp)
+        if register is not None else None
+    )
+    if register_points is not None:
+        log.info("Register ignore: %d geolocated units from %s", len(register_points), register)
     val_tiles = set(cfg.get("val_tiles", []))
     log.info("Cutting %d hard-negative chips for %s", len(centers), aoi)
 
@@ -687,6 +909,10 @@ def build_hard_negative_chips(
                 win_labels = labels[labels.geometry.intersects(_bbox_poly(row.lon, row.lat))]
                 _write_tif(img_path, arr, transform, crs, "uint16")
                 mask = _burn_mask(win_labels, transform, crs, arr.shape[-2:])
+                if register_points is not None:
+                    mask, _ = burn_register_ignore(
+                        mask, register_points, transform, crs, normalized=True
+                    )
                 _write_tif(mask_path, mask.astype("int16"), transform, crs, "int16")
         except Exception as e:  # noqa: BLE001 - one bad chip must not kill the run
             log.warning("chip %s failed: %s", cid, e)

@@ -1,0 +1,30 @@
+# Finland's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Finland, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-12-02 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Finland's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/finland_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/finland.md; nothing here quotes a figure a rebuild could change.
+
+title: Finland
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Helsinki", 24.944, 60.167]
+  - ["Espoo", 24.656, 60.205]
+  - ["Tampere", 23.762, 61.498]
+  - ["Vantaa", 25.044, 60.293]
+  - ["Oulu", 25.47, 65.012]
+  - ["Turku", 22.267, 60.452]
+  - ["Jyväskylä", 25.75, 62.242]
+  - ["Kuopio", 27.678, 62.892]
+  - ["Lahti", 25.661, 60.983]
+  - ["Pori", 21.797, 61.487]
+  - ["Joensuu", 29.762, 62.601]
+  - ["Kouvola", 26.704, 60.868]
+  - ["Lappeenranta", 28.186, 61.058]
+  - ["Vaasa", 21.616, 63.096]
+  - ["Hämeenlinna", 24.465, 60.997]
+  - ["Seinäjoki", 22.84, 62.791]

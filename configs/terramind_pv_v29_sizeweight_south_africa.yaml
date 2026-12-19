@@ -1,0 +1,78 @@
+# TerraTorch fine-tuning config for PV segmentation -- v29: v22's recipe and corpus with each
+# PV array weighted by its size in the loss (2026-11-05).
+#
+# Rooftop arrays are the weak spot (v14 finds 0.573 of 400-5,000 m2 rooftop arrays at matched
+# precision against 0.908 of ground arrays), and the Tversky loss sums pixels: in v14's
+# training masks, arrays under 5,000 m2 are 69% of the arrays but 5.5% of the positive pixels,
+# parks above 50,000 m2 7.6% and 83%. `size_weighted_tversky` (earthpv.losses) weights each
+# 8-connected PV component's pixels by n^-0.5, rescaled per batch so the positive mass stays the
+# same: arrays under 5,000 m2 then hold 34% of it, parks above 50,000 m2 39%. Background and
+# ignore pixels, alpha/beta and everything else are configs/terramind_pv_v22_recipe_south_africa.yaml
+# (seed 1), so v22's two seeds are the control. Placement is not used: the weighting is by size
+# only, and small ground arrays gain too.
+#
+# Question: does rooftop recall rise with ground recall holding? Then one model stays enough.
+# If rooftop rises only at ground's expense, that is the case for a separate rooftop model.
+# Run and scored by scripts/run_v29_sizeweight.sh (fair_score.py, matched standard precision).
+
+data:
+  index_path: data/chips/combined_south_africa/index.parquet
+  batch_size: 8
+  num_workers: 4
+  jitter: {p: 0.5, gain: 0.07, offset: 0.01}
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    backbone: terramind_v1_tiny
+    backbone_pretrained: true
+    backbone_modalities: [S2L2A]
+    backbone_bands:
+      S2L2A: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+              NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    necks:
+      - name: SelectIndices
+        indices: [2, 5, 8, 11]
+      - name: ReshapeTokensToImage
+        remove_cls_token: false
+      - name: LearnedInterpolateToPyramidal
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32]
+    num_classes: 2
+    rescale: true
+  # v22's Tversky (recall-first, beta > alpha), with each array's pixels weighted by
+  # size^-size_power. size_power 0 is v22's loss.
+  loss: size_weighted_tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0, size_power: 0.5}
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  # Stepped per optimizer step: 30,458 train rows / batch 8 / accumulation 2 = 1,904 a epoch.
+  scheduler: SequentialLR
+  scheduler_hparams:
+    interval: step
+    schedulers:
+      LinearLR: {start_factor: 0.01, end_factor: 1.0, total_iters: 1000}
+      CosineAnnealingLR: {T_max: 78968, eta_min: 1.0e-6}
+    milestones: [1000]
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 42
+  accumulate_grad_batches: 2
+
+seed: 1
+early_stopping: false
+ema: {decay: 0.9999}
+
+# -> /home/tobi/earthpv_data/models/v29_sizeweight_south_africa (aidisc is the binding constraint)
+checkpoint_dir: data/models/v29_sizeweight_south_africa
+# Selects the two informational top-k checkpoints only; the model is last.ckpt.
+monitor: val/mIoU
+monitor_mode: max
+
+# Training is protected against systemd-oomd restarts: continue from this run's own last.ckpt.
+resume: true

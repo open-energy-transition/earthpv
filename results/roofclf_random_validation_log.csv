@@ -59,6 +59,26 @@ date,reviewer,cell,seed,threshold,n_real,n_false_positive,n_unclear,notes
 2026-09-21,,0127_0071,20260920,0.2446,,,,
 2026-09-21,,0129_0125,20260920,0.2446,,,,
 2026-09-21,,0146_0117,20260920,0.2446,,,,
+2026-10-30,,0052_0045,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0057_0041,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0069_0067,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0076_0034,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0079_0046,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0079_0071,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0081_0014,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0083_0039,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0095_0063,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0101_0064,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0102_0078,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0104_0081,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0105_0060,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0111_0060,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0111_0107,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0113_0073,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0121_0072,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0121_0078,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0121_0110,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
+2026-10-30,,0125_0085,20261030,0.2445,,,,model without bf_confidence (data/roofclf_nobf); tiles in results/pakistan_roofclf_nobf_validation/
 2026-11-07,,0056_0055,20261107,0.2470,,,,41-area refit behind the page since 2026-11-07 (data/roofclf); tiles in results/pakistan_roofclf_q41_validation/
 2026-11-07,,0066_0048,20261107,0.2470,,,,41-area refit behind the page since 2026-11-07 (data/roofclf); tiles in results/pakistan_roofclf_q41_validation/
 2026-11-07,,0067_0073,20261107,0.2470,,,,41-area refit behind the page since 2026-11-07 (data/roofclf); tiles in results/pakistan_roofclf_q41_validation/

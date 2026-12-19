@@ -1,0 +1,3 @@
+# Written by scripts/regional_atlas.py setup japan from configs/combined/japan.yaml; do not edit by hand.
+# aoi | bbox | ISO3 | Overpass tiles | building floor | compose after | Geofabrik
+japan|122.9,24.0,154.0,45.6|JPN|21x15|||asia/japan

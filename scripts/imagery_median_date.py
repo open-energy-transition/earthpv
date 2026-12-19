@@ -12,7 +12,8 @@ even that before 2026-09-19). So the selection is reconstructed: for a random sa
 each AOI's composited cells, the same STAC search `imagery.annual_composite` makes
 (Planetary Computer, `eo:cloud_cover` < `MAX_CLOUD`, the cell's own window), the same
 ranking (`imagery._rank_items` for cells written after it shipped on `RANK_SINCE`, cloud
-cover alone before), the same `MAX_ITEMS`, and the solar days of the scenes kept. Two
+cover alone before), the same scene count (the cell's `earthpv_max_items` tag, else
+`MAX_ITEMS`), and the solar days of the scenes kept. Two
 limits: scenes tied at the same cloud cover are kept in the catalogue's current order,
 which can differ from the order at compose time, and a cell that fell over to Earth
 Search is treated as if Planetary Computer had served it. Both move individual scenes
@@ -60,7 +61,7 @@ ATLAS_AOIS = ["pakistan", "germany", "france", "india", "vietnam", "egypt", "yem
               "south_africa", "morocco", "poland", "zambia", "nigeria", "namibia",
               "spain", "belgium", "portugal", "netherlands"]
 MAX_CLOUD = 60      # compose.py's call to annual_composite
-MAX_ITEMS = 12      # annual_composite's default
+MAX_ITEMS = 12      # annual_composite's default; a cell tagged `earthpv_max_items` says its own
 RANK_SINCE = dt.date(2026, 10, 10)   # imagery._rank_items (coverage before cloud cover)
 # Untagged composites whose window was passed on the command line.
 WINDOW_FALLBACK = {
@@ -117,7 +118,8 @@ def _scene_days(path: Path, aoi: str) -> dict:
     items = sorted(search.items(), key=lambda it: it.properties.get("eo:cloud_cover", 100))
     if built >= RANK_SINCE:
         items = _rank_items(items, bbox)
-    days = sorted({it.datetime.date() for it in items[:MAX_ITEMS]})
+    keep = int(tags.get("earthpv_max_items", MAX_ITEMS))   # 36 for AOIs composed since 2026-12-04
+    days = sorted({it.datetime.date() for it in items[:keep]})
     return {"cell": path.parent.name, "window": ":".join(window), "days": days}
 
 

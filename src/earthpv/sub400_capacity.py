@@ -489,9 +489,15 @@ def size_floor_by_density_band(
     mainly in dense cells, not sparse ones, the opposite of a flat floor's implicit
     assumption. `floors_m2` of all zeros (the default when this is left unset -- see
     `domain_restricted_capacity`) is a no-op: every building clears a 0 m2 floor, so
-    passing nothing changes no existing production number. This is a prototype gated on
-    only 2 density bands / 13 quadrats -- treat any nonzero floor as a measured lead to
-    evaluate, not a settled calibration.
+    passing nothing changes no existing production number.
+
+    That precision argument was made under threshold weighting. Under probability weighting
+    the question is whether the price of the smallest roofs carries information, and since
+    2026-12-02 the CLI floors BOTH bands at 50 m2 (`sub400-capacity --size-floor-m2`
+    default "50,50"): held out one pricing area at a time, roofclf prices roofs under 50 m2
+    no better than roof area alone (10 of 19 areas, Wilcoxon p 0.43), while it beats roof
+    area on 50-400 m2 in 18 of 19 (`scripts/roofclf_size_floor_test.py`). The floor is a
+    domain boundary: what it drops is "not measured", never 0.
     """
     if len(floors_m2) != len(band_edges) - 1:
         raise ValueError(
@@ -501,6 +507,25 @@ def size_floor_by_density_band(
     band_idx = np.clip(np.searchsorted(band_edges, cell_density_km2, side="right") - 1, 0, len(floors_m2) - 1)
     floor_per_building = np.asarray(floors_m2, dtype=float)[band_idx]
     return roof_area_m2 >= floor_per_building
+
+
+def _read_scored_cell(p: Path) -> gpd.GeoDataFrame | None:
+    """One `roofclf-score-national` cell, or None when it is absent or empty: a cell with no
+    buildings is written as a plain parquet without geometry metadata (two of Yemen's)."""
+    import pyarrow.parquet as pq
+
+    if not p.exists() or pq.read_metadata(p).num_rows == 0:
+        return None
+    return gpd.read_parquet(p)
+
+
+def quadrat_profile_for(aoi: str) -> Path:
+    """The per-quadrat profile table for an AOI: Pakistan's quadrats sit flat in
+    `data/labels/` and keep `results/calibration_quadrats.csv`; every other country's sit in
+    `data/labels/<aoi>/` and get `results/<aoi>_calibration_quadrats.csv`
+    (`scripts/build_calibration_quadrats_csv.py --labels-dir data/labels/<aoi> --out ...`)."""
+    return Path("results/calibration_quadrats.csv") if aoi == "pakistan" else Path(
+        "results") / f"{aoi}_calibration_quadrats.csv"
 
 
 def quadrat_building_density_km2(quadrat_profile_path: Path, quadrats: list[str]) -> pd.Series:
@@ -1169,11 +1194,13 @@ def dedup_candidates(
         capacity_relevant_candidates,
         load_osm_screen,
         load_oversize_admission,
+        recorded_calibration_table,
     )
 
     relevant, _ = capacity_relevant_candidates(
         cands, osm_screen=load_osm_screen(aoi) if aoi else None,
-        oversize_admission=load_oversize_admission(aoi, cands))
+        oversize_admission=load_oversize_admission(
+            aoi, cands, recorded_calibration_table(candidates_path)))
     stats["n_not_capacity_relevant"] = int(len(cands) - len(relevant))
     if ge400_roof_buildings_path is not None and grid_path is not None:
         from earthpv.atlas import _join_buildings_to_grid_cells
@@ -1301,9 +1328,9 @@ def domain_restricted_capacity(
     tradeoff. Must have exactly `n_density_bands` entries, applied to `incremental`
     AFTER the contamination filter and using the SAME band edges
     `apply_stratified_coverage_ratio` uses, via each building's own national CELL
-    density (not its roof size or quadrat). Still gated on only 2 bands / 13 quadrats --
-    treat any nonzero value as a measured lead, not a settled calibration; not called by
-    the CLI yet.
+    density (not its roof size or quadrat). The CLI passes `[50.0, 50.0]` by default since
+    2026-12-02 (see `size_floor_by_density_band` for the measurement); `[0.0, 50.0]`
+    reproduces the figures published before that.
 
     Returns `(incremental_buildings, summary)`. `summary["scope"]` states exactly what
     population this describes -- READ IT before quoting the MWp number. It is a LOCAL
@@ -1408,9 +1435,9 @@ def domain_restricted_capacity(
     parts = []
     for cell in sorted(in_domain_cells):
         p = Path(roofclf_dir) / f"{cell}.parquet"
-        if not p.exists():
+        d = _read_scored_cell(p)
+        if d is None:
             continue
-        d = gpd.read_parquet(p)
         if d.empty or "p_roofclf" not in d.columns:
             continue
         f = d[d.p_roofclf >= threshold]
@@ -1788,9 +1815,9 @@ def domain_restricted_and_gate_capacity(
     parts = []
     for cell in sorted(in_domain_cells):
         p = Path(roofclf_dir) / f"{cell}.parquet"
-        if not p.exists():
+        d = _read_scored_cell(p)
+        if d is None:
             continue
-        d = gpd.read_parquet(p)
         if d.empty or "p_roofclf" not in d.columns or "sppi" not in d.columns:
             continue
         f = d[(d.p_roofclf >= threshold) & (d.sppi >= sppi_thresh)]
@@ -2014,9 +2041,9 @@ def out_of_domain_and_gate_capacity(
     parts = []
     for cell in sorted(out_domain_cells):
         p = Path(roofclf_dir) / f"{cell}.parquet"
-        if not p.exists():
+        d = _read_scored_cell(p)
+        if d is None:
             continue
-        d = gpd.read_parquet(p)
         if d.empty or "p_roofclf" not in d.columns or "sppi" not in d.columns:
             continue
         f = d[(d.p_roofclf >= threshold) & (d.sppi >= sppi_thresh)]

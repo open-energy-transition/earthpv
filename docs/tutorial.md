@@ -8,14 +8,19 @@ commit to a real run. It does not produce a usable map. That is not the point.
 
 Follow [Install](reproduce.md#install) first. You need `pixi install` (the base
 environment) and `pixi install -e ml` (adds PyTorch and TerraTorch, needed for
-training). Confirm your GPU is visible:
+training). Without an NVIDIA card, install `ml-cpu` or `ml-rocm` (AMD) instead and use
+that name wherever this page says `-e ml`
+([No NVIDIA card?](contribute/new-atlas.md#no-nvidia-card)). Check which device will be
+used:
 
 ```bash
 pixi run -e ml gpu-check
 ```
 
-If that does not report a GPU, stop here and fix that first. Nothing below will work
-without one.
+If you have a graphics card and it is not named, fix that first. Without one, every
+step below runs on the processor, but step 3 trains a model, which can take an hour or
+more there: skip it, and in step 4 evaluate the released model instead (`pixi run
+fetch-model`, then `--checkpoint data/models/release/earthpv_segmentation_v28.ckpt`).
 
 ## Step 1: labels
 
@@ -60,7 +65,7 @@ as a real result.
 ## What you just confirmed
 
 If all four commands finished without errors, your environment is set up correctly:
-GPU, PyTorch, and every data path in between. You are ready to run something real.
+GPU (or processor), PyTorch, and every data path in between. You are ready to run something real.
 
 ## Next steps
 

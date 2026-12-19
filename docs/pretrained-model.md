@@ -24,6 +24,10 @@ pixi run -e ml gpu-check  # should print your GPU
 pixi run fetch-model      # -> data/models/release/earthpv_segmentation_v28.ckpt, checksum verified
 ```
 
+Without an NVIDIA card, install `ml-cpu` or `ml-rocm` (AMD) in place of `ml` and use that name
+in every `-e ml` below. On a processor the model takes about three times as long as on a GTX
+1060 and finds the same arrays ([No NVIDIA card?](contribute/new-atlas.md#no-nvidia-card)).
+
 `fetch-model` uses the standard library only, keeps an existing file whose checksum
 matches, and never leaves a half-downloaded checkpoint where `infer` would load it. To do it
 by hand:

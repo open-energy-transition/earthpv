@@ -392,3 +392,15 @@ lead_review:
   n_judged: 105
   n_pv: 43
   n_not_pv: 62
+  rooftop_outline_ratio_measured:
+    file: results/lead_roof_ratio/yemen.json
+    derived: '2026-12-09'
+    run: data/predictions_v25/yemen
+    threshold: 0.3
+    n_rooftop_matched: 10
+    measured: 2.195
+    ci90:
+    - 1.945
+    - 2.607
+    rule: the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines
+      of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)

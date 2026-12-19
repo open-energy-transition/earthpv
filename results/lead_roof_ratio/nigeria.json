@@ -1,0 +1,43 @@
+{
+ "aoi": "nigeria",
+ "derived": "2026-12-09",
+ "run": "data/predictions_nigeria_20261114/nigeria",
+ "threshold": 0.3,
+ "mapped_reference": "data/labels/nigeria_overpass_solar_pull20261114.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 21,
+   "outline_m2": 395146,
+   "mapped_m2": 315670,
+   "ratio": 1.252,
+   "ci90": [
+    1.038,
+    1.5
+   ],
+   "median_outline_over_mapped": 1.443
+  },
+  "ground": {
+   "n": 20,
+   "outline_m2": 558299,
+   "mapped_m2": 457431,
+   "ratio": 1.221,
+   "ci90": [
+    1.107,
+    1.345
+   ],
+   "median_outline_over_mapped": 1.365
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 26,
+  "reproduced": 1.0,
+  "placement_agrees": 1.0
+ },
+ "priced_ratio": 2.5,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}

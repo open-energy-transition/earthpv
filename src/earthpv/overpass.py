@@ -15,7 +15,9 @@ itself (`area["name"=...]`), so no separate geocoder dependency is needed.
 from __future__ import annotations
 
 import logging
+import os
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import geopandas as gpd
@@ -91,6 +93,36 @@ class OverpassTruncated(RuntimeError):
     """
 
 
+class OverpassStale(RuntimeError):
+    """A mirror whose database lags live OSM by more than `MAX_AGE_H` hours.
+
+    Found 2026-11-14 on Nigeria's national pull: one 5x5 tile came back from a mirror whose
+    data predated 2026-09-23, so 132 solar ways created that day (still live, version 1)
+    were silently missing and the tile read 157 features against September's 289. The
+    response was complete by its own measure (no `remark`), so the truncation check could
+    not see it. Every Overpass reply carries `osm3s.timestamp_osm_base`; a reply older than
+    the limit fails over to the next mirror like a truncated one.
+    `EARTHPV_OVERPASS_MAX_AGE_H` sets the limit (default 72); 0 switches the check off.
+    """
+
+
+MAX_AGE_H = float(os.environ.get("EARTHPV_OVERPASS_MAX_AGE_H", "72"))
+
+
+def _check_fresh(url: str, data: dict) -> None:
+    base = (data.get("osm3s") or {}).get("timestamp_osm_base")
+    if not base or MAX_AGE_H <= 0:
+        return
+    try:
+        ts = datetime.fromisoformat(base.replace("Z", "+00:00"))
+    except ValueError:
+        return
+    age_h = (datetime.now(timezone.utc) - ts).total_seconds() / 3600
+    if age_h > MAX_AGE_H:
+        raise OverpassStale(f"{url} serves OSM data from {base} ({age_h / 24:.1f} days old, "
+                            f"limit {MAX_AGE_H:.0f} h)")
+
+
 def _run_query(query: str, timeout: int) -> dict:
     last_err = None
     for url in OVERPASS_ENDPOINTS:
@@ -108,6 +140,7 @@ def _run_query(query: str, timeout: int) -> dict:
                 # Not raise_for_status-able: the HTTP call succeeded. Fail over to the next
                 # mirror instead of returning a truncated element list as if it were whole.
                 raise OverpassTruncated(f"{url} returned a partial result: {remark}")
+            _check_fresh(url, data)
             return data
         except Exception as e:  # noqa: BLE001 - try the next mirror
             log.warning("Overpass endpoint %s failed: %s", url, e)

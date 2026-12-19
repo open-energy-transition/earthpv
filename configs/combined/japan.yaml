@@ -1,0 +1,56 @@
+# Japan (owner, 2026-12-04: "Please start an Japan atlas"). A region of one member, so that
+# scripts/regional_atlas.py sets the country run up exactly as it does EuropePV's members
+# (AOI block, localized-ResNet config, atlas config, links onto the SD card, queue row from the
+# Geofabrik extract) and its units are earthpv-japan-prep / earthpv-japan-queue:
+#
+#   python scripts/regional_atlas.py setup japan
+#   python scripts/regional_atlas.py prep  japan
+#   python scripts/regional_atlas.py queue japan
+#
+# Compose window from a per-city STAC preflight (2026-12-04; distinct days under 30% tile cloud
+# on each city's best MGRS tile). The rainy season (June-July) and typhoons (August-September)
+# leave a northern-summer window short: Apr-Sep 2026 gave Nagoya 5, Sendai 7, Kochi 7, Sapporo
+# 8, Kanazawa and Toyama 8, under compose's 12 scenes. Mar-Oct still left Kochi at 9. Mar-Nov
+# gives every one of 21 cities at least 12 (Kochi 12, Sapporo 13, Sendai 13, Nagoya 15, Tokyo
+# 20, Osaka 22, Naha 46). SCL masks snow, so snowy March and late-November scenes in Hokkaido
+# and on the Sea of Japan coast cost valid observations, not false pixels.
+#
+#   city        Apr-Sep  Mar-Oct  Mar-Nov  Apr-Nov
+#   Tokyo             9       15       20       18
+#   Osaka            10       17       22       21
+#   Nagoya            5       13       15       12
+#   Sapporo           8       13       13       12
+#   Fukuoka          17       22       23       19
+#   Sendai            7       13       13       11
+#   Hiroshima        15       22       24       21
+#   Niigata          14       24       27       24
+#   Kanazawa          8       15       18       16
+#   Toyama            8       15       18       16
+#   Matsue           22       31       32       26
+#   Akita             9       17       17       14
+#   Aomori           11       16       16       15
+#   Kushiro           8       14       19       16
+#   Nagano           17       27       30       27
+#   Takamatsu        10       12       16       15
+#   Kochi             7        9       12       11
+#   Kumamoto         12       21       23       19
+#   Miyazaki          9       19       22       17
+#   Kagoshima        15       24       27       25
+#   Naha             26       41       46       41
+#
+# geoBoundaries JPN ADM1 (47 prefectures) reaches Minamitorishima (154.0 E) and Yonaguni
+# (122.9 E) but not Okinotorishima, and it leaves out the Russian-administered southern Kurils;
+# cells are chosen by buildings, so the wide bbox costs nothing.
+name: japan
+title: Japan's PV Atlas
+setup_defaults:
+  compose_window: ["2026-03-01", "2026-11-30"]
+  min_buildings: 1000
+  # New datasets go on the SD card (owner, 2026-12-02; CLAUDE.md); chips stay on aidisc's NVMe.
+  composites_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/composites
+  data_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv
+  chips_root: local
+members:
+  japan:
+    label: Japan
+    setup: {iso3: JPN, iso2: JP, geofabrik: asia/japan, wave: 1}

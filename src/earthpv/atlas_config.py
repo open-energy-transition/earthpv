@@ -72,6 +72,7 @@ silently drop the section it was meant to fill):
         note: "..."                        # optional: which OSM pull, census or sample
     start_here: yafi_pv2_calib_1km         # the candidate to map first, drawn as a star
     map_view: [-9.3, 35.1, 4.4, 43.8]      # [west, south, east, north] the map opens on
+    publish_cells_only: true               # publish the 0.1 degree cells and nothing finer
 
 `map_view` frames the map where it opens, sets its height, and is where the reset button
 returns. Without it the map frames the whole country with every unimaged cell. It is for a
@@ -124,6 +125,14 @@ rule got its model:
     quality:
       model: {status: partial, note: "A general model; ..."}
 
+`publish_cells_only: true` (Ukraine, owner 2026-12-17) publishes the 0.1 degree cell capacity and no
+finer location: no mapping leads, blobs or outlines (`scripts/release_leads.py`,
+`release_polygons.py` and `publish_calibration_areas.py` refuse the AOI), and a page with no
+calibration areas, Propose control, panel-pose survey, data release, live OpenStreetMap
+overlay or Overpass query (`atlas.build_evidence_atlas` leaves them out of the page data and
+sets `totals.publish_cells_only`, which the template reads). The cell table, its CSV and GeoParquet,
+and every national and regional total stay. Everything finer is kept on local disk only.
+
 `validation.leads_checked` records that every lead in the country's current lead file has a
 human verdict, naming the file by its `made` date; the Downloads card says so. From
 2026-10-31 to 2026-11-01 it was a requirement of Silver and Gold.
@@ -153,7 +162,10 @@ CONFIG_DIR = Path("configs/atlas")
 NO_STAR = "none"
 
 _TOP_KEYS = {"title", "composition_page", "cities", "calibration_boxes", "confidence", "layers",
-             "validation", "start_here", "map_view", "quality"}
+             "validation", "start_here", "map_view", "quality", "publish_cells_only", "small_rooftop",
+             "region_min_part_km2"}
+SMALL_ROOFTOP_METHODS = ("roofclf", "roof_area")
+_SMALL_ROOFTOP_KEYS = {"method", "roof_m2", "kwp_per_m2", "register", "constant_per"}
 # The checks of an atlas's quality checklist (`earthpv.quality.CHECKS`, same ids), which a
 # config's `quality` block may state where no file records them.
 QUALITY_CHECKS = ("model", "imagery", "precision", "plausibility", "osm", "ground_truth",
@@ -217,6 +229,15 @@ class AtlasConfig:
     map_view: tuple = ()
     # `quality`: (check, status, note) rows the quality checklist takes from the config.
     quality: tuple = ()
+    # `publish_cells_only`: publish the 0.1 degree cell capacity and nothing finer (no leads, blobs,
+    # outlines, calibration areas, pose survey, live OSM overlay); see the module docstring.
+    publish_cells_only: bool = False
+    region_min_part_km2: float | None = None
+    small_rooftop_method: str = "roofclf"
+    small_rooftop_roof_m2: tuple = ()
+    small_rooftop_kwp_per_m2: float | dict | None = None
+    small_rooftop_register: str = ""
+    small_rooftop_constant_per: str = ""
 
     # Kept so a caller can tell "this country has no config" from "this country has a
     # config that supplies nothing", which read the same otherwise and mean different
@@ -239,6 +260,63 @@ def _parse_map_view(aoi: str, raw) -> tuple:
     if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
         _fail(aoi, f"`map_view` {raw} is not a box: need west < east and south < north")
     return (w, s, e, n)
+
+
+def _parse_min_part(aoi: str, raw) -> float | None:
+    if raw is None:
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or raw <= 0:
+        _fail(aoi, "`region_min_part_km2` must be a positive number of km²")
+    return float(raw)
+
+
+def _parse_small_rooftop(aoi: str, raw) -> dict:
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        _fail(aoi, "`small_rooftop` must be a mapping")
+    unknown = set(raw) - _SMALL_ROOFTOP_KEYS
+    if unknown:
+        _fail(aoi, f"unknown small_rooftop key(s) {sorted(unknown)}; "
+                   f"expected {sorted(_SMALL_ROOFTOP_KEYS)}")
+    method = raw.get("method", "roofclf")
+    if method not in SMALL_ROOFTOP_METHODS:
+        _fail(aoi, f"`small_rooftop.method` must be one of {list(SMALL_ROOFTOP_METHODS)}")
+    if method == "roofclf":
+        if set(raw) - {"method"}:
+            _fail(aoi, "`small_rooftop` takes `roof_m2`, `kwp_per_m2`, `register` and "
+                       "`constant_per` only with `method: roof_area`")
+        return {}
+    band, kwp, register = raw.get("roof_m2"), raw.get("kwp_per_m2"), raw.get("register")
+    if (not isinstance(band, list) or len(band) != 2
+            or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in band)
+            or not 0 <= band[0] < band[1]):
+        _fail(aoi, "`small_rooftop.roof_m2` must be [smallest, largest] roof in m2")
+    per = raw.get("constant_per")
+    if per is not None and (not isinstance(per, str) or not per.strip()):
+        _fail(aoi, "`small_rooftop.constant_per` must name the regions the constant varies by")
+
+    def _rate(v) -> bool:
+        return not isinstance(v, bool) and isinstance(v, (int, float)) and 0 < v < 1
+
+    if per:
+        if (not isinstance(kwp, dict) or not kwp
+                or not all(isinstance(k, str) and _rate(v) for k, v in kwp.items())):
+            _fail(aoi, "with `constant_per`, `small_rooftop.kwp_per_m2` must map each region "
+                       "to kWp per m2 of roof, between 0 and 1")
+        kwp = {k: float(v) for k, v in kwp.items()}
+    else:
+        if not _rate(kwp):
+            _fail(aoi, "`small_rooftop.kwp_per_m2` must be kWp per m2 of roof, between 0 and 1 "
+                       "(or a mapping per region with `constant_per`)")
+        kwp = float(kwp)
+    if not isinstance(register, str) or not register.strip():
+        _fail(aoi, "`small_rooftop.register` must name the register the constant was fitted on")
+    return {"small_rooftop_method": method,
+            "small_rooftop_roof_m2": (float(band[0]), float(band[1])),
+            "small_rooftop_kwp_per_m2": kwp,
+            "small_rooftop_register": register.strip(),
+            "small_rooftop_constant_per": (per or "").strip()}
 
 
 def _parse_cities(aoi: str, raw) -> tuple:
@@ -491,5 +569,47 @@ def load(aoi: str, config_dir: Path = CONFIG_DIR) -> AtlasConfig:
         start_here=str(raw.get("start_here") or "").strip(),
         map_view=_parse_map_view(aoi, raw.get("map_view")),
         quality=_parse_quality(aoi, raw.get("quality")),
+        publish_cells_only=_parse_publish_cells_only(aoi, raw.get("publish_cells_only")),
+        region_min_part_km2=_parse_min_part(aoi, raw.get("region_min_part_km2")),
+        **_parse_small_rooftop(aoi, raw.get("small_rooftop")),
         path=path,
     )
+
+
+def _parse_publish_cells_only(aoi: str, raw) -> bool:
+    if raw is None:
+        return False
+    if not isinstance(raw, bool):
+        _fail(aoi, "`publish_cells_only` must be true or false")
+    return raw
+
+
+def publishes_cells_only(aoi: str, config_dir: Path = CONFIG_DIR) -> bool:
+    """True when the AOI publishes its 0.1 degree cells and nothing finer (`publish_cells_only`).
+
+    The guard every release and publishing script calls before it writes or uploads anything
+    below the cell: leads, blobs, outlines, calibration areas. Reads this one key only, so a
+    country whose config this tree cannot fully parse (a key from a branch not merged here)
+    does not stop another country's release; a YAML syntax error still raises.
+    """
+    path = Path(config_dir) / f"{aoi}.yaml"
+    if not path.exists():
+        return False
+    import yaml
+
+    raw = yaml.safe_load(path.read_text()) or {}
+    return isinstance(raw, dict) and _parse_publish_cells_only(aoi, raw.get("publish_cells_only"))
+
+
+def refuse_if_publish_cells_only(aois, what: str) -> None:
+    """Stop a release or publishing script before it writes anything finer than the cell.
+
+    `what` names what the script would publish ("mapping leads", "outlines"). Exits non-zero
+    with the reason, so a pipeline step that ignores failures still logs it.
+    """
+    for aoi in aois or ():
+        if publishes_cells_only(aoi):
+            raise SystemExit(
+                f"{aoi}: REFUSED, configs/atlas/{aoi}.yaml sets `publish_cells_only`: this country "
+                f"publishes its 0.1 degree cell capacity and nothing finer, so no {what}. "
+                "Its files stay on local disk.")

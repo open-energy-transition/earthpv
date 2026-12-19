@@ -63,12 +63,15 @@ repository; nothing was deleted on failure.
 | [Localizing the detector on Namibia](results/namibia.md#localizing-the-detector) | <span class="outcome works">shipped</span> | v17, trained with Namibia's own OSM labels (mostly traced panel rows) plus South Africa's chips, against v5 on a held-out Erongo region (36 chips): recall on arrays of 500 m<sup>2</sup> and up 0.766 to 0.952, 1,000 m<sup>2</sup> and up 0.179 to 0.795, pixel IoU 0.456 to 0.662. It also reads the Cuvelai basin's seasonal pans as ground-mounted panels, about 54 MWp of Best. |
 | [Localizing the detector on Turkey](results/turkiye.md#localizing-the-detector) | <span class="outcome mixed">partial</span> | v19, trained with Turkey's own OSM labels (mostly traced panel rows), against v5 on a held-out Gaziantep region (164 chips): recall on arrays of 500 m<sup>2</sup> and up 0.970 to 0.968, 1,000 m<sup>2</sup> and up 0.953 to 0.951, pixel IoU 0.548 to 0.581. A tie, shipped to v19 under the rule; the holdout's large, well-mapped parks barely separate the checkpoints. |
 | [Localizing the detector on Spain](results/spain.md#localizing-the-detector) | <span class="outcome works">shipped</span> | v26, trained with Spain's own OSM labels, against v5 on a held-out Castilla-La Mancha (1,028 chips), both at pixel precision 0.84: recall on arrays of 500 m<sup>2</sup> and up 0.787 to 0.863, pixel IoU 0.546 to 0.712. A clear win, so v26 ships. |
+| [Localizing the detector on Nigeria](results/nigeria.md#the-localized-model-v45r-2026-11-19) | <span class="outcome works">shipped</span> | v45r, a ResNet-50 trained with the 14 November pull (1,687 features, 407 of 400 m<sup>2</sup> and up), against v5 on the held-out Lagos: 59 against 48 of 73 arrays of 500 m<sup>2</sup> and up at equal pixel precision, pixel IoU 0.414 to 0.497. The released v28, which never saw Nigeria, ties it, so the gain is mostly the architecture. Its outlines were judged afresh (18 of 513 large leads solar, none of the 157 above the cap): Best 157.3 to 128.0 MWp on the September map, 164.8 with the 14 November pull in Verified (90.2 to 128.7). The September page had said a retrain would not help Nigeria. |
 | [Quadrat candidates from a mapped-solar heatmap](https://github.com/open-energy-transition/earthpv/blob/main/scripts/heatmap_quadrat_candidates.py) | <span class="outcome mixed">partial</span> | OpenInfraMap's solar heatmap, rebuilt from the OSM pull per 1.5 km box and per 1,000 VIDA buildings, ranks boxes where a quadrat may already be close to complete. Against Germany's register (count completeness per municipality): 71% of 38 candidates sit in municipalities at least 30% complete, against 10% of all mapped boxes, and 21% against 3% at 50%; mapped density ranks completeness far more than adoption (rho 0.94 against 0.14, partly by construction, since both share the mapped count). A candidate generator, not a certificate: four in five picks sit in municipalities under 50% complete, and every one still needs the imagery sweep. In Pakistan only 404 of 263,442 boxes hold any mapped small PV, and four of the six picks are existing quadrats. |
 | [roofclf on French residential PV](results/france.md#earthpv-against-france-the-sub-400-m2-instrument-does-not-transfer) | <span class="outcome negative">rejected</span> | 0.627 AUC within size band against Pakistan's ~0.834. A 20 m<sup>2</sup> array is a fifth of a Sentinel-2 pixel. |
 | [13x the roofclf labels, from OpenPVMapper](results/france.md#was-it-just-too-few-labels-no) | <span class="outcome negative">rejected</span> | 16,435 positives against 1,231 moves AUC by -0.005. The model scores 0.683 even on its own label source. |
 | [Authoritative footprints instead of VIDA](#authoritative-footprints-the-french-cadastre-against-vida-2026-09-12) | <span class="outcome mixed">partial</span> | VIDA misses 58% of French buildings. Fixing that is worth +0.027 AUC, which is 14% of the gap to Pakistan. |
 | [roofclf transfer to Germany](results/germany.md#does-roofclf-transfer-to-germany) | <span class="outcome mixed">partial</span> | A foreign model transfers (0.70-0.72) and it barely matters which country; in-domain German training is worth +0.08. |
+| Pakistan's grid load as a measure of rooftop capacity | <span class="outcome mixed">partial</span> | ISMO's hourly system demand for FY2025 dips deeper at midday on sunny days, by a capacity of 9.4 GWp in the median month (3.6 to 16.0; ERA5's irradiance instrumented by NASA POWER's, since reanalysis cloud errors alone cut the slope by a third), against 31.9 GWp of Best outside K-Electric on later imagery. A lower bound on grid-displacing PV: it does not grow across the year, runs low in winter when a system that cannot export saves at most its owner's small midday load, and cannot tell PV that never touches the grid from an atlas that is high. `scripts/pakistan_grid_load_pilot.py`. |
 | [Pakistan's roofclf on Yemen's roofs](results/yemen.md#rooftop-pv-below-400-m2-borrowing-pakistans-classifier-2026-10-28) | <span class="outcome mixed">partial</span> | Ranks Yemen's four building boxes with PV as well as Yemen's own fit (median AUC 0.809 against 0.813; pooled at equal shares 0.818, now `roof-classifier --extra-table`), but saturates on rural stone houses, roofless shells and greenhouse tunnels: 13 of the 24 windows it scores highest showed no panel on Esri imagery, every window with panels was a town. Ranking is not Yemen's problem; the level is. It drew ten PV-rich town boxes (`calib-candidates --pv-rich`). The first two mapped, Yafi' and Qa'tabah town (2026-10-29), measured it: AUC 0.79 and 0.89 on household roofs, but scores summing to 3.6 per PV roof (170 over 47) against 1.115 in Pakistan's quadrats, about 3.2 times the PV there (high-leaning: the boxes were picked on their scores; Qa'tabah, picked on the fewest, reads 2.5). |
+| [One roofclf for every country, leave one country out](#one-roofclf-for-every-country-leave-one-country-out-2026-10-29) | <span class="outcome mixed">partial</span> | A model pooled from every country never beats a country's own fit; a matched donor at a quarter to half the likelihood adds +0.003 to +0.02 AUC to a fit on a few areas, a mismatched one costs 0.03 to 0.2. Matching is by kind of area (Pakistan ranks Yemen's towns, France its farm areas). The level still travels with the donor. Found `bf_confidence` empty outside Pakistan (+0.55 logit on every Yemeni roof); dropped 2026-10-30, Yemen's 3.6 per PV roof is 2.35 after rescoring, Pakistan's Best 34,128.5 would be 33,934.6 MWp (not republished). At Yemen's 18 areas with PV its own fit beats every donor. Priced 2026-10-31, Yemen's scores do not beat roof area alone on its town boxes (median error 0.52 against 0.16 on the set the chain would use); with Ghayl Bawazir (no PV) registered, no score cut reaches precision 0.5 and the chain books zero. |
 | [The sub-400 m<sup>2</sup> estimator against a complete register](results/germany.md#the-sub-400-m2-estimator-against-the-register) | <span class="outcome mixed">partial</span> | Beaten by total roof area in Germany (23% vs 58% error), beats it 3.4x in Pakistan. Regime-specific, and a perfect national total hid 47% per-municipality error. |
 | [A register-calibrated German roofclf half](results/germany.md#a-calibrated-german-estimate-and-why-it-is-not-in-the-atlas) | <span class="outcome mixed">partial</span> | 52.37 GWp against a registered 54.29, but still behind a roof-area baseline (48.4% vs 37.8% error), so it is reported beside the atlas rather than inside it. |
 | [Register coordinates as roofclf labels](results/germany.md#register-labels-a-better-classifier-that-makes-a-worse-estimate) | <span class="outcome negative">rejected</span> | +0.023 building AUC, 15.5 points WORSE municipal error: the geolocated band is 6.9 of 49.0 GWp, so the estimand and the labels disagree. |
@@ -89,10 +92,12 @@ repository; nothing was deleted on failure.
 | [France glint pose survey](results/france.md#panel-pose-from-sentinel-2-glint-2026-10-26) | <span class="outcome works">shipped</span> | Every OSM installation of 1,000 m<sup>2</sup> or more: 1,277 of 6,337 get a pose (20.2%, Pakistan 23.2% at that size), now on the France atlas with each point's OSM id, name and place. No French control yet. |
 | [India glint pose survey](results/india.md#panel-pose-from-sentinel-2-glint-2026-11-02) | <span class="outcome works">shipped</span> | A spread sample of 2,000 installations of 1,000 m<sup>2</sup> or more: 312 get a pose (15.6%, 18.1% weighted to the real size classes), every one over 50,000 m<sup>2</sup> read in parts. A quarter of the points face east at low tilt on April to June dates; imagery mostly shows north-south rows there, so probably single-axis trackers, by inference and not yet reviewed by the owner. No Indian control yet. |
 | [A fresh Planetary Computer token for every read](#glint-tile-copies-and-token-expiry-2026-10-22) | <span class="outcome works">shipped</span> | The client cached a 45-minute token and replaced it only with under 60 s left, the cause of the silent scene loss in long glint pulls. |
+| [Glint panel on the review pages](methods/glint.md#glint-per-pixel-a-review-panel-and-an-extent-check-2026-12-04) | <span class="outcome works">shipped</span> | Off by default (`--glint-flash`). A flash needs pixels as bright as real glints, green 0.40 and up: the first version took a field turned to bare soil for one. All 3 French test parks flash, each on a day the pose survey recorded. |
+| [Glint-extent check](methods/glint.md#glint-per-pixel-a-review-panel-and-an-extent-check-2026-12-04) | <span class="outcome mixed">partial</span> | Flags mapped solar whose glint covers 1.5 times its area and more, beyond any mapped solar. Tested on synthetic cases, 4 French and 2 Yemeni installations (none flagged); not yet run at scale. |
 | Pre-boom epoch check | <span class="outcome works">shipped</span> | A persistent 2021 signal demotes a candidate. |
 | Vegetation veto | <span class="outcome works">shipped</span> | 596 of 5,132 leads vetoed, and specifically the right ones. |
 | Hard-negative mining for segmentation | <span class="outcome works">shipped</span> | Bi-temporal confirmed negatives cut false-positive pixels 28.6%. |
-| Fraction-regression head | <span class="outcome mixed">partial</span> | Beats segmentation on small arrays by 23x in the residential quadrat, never promoted into a published number. |
+| Fraction-regression head | <span class="outcome mixed">partial</span> | Beats segmentation on small arrays by 23x in the residential quadrat, never promoted into a published number. Priced the way roofclf is (leave one area out, 29 areas, 2026-10-28) it errs by a median 0.88 on sub-400 m<sup>2</sup> PV area, against roofclf's 0.11 and roof area alone 0.49, so it is closed as a capacity instrument. |
 | Time-series step detection below 400 m² | <span class="outcome mixed">partial</span> | First non-zero recall under 500 m², but the capacity claim failed its own control. |
 | Glint as a direct detector | <span class="outcome mixed">partial</span> | About 9% on model leads against about 1% on random buildings. |
 | Per-pixel glint amplitude trim | <span class="outcome mixed">partial</span> | Moves pixel IoU slightly; threshold gating by glint does not. |
@@ -145,6 +150,10 @@ repository; nothing was deleted on failure.
 | [Pakistan's roofclf on 41 areas, priced on 19](#pakistans-roofclf-on-41-areas-priced-on-the-19-it-had-2026-11-07) | <span class="outcome works">shipped</span> | Eleven more areas train the ranking (Best +328 MWp); letting the selection rule also hand them the price gives +3,314 MWp and a 90% interval to 82 GWp, from farm-yard ground arrays the label calls rooftop. |
 | Yard feature block in the roofclf model | <span class="outcome negative">rejected</span> | Loses to roof-only features even against the parcel label it was built for: 0.8712 against 0.8734. |
 | SPPI as a roofclf input feature | <span class="outcome negative">rejected</span> | 0.8736 to 0.8734 AUC. It helps by disagreeing, not by being a column. |
+| [SPPI prices an outline by its own pixels](#sppi-three-more-ways-2026-12-04) | <span class="outcome mixed">partial</span> | In Pakistan it cuts the error per roof outline of 1 ha and up from 1.33x to 1.28x; across countries it fixes the Netherlands, not Portugal or South Africa. The outline-to-array ratio runs 0.8 to 2.5 by country and model. |
+| [SPPI orders a review queue](#sppi-three-more-ways-2026-12-04) | <span class="outcome works">shipped</span> | Against Switzerland's register, `rank_score` and SPPI together lift lead AUC from 0.65 to 0.70; ordering large leads largest first, as the JOSM layer did, scores 0.37. The review pages and layers take that order since 2026-12-09. |
+| [Each run's own roof outline ratio](#each-runs-own-roof-outline-ratio-2026-12-09) | <span class="outcome works">shipped</span> | A judged roof lead counts 1/(its run's measured ratio) where 40 roof outlines match: the Netherlands 1.17, Italy 1.50, California 1 (the floor), South Africa 2.77. Best +1,418 MWp over four atlases, all rooftop. |
+| [A pre-boom level from SPPI](#sppi-three-more-ways-2026-12-04) | <span class="outcome negative">rejected</span> | SPPI from 2016-19 predicts today's PV at 0.64, less than roofclf, but roofs without PV drift too: the adjusted count errs 2x per area against roofclf's 1.25x. |
 | Glint-date imagery as a roofclf feature | <span class="outcome negative">rejected</span> | Only 7-24% of rooftops can ever glint into a near-nadir view; size-controlled AUC moves 0.7875 to 0.7879. |
 | Opportunity-normalised glint sensitivity | <span class="outcome works">shipped</span> | Sensitivity varies ~2x with opportunity inside a size bin; now modelled per target instead of pooled. |
 | Glint-mined roofclf hard negatives | <span class="outcome negative">rejected</span> | 126 negatives at 1.2% contamination moved held-out AUC by 0.0003. Quantity, not quality, is the binding constraint. |
@@ -154,19 +163,25 @@ repository; nothing was deleted on failure.
 | [AlphaEarth change as a ground-mount precision check](#alphaearth-change-finds-unmapped-ground-mount-2026-10-22) | <span class="outcome mixed">partial</span> | 2017-to-2025 change separates real ground arrays from their surroundings at AUC 0.96, and a blind review puts the real share of unmapped ground detections at about 0.15, where the precision table books 0.0. Not applied; needs your review. |
 | [AlphaEarth as a second >= 400 m2 detector](#alphaearth-against-segmentation-a-different-detector-not-a-better-one-2026-10-22) | <span class="outcome mixed">partial</span> | Not better overall: lower precision where PV is mixed with farmland (0.65-0.70 against 0.83-0.88), but equal precision and higher rooftop recall (0.51 against 0.35) on the quadrats, and it finds different arrays: the union lifts quadrat rooftop recall to 0.60. |
 | [Probability-weighted capacity pricing](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome works">shipped</span> | Pricing roof area by score instead of by a flag cuts the per-quadrat PV-area error from 0.386 to 0.094 below 400 m<sup>2</sup> (20 of 29 quadrats). The default since 2026-10-25: Pakistan's Best 24.4 to 34.6 GWp, floor unchanged. Untested in sparse national cells; `--weighting threshold` restores the old count. |
+| [Roofs under 50 m<sup>2</sup> left unpriced in both density bands](#roofs-under-50-m2-carry-no-price-signal-2026-12-02) | <span class="outcome works">shipped</span> | Held out one pricing area at a time, roofclf prices roofs under 50 m<sup>2</sup> no better than roof area alone (10 of 19, p = 0.43) against 18 of 19 on 50-400 m<sup>2</sup>. Default `--size-floor-m2 50,50` since 2026-12-02 (was `0,50`); rebuilt with it, Pakistan's Best reads 32,435.8 MWp, not 34,468.6. Page not yet republished. |
 | [Prevalence estimators for prior shift](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome negative">rejected</span> | EM prior adjustment and adjusted counts collapse to zero in most quadrats: they differ by more than their base rate. |
 | [Gradient boosting, priced end to end](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome negative">rejected</span> | Its better per-quadrat adoption rate does not survive the capacity chain: 12 of 29 quadrats closer, p = 0.46. |
 | [The pre-boom epoch already on disk](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome mixed">partial</span> | composite_1 covers 4,467 of 4,473 Pakistani cells, so no download is needed; +0.0024 within size band (20 of 29, p = 0.061) and nothing under probability pricing. Not deployed. |
 | [THOR at 8 px tokens instead of TerraMind's 16 px](#a-finer-token-grid-thor-at-8-px-against-terramind-2026-10-24) | <span class="outcome mixed">partial</span> | No pooled recall gain at matched precision: rooftop 400-5,000 m<sup>2</sup> 0.585 against 0.574 (p = 0.08), ground 0.928 against 0.933. Sharper outlines (pixel IoU 0.656 against 0.633) at 2.2x the training cost per batch. Not adopted. |
 | [THOR on TerraMind's own token grid](#a-finer-token-grid-thor-at-8-px-against-terramind-2026-10-24) | <span class="outcome negative">rejected</span> | Ties v14 on rooftop recall (0.573 against 0.574), 1 point behind on ground. With 320 m SWIR tokens instead, it loses everywhere (rooftop 0.29). |
-| [Checkpoint selection by val mIoU](#a-finer-token-grid-thor-at-8-px-against-terramind-2026-10-24) | <span class="outcome mixed">partial</span> | v14's second-best epoch finds 0.621 of rooftop arrays against the shipped epoch's 0.565, at precision 0.717 against 0.736: epoch noise is as large as the backbone effect. A recall-aware selection rule is untested. |
+| [Checkpoint selection by val mIoU](#choosing-among-epochs-average-them-2026-11-06) | <span class="outcome mixed">partial</span> | v14's epoch 49 finds 0.621 of rooftop arrays against the shipped epoch 41's 0.565 at the same threshold, but only 0.598 against 0.573 at matched precision, and it loses ground arrays. Picking by recall at a fixed threshold favours the epoch that fires most. Country runs now pick at matched precision, chosen on half the holdout and confirmed on the other. |
+| [Averaging two epochs' weights](#choosing-among-epochs-average-them-2026-11-06) | <span class="outcome mixed">partial</span> | v14's epochs 41 and 49 averaged into one model: rooftop 400-5,000 m<sup>2</sup> 0.602 against 0.573 (+238/-104) and ground 0.911 against 0.908 (+63/-24) at v14's precision, with fewer false alarms and one forward pass. Zero-shot and over 1,000 whole South African cells it beats v14 at v14's own 0.3 (rooftop 0.772 against 0.728 zero-shot; 0.729 against 0.664 over the cells, with 30% fewer unmapped objects) but adds smooth false sheets over plain farmland, as many as it removes of v14's. A candidate in every country run's pick from 2026-11-06; the released v14 is unchanged. |
 | [OlmoEarth embeddings as a >= 400 m2 detector](#olmoearth-embeddings-ahead-in-pakistan-behind-in-south-africa-2026-10-25) | <span class="outcome mixed">partial</span> | At segmentation's false-alarm budget it matches segmentation's precision in both countries, but its recall does not transfer: far higher in Pakistan (quadrat rooftop 0.65 against 0.35), half in South Africa's held-out Western Cape (0.22 against 0.43, and 0.26 with Western Cape training added), where it also fires on substations. Not adopted: it does not transfer, a restrictive licence, ~0.5-1 TB per country. |
 | [One segmentation model pooled from every country (v18)](#one-segmentation-model-for-every-country-v18-pooled-2026-10-30) | <span class="outcome negative">rejected</span> | At matched pixel precision it finds fewer installations than v14 over 14 holdouts: rooftop 400-5,000 m<sup>2</sup> 0.474 against 0.573 (+144/-609, p < 1e-60), ground 0.910 against 0.916. It wins only Egypt (23 installations, its own training data) and loses in South Africa and France, whose share of the corpus it halved. As trained; longer training is untested. |
 | [Which training labels teach rooftop PV as background](#which-training-labels-teach-rooftop-pv-as-background-a-per-source-audit-2026-10-30) | <span class="outcome mixed">partial</span> | v14 over 10,473 training chips it never trained on, from 15 sources. Vietnam's chips hold about 10 unmapped PV roofs per mapped rooftop array and Germany's national chips about 16 (83% of registered rooftop units of 72 kWp or more sit on background pixels), against 0.1 to 0.3 in France, South Africa and Pakistan. Poland's labels are clean of it. Supports the harmful-label part of v18's loss for those two sources; a second pooled corpus burns their unlabelled roofs as ignore. |
 | [TerraMind's own input standardisation (v21)](#feeding-terramind-the-input-it-was-pretrained-on-v21-2026-10-30) | <span class="outcome negative">rejected</span> | Every checkpoint saw DN / 10000, never TerraMind's pretraining standardisation. A frozen-feature probe said that cost a lot (held-out token AP 0.469 against 0.737), but fine-tuned with v14's recipe otherwise unchanged it ties v14 on rooftop recall (0.575 against 0.574 at matched precision, p = 0.87) and is 0.6 points behind on ground. It converges in half the epochs; its one regional effect beyond epoch noise is a loss in France. |
+| [A training recipe without the epoch lottery (v22)](#a-training-recipe-without-the-epoch-lottery-v22-2026-10-31) | <span class="outcome mixed">partial</span> | v14's corpus and model trained to a fixed budget with warmup, cosine decay, a weight average and radiometric jitter, two seeds. At matched precision both tie v14 (rooftop 400-5,000 m<sup>2</sup> 0.568 and 0.573 against 0.574, ground 0.933 and 0.934 against 0.933). The epoch lottery is gone: final and best-val weights score the same, and the seeds differ by half a point. Both gain in France and Punjab and lose in South Africa and Pakistan. Not shipped; it is the recipe v23 uses. |
 | [Training on arrays down to 100 m<sup>2</sup> (v24)](#training-on-arrays-down-to-100-m2-v24-2026-11-01) | <span class="outcome negative">rejected</span> | v16 retrained with Pakistan's 4,048 mapped arrays of 100 to 400 m<sup>2</sup> burned as PV instead of ignore. At the production threshold it finds more small rooftop arrays in the calibration areas (0.052 against 0.0375 at its later epoch) only because it flags more pixels everywhere (43% more there). At v16's pixel precision it finds 0.032 and 0.036 at its two saved epochs, against 0.0375, and nothing changes below 100 m<sup>2</sup> (about 0.1%). Small rooftop PV stays `roofclf`'s job. |
 | [A ResNet-50 instead of TerraMind (v28)](#a-convolutional-network-instead-of-terramind-v28-resnet-50-2026-11-12) | <span class="outcome works">shipped</span> | A CNN pretrained on SSL4EO-S12, on v14's corpus with v22's recipe. At v14's pixel precision it finds far more rooftop arrays of 400 to 5,000 m<sup>2</sup> (in-corpus holdouts 0.798 against 0.573; zero-shot over ten countries 0.855 against 0.777) and a few more ground arrays (0.914 and 0.821 against 0.908 and 0.796). Over 1,000 whole South African cells at 0.3 it finds 0.853 of rooftop arrays against 0.664 with about as many unmapped objects, and keeps all five judged parks. Released as the baseline model 2026-11-12 (`segmentation-model-v28-2026-11-12`, CC BY 4.0); the country atlases keep their own checkpoints. It loses ground arrays to the localized TerraMind in Namibia and Morocco. |
 | [TerraMind Small and Base (v35, v36)](#a-convolutional-network-instead-of-terramind-v28-resnet-50-2026-11-12) | <span class="outcome negative">rejected</span> | v28's corpus and recipe on the larger TerraMinds. Zero-shot rooftop 0.728 (Small) and 0.804 (Base) against v28's 0.855; Small loses even to Tiny. Large does not fit the 6 GB GPU. |
+| [Indonesia: v28 fine-tuned with land-cover hard negatives (v61r)](#indonesias-false-leads-land-cover-hard-negatives-and-a-fine-tuned-v28-2026-11-26) | <span class="outcome mixed">partial</span> | Over whole cells the localized v48r fired 2.7x as often as v28; v28 fine-tuned on Indonesia's chips plus 2,422 oil palm and mine negatives flags a tenth of v28's area on random land, with more recall on the held-out province. Not yet shipped. |
+| [A chosen epoch shipped at 0.3 where its chip guard passes](#thresholds-and-whole-cells-the-ship-rules-two-blind-spots-2026-12-10) | <span class="outcome works">shipped</span> | Over every cell of six published runs, 0.3 finds 0 to 11 points more mapped rooftop arrays than the matched threshold and draws 5 to 117% more unmapped objects: a trade, not South Africa's free win. The picker ships 0.3 only where its false-alarm guard on chips passes there; replayed, the UK and Denmark would move, four others would not. |
+| [A whole-cell guard on the ship rule](#thresholds-and-whole-cells-the-ship-rules-two-blind-spots-2026-12-10) | <span class="outcome works">shipped</span> | Both checkpoints over 150 random cells holding no training chip; the shipped one may draw at most 1.5x the other's unmapped objects + 1 per 1,000 km<sup>2</sup>. Replayed on Indonesia it refuses v48r (21.5 against v28's 8.0) and keeps v61r (8.5). |
 | [The ResNet with a size-weighted loss (v41)](#a-convolutional-network-instead-of-terramind-v28-resnet-50-2026-11-12) | <span class="outcome negative">rejected</span> | v28 plus v29's per-array weighting. Best on its own corpus's holdouts (rooftop 0.864) but zero-shot it finds fewer rooftop arrays than v14 (0.731), draws twice v28's unmapped objects over whole cells (South Africa 39.6 against 19.3 per 1,000 km<sup>2</sup>) and drops a judged park: it fails the rule fixed before it ran. |
 | [PSF weights, buffered footprints, context and model-form blocks](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome negative">rejected</span> | Eleven more feature, weighting and training-set variants; none better than +0.0005 within size band. |
 | External corroboration: nightlights and a wealth index | <span class="outcome mixed">partial</span> | VIIRS nightlights and Meta's Relative Wealth Index correlate with published capacity (r=0.76, r=0.66), but partial correlation shows most of that tracks the same building-density confound (0.54, 0.35). Kept as a plausibility citation, not promoted to a stratification input. |
@@ -1031,6 +1046,119 @@ per-country row in `results/release_model_benchmark_v28.csv`;
 `results/fair_score/`, `data/sheet_scan/{south_africa,turkiye}/` and
 `data/predictions_v28/v28_country_test_report.json`.
 
+### Roofs under 50 m² carry no price signal (2026-12-02)
+
+Pakistan's sub-400 m<sup>2</sup> half floored the dense density band at 50 m<sup>2</sup> and
+the sparse band not at all (`sub400-capacity --size-floor-m2` default `0,50`). The setting
+dates from 2026-08-10, under threshold weighting, on the argument that it removed 13-14
+thousand noisy flagged roofs for under 0.5% of capacity. Under probability weighting it
+removes 2.8 million roofs and was never re-measured, while the sparse band, which prices 2,937
+of 2,957 in-domain cells, priced its smallest roofs at the largest multiplier: area recall
+0.22-0.26 in the smallest size bin, so x3.8-4.5, against x1.5-1.9 for roofs of 230-440
+m<sup>2</sup>. The argument made for a floor on 2026-10-28, that 83-88% of these roofs'
+summed score sits on roofs without panels, is not one: the coverage ratio is fitted per size
+decile against that decile's own mapped truth and prices that mass out.
+
+**The test** (`scripts/roofclf_size_floor_test.py`, results in
+`results/roofclf_size_floor_test/`). The production calibration table and the production
+pricing functions, called directly; fitted on the 19 pinned areas at the deployment threshold
+they reproduce the published tables exactly. Each pinned area is held out in turn (its labels
+enter neither the threshold, the density band edges nor either table) and priced at its own
+building density, against a null that prices roof area alone through the same functions.
+The rule, fixed in the script header before the run: roofs under 50 m<sup>2</sup> are
+measured only if at least 10 areas carry mapped PV on them, roofclf's per-area |log error|
+beats the null's (one-sided Wilcoxon p < 0.05), and roofclf's pooled ratio lies within
+2/3-3/2. Measured: no floor in either band. Not measured: a 50 m<sup>2</sup> floor in both,
+and the page says so.
+
+| Roofs | PV roofs (19 areas) | roofclf median error | Roof area alone | roofclf closer | Wilcoxon, one-sided | roofclf pooled ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| Under 25 m<sup>2</sup> | 497 | 0.54 | 0.42 | 8 of 19 | 0.65 | 0.61 |
+| **Under 50 m<sup>2</sup>** | **1,556** | **0.40** | **0.42** | **10 of 19** | **0.43** | **0.89** |
+| Under 75 m<sup>2</sup> | 2,619 | 0.34 | 0.36 | 12 of 19 | 0.18 | 0.98 |
+| 50-400 m<sup>2</sup> | 12,460 | 0.12 | 0.41 | 18 of 19 | < 0.001 | 0.98 |
+
+Every pinned area has mapped PV on a roof under 50 m<sup>2</sup>, and those roofs carry 4.0%
+of the mapped sub-400 m<sup>2</sup> PV area (33,241 of 841,329 m<sup>2</sup>). In the sparse
+band roofclf is closer in 4 of 10 areas; in the dense band in 6 of 9, but there roof area
+alone errs 0.16 against roofclf's 0.39. Over the 30 areas with a density row (non-pinned
+areas priced from all 19) the picture holds: 14 of 29 below 50 m<sup>2</sup> (p 0.54), 26 of
+29 above. Roofs under 50 m<sup>2</sup> fail R2, so they are not measured.
+
+**Why not price them by roof area instead.** Roof area alone is as wrong per area (median
+0.42), and its level comes from the same purposive areas. Yemen set the precedent: where the
+score does not beat roof area, the domain is not measured. A roof-area price for that slice
+would be a separate decision.
+
+**What it does not settle.** 50 m<sup>2</sup> is the floor the rule tested, not a measured
+break: below 75 m<sup>2</sup> roofclf is still not significantly better (12 of 19, p 0.18),
+in line with the 2026-10-28 finding of no break between 50 and 200 m<sup>2</sup>.
+
+**What it changes in Pakistan.** Rerun on the published inputs (a control with `0,50`
+reproduced the published 24,380.9621 MWp and its bootstrap exactly), the floor leaves 40.4
+million of the in-domain roofs unpriced, more than half of them, and lowers the
+sub-400 m<sup>2</sup> component from 24,381.0 to 22,345.8 MWp. The atlas rebuilt with it
+(the published page's own command, which reproduces that page's Best to the decimal) reads
+**Best 32,435.8 MWp (90% 26,437-38,530)** against 34,468.6 (28,626-41,308); Verified stays
+3,637.5. Punjab -1,048 MWp, Khyber Pakhtunkhwa -565, Sindh -236, Balochistan -110, every
+province between 1% and 9%. The 2026-10-28 estimate of the cut (about 2.8 GWp) read high.
+
+Code: `scripts/roofclf_size_floor_test.py`, `sub400-capacity --size-floor-m2` (default
+`50,50`; `0,50` reproduces the figures published until 2026-12-02), the floor recorded in the
+page data as `totals.small_rooftop_status.size_floor_m2`. Results:
+`results/roofclf_size_floor_test/{summary.json,by_area.csv}`; the runs and both atlases in
+`/home/tobi/earthpv_data/roofclf_size_floor/`.
+
+### Each run's own roof outline ratio (2026-12-09)
+
+A lead a person judged solar on a roof counted 1/2.5 of its model outline, a ratio measured
+on Pakistan's v16, and [SPPI three more ways](#sppi-three-more-ways-2026-12-04) found that
+the ratio differs by run. The owner chose to price each run at its own ratio where it can be
+measured (2026-12-09). `scripts/lead_roof_ratio.py measure` takes the run whose leads were
+judged (its probability rasters, its density threshold and its candidate file, which the
+review must name), re-draws the model's outlines as `postprocess.polygonize_chips` does in
+every raster holding mapped solar and in its neighbours, gives each outline its placement with
+the pipeline's own building join, and matches the dissolved installations of the review's
+mapped reference to them, each to the outline overlapping it most. The ratio is the summed
+outline over the summed mapped array for roof outlines of the review's own sizes,
+10,000 m<sup>2</sup> up to the cap, with a cluster bootstrap by 0.1 degree cell. It checks
+itself: in all eleven runs the re-drawn outlines reproduce every model outline the candidate
+file holds in the rasters they cover, area for area, and its placement for 99 to 100% of them
+(Texas's footprint file has changed since its run). `apply` prices the review block at the
+ratio, floored at 1 (`density` refuses less), where at least 40 roof outlines matched, and
+keeps 1/2.5 elsewhere; the block records the measurement either way
+(`rooftop_outline_ratio_measured`).
+
+| Run | Roof outlines matched | Outline / mapped array (90%) | Priced at | Best before (MWp) | Best after (MWp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Netherlands (v5 at 0.98) | 40 | 1.17 (1.05 to 1.38) | 1/1.17 | 4,567.3 | 5,161.4 |
+| Italy (v34 at 0.7) | 55 | 1.50 (1.32 to 1.72) | 1/1.50 | 19,972.6 | 20,594.2 |
+| California (v38 at 0.95) | 57 | 0.90 (0.80 to 1.02) | 1 (the floor) | 32,198.9 | 32,426.9 |
+| South Africa (v14 at 0.3) | 391 | 2.77 (2.62 to 2.94) | 1/2.77 | 10,075.9 | 10,050.6 |
+| Belgium (v31 at 0.3) | 21 | 2.11 (1.72 to 3.02) | 1/2.5 | | unchanged |
+| Nigeria (v45r at 0.3) | 21 | 1.25 (1.04 to 1.50) | 1/2.5 | | unchanged |
+| Portugal (v30 at 0.3) | 10 | 2.01 (1.43 to 4.28) | 1/2.5 | | unchanged |
+| Yemen (v25 at 0.3) | 10 | 2.20 (1.95 to 2.61) | 1/2.5 | | unchanged |
+| Namibia (v17 at 0.3) | 8 | 2.87 (2.18 to 4.87) | 1/2.5 | | unchanged |
+| Egypt (v12 at 0.3) | 4 | 1.09 | 1/2.5 | | unchanged |
+| Texas (v39r at 0.3) | 4 | 1.25 | 1/2.5 | | unchanged |
+
+Verified and every ground figure stay as they were, since only roof leads move. The four
+pages were built twice from the same tree, once as published (a control that reproduced each
+published data block exactly) and once at the new ratio, and `scripts/patch_atlas_figures.py`
+carried the difference onto the published pages, so their later template work stays. The
+plausibility check improves where rooftop grows: the Netherlands from 8 failing provinces to
+6 and 1 suspect, Italy's Nord-Est from fail to suspect and Nord-Ovest from suspect to pass.
+
+The ratio follows the threshold: v5 at 0.98 and v38 at 0.95 draw tight outlines, v14 at 0.3
+wide ones. Six of the seven runs left at 1/2.5 read below it, so their judged roof leads lean
+low until more of their large roofs are mapped. Where mappers outline a whole roof the
+mapped area reads high and the ratio low, and below 1 the mapped outline is the larger one.
+The ratio's own uncertainty is not drawn in the 90% interval, as 2.5's was not.
+
+Code: `scripts/lead_roof_ratio.py`, `scripts/patch_atlas_figures.py`. Results:
+`results/lead_roof_ratio/<aoi>.json`.
+
 ## What did not work
 
 ### Two-season stacking
@@ -1862,6 +1990,21 @@ The estimator effect is real and significant either way, and the path effect is 
 look: the baseline reads through `composite_index.read_window`, which mosaics and can carry
 the documented cell-edge fill frame, while a stack is a clean geobox read. If that is the
 cause it is a free win independent of any reducer.
+
+**Followed up 2026-12-10: not a free win.** Against today's shipped read (area-weighted,
+grid-snapped zonal means) the stack median gains +0.0022 within size band (20 of 29 folds,
+p = 0.06) and nothing at precision 0.500 (recall 0.651 against 0.653, 90% interval -0.9 to
++1.7 points). The read itself is no longer part of it: a direct tile read gives the shipped
+table exactly. What remains has two halves. The stacks were written after bilinear became the
+default for the native-20 m bands and Pakistan's composites are nearest; read-side bilinear
+(`preprocess.sharpen_20m(method="interp")`) recovers that half in the 12 areas whose composite
+holds the stack's scenes (+0.0018 against the stack's +0.0029) but moves recall at 0.500 by
+-0.27 points overall. The other half is the scene set: in 9 areas the July compose kept fewer
+scenes covering the area than the stack holds (Sanghar's composite is one scene), the ranking
+defect of open question 11, which only recompositing changes. Not deployed: as written, the
+read-side interpolation would also smear the fill frame of a national read and bring back the
+cell-edge false positives. Code: `scripts/roofclf_read_path_check.py`; results:
+`results/roofclf_read_path_check/`.
 
 The decomposition that isolates it:
 
@@ -3019,6 +3162,186 @@ second run beside it with `_holdout_trained`) and
 `summary_verdicts.json`, Claude's in `claude_verdicts.csv`;
 the owner's review page is `blind/review.html`, from `scripts/build_review_page.py`).
 
+### One roofclf for every country? Leave one country out (2026-10-29)
+
+The question was whether `roofclf` should become one classifier shared by every country.
+Four quadrat tables were rebuilt with the same code (`building_table`, parcel label,
+area-weighted zonal means; all four countries' composites are nearest-resampled):
+Pakistan's 30 production quadrats, Yemen's 25 areas including Yafi' and Qa'tabah town (18
+with PV, 6 of them building boxes), France's 13 communes, and India's two areas (Gurgaon,
+12 PV roofs mostly above 400 m&sup2;, and a farm box with none). India is scored, never
+trained on: in a first run at equal country shares its 12 positives carried a quarter of
+the likelihood and every pool improved without it (`results/roofclf_loco_india_as_source/`).
+Pakistan's table has the same 123,898 roofs as production but 16,478 PV roofs against
+17,151, because today's labelling credits fewer. Every area with PV is held out in turn.
+The model runs without `bf_confidence` (below), which changes no ranking.
+
+| Target (areas with PV) | Own fit | Best single donor | Pooled with that donor | Pooled with every donor |
+| --- | --- | --- | --- | --- |
+| Pakistan (29) | 0.858 | Yemen 0.838 (4 of 29 better, p = 0.0007) | 0.856 (17 of 29, p = 0.10) | 0.849 (8 of 29) |
+| Yemen, towns (6) | 0.821 | Pakistan 0.812 (2 of 6) | 0.825 (4 of 6) | 0.807 |
+| Yemen, farm areas (12) | 0.842 | France 0.838 (5 of 12) | 0.841 (7 of 12) | 0.769 |
+| France (13) | 0.708 | Pakistan 0.641 (1 of 13) | with Yemen 0.706 (5 of 13) | 0.656 |
+| India, Gurgaon (1) | none | Pakistan 0.946 | | 0.924 |
+
+Median AUC per area, compared in pairs with the country's own leave-one-area-out fit
+(Wilcoxon); "pooled" gives each country the same share of the likelihood. The best donor
+is picked after the fact.
+
+**A model pooled from every country never beats a country's own fit.** It ties in
+Pakistan and loses in Yemen's farm areas and in France. What decides it is whether the
+donor matches, and the match is by **kind of area, not by country**. Pakistan's model ranks
+Yemen's towns as well as Yemen's own fit, but not Yemen's farm areas (0.67 against 0.84).
+France's model ranks those farm areas (0.84) but not Yemen's towns (0.75). Pakistan's and
+France's models, each used alone on the other country, score 0.07 to 0.09 below its own fit.
+
+A country starts with a few areas, not 28, so the second test trains on k of the target's
+areas drawn at random (20 draws; `roofclf_loco.py curve`), with and without a donor, and
+scores the rest. Each cell is the median paired difference against the k-area local fit,
+with the share of draws it wins:
+
+| Target, donor | k | Local fit | Donor alone | Donor at 25% | Donor at 50% |
+| --- | --- | --- | --- | --- | --- |
+| Pakistan, Yemen | 1 | 0.848 | -0.013 (30%) | -0.004 (30%) | -0.002 (40%) |
+| | 4 | 0.846 | -0.012 (30%) | +0.004 (85%) | +0.003 (60%) |
+| | 16 | 0.861 | -0.022 (10%) | +0.003 (75%) | +0.004 (65%) |
+| Yemen towns, Pakistan | 1 | 0.805 | +0.012 (60%) | +0.021 (70%) | +0.012 (70%) |
+| | 4 | 0.801 | +0.022 (95%) | +0.020 (65%) | +0.023 (75%) |
+| France, Pakistan | 1 | 0.652 | -0.021 (20%) | +0.004 (60%) | +0.008 (75%) |
+| | 4 | 0.702 | -0.048 (0%) | -0.049 (0%) | -0.040 (5%) |
+
+- **A matched donor at a quarter to a half of the likelihood is a small, consistent gain.**
+  It adds +0.003 to +0.005 in Pakistan from four areas up, and +0.01 to +0.02 in Yemen's
+  towns, where Pakistan's model alone beats a fit on two to four Yemeni boxes.
+- **A mismatched donor hurts** as soon as the target has two areas of its own.
+- **With no local area at all,** a matched donor comes within about 0.01 to 0.02 of a local
+  fit: enough for leads and for drawing PV-rich boxes.
+- **Caveats.** Yemen's town rows rest on six areas (at k = 4 two are scored). Gurgaon is
+  12 mostly large roofs, not a household test.
+
+**The level travels with the donor, not with the target**, which this register has found
+before. A donor's scores sum to its own country's PV per roof: Yemen's model reads 0.47 per
+Pakistani PV roof (Pakistan's own fit 1.08), Pakistan's reads 1.96 per Yemeni town PV roof
+(Yemen's own 0.60), and France's reads 0.09 in Pakistan. Median error, as |log2| of the
+ratio, is 1.4 to 3.5 for a donor alone against 0.6 to 1.2 for a country's own fit. With the
+target's own areas in the pool the level stays near the local fit's: in Pakistan a donor at
+25 to 50% lowers the median error from 0.85 to 0.75 at four areas and from 0.70 to 0.60 at
+sixteen.
+
+**A defect found on the way: `bf_confidence` is empty outside Pakistan.** VIDA's confidence
+column is missing on every Yemeni and French building, which carry Microsoft footprints
+(Pakistan 1.9%, Gurgaon 1.1%). `_with_derived` fills a cell's median and, where there is
+none, 0. Zero is 10.6 Pakistani standard deviations below Pakistan's mean, and the
+production weight (-0.052 per sd) turns it into **+0.55 logit on every Yemeni roof**. A
+constant shift cannot reorder a country's roofs, so every AUC above is untouched. The level
+moves: the 3.61 per PV roof measured for Yafi' and Qa'tabah town (169.8 over 47, reproduced
+exactly) is 2.37 with the feature at its training mean (Yafi' 2.80, Qa'tabah 1.69). That is
+2.1 times Pakistan's 1.115, not 3.2. In a pooled fit the feature turns into a "this is
+Pakistan" flag. Dropping it costs Pakistan nothing: median +0.0001 AUC, better in 21 of 29
+areas (p = 0.003), level unchanged. Germany's fit and Yemen's own are unaffected (all their
+rows empty, so the feature is constant). In Pakistan's national scoring the gap is
+negligible: as measured on the density stage's 112,704 buildings, 2.6% lack a value and 28
+cells of 1,216 have none (81 buildings).
+
+**Verdict.**
+- **Rejected:** one global `roofclf`.
+- **Partial:** a matched donor at a quarter to a half of the likelihood, picked for each
+  country by measured transfer on its first areas, not by nationality.
+- **Unchanged:** the level comes from local areas or a register.
+- **Done 2026-10-30:** `bf_confidence` left the model (below).
+
+Code: `scripts/roofclf_loco.py` (`build`, `run`, `curve`). Tables:
+`data/roofclf_loco/<country>/` (-> `/home/tobi/earthpv_roofclf_loco`). Results:
+`results/roofclf_loco/` (`summary.csv`, `by_area.csv`, `bf_confidence_shift.csv`,
+`curve/*/curve_summary.csv`).
+
+**Follow-up, 2026-10-30: the model without `bf_confidence`, and a donor at Yemen's 25
+areas.** `MODEL_FEATURES` is now `log_roof_area` plus the 15 spectral columns, an
+owner decision. Models saved with the feature still load and score with it.
+
+- **Pakistan refit** (`data/roofclf_nobf`, the production table, the same 30 quadrats):
+  median fold AUC 0.8682 to 0.8680 (15 of 29 areas better, p = 0.56), within-size 0.8193
+  to 0.8197, deployment threshold 0.2446 to 0.2445, median `rate_ratio` 1.171 to 1.176.
+- **Pakistan's national rescoring** (`data/roofclf_national_nobf/pakistan`, 4,470
+  cells) through the published chain moves every roofclf component down slightly: the
+  >= 400 m&sup2; rooftop replacement 7,249.5 to 7,183.1 MWp, sub-400 central 24,060.4 to
+  23,932.3, the AND-gate floor 3,713.3 to 3,709.9. The atlas command behind the published
+  page, rerun the same day on the old inputs, reproduces its totals exactly. On the new
+  inputs it gives **Best 33,934.6 MWp (90% 28,752-41,043) against 34,128.5, Verified
+  7,347.4 against 7,350.8**. Every province falls by 0.3 to 1.2%. Not republished; 20 new
+  random validation cells (seed 20261030) are in
+  `results/pakistan_roofclf_nobf_validation/` and the log, with no verdicts yet.
+- **Yemen rescored with Pakistan's refit model** (`data/roofclf_transfer/yemen_pk_nobf`):
+  Yafi' and Qa'tabah town's household roofs now sum to 2.35 per PV roof (110.3 over 47)
+  against 3.6, matching the 2.37 predicted above. The AUCs did not move (0.79, 0.89).
+  Al Wehdah, Sayun and Bani al-Harith fall by the same factor, about 1.5.
+
+**A donor at Yemen's 25 areas** (`scripts/roofclf_yemen_donor.py`, leave one area out, the
+donor in every fold):
+
+| Yemen's areas with PV | Own fit | Pakistan 25% | Pakistan 50% | France 25% | France 50% |
+| --- | --- | --- | --- | --- | --- |
+| Towns (6) | 0.821 | 0.831 (5 of 6, p = 0.44) | 0.828 (5 of 6) | 0.798 (0 of 6, p = 0.03) | 0.779 (0 of 6) |
+| Farm areas (12) | 0.842 | 0.804 (3 of 12, p = 0.04) | 0.763 (3 of 12, p = 0.01) | 0.846 (6 of 12) | 0.841 (7 of 12) |
+| All (18) | 0.833 | 0.814 | 0.791 (p = 0.04) | 0.825 | 0.819 |
+
+At Yemen's current mapping, **the own fit is enough.** The matched donor's gain on the
+towns has fallen to +0.005 to +0.007, no longer significant, while a donor applied to every
+area costs more in the areas it does not match than it gains in those it does. A donor pays
+only while a country has a few areas, which is what the runbook now says
+([reproduce](reproduce.md), Step 6). The level error, median |log2| of score sum over PV
+roofs, is 1.2 in Yemen's towns under its own fit, and no donor improves it. Yemen's
+`roofclf` half stays off.
+
+Results: `results/yemen_roofclf_transfer/donor_loqo_nobf.csv`; refits
+`data/roofclf_{nobf,yemen_nobf,france_nobf,yemen_pk25,yemen_pk50}` (-> `/home/tobi/earthpv_data`).
+
+**Priced, 2026-10-31: in Yemen the score does not beat roof area.** Ranking is not a level.
+`scripts/roofclf_yemen_pricing.py` runs the test Pakistan passed
+([0.094 against roof area's 0.518](#the-capacity-chain-is-a-quantification-problem-2026-10-22))
+on Yemen's 11 building boxes: hold one out, fit the coverage ratio and area recall on the
+rest with the shipped `sub400_capacity` functions, and price its PV on roofs below
+400 m<sup>2</sup> from the own fit's held-out scores, against roof area times the same
+ratio with no classifier. Median relative error on the four 1 km town boxes, at the fit's
+25 areas (`--fitted-only`):
+
+| Calibration set (the held-out box left out) | Roof area alone | Probability-weighted | Towns closer than roof area |
+| --- | --- | --- | --- |
+| Every area with `rate_ratio` in [0.5, 2], what `sub400-capacity` would select | 0.16 | 0.52 | 0 of 4 |
+| Every building box | 0.26 | 0.34 | 1 of 4 |
+| The other town boxes only | 0.20 | 0.13 | 2 of 4 |
+
+- **Sayun** is priced at 0.12 to 0.31 of its mapped PV under every set; roof area never
+  misses a town by more than 1.5 times. The four town boxes were chosen because they had
+  PV, which flatters both pricings.
+- **The false-alarm side is worse than roof area.** Qa'tabah s6, a sampled box with no
+  mapped PV under 2025-04 imagery, is priced at 2,367 to 5,050 m<sup>2</sup>, more than any
+  town's mapped PV (1,265 to 1,898); roof area puts it at 121 to 1,503.
+- **Thresholded pricing is degenerate here.** The precision-0.5 cut flags 1 to 13
+  calibration roofs, and because the chain's fallbacks count flagged roofs, the
+  probability-weighted tables also collapse to one pooled ratio. Giving the score its size
+  and density strata (threshold 0) does worse, 0.41 to 0.66, partly because its
+  score-weighted area recall (0.15 pooled) sits near the 0.10 floor.
+
+**With Ghayl Bawazir, registered the same day with no PV.** Its 951 buildings, scored by
+the deployment fit (which never saw them), average 0.21 on roofs below 400 m<sup>2</sup>
+against 0.004 to 0.021 in the four towns with PV, and 23 sit above the precision-0.5 cut.
+Among the areas it leaves no score cut that reaches precision 0.5 (the best in the top 50
+is 0.42), so the chain flags nothing and books zero for three of the four towns. Given its
+size and density strata (threshold 0) the score misses the towns by 0.66 to 0.90 at the
+median, against roof area's 0.12 to 0.34, and prices Ghayl Bawazir itself at 8,000 to
+44,200 m<sup>2</sup> of PV. Roof area prices it at 1,400 to 2,300 m<sup>2</sup>, about one
+town's mapped PV (1,265 to 1,898), so roof area overprices a town without solar too.
+
+The score ranks Yemen's roofs (AUC 0.83) without carrying their level, which is consistent
+with PV spread over town roofs roughly in proportion to roof area, the regime where
+Germany's roof-area baseline also wins. A household figure for Yemen, if one is built,
+would come from roof area calibrated on town boxes drawn at random rather than for their
+PV, not from `roofclf`, and Ghayl Bawazir says such a ratio has to average in towns
+without solar; that is a new atlas component and an owner decision. Results:
+`results/yemen_roofclf_transfer/pricing_loqo.csv` (with Ghayl Bawazir) and
+`pricing_loqo_fitted.csv` (the fit's 25 areas).
+
 ### One segmentation model for every country? v18 pooled (2026-10-30)
 
 Every localized checkpoint is v5's corpus plus ONE country, so no model had seen more than one of
@@ -3233,6 +3556,76 @@ config `configs/terramind_pv_v21_tmnorm_south_africa.yaml`, runner
 `/home/tobi/earthpv_data/models/v21_tmnorm_south_africa/`. Results:
 `results/backbone_compare/v21_tmnorm_vs_v14/`.
 
+### A training recipe without the epoch lottery: v22 (2026-10-31)
+
+Every checkpoint up to v21 was trained one way: a constant learning rate of 1e-4, early stopping
+on val/mIoU, and the best epoch by val/mIoU kept. Which epoch that rule keeps is a lottery. v14's
+epoch 49 finds 0.610 of rooftop arrays at matched precision against the shipped epoch 41's 0.574
+(p < 1e-11), but it is only v14's second best by val/mIoU. v22 tests whether a standard schedule
+removes that noise, and whether it finds more.
+
+**The test.** v22 is v14 with only the recipe changed. The corpus
+(`data/chips/combined_south_africa`), backbone, bands, neck, decoder, loss and peak learning
+rate are v14's. The new recipe:
+
+- a fixed budget of v14's 79,968 optimizer steps (42 epochs), with no early stopping;
+- a 1,000-step linear warmup, then cosine decay to 1e-6;
+- an exponential moving average of the weights (decay 0.9999);
+- radiometric jitter on half the training chips (each band's gain within +/-7%, one offset
+  within +/-0.01 reflectance);
+- a fixed seed.
+
+The model is the final averaged weights, not a val/mIoU pick. Two seeds were trained, about 6.5
+hours each on the GTX 1060, and scored as v21 was: 11 holdouts, paired McNemar per installation.
+Each checkpoint runs at its own threshold reaching v14's pooled pixel precision over the six
+training AOIs (0.755). Seed 2 reaches only 0.742 at the highest scored threshold (0.8), so it is
+compared at slightly lower precision than v14, which favours it.
+
+**It finds no more installations.** All 11 AOIs pooled, at matched precision:
+
+| | v14 epoch 41 (shipped) | v14 epoch 49 | v22 seed 1 | v22 seed 2 |
+| --- | --- | --- | --- | --- |
+| Threshold | 0.3 | 0.8 | 0.8 | 0.8 |
+| Rooftop 400-5,000 m<sup>2</sup> recall (n = 4,634) | 0.574 | 0.610 (+389/-219, p < 1e-11) | 0.568 (+271/-295, p = 0.33) | 0.573 (+286/-288, p = 0.97) |
+| Ground >= 400 m<sup>2</sup> recall (n = 10,725) | 0.933 | 0.928 (p = 0.003) | 0.933 (+89/-85, p = 0.82) | 0.934 (+92/-74, p = 0.19) |
+| Pixel precision | 0.733 | 0.760 | 0.752 | 0.749 |
+| Pixel IoU | 0.633 | 0.644 | 0.643 | 0.642 |
+
+**The epoch lottery is gone.** Each seed's final weights score the same rooftop recall as its
+best-val epoch (0.568 and 0.568; 0.573 and 0.573), and the two seeds differ by half a point.
+
+**Its regional moves repeat across both seeds, so they belong to the recipe, not to noise:**
+
+- **France** rooftop 0.445 and 0.448 against 0.422 (+106/-75, p = 0.025; +112/-76, p = 0.01).
+  v14 epoch 49 does not make this move (0.410).
+- **Punjab** rooftop 0.710 and 0.703 against 0.659 (p < 0.003). v14 epoch 49 makes it too
+  (0.712).
+- **South Africa** rooftop 0.592 and 0.603 against 0.622 (+122/-192, p < 1e-4; +134/-177,
+  p = 0.017), where v14 epoch 49 gains 7 points (0.692).
+- **Pakistan** rooftop 0.561 and 0.541 against 0.633 (n = 98; p = 0.09 and 0.035), as v14
+  epoch 49 (0.561); Poland at seed 2 only, 0.578 against 0.636 (p = 0.035).
+- Ground moves by more than a point only on small samples: Punjab (n = 80) 0.56 and 0.60
+  against 0.51, Pakistan (n = 313) 0.82 and 0.80 against 0.77.
+
+**Verdict: not a better model, but the recipe for what follows.** v22 replaces neither the
+released v14 nor any country's checkpoint, and no published number changes. Its value is that
+one run is now enough: a single seed reads within half a point of another and no epoch choice
+moves it, so later corpus comparisons (v23, the pooled corpus with its label defects treated)
+use this recipe with one seed. The lottery's upside is still out of reach: v14 epoch 49's 0.610
+shows this corpus can do better on rooftops than either the shipped epoch or v22.
+
+Code: `src/earthpv/train.py` (`seed`, `early_stopping: false`, `ema`, the scheduler from the
+config, and an explicit `last.ckpt` save at the end of a fixed-budget run), and
+`src/earthpv/datamodule.py` (`jitter`). The explicit save exists because Lightning 2.6 refreshes
+`last.ckpt` only at a step where it also saves a top-k checkpoint. Seed 1's final epoch missed
+the top two and its `last.ckpt` stayed at epoch 40, so epoch 41 was re-run from there; seed 1's
+final model is therefore not bit-identical to an uninterrupted run. Configs
+`configs/terramind_pv_v22_recipe_south_africa.yaml` and `..._seed2.yaml`, runner
+`scripts/run_recipe_v22.sh`. Checkpoints in
+`/home/tobi/earthpv_data/models/v22_recipe_south_africa/` and `..._seed2/`. Results:
+`results/backbone_compare/v22_recipe_seed1_vs_v14/` and
+`results/backbone_compare/v22_recipe_vs_v14/`.
+
 ### Training on arrays down to 100 m²: v24 (2026-11-01)
 
 The owner asked whether training segmentation on arrays from 100 m² up, instead of 400 m², would
@@ -3303,6 +3696,410 @@ runner `scripts/run_floor100_v24.sh`. Checkpoints in
 `/home/tobi/earthpv_data/models/v24_pakistan_floor100/`. Results:
 `results/small_array_eval/v24_floor100_vs_v16/` and
 `results/backbone_compare/v24_floor100_vs_v16/`.
+
+### Choosing among epochs: average them (2026-11-06)
+
+[v22](#a-training-recipe-without-the-epoch-lottery-v22-2026-10-31) showed that which epoch
+val/mIoU keeps is a lottery: v14's epoch 49 finds more rooftop arrays than the shipped epoch 41.
+This asks two things: whether picking checkpoints by installation recall would let more false
+positives through, and whether there is a better way to cash the lottery than picking a winner.
+
+**Epoch 49 is simply v14's last epoch** (early stopping ran 8 epochs past 41), and later is not
+better as a rule: THOR ps8's later saved epoch was the worse one (rooftop 0.514 against 0.56).
+
+**Picked at a fixed threshold, the winner is whichever epoch fires most.** Scored with
+`scripts/fair_score.py` over 12 holdouts, at 0.3 epoch 49 finds 0.628 of rooftop arrays of 400-5,000
+m<sup>2</sup> against 0.573, but to reach epoch 41's pooled pixel precision (0.755 over the six
+training AOIs) it needs a threshold of 0.95, and there it finds 0.598 (+357/-240) and loses
+ground arrays (0.903 against 0.908, +103/-156). False alarms were counted as objects of at least
+four 10 m pixels touching no mapped or ignored PV, per 1,000 km<sup>2</sup> of holdout chip:
+
+| Per 1,000 km<sup>2</sup> | v14 epoch 41 at 0.3 | epoch 49 at 0.3 | epoch 49 at 0.95 | logit ensemble 41+49 at 0.33 | weight average 41+49 at 0.95 |
+| --- | --- | --- | --- | --- | --- |
+| Background chips (random land) | 31.6 | 33.7 | 29.2 | 30.4 | 28.9 |
+| Near-negative chips (towns, no PV mapped) | 48.6 | 56.4 | 49.0 | 44.7 | 43.6 |
+
+Epoch 49 at the fixed threshold adds 7% on empty land, 16% near towns and 39% on Egypt's pool
+and wastewater hard negatives; at matched precision none of that is left. The holdouts hold
+little empty land (668 background chips, about 3,350 km<sup>2</sup> and a hundred false alarms),
+so differences of a few percent are noise, and some alarms on roofs are unmapped real PV.
+
+**Averaging the two epochs' weights beats either.** `scripts/average_checkpoints.py` averages
+every float tensor of checkpoints from one run into a single model. All four models were
+inferred on the CPU so they compare like for like (epoch 41 on the CPU reproduces its GPU
+scores exactly). At the threshold reaching epoch 41's precision:
+
+| At matched precision (0.755) | v14 epoch 41 | epoch 49 | weight average | logit ensemble |
+| --- | --- | --- | --- | --- |
+| Threshold | 0.3 | 0.95 | 0.97 | 0.33 |
+| Rooftop 400-5,000 m<sup>2</sup> (n = 4,634) | 0.573 | 0.598 (+357/-240) | 0.602 (+238/-104, p = 3e-13) | 0.610 (+267/-96) |
+| Ground >= 400 m<sup>2</sup> | 0.908 | 0.903 (+103/-156) | 0.911 (+63/-24, p = 4e-5) | 0.910 (+63/-35) |
+| Forward passes | 1 | 1 | 1 | 2 |
+
+The average gains rooftop arrays in France (0.457 against 0.422, n = 1,365), South Africa
+(0.654 against 0.622, n = 2,378), Punjab and Germany, and loses them in Pakistan (0.592 against
+0.633, n = 98) and Poland (0.591 against 0.636, n = 154). Against Germany's register it keeps
+v14's recall of mapped units (0.712) and of unmapped registered units (0.101). Recomputing the
+BatchNorm statistics from 1,000 training chips, as stochastic weight averaging prescribes, did
+not help (rooftop 0.592 at 0.96). Its probabilities are less saturated than either epoch's,
+so its outlines are slightly fatter: pixel precision is lower at every threshold, while its
+false-alarm objects are fewer than epoch 41's.
+
+**It also gains in countries v14 never saw.** The holdouts outside v14's corpus hold only 270
+rooftop records, too few to see three points (there it read 0.652 against 0.670, +3/-8). A
+zero-shot suite of whole chip sets from ten countries outside the corpus
+(`scripts/zero_shot_suite.py`: Turkiye, Poland, Vietnam, India away from Gujarat, Morocco,
+Egypt, Namibia, Zambia, Nigeria, Yemen; 4,746 chips, none within 5 km of a corpus chip) holds
+1,227 unique rooftop arrays of 400-5,000 m<sup>2</sup> and 14,917 ground arrays of 400 m<sup>2</sup>
+or more. Per unique array, with the average at 0.97 (v14's precision on the corpus countries)
+and at v14's own 0.3:
+
+| Zero-shot suite | v14 at 0.3 | weight average at 0.97 | weight average at 0.3 |
+| --- | --- | --- | --- |
+| Rooftop 400-5,000 m<sup>2</sup> (n = 1,227) | 0.728 | 0.756 (+50/-10, p = 2e-7) | 0.772 (+70/-4, p = 1e-16) |
+| Ground >= 400 m<sup>2</sup> (n = 14,917) | 0.821 | 0.836 (+348/-65) | 0.842 (+424/-46) |
+| Pixel precision | 0.780 | 0.811 (at 0.95) | 0.791 |
+| False alarms per 1,000 km<sup>2</sup>, random land | 22.6 | 16.5 | 20.4 |
+| False alarms per 1,000 km<sup>2</sup>, towns with no PV mapped | 50.7 | 47.2 | 50.6 |
+
+No country's rooftop recall falls (India 0.509 to 0.578, Turkiye 0.652 to 0.699, Namibia 0.547
+to 0.586, the rest level). False alarms rise in Egypt, Morocco and Namibia, on 22 to 42 chips
+with no PV each, and fall elsewhere. Records were per chip; an array in several overlapping
+chips counts once here, its hit averaged over them.
+
+**A sheet on one chip that neither parent drew, which v14 draws over the whole cell.** On a
+South African holdout chip in the Karoo (20.38 E, 33.68 S: a bare mountain ridge and scrub on
+Esri imagery, no PV), epochs 41 and 49 score every pixel of the 224 px chip 0.000, and their
+average marks a 1.6 km<sup>2</sup> sheet at p >= 0.85. Run over the whole cell as production
+does (`infer`'s overlapping Hann-weighted windows), the published South African raster, epoch
+41's own, carries a 0.81 km<sup>2</sup> object on the same ridge at >= 0.3 (peak 0.92), larger
+than the average's 0.35 km<sup>2</sup> at its matched 0.97. So it is a context-sensitive false
+positive of v14 itself, which one chip window happened not to trigger, not an artefact of
+averaging. Over all 4,900 holdout chips, false sheets above the 100,000 m<sup>2</sup> merge cap
+number 12 for the average, 11 for epoch 41, 9 for epoch 49 and 13 for the ensemble, the rest
+shared. Chip-level holdouts cannot measure such sheets; `scripts/sheet_scan.py` compares whole
+cells against a published raster instead.
+
+**Over whole cells the matched 0.97 is the wrong threshold, and v14's 0.3 the fair one.**
+`scripts/sheet_scan.py` ran the average over 1,000 random South African cells (111,715
+km<sup>2</sup>, 27% of the country's) against the published v14 rasters, per mapped
+installation (any pixel at the threshold on its outline) and per unmapped object (four pixels
+or more touching no OSM solar). South Africa is v14's training country, so many of these
+installations were training positives for both models:
+
+| 1,000 South African cells | v14 at 0.3 | average at 0.3 | average at 0.97 |
+| --- | --- | --- | --- |
+| Rooftop 400-5,000 m<sup>2</sup> (n = 1,334) | 0.664 | 0.729 (+92/-5) | 0.640 (+39/-71) |
+| Ground >= 400 m<sup>2</sup> (n = 1,245) | 0.859 | 0.863 (+11/-6) | 0.834 (+0/-32) |
+| Unmapped objects per 1,000 km<sup>2</sup> | 17.9 | 12.5 | 5.5 |
+| Flagged area, km<sup>2</sup> | 116.7 | 131.4 | 60.5 |
+
+At 0.97 the average is far stricter than v14 over whole cells and loses arrays; at 0.3 it finds
+more with 30% fewer unmapped objects and 12.5% more flagged area. Matching pixel precision on
+holdout chips measured outline width: on the corpus holdouts the average's extra pixels lie
+around real arrays (South Africa's above all, 94,651 false pixels at 0.3 against 67,800),
+while zero-shot its pixel precision at 0.3 is above v14's (table above). Over 300 random
+Turkish cells (29,808 km<sup>2</sup>, zero-shot for both) at 0.3 it draws 45.9 unmapped objects
+per 1,000 km<sup>2</sup> against 46.7 and finds 0.817 of rooftop arrays against 0.732 (n = 71) and
+0.916 of ground against 0.897 (n = 203).
+
+**The solar farm review as labels.** The owner judged all 249 of v14's South African outlines
+above the merge cap on 2026-11-03: 5 parks, 244 not solar (`sheet_scan.py blobs`). The average
+keeps all five parks at both thresholds. Of the 244 false outlines it no longer draws 69 at 0.3
+and 130 at 0.97; 155 and 67 stay above the cap (v14 itself at 0.97: 88).
+
+**It draws false sheets of its own.** Sheets of 100,000 m<sup>2</sup> or more that the average
+draws and v14 does not number 28 over the 1,000 cells at 0.3, as many as the reverse (at 0.97,
+2 against 62). They are smooth probability fields over plain dry farmland, crossing field
+boundaries, where v14 reads exactly 0. Epoch 49 alone draws 14 of the 28; the other 14 neither
+epoch draws, so averaging creates them, and recomputing BatchNorm statistics removes one. In
+Turkey the average adds one (a lakeshore bluff) and drops one. A logit ensemble cannot create
+a sheet where both epochs read 0, at twice the inference cost.
+
+**The picker, run on v14's South Africa holdout as a test**, did what it should: epoch 49
+failed the false-alarm guard on the select half (34 objects on chips with no mapped PV against
+21); the average won the select half (recall 0.825 against 0.807 at threshold 0.85) and then
+failed confirmation, its precision on the other half falling from 0.585 to 0.470, almost all of
+it the Karoo chip. So it shipped the val/mIoU pick, epoch 41, at 0.3: correct by its rule, but
+on a chip-level effect that whole-cell inference does not show.
+
+**Verdict.** Two changes to the country runs, and none to the released model:
+
+- `scripts/pick_checkpoint_by_recall.py` chooses a country's local checkpoint by recall over
+  installations >= 400 m<sup>2</sup> at the val/mIoU pick's pixel precision. Candidates are the
+  run's per-epoch snapshots (`snapshots: {keep_last: 12}`, written by `train.py`) and the
+  average of the val/mIoU pick with the final epoch. It chooses on one half of the val chips
+  (split by 0.1-degree cell) and ships the choice only if it holds on the other half, with a
+  false-alarm guard on chips with no mapped PV; otherwise, or with fewer than 50 installations
+  per half, the val/mIoU pick ships as before. The threshold it matched goes to postprocess.
+- `scripts/compare_local_vs_v5.py` scores the local model and v5 at the same pixel precision.
+  `--fixed-threshold` reproduces every earlier decision.
+
+Spain (v26) is the first run to use both. The average stays a candidate the confirm half must
+pass, never a default. The picker ships the threshold matching the reference's pixel
+precision, which for an averaged candidate is a threshold like the 0.97 above that loses arrays
+over whole cells; shipping at the reference's own threshold whenever the false-alarm guard
+passes there was built on 2026-12-10 ([below](#thresholds-and-whole-cells-the-ship-rules-two-blind-spots-2026-12-10)). Replacing the released v14 with the epoch average, at
+0.3, is the owner's decision; the release benchmark (`results/release_model_benchmark.csv`)
+would need re-running first. Untested: averaging more than two epochs, which needs snapshots
+of a run.
+
+Code: `scripts/average_checkpoints.py`, `scripts/pick_checkpoint_by_recall.py`,
+`src/earthpv/train.py` (`snapshots`), `src/earthpv/evaluate.py` (`chip_stats`,
+`_false_alarm_objects`), `scripts/compare_local_vs_v5.py`, `scripts/run_country_compute.sh`.
+Averaged checkpoints in `data/models/v14_weight_average/`. Results:
+`results/fair_score/weightavg_cpu_vs_v14/`, `results/fair_score/zeroshot_v14_avg/`, and
+`data/sheet_scan/{south_africa,turkiye}/` (`scripts/sheet_scan.py` `compare`, `curve`, `blobs`;
+`scripts/run_baseline_checks.sh` repeats them for v27 and v28).
+
+### Indonesia's false leads: land-cover hard negatives and a fine-tuned v28 (2026-11-26)
+
+Indonesia's atlas (2026-11-25) runs the general v28 at 0.98: the localized v48r lost the ship
+rule on East Java's holdout chips. The owner checked the leads and found most of them false, on
+mines, ponds, clearings and above all oil palm, and mapped the real ones in OpenStreetMap: 441
+installations in nine changesets, 420 of them within 100 m of a lead, 160 in East Java.
+
+**The ship rule could not see this.** East Java's holdout was 47 chips, all cut around mapped
+PV (16 with none). The leads sit elsewhere: 60% touch no building, and they pile up in
+Kalimantan and Sumatra (coal, tin, oil palm, peat), where almost nothing is mapped and v48r's
+577 Indonesian chips held almost no background. The low-confidence lead screen (an open-ground
+lead whose peak is below 0.9) cannot fire at a 0.98 threshold, so it dropped nothing.
+
+**Over whole cells the localized model was worse, not better.** `scripts/sheet_scan.py curve`
+over three samples of 0.1 degree cells: all 377 East Java holdout cells, 500 random cells away
+from every Indonesian training chip, and the 100 cells with the most no-building leads (chosen
+on v28's false alarms, so biased against it). Unmapped objects (>= 4 px, touching no mapped
+solar of the 2026-11-26 labels) per 1,000 km<sup>2</sup> and recall of mapped installations:
+
+| | v28 at 0.98 | v48r at 0.3 | v48r at 0.98 | v61r at 0.3 | v61r at 0.95 | v61r at 0.98 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Random cells: unmapped objects | 8.0 | 21.5 | 12.1 | 8.5 | 3.8 | 3.3 |
+| Random cells: area flagged (km<sup>2</sup>, of 61,673) | 17.8 | 97.1 | 57.5 | 2.0 | 1.1 | 0.9 |
+| East Java: unmapped objects | 7.2 | 7.9 | 4.1 | 15.1 | 7.7 | 6.5 |
+| East Java: rooftop 400-5,000 m<sup>2</sup> (n = 107) | 0.748 | 0.654 | 0.598 | 0.813 (+7/-0) | 0.776 (+3/-0) | 0.776 (+3/-0) |
+| East Java: ground >= 400 m<sup>2</sup> (n = 150) | 0.960 | 0.880 | 0.827 | 0.987 (+4/-0) | 0.980 (+3/-0) | 0.973 (+2/-0) |
+| Lead-dense cells: unmapped objects (in-sample for v61r) | 117 | 187 | 134 | 47 | 25 | 21 |
+
+v48r's recipe (constant learning rate, best epoch 7 of 16, no EMA) is weaker than v28's (42
+epochs, warmup-cosine, EMA), and its 577 chips repeated 8x did not teach it Indonesia's
+countryside.
+
+**Which land covers mark a false lead.** Share of each population on a class:
+
+| | Oil palm (Descals et al. 2024, 10 m) | Mines (Tang & Werner 2023) | Forest lost since 2021 (Hansen GFC 2025) |
+| --- | --- | --- | --- |
+| v28's 9,400 leads | 10.6% | 4.3% | 11.4% |
+| The owner's 441 installations | 0% | 0% | 2.9% |
+| PV mapped in OSM before | 0.9% | 0.3% | 14.9% |
+
+Oil palm and mines separate false leads from real ones; a recent clearing does not (solar farms
+are built on cleared land), so clearings enter only as random landscape negatives. OSM's own
+mine, aquaculture, oil palm and clearing polygons touch only 442 leads. Of v28's unmapped
+objects over the random cells, 20% lie on oil palm, 2% on mines, 6% on clearings and 72%
+elsewhere: by ESA WorldCover mostly tree cover (39%: pulpwood and rubber plantations are not
+in the palm map) and grassland (25%).
+
+**The hard negatives** (`scripts/landcover_hard_negatives.py`): chips centred on v28's
+candidates on oil palm (>= 25% of the outline) or a mine, more than 200 m from mapped solar of
+the refreshed labels (1,132 after a 500 m declutter), plus random points in oil palm, mines,
+OSM aquaculture and recent clearings (999) and over nine lead-heavy provinces (298): 2,422
+chips, masks burned from the refreshed labels. Indonesia's own chips were re-cut on those
+labels (678 train, 129 holdout); chips reaching the random sample were kept out of training,
+the lead-dense cells were not.
+
+**v61r: v28 fine-tuned** (`init_from` in `train.py`, `configs/terramind_pv_v61r_resnet50_indonesia_ft28.yaml`):
+v28's weights, its recipe at fine-tuning scale (warmup to 3e-5, cosine over six epochs, EMA
+0.999), on v28's corpus as replay plus Indonesia's chips x8 and the hard negatives. It wins
+the ship rule on the 47 holdout chips (recall >= 500 m<sup>2</sup> 0.897 against 0.862 at
+matched pixel precision 0.556, `results/indonesia_v61r_checkpoint_decision.json`) and every
+whole-cell measure above. On the random cells its oil palm false objects fall from 97 to 21
+(0.3) or 11 (0.98), mines from 11 to 7 or 2, and what remains is small: about 3,000 m<sup>2</sup>
+per object against 35,000 for v28. At 0.95 it matches v28's false-alarm rate in East Java with
+more recall and halves it on random land.
+
+**v60r** (v48r's recipe plus the same corpus) is still training. Shipping v61r means rerunning
+Indonesia's inference, atlas and leads; the threshold (0.3 by the pick, 0.95 by whole cells)
+and the release are the owner's decisions. A localized model fine-tuned from v28 may be the
+better default for new countries than training from the SSL4EO weights; untested elsewhere.
+
+Code: `scripts/osm_changeset_labels.py` (labels from changesets when Overpass is down),
+`scripts/landcover_hard_negatives.py`, `scripts/run_indonesia_v60r.sh`,
+`scripts/run_indonesia_v61r.sh`, `scripts/indonesia_false_objects.py`. Results:
+`results/indonesia_model_comparison/`, `data/sheet_scan/indonesia/`.
+
+### SPPI three more ways (2026-12-04)
+
+SPPI has been in no atlas since 2026-11-13. The owner asked whether it could still improve the
+pipeline, and three uses the register had not measured were tested. No atlas or published
+figure changed.
+
+**1. Pricing an outline by its own pixels ([open question 17](open-questions.md)).** A judged
+roof lead counts 1/2.5 of its outline, a ratio measured on Pakistan's v16. Can the pixels
+inside each outline say how much of it is panel? `scripts/sppi_outline_share.py` rebuilds the
+model outlines from the shipped probability rasters (4-connected, at the run's threshold),
+matches them to the dissolved OSM installations as `candidate_area_bias.py` does, and prices
+each matched outline's array area out of fold (0.5 degree blocks). Every estimator is scaled
+per outline-size class, so a gain has to come from inside the outline, not from its size. On
+Pakistan's v28 (3,801 matched rooftop outlines):
+
+| Rooftop, Pakistan v28 | median abs log2 error, outlines of 10,000 m<sup>2</sup> and up | sum over the Rule-1 areas, estimate / mapped |
+| --- | ---: | ---: |
+| One ratio (the 1/2.5 rule, refitted) | 0.409 | 1.21 |
+| One ratio per size class | 0.410 | 1.21 |
+| Pixels above a stricter probability | 0.410 | 1.21 |
+| Pixels whose SPPI exceeds the 30 m ring's median by d | 0.356 | 1.11 |
+| Ridge on SPPI features | 0.356 | 1.10 |
+
+(Pakistan's atlas runs v16, whose rasters are no longer on disk; v28 is the released model
+re-run on Pakistan.) SPPI cuts the median error per large outline from a factor of 1.33 to
+1.28 (paired cluster
+bootstrap of the difference -0.069 to -0.031) and halves the over-pricing inside the complete
+calibration areas. The model's own probability adds nothing.
+
+**The ratio itself is not a constant.** Outline over mapped array for matched rooftop outlines
+of 10,000 m<sup>2</sup> and up: Pakistan v16 2.52 (5,000 to 50,000 m<sup>2</sup>, open
+question 17), Pakistan v28 1.80 (957 outlines), South Africa (v14) 1.55 (459), the Netherlands
+(v5 at 0.98) 1.13 (43). Belgium (v31) and Portugal (v30) match too few to split by size; over
+all their matched roof outlines they read 1.52 (44) and 0.80 (38). At 1/2.5 a judged roof lead
+in the Netherlands is priced 2.2 times low and in Portugal 3.1 times. Where mappers outline a
+whole roof the mapped area reads high, so these ratios lean low (a ratio below 1 says the
+mapped outline is the larger one).
+
+**Correction (2026-12-09).** Those per-country ratios were not the ones a judged lead needs.
+South Africa's 1.55 included roof outlines above the 100,000 m<sup>2</sup> cap, which no
+review prices, and Belgium's and Portugal's spanned all sizes, where small outlines read low.
+Measured over the review's own pool with the pipeline's own outlines and placement, South
+Africa reads 2.77, the Netherlands 1.17, and Belgium and Portugal match too few roof outlines
+to price ([each run's own roof outline ratio](#each-runs-own-roof-outline-ratio-2026-12-09)).
+The ratio is still not a constant.
+
+**SPPI does not carry the correction across countries.** Fitted in Pakistan and applied
+elsewhere, the SPPI ridge brings the Netherlands' sum from 0.60 to 1.03 of mapped and its
+per-outline error from 0.85 to 0.45 (difference -0.55 to -0.29), no better than the
+Netherlands' own one ratio fitted out of fold (0.47, sum 0.98), changes nothing in Belgium,
+is worse in Portugal, and mixed in South Africa (1,296 outlines: the ring-relative cut slightly
+better, the ridge worse). Verdict: partial. The dependable fix is the run's own ratio, which the
+same script measures wherever OSM has outlined arrays.
+
+**2. Ordering a review queue.** The truth could not be a review verdict: every blob and
+large-review verdict on disk was made on the pages before 2026-11-20, which showed Esri, and no
+new study may rest on them (owner, 2026-11-20). MaStR's database is no longer on this machine
+and the UK and Australian registers are area totals, so Switzerland's BFE register, which
+locates every unit, is the only truth available. `scripts/sppi_lead_ranking.py` takes the 8,520
+Swiss leads (v28 at 0.98: model outlines of 400 m<sup>2</sup> and up that the run did not match
+to OSM). A lead is real if the register has at least 100 kW of PV within 20 m of the outline;
+the same outlines displaced 0.5 to 1 km reach that by chance 1% of the time (6% at
+10,000 m<sup>2</sup> and up). AUC:
+
+| Order | All leads | Rooftop, 400-1,000 m<sup>2</sup> | All, 10,000 m<sup>2</sup> and up | Ground, 10,000 m<sup>2</sup> and up |
+| --- | ---: | ---: | ---: | ---: |
+| Largest first | 0.624 | 0.540 | 0.368 | 0.301 |
+| `rank_score` (the run's own) | 0.653 | 0.524 | 0.823 | 0.862 |
+| Peak probability | 0.584 | 0.508 | 0.538 | 0.545 |
+| SPPI, 90th percentile inside | 0.646 | 0.641 | 0.738 | 0.841 |
+| NDVI, lowest first | 0.592 | 0.618 | 0.735 | 0.834 |
+| `rank_score` and SPPI, mean percentile (no training) | 0.695 | 0.619 | 0.816 | 0.925 |
+| Logistic fitted on the register (an upper bound) | 0.676 | 0.687 | 0.790 | 0.880 |
+
+The larger finding is not SPPI's. The JOSM layer of the large review lists open leads largest
+first, and that is the worst order measured: among the 131 large ground leads, finding 80% of
+the 20 real parks takes 90% of the queue in size order and 22% in `rank_score` order. SPPI adds
+to `rank_score` over all leads (difference 0.033 to 0.051) and on small roofs, ties NDVI on
+large ground leads, and adds nothing on large leads overall; large roof leads are 78% real and
+nothing separates them. Verdict: partial, on one country that is not arid, so SPPI's known
+failure on bare ground is untested here; never a veto. **Adopted as an order (owner,
+2026-12-09):** the solar farm page, the large review's JOSM layer and the glint pull take the
+open outlines by the mean of the two percentiles, most likely solar first
+(`oversize_review.review_order`, `earthpv.sppi.outline_sppi_p90`). It removes nothing and
+prices nothing, and the page tells the reviewer the order is no evidence.
+
+**3. A level from a pre-boom epoch ([open question 27](open-questions.md)).** The route closed
+because roofclf's score in an old epoch predicts today's PV almost as well as today's does.
+SPPI is a fixed physical index, and differencing a roof against its own past would cancel the
+18x place-to-place scale. `scripts/sppi_epoch_level.py` reads 30 calibration areas (123,886
+roofs) from the 2016-19 scenes and the year before each area's label date that
+`scripts/pv_onset_series.py` fetched, one radiometric pipeline for both, not `composite_1`.
+Median over the 27 areas with at least 10 PV roofs, AUC for today's PV (within roof-size
+bands in brackets): SPPI now 0.755 (0.722), SPPI 2016-19 0.636 (0.586), their difference
+0.652 (0.653), brightness 2016-19 0.543 (0.521), roofclf today 0.868 (0.813). SPPI carries
+less of the adopter-roof signal than roofclf, whose score on genuine 2021 imagery still reached
+0.785 to 0.822 (the 2026-10-28 check on the cells whose composite_1 is not 2025 imagery), but
+about half of SPPI's ranking above chance is there before the boom.
+
+The level fails anyway. Priced leave one area out, roofs below 400 m<sup>2</sup>, median
+absolute log2 error per area: roofclf 0.32, roof area alone 0.71, roof area above an SPPI cut
+0.75, roof area whose SPPI rose 0.81, the adjusted count 1.04 (its sum 2.26 times mapped). The
+adjusted count assumes a roof without PV flags as often in both epochs; it flags a median 3.2
+times as often now (its SPPI rose +0.008, a third of a PV roof's +0.026), as re-roofing, new
+buildings or a processing change between the eras would make it. Verdict: rejected.
+
+Code: `scripts/sppi_outline_share.py`, `scripts/sppi_lead_ranking.py`,
+`scripts/sppi_epoch_level.py`. Results: `results/sppi_tests/`; pixel tables in
+`data/sppi_tests/` (SD card).
+
+### Thresholds and whole cells: the ship rule's two blind spots (2026-12-10)
+
+Two gaps in how a country's checkpoint is chosen, left open by
+[choosing among epochs](#choosing-among-epochs-average-them-2026-11-06) and
+[Indonesia's false leads](#indonesias-false-leads-land-cover-hard-negatives-and-a-fine-tuned-v28-2026-11-26).
+
+**The threshold.** `pick_checkpoint_by_recall.py` shipped the threshold at which the chosen
+candidate matches the val/mIoU pick's pixel precision on holdout chips: 0.6 to 0.98 for six
+published atlases. Since 2026-12-10 a chosen candidate whose matched threshold is above 0.3 ships
+at 0.3 when its false alarms on chips with no mapped PV pass the guard there on both halves
+(`--ship-matched-threshold` restores the old rule). Replayed from the cached evaluations
+(`results/threshold_check_20261210/picker_replay.json`), the old rule reproduces every recorded
+pick, and the new one would have shipped the UK's epoch 19 and Denmark's TerraMind epoch 28 at
+0.3; Bulgaria, California, Italy and Greece fail the guard at 0.3 by 1 to 3 objects beyond its
+tolerance and keep their thresholds.
+
+Over whole cells, `sheet_scan.py curve` on every cell of the six published runs (their own
+rasters, no GPU), the shipped threshold against 0.3. The mapped installations are largely the
+model's own training labels, so recall reads high in absolute terms; the comparison within one
+model is paired, and 0.3 never finds fewer:
+
+| Every cell of the published run | Cells | Rooftop 400-5,000 m<sup>2</sup>, 0.3 / shipped | Ground >= 400 m<sup>2</sup>, 0.3 / shipped | Unmapped objects per 1,000 km<sup>2</sup>, 0.3 / shipped |
+| --- | --- | --- | --- | --- |
+| Denmark (v37r epoch 10, 0.95) | 704 | 0.868 / 0.868 (n = 204, +0) | 0.994 / 0.992 (+10) | 23.6 / 18.4 |
+| Bulgaria (v58r average, 0.8) | 1,051 | 0.725 / 0.686 (n = 51, +2) | 0.954 / 0.949 (+10) | 60.8 / 53.6 |
+| Greece (v57r epoch 17, 0.6) | 1,421 | 0.744 / 0.744 (n = 90, +0) | 0.834 / 0.827 (+67) | 84.5 / 80.8 |
+| California (v38 average, 0.95) | 1,405 | 0.395 / 0.288 (n = 1,323, +141) | 0.820 / 0.760 (+646) | 53.6 / 24.7 |
+| Italy (v34 average, 0.7) | 3,193 | 0.372 / 0.332 (n = 1,226, +49) | 0.860 / 0.844 (+200) | 61.3 / 42.9 |
+| United Kingdom (v49r epoch 19, 0.98) | 3,007 | 0.487 / 0.426 (n = 1,835, +113) | 0.960 / 0.956 (+50) | 41.7 / 29.1 |
+
+**South Africa's lesson does not carry over whole.** There the average at 0.3 found more than
+v14 and drew fewer unmapped objects than v14 at 0.3: a comparison with the reference model.
+Within one model a lower threshold always finds more and draws more, and these curves are
+smooth, with no knee. In Denmark, Greece and Bulgaria the shipped threshold loses almost
+nothing. In California, the UK and Italy it loses 4 to 11 points of mapped rooftop arrays, for
+30 to 54% fewer unmapped objects; how many of those objects are unmapped PV no curve can say. No
+atlas was rebuilt: re-thresholding California, the UK or Italy is the owner's call, and would
+redraw their blob and large reviews (verdicts carry over by overlap,
+`scripts/carry_review_verdicts.py`).
+
+**Whole cells in the ship rule.** `scripts/wholecell_guard.py`, run by
+`run_country_compute.sh` between the ship rule and inference, infers both checkpoints over 150
+seeded cells holding none of the country's own train or buffer chips
+(`sheet_scan.sample_cells(away_from_training=True)`). The shipped model may draw at most 1.5x
+the other's unmapped objects per 1,000 km<sup>2</sup> plus 1, each at its own threshold, or
+the other ships at its threshold; the quality checklist names the swap. Replayed on Indonesia's
+500 random cells away from its chips: v48r at 0.3 draws 21.53 against v28's 8.01 at 0.98, above
+the limit of 13.02, so v28 ships; v61r at 0.3 draws 8.46 and ships. Cells away from training
+chips: Norway 852 of 982 composited, Denmark 375 of 704, Greece 269 of 1,421, Luxembourg 6 of 40
+(below 30 the guard samples all cells, in sample for a local model, and its record says so).
+The record also carries the shipped model's whole curve, so every new country states what 0.3
+would have found. Runs already past their decision (Norway, Ireland on 2026-12-10) keep the
+old script; `wholecell_guard.py --chosen-prob-dir data/predictions/<aoi>/prob` checks one after
+the fact, inferring only the other model.
+
+`sheet_scan.py curve` now rasterizes each outline on its own window (identical to the
+full-cell rasterize on all 1,022 Greek test installations; the UK's 573k mapped rooftops no
+longer need a cell-sized mask each) and reports the unmapped objects' area.
+
+Code: `scripts/pick_checkpoint_by_recall.py`, `scripts/wholecell_guard.py`,
+`scripts/sheet_scan.py` (`sample --away-from-training`, `curve_table`), `src/earthpv/quality.py`
+(`_model`), `scripts/run_country_compute.sh`. Results: `results/threshold_check_20261210/`
+(`six_atlases.csv`, the picker and guard replays), `data/sheet_scan/<aoi>/threshold_check/`.
 
 ## The partial result worth watching
 

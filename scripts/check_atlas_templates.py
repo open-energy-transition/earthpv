@@ -154,6 +154,64 @@ def check_published_atlases(problems: list[str]) -> None:
                                 f"(set `composition_page` in configs/atlas/{aoi}.yaml)")
 
 
+# What a `publish_cells_only` page's data may not carry: anything below the 0.1 degree cell.
+CELLS_ONLY_FORBIDDEN_TOTALS = ("leads", "polygons", "downloads")
+
+
+def _publishes_cells_only(aoi: str) -> bool:
+    """`publish_cells_only` of the AOI's config; False for a config that does not parse,
+    which `check_atlas_configs` reports on its own."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from earthpv import atlas_config
+
+    try:
+        return atlas_config.publishes_cells_only(aoi, ROOT / "configs" / "atlas")
+    except ValueError:
+        return False
+
+
+def check_cells_only_pages(problems: list[str]) -> None:
+    """A `publish_cells_only` country's pages carry its cells and totals and nothing finer.
+
+    Every evidence atlas under docs/assets/interactive/ and results/ whose AOI's config sets
+    `publish_cells_only` (Ukraine, owner 2026-12-17) must say so in `totals`, so the template
+    drops the live OSM overlay and the calibration-area controls, and must carry no lead,
+    outline or data-release link, no calibration area and no pose survey.
+    """
+    import json
+
+    cfg_dir = ROOT / "configs" / "atlas"
+    aois = [p.stem for p in sorted(cfg_dir.glob("*.yaml")) if _publishes_cells_only(p.stem)]
+    for aoi in aois:
+        # The planned / under-construction layer (scripts/osm_lifecycle.py publish) is park
+        # outlines and points: it must not exist for such a country.
+        layer = ROOT / "docs" / "assets" / "labels" / "osm_lifecycle" / f"{aoi}.geojson"
+        if layer.exists():
+            problems.append(f"{layer.relative_to(ROOT)}: configs/atlas/{aoi}.yaml sets "
+                            "publish_cells_only, but this layer locates single parks; it must "
+                            "not be published")
+        pages = [*(ROOT / "docs" / "assets" / "interactive").glob(f"{aoi}_*evidence_atlas.html"),
+                 *(ROOT / "results").glob(f"{aoi}_*evidence_atlas.html")]
+        for page in pages:
+            m = re.search(r'<script id="pv" type="application/json">(.*?)</script>',
+                          page.read_text(), re.S)
+            rel = page.relative_to(ROOT)
+            if not m:
+                problems.append(f"{rel}: no page data to check against publish_cells_only")
+                continue
+            data = json.loads(m.group(1))
+            tot = data.get("totals") or {}
+            bad = [k for k in CELLS_ONLY_FORBIDDEN_TOTALS if tot.get(k)]
+            bad += ["calibBoxes"] if data.get("calibBoxes") else []
+            bad += ["pose"] if data.get("pose") else []
+            if not tot.get("publish_cells_only"):
+                bad.append("totals.publish_cells_only missing")
+            if bad:
+                problems.append(f"{rel}: configs/atlas/{aoi}.yaml sets publish_cells_only, but "
+                                f"the page carries {', '.join(bad)}; rebuild it with `earthpv "
+                                "atlas`")
+
+
 def check_atlas_configs(problems: list[str]) -> None:
     """Every configs/atlas/*.yaml parses, and none of its prose was mangled by wrapping.
 
@@ -196,6 +254,13 @@ def check_calibration_areas(problems: list[str]) -> None:
     for path in sorted((ROOT / "configs" / "atlas").glob("*.yaml")):
         aoi = path.stem
         index = out / f"{aoi}.geojson"
+        # A `publish_cells_only` country (Ukraine) publishes no calibration area at all.
+        if _publishes_cells_only(aoi):
+            if index.exists() or (out / aoi).exists():
+                problems.append(f"calibration_areas/{aoi}: configs/atlas/{aoi}.yaml sets "
+                                "publish_cells_only, so no calibration area may be published; "
+                                "run `pixi run calib-publish`, which removes it")
+            continue
         if not index.exists():
             problems.append(f"{index.relative_to(ROOT)} is missing; run `pixi run calib-publish`")
             continue
@@ -252,6 +317,7 @@ def main() -> int:
     check_atlas_configs(problems)
     check_published_atlases(problems)
     check_calibration_areas(problems)
+    check_cells_only_pages(problems)
 
     if problems:
         print("Atlas template check FAILED:")

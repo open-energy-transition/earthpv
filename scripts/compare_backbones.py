@@ -19,7 +19,8 @@ Every AOI's own `val` split is scored (`data/chips/<aoi>/index.parquet`) against
 Overpass labels `evaluate` always uses. For a fair comparison every checkpoint must have
 been trained on a corpus that holds those chips out; AOIs outside every corpus are a
 zero-shot transfer test for all of them alike. `--match-aois` (default: every AOI) sets
-which AOIs the precision target is pooled over.
+which AOIs the precision target is pooled over. `<chips>@<aoi>` scores a chip set cut for
+an AOI under another directory, e.g. `egypt_hard_neg@egypt` (labelled by the chip set).
 
     python scripts/compare_backbones.py --name thor_vs_v14 \\
         --ckpt v14=data/models/v14_combined_south_africa/<best>.ckpt \\
@@ -123,12 +124,13 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     inst_rows, px_rows = [], []
-    aois = [x for x in a.aois if (REPO / "data" / "chips" / x / "index.parquet").exists()]
+    specs = {x.partition("@")[0]: x.partition("@")[2] or x.partition("@")[0] for x in a.aois}
+    aois = [x for x in specs if (REPO / "data" / "chips" / x / "index.parquet").exists()]
     for aoi in aois:
         for label, path in ckpts:
             t0 = time.time()
-            rep = evaluate(aoi=aoi, checkpoint=Path(path), chips_dir=REPO / "data" / "chips",
-                           threshold=a.threshold, extra_thresholds=extra)
+            rep = evaluate(aoi=specs[aoi], checkpoint=Path(path), chips_dir=REPO / "data" / "chips",
+                           threshold=a.threshold, extra_thresholds=extra, chips_name=aoi)
             recs = pd.DataFrame(rep.attrs["installations"],
                                 columns=["chip_id", "label_idx", "area_m2", "placement", "detected"])
             for t in (a.threshold, *extra):

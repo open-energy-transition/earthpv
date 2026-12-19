@@ -33,6 +33,18 @@ missing half its evidence.
 
 ## Generating a batch
 
+Since 2026-11-19 one command draws the batch and its review page (see
+[the review page](#reviewing-on-a-page-instead-of-in-josm-2026-11-10) below):
+
+```bash
+pixi run roofclf-review draw --aoi <aoi> --seed <fresh int> [--calib-dir <its roof-classifier fit>]
+```
+
+It runs the tiling below with `--in-domain`, so the 20 cells come only from the scored cells
+inside the density domain the atlas prices (`--all-cells` draws from every scored cell, the
+older behaviour), and adds the batch's blank rows to the country's log. The tiling on its own,
+for JOSM layers:
+
 ```bash
 pixi run roofclf-tiles -- --random-cells 20 --seed 1 --mapcss
 ```
@@ -112,6 +124,66 @@ into a national precision estimate with a sample size -- a single batch is a sta
 a conclusion; **CLAUDE.md's roofclf section should be updated with the pooled result**
 once enough batches exist to say something the 17-quadrat LOQO number doesn't already
 say.
+
+## Reviewing on a page instead of in JOSM (2026-11-10)
+
+Every batch since August sat unreviewed as JOSM layers, while the owner judged 2,335 large
+leads in one day on the disk review page the solar farm review uses. So both roofclf checks
+now have that page too, `pixi run roofclf-review` (`scripts/roofclf_review_page.py`), with the
+same commands as `blob-review` and `large-review` since 2026-11-19:
+
+```bash
+# a random-cell batch: 20 flagged roofs per cell, drawn at random, interleaved by round
+pixi run roofclf-review draw --aoi pakistan      # Pakistan's batch is seed 20261107
+# the blind score-level review (open question 1)
+pixi run roofclf-review level --aoi pakistan
+pixi run roofclf-review status                   # every page; refreshes the index page
+```
+
+Pages land in `data/roofclf_review/` (on `/home`), listed by its `index.html`. Each roof is
+six panels, the same ground on two imageries: the roof and its 20 m yard (outline and a dashed
+ring), the roof close up (corner marks), and 300 m around, on Esri World Imagery (top row,
+with its capture date) and on Mapbox Satellite (bottom row; Mapbox publishes no capture
+date). The browser fetches both when the roof is shown and neither is stored: Esri's terms
+allow no saving of its imagery, so since 2026-11-19 the Esri panels are live tiles too, and a
+page built again deletes the Esri panels earlier pages saved. The two are separate captures,
+so a small array blurred or missing on one is often plain on the other. The page draws the
+lines over the images and `o` hides them, since a line can hide a small array. Each imagery
+needs a key, written into the page or pasted by the reviewer (kept in the browser): an ArcGIS
+API key with the Basemaps privilege from ArcGIS Location Platform in
+`~/.config/earthpv/arcgis_api_key`, and a public Mapbox `pk.` token in
+`~/.config/earthpv/mapbox_token` (`--no-esri-key` and `--no-mapbox-token` leave them out).
+Each panel carries its provider's attribution. A roof costs three Static Images requests and a
+few dozen Esri tiles to show, as many to preload. Keys 1 PV, 2 not PV, 3
+unsure, 4 bright roof (not PV, kept apart because roofclf over-credits bright roofs); PV means
+panels on the roof or a small array inside the ring that belongs to the building, the parcel
+label the classifier is trained on. No score is shown. An Esri capture older than the
+composite window minus 12 months is marked on the page, since no panels on old imagery is
+unsure, not no, unless Mapbox shows the roof clearly. Rendering a page again keeps its codes
+and the key its progress is saved under, so verdicts already given stay attached.
+
+A whole batch is too many roofs for one sitting (2,662 flagged in the 2026-11-07 batch), so
+the page shows a simple random sample per cell (`--per-cell`, default 20), with the draw in
+`review_sample.csv` and the scores in `review_key_open_after_review.csv` beside the tiles.
+The roofs are interleaved by round, so stopping after any round leaves the same number judged
+in every cell. Then:
+
+```bash
+pixi run roofclf-review apply --aoi pakistan --reviewer "<name>" --verdicts <export>
+```
+
+fills the batch's rows of the country's log (`results/roofclf_random_validation_log.csv` for
+Pakistan, `results/<aoi>_roofclf_random_validation_log.csv` elsewhere; bright roofs count as
+false positives and are named in the notes; a row already holding counts is refused without
+`--force`) and writes `review_result.json`: precision of the flagged population over all
+judged cells and over those inside the density domain, each cell weighted by its flagged
+count, with a 90% interval that resamples cells and then roofs within them. The quadrats'
+out-of-fold precision at the threshold is 0.50 by construction, which is the number to read it
+against. The score-level review's export goes to `scripts/roofclf_level_review.py analyze
+--verdicts <export>` (below).
+
+Only the batch behind the published scoring needs reviewing. The four older batches in the
+log (seeds 20260817, 20260820, 20260920, 20261030) describe scorings no page uses.
 
 ## The first batch drew zero domain-matched cells -- fixed 2026-08-10
 

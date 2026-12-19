@@ -36,7 +36,7 @@ from tqdm import tqdm
 from earthpv.buildings import _iso3_for, fetch_vida_buildings
 from earthpv.config import CHIP_SIZE, MODEL_BANDS, Settings
 from earthpv.export import _load_mapped_reference
-from earthpv.imagery import annual_composite
+from earthpv.imagery import DEFAULT_MAX_ITEMS, annual_composite
 from earthpv.infer import load_model, predict_window
 from earthpv.labels import resolve_aoi
 from earthpv.local_source import CompositeIndex
@@ -126,8 +126,12 @@ def _build_old_composite(now_path: Path, tile_bounds: tuple, date_range: tuple[s
 
     with rasterio.open(now_path) as base:
         gbox = GeoBox((base.height, base.width), base.transform, base.crs)
+        tags = base.tags()
+    # The old epoch is reduced as the current one was, or the comparison measures the reducer.
+    kw = dict(reducer=tags.get("earthpv_reducer", "median"),
+              max_items=int(tags.get("earthpv_max_items", DEFAULT_MAX_ITEMS)))
     try:
-        res = annual_composite(tile_bounds, date_range=date_range, geobox=gbox)
+        res = annual_composite(tile_bounds, date_range=date_range, geobox=gbox, **kw)
     except Exception as e:  # noqa: BLE001 - one bad cell must not kill the run
         log.warning("cell %s: %s composite failed: %s", now_path.parent.name, year_tag, e)
         return None

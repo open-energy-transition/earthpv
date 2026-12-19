@@ -55,7 +55,7 @@ for a in $AOIS; do
 done
 
 echo "-- disk / memory / link"
-df -h / /run/media/tobi/aidisc | awk 'NR>1{printf "   %-28s %s free (%s used)\n", $6, $4, $5}'
+df -h / /run/media/tobi/aidisc $(mountpoint -q /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238 && echo /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238) | awk 'NR>1{printf "   %-28s %s free (%s used)\n", $6, $4, $5}'
 free -g | awk '/Mem/{printf "   RAM %sG used of %sG, available %sG\n", $3, $2, $7}'
 IF=wlxb44bd62bd203; r0=$(cat /sys/class/net/$IF/statistics/rx_bytes); sleep 5; r1=$(cat /sys/class/net/$IF/statistics/rx_bytes)
 echo "   link rx now: $(( (r1 - r0) / 5000 )) kB/s"

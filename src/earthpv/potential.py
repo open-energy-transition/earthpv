@@ -134,12 +134,14 @@ def known_pv_features(candidates_path: Path, osm_solar_path: Path, aoi: str) -> 
         capacity_relevant_candidates,
         load_osm_screen,
         load_oversize_admission,
+        recorded_calibration_table,
     )
 
     cands = gpd.read_parquet(candidates_path)
     relevant, _ = capacity_relevant_candidates(
         cands, osm_screen=load_osm_screen(aoi),
-        oversize_admission=load_oversize_admission(aoi, cands))
+        oversize_admission=load_oversize_admission(
+            aoi, cands, recorded_calibration_table(candidates_path)))
     osm = gpd.read_parquet(osm_solar_path, columns=["geometry"]).to_crs(4326)
     model = relevant[["geometry"]].to_crs(4326)
     log.info("Known PV: %d OSM outlines, %d of %d model outlines",

@@ -120,6 +120,109 @@ class Holder:
             self.held.clear()
 
 
+def _unit_of(pid: int) -> str | None:
+    """The systemd unit of an earthpv/subdetect job process, else None (desktop apps, us)."""
+    try:
+        cg = Path(f"/proc/{pid}/cgroup").read_text().strip().rsplit("/", 1)[-1]
+    except OSError:
+        return None
+    return cg if cg.endswith(".service") and cg.startswith(("earthpv-", "subdetect-")) else None
+
+
+def gpu_job_units(lock: Path) -> set[str]:
+    """Units holding or waiting on the lock, and units with a process on the GPU."""
+    units = {_unit_of(pid) for pid, _, _, _ in lock_processes(lock)}
+    out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
+                         capture_output=True, text=True).stdout.split()
+    units |= {_unit_of(int(x)) for x in out if x.strip().isdigit()}
+    return {u for u in units if u}
+
+
+def run_preempt(a, lock: Path, unit: str, until_marker: Path) -> int:
+    """`--preempt` (owner, 2026-11-07): other jobs use the GPU until the country asks for it;
+    then every other GPU job's unit is FROZEN (cgroup freezer: the whole job, data workers
+    included, keeps its memory and its lock and continues on thaw) and the country's step runs
+    at once. The country's `gpu()` (run_country_compute.sh) asks through `<marker>.wants` and
+    runs on `<marker>.go`, bypassing the lock, which a frozen job may hold; the watcher holds the
+    lock whenever it is free, so no unfrozen newcomer can start. Others thaw after
+    `--idle-thaw-min` without a country step, when the chain stops, at UNTIL, or on SIGTERM."""
+    prio = REPO / f"data/.gpu_priority_{a.aoi}"
+    wants, go = Path(f"{prio}.wants"), Path(f"{prio}.go")
+    fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o664)
+    held = False
+    frozen: set[str] = set()
+    last_step = None
+    unit_gone = None
+
+    def thaw_all(why: str) -> None:
+        nonlocal held
+        go.unlink(missing_ok=True)
+        if held:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            held = False
+        for u in sorted(frozen):
+            subprocess.run(["systemctl", "--user", "thaw", u])
+        if frozen:
+            log(f"thawed {', '.join(sorted(frozen))} ({why})")
+        frozen.clear()
+
+    def finish(why: str) -> None:
+        thaw_all(why)
+        prio.unlink(missing_ok=True)
+        log(f"done ({why})")
+
+    def on_term(signum, frame):
+        finish(f"signal {signum}")
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGINT, on_term)
+    prio.write_text(f"{os.getpid()} {dt.datetime.now():%F %T}\n")
+    log(f"preempt mode: other jobs keep the GPU until {unit} asks ({wants.name}); "
+        f"ends at {until_marker}")
+    try:
+        while True:
+            if until_marker.exists():
+                finish(f"{a.aoi} inference is done")
+                return 0
+            if wants.exists():
+                if not unit_active(unit):
+                    unit_gone = unit_gone or time.time()
+                    if time.time() - unit_gone > 300:  # a step's request left by a dead chain
+                        wants.unlink(missing_ok=True)
+                        thaw_all(f"{unit} not running")
+                        unit_gone = None
+                        continue
+                else:
+                    unit_gone = None
+                for u in sorted(gpu_job_units(lock) - frozen - {unit}):
+                    if subprocess.run(["systemctl", "--user", "freeze", u]).returncode == 0:
+                        frozen.add(u)
+                        log(f"froze {u}")
+                if not held:
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        held = True
+                    except BlockingIOError:
+                        pass  # a frozen job holds it; no one else can take it while it is frozen
+                if not go.exists():
+                    mem = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total",
+                                          "--format=csv,noheader"], capture_output=True, text=True)
+                    go.write_text("go\n")
+                    log(f"granted the GPU to {a.aoi} (GPU memory in use {mem.stdout.strip()})")
+                last_step = time.time()
+            else:
+                if go.exists():
+                    go.unlink(missing_ok=True)
+                    log(f"{a.aoi} step finished")
+                if frozen and last_step and time.time() - last_step > a.idle_thaw_min * 60:
+                    thaw_all(f"no {a.aoi} GPU step for {a.idle_thaw_min:.0f} min")
+            time.sleep(1.0)
+    except Exception as e:  # noqa: BLE001 - never leave jobs frozen
+        finish(f"error: {e!r}")
+        raise
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--aoi", required=True)
@@ -130,14 +233,24 @@ def main() -> int:
     ap.add_argument("--now", action="store_true",
                     help="reserve from now, not from compose_done (the GPU may sit idle until "
                          "the chain needs it; the idle release still waits for compose_done)")
+    ap.add_argument("--preempt", action="store_true",
+                    help="let other jobs run until the country asks, then freeze them (see run_preempt)")
+    ap.add_argument("--idle-thaw-min", type=float, default=10.0,
+                    help="--preempt: thaw the others after this long without a country step")
     ap.add_argument("--lock", type=Path, help="(tests) another lock file")
     ap.add_argument("--until-marker", type=Path, help="(tests) another end marker")
+    ap.add_argument("--unit", help="the chain's systemd unit when it is not "
+                                   "earthpv-<aoi>-compute (e.g. earthpv-australia-v62r, 2026-11-26)")
     a = ap.parse_args()
 
     lock = (a.lock or REPO / "data/.gpu.lock").resolve()
-    unit = f"earthpv-{a.aoi}-compute.service"
+    unit = a.unit or f"earthpv-{a.aoi}-compute.service"
+    if not unit.endswith(".service"):
+        unit += ".service"
     start_marker = a.qmark / f"{a.aoi}_compose_done"
     until_marker = a.until_marker or REPO / f"data/{a.aoi}_pipeline_markers/infer"
+    if a.preempt:
+        return run_preempt(a, lock, unit, until_marker)
     paused: dict[int, str | None] = {}
     holder: Holder | None = None
     t_start = None

@@ -1,0 +1,202 @@
+# EuropePV: the EarthPV evidence atlases of PyPSA-Eur's countries, on PyPSA-Eur's own atlite
+# cutout grid, as layouts atlite reads directly (scripts/europepv_layout.py), with their
+# weather-driven generation (scripts/europepv_atlite.py), shown on one page built from the
+# shared country atlas template (scripts/europepv_page.py, earthpv.europepv_page).
+name: europepv
+title: EuropePV
+
+# PyPSA-Eur config.default.yaml `atlite.cutouts` (checked 2026-12-16): x -12..42, y 33..72,
+# dx = dy = 0.3. Its pre-built cutouts come from data.pypsa.org/workflows/cutout/v1.0/.
+cutout:
+  name: europe-2013-sarah3-era5
+  x: [-12.0, 40.8]   # the pre-built cutout's own x: 177 columns (PyPSA-Eur's config says 42.0)
+  y: [33.0, 72.0]
+  dx: 0.3
+  dy: 0.3
+  weather:
+    "2013": data/cutouts/europe-2013-sarah3-era5.nc   # PyPSA-Eur's default weather year
+    "2024": data/cutouts/europe-2024-sarah3-era5.nc
+
+# PyPSA-Eur `renewable.solar.resource`, less its dc_ac_ratio (1.25): EarthPV's capacities are
+# module (DC) MWp, and with a dc_ac_ratio atlite reads a layout as AC capacity.
+pv:
+  panel: CSi
+  orientation: {slope: 35.0, azimuth: 180.0}
+
+published_pages: /home/tobi/earthpv_data/stage_wt_below400_more/docs/assets/interactive/{aoi}_pv_evidence_atlas.html
+# Every member's mapping leads, joined into one file (europe_pv_leads.geojson, owner 2026-12-17):
+# the files each country's atlas links (configs/atlas_leads.json), looked up here in order:
+# release_leads.py's --out, then France's audited release (france-osm-leads-2026-10-22),
+# downloaded with `gh release download france-osm-leads-2026-10-22 -p 'france_pv_leads*.geojson'`.
+leads_dirs:
+  - /home/tobi/earthpv_data/pv_new_leads_2026-11-02
+  - data/europepv/leads_france
+# Member inputs (pred_dir, osm_solar, the below-400 half) as the combined atlas names them.
+members_from: configs/combined/europe.yaml
+overrides:
+  # The published page (2026-11-19, 983c897) is the localized ResNet run, not data/predictions.
+  denmark: {pred_dir: data/predictions_resnet_20261119}
+# Run on another machine (PR #53): only its page's cells are here, split by area.
+page_only: [sweden]
+
+# PyPSA-Eur config.default.yaml `countries`, ISO2 -> EarthPV AOI (null: no atlas yet).
+countries:
+  AL: albania
+  AT: austria
+  BA: bosnia_herzegovina
+  BE: belgium
+  BG: bulgaria
+  CH: switzerland
+  CZ: czechia
+  DE: germany
+  DK: denmark
+  EE: estonia
+  ES: spain
+  FI: finland
+  FR: france
+  GB: united_kingdom
+  GR: greece
+  HR: croatia
+  HU: hungary
+  IE: ireland
+  IT: italy
+  LT: lithuania
+  LU: luxembourg
+  LV: latvia
+  ME: montenegro
+  MK: north_macedonia
+  NL: netherlands
+  "NO": norway
+  PL: poland
+  PT: portugal
+  RO: romania
+  RS: serbia
+  SE: sweden
+  SI: slovenia
+  SK: slovakia
+  XK: kosovo
+
+# The half below 400 m2 where a register prices it and the country's page has none yet
+# (scripts/europepv_below400.py, then europepv_layout.py): release 1 of
+# docs/issues/europepv-below-400-release-plan.md. Each register is priced by the method
+# `register_placement_test.py choose` picked for it (owner, 2026-12-16: "for the European
+# atlas use for now the best scoring method"), at the constant the test fitted, and only
+# inside its own municipalities. Germany, the United Kingdom and Switzerland keep the
+# roofband halves their pages publish. `class` is the register's own size class: what lies
+# between its edge and about 72 kWp (400 m2 of modules) is not measured. `tested_per` is the
+# unit the gates were read at (decision 9). `states`: release-1 states allowed (default [1]).
+# `level_overlap`: the register counts every size, so its level is cut by what the member's
+# atlas already credits inside its municipalities (`roof`: rooftop arrays of 400 m2 and up;
+# `ground_unmapped`: ground PV beyond the mapped parks; scripts/europepv_below400.py).
+# Romania, Sweden, Lithuania and Lower Austria were added on the owner's word (2026-12-17:
+# "implement it for all countries you have mentioned here as candidates"), Lithuania at
+# state 2 and the two every-size registers with `level_overlap`. `partly_imaged: register`:
+# a municipality the test left out because its atlas imaged under 95% of its roofs gets its
+# own register figure x the share imaged, not the constant fitted on the fully imaged ones.
+below400:
+  netherlands:
+    registers: [netherlands]
+    class: installations up to 15 kWp (panel, DC)
+    tested_per: municipality (gemeente)
+    not_measured: rooftops of 15 to about 72 kWp, published only with larger roofs
+  belgium:
+    registers: [belgium, wallonia]
+    class: up to 72 kVA in Flanders, up to 10 kVA in Wallonia (inverter, AC)
+    tested_per: municipality (gemeente, commune)
+    not_measured: >-
+      Brussels and the Walloon communes outside ORES's grid; in Wallonia, rooftops of 10 to
+      about 72 kVA
+  luxembourg:
+    registers: [luxembourg]
+    class: installations up to 72 kW, rooftop and ground together
+    tested_per: commune
+  france:
+    registers: [france_departement]
+    class: units up to 72 kW, rooftop and ground together, read back to 31 July 2024
+    tested_per: departement (per commune it fails the gates)
+  portugal:
+    registers: [portugal_concelho]
+    class: self-consumption units up to 30 kW
+    tested_per: municipality (concelho; per parish it fails the gates)
+    not_measured: the Azores and Madeira; rooftops of 30 to about 72 kWp
+  hungary:
+    registers: [hungary_district]
+    class: household-sized plants up to 50 kVA (inverter, AC)
+    tested_per: district (jaras; per settlement it fails the gates)
+    not_measured: rooftops of 50 kVA to about 72 kWp
+  greece:
+    registers: [greece_pe]
+    class: net-metered PV on buildings up to 72 kW
+    tested_per: regional unit (per municipality it sits on the gate)
+    not_measured: >-
+      the old rooftop programme (up to 10 kW, feed-in, 375.4 MW nationally), a separate
+      scheme in no municipal table
+  romania:
+    partly_imaged: register
+    registers: [romania]
+    class: >-
+      household (natural-person) prosumers, 6.4 kW on average, at the end of September 2026
+    tested_per: county (judet)
+    not_measured: >-
+      the prosumers that are firms or institutions (legal persons, 2,116 MW nationally, some
+      of them ground arrays of several MW), which the register counts apart and in no county
+      table of its size class
+  sweden:
+    partly_imaged: register
+    registers: [sweden]
+    class: installations below 20 kW, almost all on homes, at the end of 2024
+    tested_per: kommun
+    not_measured: rooftops of 20 to about 72 kWp, and the cells its atlas did not image
+  lithuania:
+    partly_imaged: register
+    registers: [lithuania]
+    states: [1, 2]
+    class: >-
+      on-site prosumers of every size, rooftop and ground together, at the end of 2024; the
+      on-site arrays of 72 kWp and up the model missed are inside it
+    tested_per: municipality (savivaldybe)
+    level_overlap: [roof]
+  austria:
+    partly_imaged: register
+    registers: [lower_austria]
+    class: >-
+      every PV system in Lower Austria in December 2024, less its mapped parks; the rooftops
+      of 72 kWp and up the model missed are inside it
+    tested_per: Gemeinde (Lower Austria only)
+    level_overlap: [roof, ground_unmapped]
+    not_measured: the other eight federal states, which publish no municipal figure
+  czechia:
+    level_only: true
+    registers: [czechia]
+    max_kwp: 100
+    placement: any
+    class: all PV installations up to 100 kW, national total
+    tested_per: national total; no sub-national truth
+    not_measured: the geographic distribution and every cell below the national total
+  slovenia:
+    level_only: true
+    registers: [slovenia]
+    max_kwp: 72
+    placement: any
+    class: individual household self-supply PV, national total
+    tested_per: national total; no sub-national truth
+    not_measured: the geographic distribution and every cell below the national total
+  croatia:
+    level_only: true
+    registers: [croatia]
+    max_kwp: 72
+    placement: any
+    class: household self-supply customers, national total
+    tested_per: national total; no sub-national truth
+    not_measured: the geographic distribution and every cell below the national total
+  norway:
+    level_only: true
+    registers: [norway]
+    scope: elhub
+    scope_kind: register
+    allocation: region
+    max_kwp: 100
+    placement: any
+    class: prosumer solar on combined E19 metering points, up to 100 kW AC, end-2026-09-30
+    tested_per: register total; no sub-municipal truth
+    not_measured: municipalities outside the Elhub register and every cell below its total

@@ -1,0 +1,43 @@
+{
+ "aoi": "yemen",
+ "derived": "2026-12-09",
+ "run": "data/predictions_v25/yemen",
+ "threshold": 0.3,
+ "mapped_reference": "data/labels/yemen_overpass_solar.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 10,
+   "outline_m2": 165049,
+   "mapped_m2": 75179,
+   "ratio": 2.195,
+   "ci90": [
+    1.945,
+    2.607
+   ],
+   "median_outline_over_mapped": 2.323
+  },
+  "ground": {
+   "n": 9,
+   "outline_m2": 156341,
+   "mapped_m2": 66379,
+   "ratio": 2.355,
+   "ci90": [
+    1.56,
+    3.524
+   ],
+   "median_outline_over_mapped": 2.657
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 19,
+  "reproduced": 1.0,
+  "placement_agrees": 1.0
+ },
+ "priced_ratio": 2.5,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}

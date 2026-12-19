@@ -1,0 +1,72 @@
+# TerraTorch fine-tuning config -- v39's Texas corpus + the review's NOT-SOLAR verdicts as
+# negatives (scripts/verdict_hard_negatives.py, 2026-11-19: an experiment).
+#
+# Identical recipe to configs/terramind_pv_v39_texas.yaml (backbone, necks, decoder, loss, lr,
+# schedule, monitor, patience, snapshots). The only variable is the corpus: v39's own index
+# (data/chips/combined_texas, unchanged since 2026-11-12) plus data/chips/texas_verdict_neg's
+# train half, each chip repeated as often as v39's corpus repeats a Texas chip (8x), i.e. a
+# verdict chip weighs what any Texas chip weighs. The test half and every verdict chip in the
+# Bexar holdout are `test` here, so they neither train nor pick the epoch.
+#
+# Compared with configs/terramind_pv_v47c_texas_control.yaml, the same recipe and seed on
+# v39's corpus alone: every verdict outline was drawn by v39, so any retrain misses some of
+# them by chance, and only a control separates that from the negatives' effect.
+# scripts/run_texas_verdict_negatives.sh runs both and the decision.
+
+data:
+  index_path: data/chips/combined_texas_verdictneg/index.parquet
+  batch_size: 8
+  num_workers: 4
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    # terramind_v1_tiny fits the GTX 1060; bump to _small if a bigger GPU is used.
+    backbone: terramind_v1_tiny
+    backbone_pretrained: true
+    backbone_modalities: [S2L2A]
+    backbone_bands:
+      S2L2A: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+              NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    necks:
+      - name: SelectIndices
+        indices: [2, 5, 8, 11]
+      - name: ReshapeTokensToImage
+        remove_cls_token: false
+      - name: LearnedInterpolateToPyramidal
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32]
+    num_classes: 2
+    rescale: true
+  # Recall-first: Tversky with beta>alpha penalises false negatives (missed PV) harder
+  # than false positives. gamma=1 = plain Tversky (no focal term).
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 60
+  accumulate_grad_batches: 2
+
+checkpoint_dir: data/models/v47_texas_verdictneg
+patience: 8
+# Same monitor as v5 (val/mIoU), so the two are selected the same way.
+monitor: val/mIoU
+monitor_mode: max
+# Keep a slim checkpoint of each of the last 12 epochs (data/models/v47_texas_verdictneg/snapshots,
+# ~400 MB on moreaidata): run_country_compute.sh then picks the local checkpoint by installation
+# recall at the val/mIoU pick's pixel precision (scripts/pick_checkpoint_by_recall.py), not by
+# val/mIoU alone. Training itself is unchanged. PICK_BY_RECALL=0 restores the val/mIoU pick.
+snapshots: {keep_last: 12}
+
+# Both v47 runs share one seed, so the corpus is the only difference between them.
+seed: 47
+# A killed run continues from its own last.ckpt (run_texas_verdict_negatives.sh retries).
+resume: true

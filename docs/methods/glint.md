@@ -515,6 +515,58 @@ is there. The three surveys run so far already meet it:
 | India | 2,929 | 1,406 | 977 | 397 | 201 | `india2000`, a sample of 2,000 |
 | Pakistan | 608 | 256 | 203 | 172 | 79 | `country2000`, a size-stratified sample of 2,000 |
 
+## Glint per pixel: a review panel and an extent check (2026-12-04)
+
+Everything above reduces a scene to a few numbers per target. `src/earthpv/glint_pixels.py`
+keeps the pixels: each acquisition is read onto one 10 m grid in the target's UTM zone, and a
+pixel is **lit** when green and near infrared both rise at least 5 robust sigmas and 0.05
+above its own baseline, to 1.5 times it, by about as much as each other (near infrared's rise
+over green's between 0.5 and 2). A scene counts when SCL finds the target imaged, little cloud
+in a 300 m frame around the window (not inside it, since SCL calls a saturated glint cloud),
+almost no cloud shadow inside (a cloud casts one, a glint does not), and a window background
+at its usual level. Two uses, both evidence for a person and never a verdict:
+
+- **A fourth panel on the review pages** (`blob-review` or `large-review` `package
+  --glint-flash`, off by default): the Sentinel-2 scene in which the outline glinted, so a
+  reviewer sees a park flash white in its own shape. It is free Copernicus data like the
+  composite, so the page stays Sentinel-2 only; `apply` keeps the day in review.csv's `glint`
+  column. An outline without a fourth panel is no evidence against PV.
+- **The glint-extent check** (`scripts/glint_extent_check.py`): on the dates a mapped polygon
+  glints, the pixels lit with it on at least two of them and joined to it. A polygon is
+  flagged when that glint covers at least 1.5 times its area, and at least 2,000 m&sup2; of it
+  lies over 20 m from any mapped solar and above five times what chance lights there (the
+  window's own lit rate on its other dates). A flag is a lead for a mapper: an extension
+  built after the tracing, a block never traced. Only panels of the polygon's own pose can
+  show up, so a dark result says nothing.
+
+**What tells a glint from a surface that brightened.** The first version took a centre-pivot
+field in Egypt, turned to bare soil on one date, for a flash (blob q0003, judged not PV). The
+France pose survey's series show what real glints look like: on the 1,921 spike dates of 400
+validated installations that agree with their fitted pose, the outline's brightest pixels reach
+green 0.42 or more on 95% of dates (median 1.16, often saturated) and near infrared 0.54, and
+near infrared rises by 0.59 to 1.65 times green's rise (median 0.89). The field reached green
+0.31 at most, with a ratio of 1.36. So a target only glints on a scene where at least two lit
+pixels reach 0.40 in both bands, and a pixel lit on more than a fifth of the other dates is a
+surface that changed and never counts.
+
+**Choosing the scenes.** A year holds 70 to 300 acquisitions per point. The panel and the
+check read only the ones most likely to glint for a common pose (panels facing the equator at
+22 &plusmn; 8 degrees, a quarter single-axis trackers), with the sun angles from each item's
+metadata and the view angles from one granule metadata file per relative orbit and tile, plus
+a few of the least likely as the baseline. The view angles matter: the first version assumed a
+nadir view and a tilt near the latitude, and ranked the survey's glint days of three French
+parks 32nd to 92nd of about 170. With them, 9 of 12 validated French parks of 5 ha and more
+have a glint day among the 12 scenes read, and the panel found a flash on all three test parks,
+each on a day the survey had recorded, with the brightest lit pixels at green 1.66 to 1.73.
+These parks face the way Sentinel-2 can see, so 9 of 12 is the rate where glint is possible at
+all. Four Egyptian blobs (three judged PV) gave no flash in 12 scenes each.
+
+**Cost and the resource rule.** About 10 to 40 MB per review outline and 5 to 60 MB per extent
+target, about 1 to 3 minutes each while a compose shares the line. Both wait while a compose or
+another glint pull runs or with under 5 GB free (`glint_pixels.busy_reasons`;
+`--glint-ignore-busy` / `--ignore-busy` override), cap the targets per run, and cache each
+result, so a run resumes; a target whose reads mostly failed is tried again.
+
 ## Research scripts
 
 | Script | What it answers |
@@ -537,3 +589,6 @@ is there. The three surveys run so far already meet it:
 | `glint_s2_example_grid.py` | builds the [Sentinel-2 image gallery](../glint_examples.md) |
 | `build_pv_pose_country2000.py` | builds the [pose survey page](../results/pv-pose.md) |
 | `glint_pose_survey.py` | pose survey of every mapped installation above a size floor, any country: dissolved targets, geographic chunks, one read per acquisition (France, 2026-10-22) |
+| `glint_extent_check.py` | mapped solar whose glint reaches well beyond it, flagged for a mapper (`run --survey <name>` or `run --aoi <aoi>`, then `report`) |
+| `oversize_review.py package --glint-flash` | the review pages' optional fourth panel, the scene an outline glinted in |
+| `glint_window_projection.py` | what a four- or six-year window buys for installations of 400 m<sup>2</sup> and up (bounded and pooled projections of the two-year study), and why no window widens the observable azimuths; reads no pixels (open question 13) |

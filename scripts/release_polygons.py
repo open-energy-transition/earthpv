@@ -335,6 +335,9 @@ def main() -> int:
     args = ap.parse_args()
 
     os.chdir(ROOT)
+    # A `publish_cells_only` country (Ukraine, owner 2026-12-17) publishes no outline.
+    from earthpv import atlas_config
+    atlas_config.refuse_if_publish_cells_only(args.aoi, "outlines")
     args.out.mkdir(parents=True, exist_ok=True)
     if args.osm_solar and len(args.aoi) > 1:
         ap.error("--osm-solar names one country's file")
@@ -343,7 +346,8 @@ def main() -> int:
         osm = ROOT / args.osm_solar if args.osm_solar else atlas_osm_solar(aoi)
         print(f"  {aoi}: OSM rows from {_rel(osm)}")
         manifest["aois"][aoi] = build(aoi, args.out, osm)
-    manifest["aois"] = dict(sorted(manifest["aois"].items()))
+    manifest["aois"] = dict(sorted((a, e) for a, e in manifest["aois"].items()
+                                   if not atlas_config.publishes_cells_only(a)))
     manifest["release"] = f"https://github.com/{REPO}/releases/tag/{TAG}"
 
     entries = manifest["aois"]

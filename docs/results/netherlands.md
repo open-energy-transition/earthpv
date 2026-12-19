@@ -15,11 +15,20 @@ Interactive: [the Netherlands under Countries](../atlas-netherlands.md).
 | | |
 | --- | --- |
 | Verified | **3,708.6 MWp** (90% 2,710 to 5,198) |
-| Best estimate | **4,567.3 MWp** (90% 3,711 to 6,109) |
-| Generation | 4.9 TWh/yr from Best (90% 4.0 to 6.6), 1,077 kWh/kWp |
+| Best estimate | **5,161.4 MWp** (90% 4,158 to 6,668) |
+| Generation | 5.6 TWh/yr from Best (90% 4.5 to 7.2), 1,079 kWh/kWp |
 | Grid | 541 imaged cells of 0.1&deg;, of the 587 that cover the country; 12 provinces (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 10 July |
 | Model | `v5_combined_france` epoch 25 at threshold 0.98, general (the localized `v32` lost; see below) |
+
+!!! note "Revised on 9 December: this run's own roof outline ratio"
+    Until 9 December this page read Best 4,567.3 MWp (90% 3,711 to 6,109). A roof lead judged
+    solar counted 1/2.5 of its outline, the ratio of a model outline to the array it found
+    in Pakistan. This run's own roof outlines of 1 to 10 ha, re-drawn from its rasters and
+    matched to the arrays mapped in OpenStreetMap, cover 1.17 times the mapped array
+    (40 outlines, 90% 1.05 to 1.38), so a judged roof lead now counts 1/1.17 of its outline (owner,
+    9 December; [register](../experiments.md#each-runs-own-roof-outline-ratio-2026-12-09)). Best rises by 594.1 MWp, all of it rooftop;
+    Verified did not move.
 
 !!! note "Large installations judged before publication"
     On 10 November the owner judged, on the [large installation review](../contribute/review.md),
@@ -29,7 +38,8 @@ Interactive: [the Netherlands under Countries](../atlas-netherlands.md).
     outline at 1/2.5 of its area, since the model draws about 2.5 times the array) and one
     judged not solar counts nothing. Best rose from 3,927.2 to 4,567.3 MWp; Verified did not
     move. Dutch roof outlines sit on their footprints more tightly than elsewhere, so 1/2.5,
-    measured in Pakistan, may discount them too much.
+    measured in Pakistan, discounted them too much: since 9 December they count 1/1.17
+    (above).
 
 !!! warning "A precision floor, and blind to most Dutch solar"
     The Netherlands has **no calibration quadrats**, so there is no `roofclf` half and no
@@ -37,7 +47,7 @@ Interactive: [the Netherlands under Countries](../atlas-netherlands.md).
     corrected (`--recall-reference none`), so the arrays the strict threshold misses are not
     added back. Statistics Netherlands (CBS) counts **29,426.5 MWp** of panels at the end of
     2025 ([85005NED](https://www.cbs.nl/nl-nl/cijfers/detail/85005NED), provisional), so Best
-    is about 16% of the fleet. 12.6 GWp of that is in systems of 15 kWp or less. Read this page
+    is about 18% of the fleet. 12.6 GWp of that is in systems of 15 kWp or less. Read this page
     as a map of the parks, the largest roofs and what is mapped, not as an estimate of Dutch
     solar. Panels imported directly from China, 226.7 GW from January 2017 to August 2026
     ([Ember](https://ember-energy.org/data/china-solar-exports-data/)), are nearly eight times
@@ -48,28 +58,28 @@ Interactive: [the Netherlands under Countries](../atlas-netherlands.md).
 
 | Province | Verified (MWp) | Best (MWp) | CBS, end of 2025 (MWp) | Best as a share of CBS |
 | --- | ---: | ---: | ---: | ---: |
-| Noord-Brabant | 441.3 | 607.4 | 4,998.1 | 12.2% |
-| Gelderland | 508.6 | 602.0 | 3,918.7 | 15.4% |
-| Zuid-Holland | 178.1 | 318.4 | 3,464.7 | 9.2% |
-| Noord-Holland | 209.9 | 303.6 | 2,662.0 | 11.4% |
-| Overijssel | 261.8 | 303.9 | 2,395.5 | 12.7% |
-| Limburg | 221.1 | 304.3 | 2,222.6 | 13.7% |
-| Groningen | 515.3 | 544.4 | 1,984.0 | 27.4% |
-| Drenthe | 427.7 | 456.1 | 1,816.1 | 25.1% |
-| Utrecht | 74.8 | 120.3 | 1,576.9 | 7.6% |
-| Fryslân | 211.3 | 234.8 | 1,470.7 | 16.0% |
-| Flevoland | 302.0 | 331.9 | 1,350.2 | 24.6% |
-| Zeeland | 227.4 | 255.4 | 1,121.1 | 22.8% |
-| **Netherlands** | **3,708.6** | **4,567.3** | **29,426.5** | **15.5%** |
+| Noord-Brabant | 441.3 | 725.5 | 4,998.1 | 14.5% |
+| Gelderland | 508.6 | 657.0 | 3,918.7 | 16.8% |
+| Zuid-Holland | 178.1 | 450.4 | 3,464.7 | 13.0% |
+| Noord-Holland | 209.9 | 382.0 | 2,662.0 | 14.4% |
+| Overijssel | 261.8 | 320.3 | 2,395.5 | 13.4% |
+| Limburg | 221.1 | 358.4 | 2,222.6 | 16.1% |
+| Groningen | 515.3 | 561.2 | 1,984.0 | 28.3% |
+| Drenthe | 427.7 | 467.4 | 1,816.1 | 25.7% |
+| Utrecht | 74.8 | 164.4 | 1,576.9 | 10.4% |
+| Fryslân | 211.3 | 251.3 | 1,470.7 | 17.1% |
+| Flevoland | 302.0 | 346.2 | 1,350.2 | 25.6% |
+| Zeeland | 227.4 | 273.3 | 1,121.1 | 24.4% |
+| **Netherlands** | **3,708.6** | **5,161.4** | **29,426.5** | **17.5%** |
 
-The provinces sum to 3,579.3 MWp Verified and 4,382.5 MWp Best; the rest of the national
+The provinces sum to 3,579.3 MWp Verified and 4,957.4 MWp Best; the rest of the national
 totals lies in border cells outside them. CBS assigns 445.9 MWp to no province. The shares are
 highest in Groningen, Drenthe, Flevoland and Zeeland, where large ground-mounted systems are
-37% to 50% of CBS's figure, and lowest in Utrecht and the two Hollands, where they are 7% to
+37% to 50% of CBS's figure, and low in Utrecht and the two Hollands, where they are 7% to
 13%; Spearman's rho between Best and CBS over the twelve is
-0.56. CBS splits its national figure into 6,222.2 MWp of large ground-mounted systems,
+0.72 (0.56 before the roof leads were priced at this run's own ratio). CBS splits its national figure into 6,222.2 MWp of large ground-mounted systems,
 10,564.4 MWp of large rooftop systems and 12,639.9 MWp of systems up to 15 kWp; Best places
-3,636.1 MWp on the ground and 931.2 MWp on roofs. CBS counts panel (DC) capacity. None of
+3,636.1 MWp on the ground and 1,525.3 MWp on roofs. CBS counts panel (DC) capacity. None of
 these figures is ground truth for this map.
 
 ## Localizing the detector
@@ -101,7 +111,7 @@ them.
 ground-mounted to rooftop capacity: segmentation finds 121 MWp on roofs against 2,851 MWp on
 the ground. As in [Belgium](belgium.md), rooftop systems are mostly below what the sensor
 resolves, so the rooftop denominator is small. Whether the model's unmapped ground outlines are
-themselves right has **not been checked by eye in the Netherlands**; Best adds 858.7 MWp over
+themselves right has **not been checked by eye in the Netherlands**; Best adds 1,452.8 MWp over
 Verified, most of it the judged large roofs.
 
 ## What is counted

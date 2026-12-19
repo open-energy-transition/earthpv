@@ -1,0 +1,30 @@
+# Bulgaria's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Bulgaria, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Bulgaria's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/bulgaria_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/bulgaria.md; nothing here quotes a figure a rebuild could change.
+
+title: Bulgaria
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Sofia", 23.322, 42.698]
+  - ["Varna", 27.917, 43.207]
+  - ["Plovdiv", 24.75, 42.142]
+  - ["Burgas", 27.472, 42.494]
+  - ["Ruse", 25.954, 43.848]
+  - ["Stara Zagora", 25.626, 42.425]
+  - ["Pleven", 24.618, 43.409]
+  - ["Dobrich", 27.83, 43.569]
+  - ["Shumen", 26.925, 43.27]
+  - ["Pernik", 23.031, 42.609]
+  - ["Sliven", 26.315, 42.682]
+  - ["Yambol", 26.511, 42.484]
+  - ["Haskovo", 25.556, 41.935]
+  - ["Blagoevgrad", 23.091, 42.011]
+  - ["Veliko Tarnovo", 25.632, 43.082]
+  - ["Vratsa", 23.548, 43.203]

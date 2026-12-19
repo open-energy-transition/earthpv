@@ -1,0 +1,30 @@
+# Japan's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Japan, national, a member of the japan regional atlas (configs/combined/japan.yaml),
+# set up 2026-12-04 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Japan's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/japan_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/japan.md; nothing here quotes a figure a rebuild could change.
+
+title: Japan
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Tokyo", 139.764, 35.677]
+  - ["Yokohama", 139.634, 35.45]
+  - ["Osaka", 135.501, 34.694]
+  - ["Nagoya", 136.9, 35.185]
+  - ["Sapporo", 141.354, 43.062]
+  - ["Fukuoka", 130.402, 33.59]
+  - ["Kawasaki", 139.704, 35.531]
+  - ["Kobe", 135.194, 34.693]
+  - ["Kyoto", 135.768, 35.012]
+  - ["Hiroshima", 132.452, 34.392]
+  - ["Saitama", 139.646, 35.862]
+  - ["Sendai", 140.869, 38.268]
+  - ["Chiba", 140.106, 35.607]
+  - ["Setagaya", 139.653, 35.647]
+  - ["Kitakyushu", 130.875, 33.883]
+  - ["Sakai", 135.483, 34.574]

@@ -1,0 +1,6 @@
+# Jiangsu and Shandong (2026-12-04), written by
+# /home/tobi/earthpv_data/stage_japan_20261204/china_provinces_setup.py.
+# 2026-12-11: building floor back to the default 1000 (CMAB footprints; see configs/aoi.yaml).
+# aoi | bbox | ISO3 | Overpass tiles | building floor | compose after | Geofabrik
+jiangsu|116.4,30.8,122.0,35.2|CHN|4x3||japan|asia/china
+shandong|114.9,34.5,122.7,38.4|CHN|6x3||japan|asia/china

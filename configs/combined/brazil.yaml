@@ -1,0 +1,58 @@
+# Brazil (owner, 2026-12-04: "Please also start an atlas for Brazil and 2 Chinese Provinces
+# with lots of PV"). A region of one member, as configs/combined/japan.yaml, so that
+# scripts/regional_atlas.py sets the country run up (AOI block, localized-ResNet config, atlas
+# config, links onto the SD card, queue row from the Geofabrik extract):
+#
+#   python scripts/regional_atlas.py setup brazil
+#   python scripts/regional_atlas.py prep  brazil     (or prep-one brazil brazil)
+#
+# The queue for Brazil runs in earthpv-brazil-china-queue with Jiangsu and Shandong
+# (configs/queue/china.rows), after Japan's compose (`compose_after`).
+#
+# Compose window from a per-city STAC preflight (2026-12-04; distinct days under 30% tile cloud
+# on each city's best MGRS tile). The South has no dry season: May-Oct gave Curitiba 6 and
+# Florianopolis 9, Apr-Nov 11 and 12, Jun-Nov 7 and 8. Twelve months (Dec 2025 - Nov 2026)
+# lift them to 19 and 25 and every city but Recife to at least 18; compose takes each cell's
+# 12 least cloudy scenes, so in the dry interior those are still dry-season scenes. Recife
+# has 4 clear days on its best tile in every window (unexplained; check its cells' scene
+# counts after compose).
+#
+#   city            May-Oct  Apr-Nov  Jun-Nov  Dec25-Nov26
+#   Sao Paulo            15       20       15       29
+#   Rio                  21       28       17       38
+#   Belo Horizonte       35       38       33       42
+#   Brasilia             67       77       60       88
+#   Salvador             23       28       22       36
+#   Fortaleza            19       19       18       20
+#   Recife                4        4        4        4
+#   Manaus               34       36       35       41
+#   Belem                24       26       25       27
+#   Curitiba              6       11        7       19
+#   Porto Alegre         23       31       20       53
+#   Goiania              37       45       36       53
+#   Campo Grande         20       25       19       37
+#   Cuiaba               26       31       26       36
+#   Teresina             45       57       53       60
+#   Sao Luis             14       17       16       18
+#   Natal                15       22       20       36
+#   Florianopolis         9       12        8       25
+#   Janauba              40       48       35       60
+#   Petrolina            30       39       34       45
+#   Porto Velho          54       60       55       65
+#
+# VIDA BRA is 17.6 GB raw (Google + Microsoft). The building floor is decided from the prep's
+# cell counts against the SD card's free space before compose starts (owner's call if the
+# 1,000 floor does not fit).
+name: brazil
+title: Brazil's PV Atlas
+setup_defaults:
+  compose_window: ["2025-12-01", "2026-11-30"]
+  min_buildings: 1000
+  # New datasets go on the SD card (owner, 2026-12-02; CLAUDE.md); chips stay on aidisc's NVMe.
+  composites_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/composites
+  data_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv
+  chips_root: local
+members:
+  brazil:
+    label: Brazil
+    setup: {iso3: BRA, iso2: BR, geofabrik: south-america/brazil, wave: 1, compose_after: japan}

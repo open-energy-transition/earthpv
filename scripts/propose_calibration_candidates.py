@@ -243,8 +243,10 @@ def slug(text: str) -> str:
     return s or "area"
 
 
-def esri_capture(lon: float, lat: float, retries: int = 3) -> dict | None:
-    """Esri World Imagery metadata at a point, for the layer serving `ESRI_ZOOM`."""
+def esri_point(lon: float, lat: float, retries: int = 3) -> dict | None:
+    """Esri World Imagery metadata at a point: the capture serving `ESRI_ZOOM` (`date` None
+    where no layer serves that level) and `max_level`, the deepest tile level Esri holds
+    there, which the review pages' live Esri panels stop at. None when the query failed."""
     q = urllib.parse.urlencode({
         "returnGeometry": "false", "geometry": f"{lon},{lat}", "inSR": 4326,
         "geometryType": "esriGeometryPoint", "f": "json",
@@ -253,15 +255,25 @@ def esri_capture(lon: float, lat: float, retries: int = 3) -> dict | None:
         try:
             with urllib.request.urlopen(f"{ESRI_METADATA}?{q}", timeout=30) as r:
                 feats = json.load(r).get("features", [])
+            levels = [f["attributes"].get("MaxMapLevel") for f in feats]
+            out = {"date": None, "res_m": None, "name": "",
+                   "max_level": max((v for v in levels if v is not None), default=None)}
             for f in feats:
                 a = f["attributes"]
                 if a.get("MinMapLevel", 99) <= ESRI_ZOOM <= a.get("MaxMapLevel", -1) and a.get("SRC_DATE2"):
-                    return {"date": datetime.fromtimestamp(a["SRC_DATE2"] / 1000, timezone.utc).date(),
-                            "res_m": a.get("SRC_RES"), "name": a.get("NICE_NAME") or ""}
-            return None
+                    out.update(date=datetime.fromtimestamp(a["SRC_DATE2"] / 1000, timezone.utc).date(),
+                               res_m=a.get("SRC_RES"), name=a.get("NICE_NAME") or "")
+                    break
+            return out
         except Exception:  # noqa: BLE001 -- network hiccup; retried, then reported as unknown
             time.sleep(2 * (attempt + 1))
     return None
+
+
+def esri_capture(lon: float, lat: float, retries: int = 3) -> dict | None:
+    """Esri World Imagery metadata at a point, for the layer serving `ESRI_ZOOM`."""
+    p = esri_point(lon, lat, retries)
+    return None if p is None or p["date"] is None else p
 
 
 def imagery_gate(poly, earliest: date) -> tuple[bool, dict]:

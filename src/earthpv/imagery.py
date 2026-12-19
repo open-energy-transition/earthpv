@@ -47,6 +47,7 @@ ES_STAC_URL = "https://earth-search.aws.element84.com/v1"
 # running several workers; the timeout is then still doing its job (catching a cell that
 # is genuinely stuck) without firing on every cell.
 PC_TIMEOUT_S = int(os.environ.get("EARTHPV_PC_TIMEOUT_S", "60"))
+PC_MAX_PATIENCE_S = 1800  # the most `annual_composite` stretches PC_TIMEOUT_S for more scenes
 _PC_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=24, thread_name_prefix="pc-attempt")
 # Escape hatch for a PC outage that lasts longer than a compose run.
 #
@@ -62,6 +63,23 @@ _PC_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=24, thread_name
 # attempt entirely, which removes both the wasted bandwidth and the 60 s per-cell
 # penalty. Unset (the default) keeps the PC-first behaviour every earlier run used.
 _PROVIDER_OVERRIDE = os.environ.get("EARTHPV_STAC_PROVIDER", "").strip().lower() or None
+
+
+def harmonize_offset() -> bool:
+    """`EARTHPV_HARMONIZE_OFFSET=1` puts every scene on the post-2022 scale (DN = 10000 x
+    reflectance + 1000, processing baseline >= 04.00), the scale every composite and model here
+    uses: Planetary Computer serves older scenes (baseline 02.xx/03.xx) with no offset, so an
+    early epoch composited as is reads 1000 DN darker everywhere. Off by default (every earlier
+    composite was built without it); an old-epoch layer for a change or before/after test sets
+    it, and compose stamps `earthpv_offset_harmonized` into the composite's tags."""
+    return os.environ.get("EARTHPV_HARMONIZE_OFFSET", "") == "1"
+
+
+def _baseline(item) -> float:
+    try:
+        return float(item.properties.get("s2:processing_baseline", "0"))
+    except (TypeError, ValueError):
+        return 0.0
 # SCL classes to keep: 4 vegetation, 5 bare, 6 water, 7 unclassified, 11 snow(excl)
 _SCL_VALID = (4, 5, 6, 7)
 MAX_CLOUD = 60  # scene-level filter; per-pixel SCL masking below
@@ -71,7 +89,7 @@ MAX_CLOUD = 60  # scene-level filter; per-pixel SCL masking below
 FULL_COVERAGE = 0.99
 # Reject a composite when one band is empty (0) over this much more of the cell than
 # another. SCL masking empties every band together, so a healthy composite sits at ~0; a
-# band whose reads all failed (`fail_on_error=False` turns them into NaN -> 0) does not.
+# band whose reads all failed (masked by `_mask_valid`, so NaN -> 0) does not.
 BAND_DROPOUT_MAX = 0.02
 
 # Earth Search serves the same COG assets keyed by common band name; the rest of
@@ -81,6 +99,24 @@ _ES_BAND_FOR = {
     "B06": "rededge2", "B07": "rededge3", "B08": "nir", "B8A": "nir08",
     "B11": "swir16", "B12": "swir22", "SCL": "scl",
 }
+
+
+def _mask_valid(ds: xr.Dataset, bands, valid: xr.DataArray) -> xr.Dataset:
+    """The bands where the scene classification is clear AND the DN is not 0.
+
+    `odc.stac.load(..., fail_on_error=False)` fills a band read that failed with the band's
+    nodata value, 0, and leaves it unmasked; the SCL test does not catch it either, as that
+    scene's SCL may well have loaded. A few such scenes darkened B04-B12 (or B8A alone) by
+    35% to 76% without emptying any band, so BAND_DROPOUT_MAX never fired: 4 of 47 cells read
+    with 12 scenes, 8 with 36, and 28 of Greece's 1,394 published composites
+    (results/compose_reducer_check/README.md, 2026-12-09). 0 is the declared nodata of both
+    providers' assets: with the baseline >= 04.00 offset no valid Planetary Computer pixel
+    reads 0, and Earth Search, which removes the offset itself, clamps its darkest pixels at 1
+    (red and NIR over the Aegean, four scenes, no 0 among SCL-valid pixels). So this changes a
+    composite only where a failed read had leaked in.
+    """
+    sub = ds[bands]
+    return sub.where((sub > 0) & valid)
 
 
 @lru_cache(maxsize=1)
@@ -115,7 +151,7 @@ def _season_median(
         fail_on_error=False,
     )
     valid = ds["SCL"].isin(_SCL_VALID)
-    masked = ds[S2_BANDS].where(valid)
+    masked = _mask_valid(ds, S2_BANDS, valid)
     return masked.median(dim="time", skipna=True)
 
 
@@ -229,14 +265,49 @@ def _resampling_spec(mode: str, es: bool) -> str | dict:
 # mean. The cost is that a mean cannot reject residual cloud SCL missed, which "trimmed"
 # exists for: it drops the top and bottom decile per pixel before averaging.
 #
-# DEFAULT STAYS "median". Changing the reducer changes every composite, exactly like
-# BAND_RESAMPLING, and a model calibrated on medians and scored on means is a domain shift
-# rather than an improvement. `run_compose` inherits an AOI's existing reducer for the same
-# reason. Shipping this nationally means recompositing, which open-questions #18 prices at
-# roughly 2 TB of transfer per country -- so it is free for the NEXT country and expensive
-# for the existing ones.
+# `annual_composite`'s own default stays "median", so every caller that builds a layer for an
+# existing AOI is unchanged: a model calibrated on medians and scored on means is a domain
+# shift rather than an improvement. `run_compose` inherits an AOI's existing reducer for the
+# same reason, and only an AOI with no composites yet gets FRESH_AOI_REDUCER (owner,
+# 2026-12-04: the trimmed mean for every future atlas). Recompositing an existing country costs
+# roughly 2 TB of transfer, so it is free for the NEXT country and expensive for the existing
+# ones.
 REDUCERS = ("median", "mean", "trimmed")
 DEFAULT_REDUCER = "median"
+FRESH_AOI_REDUCER = "trimmed"
+
+# --- How many scenes a composite reduces ------------------------------------------------------
+#
+# The same measurement split frame count from season (full-year stacks, a fixed random 12 of
+# the year against all ~36): tripling the frames is worth +0.0048 AUC within size band, which
+# is what 1/sqrt(N) predicts for estimator variance, and at matched N the season mix did not
+# matter. So a fresh AOI takes up to FRESH_AOI_MAX_ITEMS of the least-cloudy scenes inside its
+# own `compose_window` rather than a calendar year: a European winter adds low sun and snow
+# that the Pakistani measurement never saw. Where the window holds fewer usable scenes, the
+# composite simply uses what there is. The cost is download: about three times the COG reads
+# per cell where the scenes exist. Inherited per AOI like the reducer (`earthpv_max_items`; a
+# composite without the tag was built from at most DEFAULT_MAX_ITEMS).
+DEFAULT_MAX_ITEMS = 12
+FRESH_AOI_MAX_ITEMS = 36
+
+
+def _trimmed_band(st: np.ndarray) -> np.ndarray:
+    """Trimmed mean of one band's (time, y, x) float32 stack, NaN where nothing was observed.
+
+    `preprocess.trimmed_mean_stack` is the implementation the register measured. It keeps the
+    values between the per-pixel 10th and 90th percentiles, which for a pixel seen exactly twice
+    keeps neither (both lie outside the interpolated bracket) and returns NaN, a hole in the
+    composite that the model would read as dark ground. Those pixels take the mean of their two
+    observations, which is also their median.
+    """
+    from earthpv.preprocess import trimmed_mean_stack
+
+    out = trimmed_mean_stack(st)
+    n = np.sum(~np.isnan(st), axis=0)
+    hole = np.isnan(out) & (n > 0)
+    if hole.any():
+        out[hole] = np.nanmean(st[:, hole], axis=0)
+    return out
 
 
 def _reduce_stack(masked, reducer: str):
@@ -246,9 +317,17 @@ def _reduce_stack(masked, reducer: str):
     if reducer == "mean":
         return masked.mean(dim="time", skipna=True)
     if reducer == "trimmed":
-        lo = masked.quantile(0.10, dim="time", skipna=True).drop_vars("quantile")
-        hi = masked.quantile(0.90, dim="time", skipna=True).drop_vars("quantile")
-        return masked.where((masked >= lo) & (masked <= hi)).mean(dim="time", skipna=True)
+        # Band by band through numpy. The first version used xarray's `quantile`, which on a
+        # lazy stack needs the time axis in one chunk and then takes numpy's per-pixel NaN
+        # loop, so it never ran at country scale. One band at a time also bounds memory: a
+        # 36-scene band of a 0.1 degree cell is about 160 MB as float32, where all ten bands
+        # at once would be about 1.6 GB per compose worker before any copy.
+        first = masked.isel(time=0, drop=True)
+        out = {}
+        for b in masked.data_vars:
+            st = np.asarray(masked[b].transpose("time", ...).astype("float32").values)
+            out[b] = first[b].copy(data=_trimmed_band(st))
+        return xr.Dataset(out, attrs=masked.attrs)
     raise ValueError(f"unknown reducer {reducer!r}; expected one of {REDUCERS}")
 
 
@@ -369,8 +448,16 @@ def _annual_composite_via(
     if es:
         ds = ds.rename({_ES_BAND_FOR[b]: b for b in [*bands, "SCL"]})
     valid = ds["SCL"].isin(_SCL_VALID)
-    masked = ds[bands].where(valid)
-    if es:
+    if reducer == "trimmed" and not with_stats:
+        # The trimmed reducer computes one band at a time (`_reduce_stack`): read the scene
+        # classification once here, or every band would download it again.
+        valid = valid.compute()
+    masked = _mask_valid(ds, bands, valid)
+    if es and harmonize_offset():
+        # Earth Search removes the offset where one exists, so its COGs are 10000 x
+        # reflectance for every baseline: +1000 on every scene is the post-2022 scale.
+        masked = masked + 1000
+    elif es:
         # Earth Search bakes the baseline->=04.00 BOA offset into its COGs
         # (earthsearch:boa_offset_applied); PC serves raw DNs, which is what the
         # model is calibrated to. Add the offset back per solar day so fallback
@@ -381,6 +468,15 @@ def _annual_composite_via(
             for it in items
         }
         offs = [per_day.get(d, 1000) for d in ds["time"].dt.date.values]
+        masked = masked + xr.DataArray(offs, coords={"time": ds["time"]}, dims="time")
+    elif harmonize_offset():
+        # PC serves raw DN: a scene before baseline 04.00 has no offset, so add it per solar
+        # day (one day's tile copies share a baseline; the newest wins if they differ).
+        per_day: dict = {}
+        for it in items:
+            d = it.datetime.date()
+            per_day[d] = max(per_day.get(d, 0.0), _baseline(it))
+        offs = [0 if per_day.get(d, 4.0) >= 4.0 else 1000 for d in ds["time"].dt.date.values]
         masked = masked + xr.DataArray(offs, coords={"time": ds["time"]}, dims="time")
     stats_arr = None
     if with_stats:
@@ -428,7 +524,7 @@ def annual_composite(
     bbox: tuple[float, float, float, float],
     date_range: tuple[str, str] = ("2025-11-01", "2026-03-15"),
     max_cloud: int = 30,
-    max_items: int = 12,
+    max_items: int = DEFAULT_MAX_ITEMS,
     geobox=None,
     with_stats: bool = False,
     resampling: str = DEFAULT_RESAMPLING,
@@ -453,7 +549,9 @@ def annual_composite(
     Pakistani cells.
 
     Uses the ~`max_items` least-cloudy scenes in `date_range` (default: Punjab dry
-    season) to bound the download while keeping a clean median. Returns
+    season) to bound the download while keeping a clean median (see `FRESH_AOI_MAX_ITEMS`
+    for what more scenes buy; the Planetary Computer patience grows with `max_items`, since
+    a cell's download does). Returns
     (array[10,H,W] uint16, transform, crs) in the bbox's UTM zone, or None if no
     usable scenes. Mirrors the rooftopsenti composite layout for downstream reuse.
 
@@ -481,14 +579,22 @@ def annual_composite(
         _annual_composite_via, "planetary-computer", bbox, date_range, max_cloud, max_items,
         geobox, with_stats, resampling, reducer,
     )
+    # PC_TIMEOUT_S is set for a composite of DEFAULT_MAX_ITEMS scenes. A cell's download
+    # grows with its scene count, and a patience that does not would hand every healthy
+    # 36-scene cell to Earth Search and download it twice (the default 60 s becomes 180 s).
+    # Never stretched past PC_MAX_PATIENCE_S, nor below what was configured: a Planetary
+    # Computer that accepts connections and never answers holds a cell for the whole patience,
+    # and the queue's 1800 s already covers a 36-scene cell under four workers.
+    patience = max(PC_TIMEOUT_S, min(PC_TIMEOUT_S * max_items / DEFAULT_MAX_ITEMS,
+                                     PC_MAX_PATIENCE_S))
     try:
-        result = fut.result(timeout=PC_TIMEOUT_S)
+        result = fut.result(timeout=patience)
     except concurrent.futures.TimeoutError:
         log.warning(
             "Planetary Computer exceeded %ds for bbox=%s (struggling); handing off to "
             "Earth Search without waiting further (the PC attempt is abandoned, not "
             "killed, and will finish in the background)",
-            PC_TIMEOUT_S, bbox,
+            patience, bbox,
         )
         return _annual_composite_via(
             "earth-search", bbox, date_range, max_cloud, max_items, geobox, with_stats,
@@ -730,7 +836,7 @@ def scene_stack(
         chunks={"x": 2048, "y": 2048}, fail_on_error=False,
         resampling=_resampling_spec(resampling, es=True), **grid,
     ).rename({_ES_BAND_FOR[b]: b for b in [*bands, "SCL"]})
-    masked = ds[bands].where(ds["SCL"].isin(_SCL_VALID)).astype("float32")
+    masked = _mask_valid(ds, bands, ds["SCL"].isin(_SCL_VALID)).astype("float32")
     # Same baseline-offset correction as the composite path: Earth Search bakes the
     # >=04.00 BOA offset into its COGs, Planetary Computer does not, and the model is
     # calibrated to raw DNs.

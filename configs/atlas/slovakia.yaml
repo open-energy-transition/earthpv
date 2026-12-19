@@ -1,0 +1,71 @@
+# Slovakia's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Slovakia, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Slovakia's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/slovakia_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/slovakia.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-02 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Slovakia
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Bratislava", 17.108, 48.144]
+  - ["Košice", 21.25, 48.717]
+  - ["Prešov", 21.239, 49.0]
+  - ["Nitra", 18.089, 48.313]
+  - ["Žilina", 18.739, 49.223]
+  - ["Banská Bystrica", 19.146, 48.735]
+  - ["Trnava", 17.586, 48.377]
+  - ["Trenčín", 18.039, 48.892]
+  - ["Martin", 18.929, 49.072]
+  - ["Poprad", 20.298, 49.054]
+  - ["Prievidza", 18.623, 48.772]
+  - ["Zvolen", 19.125, 48.578]
+  - ["Považská Bystrica", 18.447, 49.116]
+  - ["Nové Zámky", 18.163, 47.986]
+  - ["Michalovce", 21.921, 48.751]
+  - ["Spišská Nová Ves", 20.563, 48.944]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Slovakia's solar parks and largest roofs, not its household
+      rooftops.</b> No area of Slovakia has been mapped panel by panel, so there is nothing to
+      calibrate a per-building rooftop classifier against here. Everything on the map is
+      either hand-mapped in OpenStreetMap or an array the segmentation model outlined
+      directly, which in practice means installations of roughly 400 m&sup2; and up.
+      Slovakia's household and small commercial systems are below that size and almost all
+      missing from Best.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Slovakia's large solar parks as whole sites. A site's capacity is
+      its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single site can read high or low.
+    - >-
+      <b>The model was tested on few installations.</b> The model trained on Slovakia's own
+      map beat the general model on the held-out Prešov region, but Prešov holds only about
+      fifty mapped installations of 500 m&sup2; and up, so that test says less than it would
+      in a well-mapped region.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Slovakia has a
+      few of them waiting, as well as over a hundred large model outlines below that size.
+      None has been checked yet, so real installations among them are missing from Best, and
+      some of what the model outlined will turn out not to be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.
+    - >-
+      <b>The plausibility check cannot vouch for the region figures here.</b> It compares each
+      region's ground-mounted capacity with its rooftop capacity, and most regions with a park
+      fail it. That is expected where rooftop systems are mostly too small for the model to
+      see, since the comparison then has little to divide by. It also means the check says
+      little either way about false detections on open ground.

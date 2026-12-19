@@ -1,0 +1,6 @@
+# Written by scripts/regional_atlas.py setup north_america from configs/combined/north_america.yaml; do not edit by hand.
+# aoi | bbox | ISO3 | Overpass tiles | building floor | compose after | Geofabrik
+florida|-87.65,24.39,-80.03,31.01|USA|6x5||hand_compose|north-america/us/florida
+oregon|-124.75,41.9,-116.45,46.3|USA|6x3||hand_compose|north-america/us/oregon
+washington|-124.85,45.55,-116.9,49.05|USA|6x3||hand_compose|north-america/us/washington
+canada|-141.2,41.4,-52.5,83.5|CAN|60x29||hand_compose|north-america/canada

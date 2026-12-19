@@ -1,0 +1,64 @@
+---
+paths:
+  - "scripts/release_leads.py"
+  - "scripts/release_polygons.py"
+  - "scripts/patch_atlas_leads.py"
+  - "scripts/patch_atlas_polygons.py"
+  - "src/earthpv/export.py"
+  - "src/earthpv/surface_water.py"
+  - "configs/atlas_leads.json"
+  - "configs/atlas_polygons.json"
+  - "docs/results/leads.md"
+---
+
+# Release files: mapping leads and polygons
+
+Detail on the leads and polygon releases and the lead screens, moved verbatim from CLAUDE.md. Rules that hold everywhere stay in CLAUDE.md.
+
+**Release files (default steps of `run_country_compute.sh`, owner 2026-11-13).**
+- **Mapping leads**: the model's candidates more than 100 m from any OSM solar feature.
+  `scripts/release_leads.py --aoi <aoi> --upload` (after `atlas`) rebuilds a country's files
+  with export's ranking and `candidate_id`s from the run behind the page, clipped to the page's
+  regions (refuses a run whose regions differ), and uploads only that country's CONFIRMED file
+  plus README.md and SHA256SUMS to the current tag, removing any lead or blob file still there
+  (owner, 2026-11-19: the release holds confirmed files only; lead and blob files stay in
+  `--out`, the manifest has no link for them; `--refresh` rewrites README/sums/manifest without
+  rebuilding); the default `--out`, `/home/tobi/earthpv_data/pv_new_leads_2026-11-02`, must
+  hold every country's files.
+  `scripts/patch_atlas_leads.py` links them on `results/<aoi>_pv_evidence_atlas.html`; commit
+  `configs/atlas_leads.json` (manifest, read by `atlas.leads_release`) with the page. `SOURCES`
+  needs an entry only for a non-default run or OSM pull; France's entry names its audited
+  `france-osm-leads-2026-10-22` release instead (no confirmed file, so no leads card). Germany's leads are held to the candidates of
+  its checked 2026-11-01 files (`keep_ids_from`, copies in `data/leads_reference/`), since the
+  pre-cap OSM file its reference also named is gone. **Blobs** (leads above 100,000 m²) go to their
+  own `<aoi>_pv_blob_leads.geojson`, largest first (`release_leads.split_blobs`). **Review
+  verdicts sort the files** (`release_leads.review_table`, the calibration table's
+  `oversize_review`/`lead_review` blocks, shared with `release_polygons`): an outline judged
+  `pv` that OSM still lacks goes to `<aoi>_pv_confirmed_leads.geojson` (largest first, written
+  only when non-empty, exempt from every lead screen), one judged not PV is in no file, unsure
+  ones stay marked `review_verdict`. Manifest keys `confirmed` (with `mapped_since`) and
+  `judged_not_pv`. **The atlas offers mappers only the confirmed file (owner, 2026-11-19)**:
+  `atlas.leads_for_page` keeps the lead and blob files' counts in `totals.leads` (the quality
+  checklist reads them) but never their links, and a country with no confirmed file shows no
+  leads card. The Downloads heading reads "Download the raw data and new OpenStreetMap hints
+  behind this atlas": the polygon file is the raw data, the confirmed leads the hints.
+- **Polygons**: `scripts/release_polygons.py --aoi <aoi> --upload` (after `leads`) writes
+  `<aoi>_pv_polygons.parquet` (model outlines inside the page's regions, any size, with
+  `osm_within_100m` and any `review_verdict`, plus the atlas's own `--osm-solar` rows and CSP
+  plants; GeoParquet 1.1, zstd, Hilbert order) to release `pv-polygons-2026-11-11` (default
+  `--out` `/home/tobi/earthpv_data/pv_polygons_2026-11-11`, must hold every country's file);
+  `configs/atlas_polygons.json` feeds `atlas.polygons_release`; `scripts/patch_atlas_polygons.py`
+  adds the card. The OSM rows come from `evidence_atlas_inputs.json`, else `ATLAS_OSM_SOLAR`,
+  else the national file. An outline invalid as mapped in OSM is kept as is, never repaired.
+- **Lead screens** (one rule per screen, used by `release_leads.py` and `earthpv export`'s
+  new-leads file): `export.steep_rule` drops a lead under `STEEP_MAX_AREA_M2` (1,000 m²) whose
+  GLO-90 slope exceeds `STEEP_SLOPE_DEG` (15°) and any lead above `STEEP_CAP_DEG` (30°), and keeps
+  a larger one flagged `steep_review` for a human (shaded slopes, cliff edges and gullies read
+  like panels; slope from whole cached DEM tiles in `data/dem` -> /home).
+  `export.low_confidence_rule` drops a `no_building` lead whose PEAK `confidence` is below
+  `LOWCONF_MAX_CONFIDENCE` (0.9); `ground_adjacent` is spared. **The surface-water screen is per
+  country** (`lead_water_screen: true` in configs/aoi.yaml: Pakistan, Egypt, Namibia;
+  `export --water-screen/--no-water-screen`; `surface_water.py`, JRC Global Surface Water, cache
+  `data/jrc_gsw` -> /home): drops non-rooftop leads >= 25% ever wet. Never India or Vietnam
+  (salt-marsh, floating and pond PV). `planetary_computer.sign` 404s for this dataset; the module
+  signs with the collection token, which lives ~15 min. No screen removes a `steep_review` lead.

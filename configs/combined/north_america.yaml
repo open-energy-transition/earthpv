@@ -1,0 +1,49 @@
+# North America, the atlases started 2026-12-06/07 by the owner's own compose scripts
+# (/run/media/tobi/aidisc/start_florida_earthpv.sh, start_canada_earthpv.sh,
+# compose_oregon_washington_china_sequential_v3.sh) and finished on the standard chain from
+# 2026-12-11 (owner: "Please finish started atlases outside of Europe like Japan, the US states
+# and Canada. Please publish every atlas when it is finished."). A region file so that
+# scripts/regional_atlas.py writes the localized-ResNet configs, the links and the queue rows:
+#
+#   python scripts/regional_atlas.py setup north_america
+#
+# The three states are AOIs of their own (`division.subtype: region`, like California and
+# Texas); data/vida/USA.parquet holds the five states' VIDA boxes only (the owner's script,
+# 2026-12-06). Canada is national.
+#
+# COMPOSE IS NOT THE QUEUE'S. The owner's composes are a trimmed mean of up to 36 scenes with
+# 20m-bilinear resampling, each in its own window (now in the AOI blocks), while
+# run_country_queue.sh composes with an explicit `--resampling nearest`, which would mix two
+# modes in one AOI. So every member carries `compose_after: hand_compose`, a name no country
+# carries: the queue pulls labels, drops solar thermal, picks the holdout and runs the compute
+# chain, but never composes. The top-up passes (Canada's remaining cells, and every member's
+# cells holding OSM solar labels) run from
+# /home/tobi/earthpv_data/na_run_20261211/compose_na.sh, which writes <aoi>_compose_done.
+name: north_america
+title: North America's PV Atlas
+setup_defaults:
+  compose_window: ["2026-05-01", "2026-09-30"]
+  min_buildings: 1000
+  # Composites stay where the owner's scripts wrote them (the SD card). Chips, predictions
+  # and models go to /home: the SD card had 17 GB left on 2026-12-11 and the Europe queue
+  # still writes to it.
+  composites_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/composites
+  data_root: /home/tobi/earthpv_data
+  chips_root: /home/tobi/earthpv_data/chips
+members:
+  florida:
+    label: Florida
+    setup: {iso3: USA, iso2: US, geofabrik: north-america/us/florida, wave: 1,
+            compose_after: hand_compose}
+  oregon:
+    label: Oregon
+    setup: {iso3: USA, iso2: US, geofabrik: north-america/us/oregon, wave: 1,
+            compose_after: hand_compose}
+  washington:
+    label: Washington
+    setup: {iso3: USA, iso2: US, geofabrik: north-america/us/washington, wave: 1,
+            compose_after: hand_compose}
+  canada:
+    label: Canada
+    setup: {iso3: CAN, iso2: CA, geofabrik: north-america/canada, wave: 1,
+            compose_after: hand_compose}

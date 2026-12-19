@@ -132,6 +132,151 @@ def dissolve_overlapping(
     return result[keep_mask].reset_index(drop=True)
 
 
+# ---- Panel rows mapped as separate features -------------------------------------------------
+# Many mappers trace every panel row or table of an installation as its own `power=generator`
+# way, with no multipolygon relation or `power=plant` perimeter around them. The rows do not
+# touch, so `dissolve_overlapping` leaves them apart, and feature by feature such an installation
+# is (1) burned as ignore in training, every row being under chips.MIN_PV_AREA, and never seeds
+# a positive chip; (2) counted once per row in the holdout's installation recall; (3) priced as
+# a site (the land constant) when on the ground, though a row is panel area. Measured on
+# Australia's 2026-11-16 pull (2026-11-26): 355 installations of 10,052 rows, all under 400 m2,
+# outside any plant; 12,763 rows of >= 400 m2 inside 388 plants; and two plants were most of
+# the 3,791 "installations >= 500 m2" in the v46r decision (results/australia_checkpoint_decision.json),
+# 3,646 of which sat in the 500-1,000 m2 bucket. Grouping features within ROW_CLUSTER_M into
+# one installation fixes all three. A multipolygon relation of rows (Australia's relation
+# 12749594, 131 rows) is already one feature and needs none of this.
+#
+# Opt-in per AOI (`osm_row_cluster_m` in configs/aoi.yaml): 5 m joins ground rows (2-4 m
+# gaps) and blocks on one roof. Twelve compact rooftop clusters in Australia sat on one VIDA
+# footprint each; where terraced roofs carry mapped arrays a few metres apart (the United
+# Kingdom), neighbours' arrays could join, so check that before turning it on there.
+ROW_CLUSTER_M = 5.0
+# Pricing (`row_traced`): a member counts as panel area only if its oriented envelope is at
+# most this wide, so a site outline that happens to lie near rows keeps the land constant.
+# Australia: 98.5% of ground row members are <= 12 m wide (median 3.0 m); the rest are 28-31 m
+# blocks that include their inter-row gaps.
+ROW_MAX_WIDTH_M = 12.0
+ROW_MIN_MEMBERS = 3
+
+
+def row_cluster_m(aoi: str | None) -> float | None:
+    """The AOI's `osm_row_cluster_m` from configs/aoi.yaml; None (feature = installation) when
+    unset, which keeps every other AOI's chips, evaluation and pricing as they were."""
+    if not aoi:
+        return None
+    v = (Settings.load().aois.get(aoi) or {}).get("osm_row_cluster_m")
+    return float(v) if v else None
+
+
+def installation_grouping(distance_m: float | None) -> str:
+    """The name evaluation records for how features became installations."""
+    return f"rows_{distance_m:g}m" if distance_m else "feature"
+
+
+def _pairs_within(geoms: np.ndarray, distance_m: float) -> tuple[np.ndarray, np.ndarray]:
+    """Index pairs of WGS84 polygons within `distance_m` of each other, measured in metres in
+    each feature's UTM zone (a zone's features plus a 0.02 degree margin, so a pair straddling
+    a zone edge is still found)."""
+    import shapely
+
+    b = shapely.bounds(geoms)
+    lon = (b[:, 0] + b[:, 2]) / 2
+    zone = np.clip(((lon + 180) // 6).astype(int), 0, 59)
+    li_all, ri_all = [], []
+    for z in np.unique(zone):
+        lo, hi = -180 + 6 * z - 0.02, -180 + 6 * (z + 1) + 0.02
+        sel = np.flatnonzero((b[:, 2] >= lo) & (b[:, 0] <= hi))
+        south = np.median((b[sel, 1] + b[sel, 3]) / 2) < 0
+        epsg = (32700 if south else 32600) + z + 1
+        proj = gpd.GeoSeries(geoms[sel], crs="EPSG:4326").to_crs(epsg).to_numpy()
+        li, ri = shapely.STRtree(proj).query(proj, predicate="dwithin", distance=distance_m)
+        keep = li < ri
+        li_all.append(sel[li[keep]])
+        ri_all.append(sel[ri[keep]])
+    if not li_all:
+        return np.array([], int), np.array([], int)
+    return np.concatenate(li_all), np.concatenate(ri_all)
+
+
+def group_installations(gdf: gpd.GeoDataFrame, distance_m: float = ROW_CLUSTER_M) -> pd.DataFrame:
+    """One installation per connected cluster of polygon features within `distance_m` (WGS84
+    input; plant perimeters included, so rows inside a plant join it). Returns, aligned to
+    `gdf.index`: `installation` (int, ids follow the order of first appearance),
+    `inst_area_m2` (geodesic area of the cluster's union: the rows' summed area, or a plant's
+    own area with its rows inside it) and `inst_n` (polygon features in the cluster). Points
+    and other non-polygons are installations of their own at their own `area_m2`."""
+    import shapely
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    n = len(gdf)
+    own = (gdf["area_m2"].to_numpy(float) if "area_m2" in gdf.columns
+           else np.array([geodesic_area_m2(g) for g in gdf.geometry]))
+    is_poly = gdf.geometry.geom_type.isin(("Polygon", "MultiPolygon")).to_numpy()
+    poly_idx = np.flatnonzero(is_poly)
+    label = np.arange(n)
+    if poly_idx.size > 1 and distance_m and distance_m > 0:
+        geoms = shapely.make_valid(gdf.geometry.to_numpy()[poly_idx])
+        li, ri = _pairs_within(geoms, distance_m)
+        m = poly_idx.size
+        graph = csr_matrix((np.ones(li.size + m), (np.r_[li, np.arange(m)], np.r_[ri, np.arange(m)])),
+                           shape=(m, m))
+        _, comp = connected_components(graph, directed=False)
+        label[poly_idx] = n + comp  # offset: never collides with a point's own id
+    # Dense ids in order of first appearance, so the same input always gives the same ids.
+    inst = pd.factorize(label)[0].astype("int64")
+    inst_n = np.bincount(inst, weights=is_poly.astype(float)).astype(int)[inst]
+    inst_area = own.copy()
+    multi = np.flatnonzero(np.bincount(inst)[inst] > 1)
+    if multi.size:
+        geoms_all = gdf.geometry.to_numpy()
+        for k, members in pd.Series(multi).groupby(inst[multi]):
+            idx = members.to_numpy()
+            inst_area[idx] = geodesic_area_m2(shapely.union_all(shapely.make_valid(geoms_all[idx])))
+    return pd.DataFrame({"installation": inst, "inst_area_m2": inst_area,
+                         "inst_n": np.maximum(inst_n, 1)}, index=gdf.index)
+
+
+def row_traced(gdf: gpd.GeoDataFrame, distance_m: float = ROW_CLUSTER_M,
+               min_members: int = ROW_MIN_MEMBERS, max_width_m: float = ROW_MAX_WIDTH_M) -> np.ndarray:
+    """Polygons that are rows or tables of an installation mapped row by row: in a cluster of
+    at least `min_members` polygons within `distance_m` (`group_installations`), and themselves
+    at most `max_width_m` wide. Their area is panel area, like `panel_traced`'s, so the atlas
+    prices them at the module constant whatever their placement; a wide member of the same
+    cluster (a site outline near the rows) is left out and keeps the land constant."""
+    if gdf.empty:
+        return np.zeros(0, bool)
+    if gdf.crs is not None and not gdf.crs.is_geographic:
+        gdf = gdf.to_crs("EPSG:4326")
+    grp = group_installations(gdf, distance_m)
+    is_poly = gdf.geometry.geom_type.isin(("Polygon", "MultiPolygon")).to_numpy()
+    width = np.full(len(gdf), np.inf)
+    idx = np.flatnonzero(is_poly)
+    if idx.size:
+        width[idx] = _widths_m(gdf.geometry.to_numpy()[idx])
+    return is_poly & (grp["inst_n"].to_numpy() >= min_members) & (width <= max_width_m)
+
+
+def _widths_m(geoms: np.ndarray) -> np.ndarray:
+    """Short side, in metres, of each WGS84 polygon's minimum rotated rectangle, measured in the
+    polygon's UTM zone (as `_pairs_within` measures distance). 0 for a degenerate one."""
+    import shapely
+
+    b = shapely.bounds(geoms)
+    lon, lat = (b[:, 0] + b[:, 2]) / 2, (b[:, 1] + b[:, 3]) / 2
+    zone = np.clip(((lon + 180) // 6).astype(int), 0, 59)
+    out = np.zeros(len(geoms))
+    for z in np.unique(zone):
+        sel = np.flatnonzero(zone == z)
+        epsg = (32700 if np.median(lat[sel]) < 0 else 32600) + z + 1
+        env = shapely.oriented_envelope(gpd.GeoSeries(geoms[sel], crs="EPSG:4326").to_crs(epsg).to_numpy())
+        for j, e in zip(sel, env):
+            if e.geom_type == "Polygon":
+                c = np.asarray(e.exterior.coords)
+                out[j] = min(np.hypot(*(c[1] - c[0])), np.hypot(*(c[2] - c[1])))
+    return out
+
+
 def resolve_aoi(aoi: str, settings: Settings) -> tuple[tuple[float, float, float, float], dict]:
     cfg = settings.aois.get(aoi)
     if cfg is None:

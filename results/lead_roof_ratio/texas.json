@@ -1,0 +1,40 @@
+{
+ "aoi": "texas",
+ "derived": "2026-12-09",
+ "run": "data/predictions_resnet_20261119/texas",
+ "threshold": 0.3,
+ "mapped_reference": "data/labels/texas_overpass_solar.parquet",
+ "pool_m2": [
+  10000.0,
+  100000.0
+ ],
+ "min_n": 40,
+ "results": {
+  "rooftop": {
+   "n": 4,
+   "outline_m2": 79504,
+   "mapped_m2": 63669,
+   "ratio": 1.249,
+   "ci90": null,
+   "median_outline_over_mapped": 1.169
+  },
+  "ground": {
+   "n": 42,
+   "outline_m2": 1972253,
+   "mapped_m2": 3417959,
+   "ratio": 0.577,
+   "ci90": [
+    0.304,
+    1.238
+   ],
+   "median_outline_over_mapped": 1.257
+  }
+ },
+ "reproduction": {
+  "n_model_outlines": 192,
+  "reproduced": 1.0,
+  "placement_agrees": 0.9896
+ },
+ "priced_ratio": 2.5,
+ "rule": "the run's rooftop ratio, floored at 1, where at least 40 rooftop outlines of the pool's sizes matched mapped solar; else 2.5 (Pakistan v16)"
+}

@@ -1,8 +1,10 @@
 # CLAUDE.md
 
-This file guides Claude Code (claude.ai/code) in this repository. It records the **current**
-pipeline: its rules, its gotchas and its published results. What was tried, rejected or
-superseded lives in `docs/experiments.md` (the dated experiment register); open items in
+This file guides coding agents, including OpenCode, in this repository. The recommended
+agentic setup is OpenCode with Mistral 5 Nano (`mistral/mistral-5-nano`); see
+`docs/development-environment.md` for the SSH, tmux, monitoring and sshfs environment. It
+records the **current** pipeline: its rules, its gotchas and its published results. What was
+tried, rejected or superseded lives in `docs/experiments.md` (the dated experiment register); open items in
 `docs/open-questions.md`; method write-ups in `docs/methods/` and `docs/issues/`; per-country
 write-ups in `docs/results/<country>.md`. Check those before re-deriving something. Pre-change
 outputs are kept beside the canonical paths with `_PRE_<change>_<date>` suffixes or under

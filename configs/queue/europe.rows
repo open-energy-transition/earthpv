@@ -1,0 +1,26 @@
+# Written by scripts/regional_atlas.py setup europe from configs/combined/europe.yaml; do not edit by hand.
+# aoi | bbox | ISO3 | Overpass tiles | building floor | compose after | Geofabrik
+austria|9.5,46.3,17.2,49.1|AUT|6x2|||europe/austria
+switzerland|5.9,45.8,10.5,47.9|CHE|4x2|||europe/switzerland
+czechia|12.0,48.5,18.9,51.1|CZE|5x2|||europe/czech-republic
+hungary|16.1,45.7,22.9,48.6|HUN|5x2|||europe/hungary
+slovenia|13.4,45.4,16.6,46.9|SVN|3x1|||europe/slovenia
+slovakia|16.8,47.7,22.6,49.7|SVK|4x2|||europe/slovakia
+croatia|13.4,42.3,19.5,46.6|HRV|5x3|||europe/croatia
+greece|19.3,34.8,29.7,41.8|GRC|7x5|||europe/greece
+bulgaria|22.3,41.2,28.7,44.3|BGR|5x3|||europe/bulgaria
+romania|20.2,43.6,29.8,48.3|ROU|7x4|||europe/romania
+ireland|-10.7,51.3,-5.9,55.5|IRL|4x3|||europe/ireland-and-northern-ireland
+lithuania|20.9,53.8,26.9,56.5|LTU|4x2|||europe/lithuania
+latvia|20.9,55.6,28.3,58.1|LVA|5x2|||europe/latvia
+estonia|21.7,57.5,28.3,59.7|EST|5x2|||europe/estonia
+serbia|18.8,42.2,23.1,46.2|SRB|3x3|||europe/serbia
+bosnia_herzegovina|15.7,42.5,19.7,45.3|BIH|3x2|||europe/bosnia-herzegovina
+montenegro|18.4,41.8,20.4,43.6|MNE|2x2|||europe/montenegro
+north_macedonia|20.4,40.8,23.1,42.4|MKD|2x2|||europe/macedonia
+albania|19.2,39.6,21.1,42.7|ALB|2x3|||europe/albania
+kosovo|20.0,41.8,21.8,43.3|XKX|2x1|||europe/kosovo
+moldova|26.6,45.4,30.2,48.5|MDA|3x3|||europe/moldova
+finland|19.4,59.8,31.6,70.1|FIN|9x7|||europe/finland
+norway|4.6,57.9,31.2,71.2|NOR|18x9|||europe/norway
+ukraine|22.1,44.3,40.3,52.4|UKR|13x6|||europe/ukraine

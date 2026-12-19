@@ -257,7 +257,7 @@ def leads_release(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
         return None
     return {k: e[k] for k in ("url", "file", "n", "size_bytes", "osm_as_of", "min_distance_m",
                               "made", "note", "steep", "lowconf", "water", "blobs", "confirmed",
-                              "judged_not_pv") if k in e}
+                              "judged_not_pv", "from_review") if k in e}
 
 
 def leads_checked(aoi: str, path: Path = LEADS_MANIFEST) -> dict:
@@ -406,21 +406,17 @@ def lead_rule_sub(aoi: str, earned: str) -> str:
 
 
 def leads_for_page(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
-    """`totals.leads`: what the page says about the country's mapping leads.
-
-    Only the confirmed file, outlines a person judged solar on the review pages, is offered
-    to mappers (owner, 2026-11-19): the page links it and nothing else. The lead and blob
-    files (`leads_release`) are unchecked model outlines, so the page keeps only their counts
-    and date, for the quality checklist, and never their links. Plus whether every lead has
-    been checked (`leads_checked`)."""
+    """`totals.leads`: the country's mapping-lead files, every one linked (owner,
+    2026-12-11): the confirmed file (outlines a person judged solar on the review pages)
+    first, then the model's unchecked lead and blob files with the screens applied to them
+    (`leads_release`), so every atlas ends with the files a mapper works from. From
+    2026-11-19 to 2026-12-11 only the confirmed file was linked. Plus whether every lead has
+    been checked (`leads_checked`). A country whose run is not on this machine (Sweden) has
+    a confirmed file only, from its solar farm review (`from_review`)."""
     release = leads_release(aoi, path)
     if not release:
         return None
-    page = {k: release[k] for k in ("n", "osm_as_of", "min_distance_m", "made",
-                                    "confirmed", "judged_not_pv") if k in release}
-    if release.get("blobs"):
-        page["blobs"] = {k: release["blobs"][k] for k in ("n", "min_area_m2")
-                         if k in release["blobs"]}
+    page = dict(release)
     c = leads_checked(aoi, path)
     page["checked"] = ({k: c[k] for k in ("by", "date", "note") if c[k]} | {"all": True}
                        if c["checked"] else {"all": False})
@@ -705,9 +701,26 @@ def download_section_html(aoi: str, parquet_name: str = "") -> str:
 '''
 
 
+# The template reads `totals.publish_cells_only` through this constant; a template without it
+# cannot honour the flag, and `build_evidence_atlas` refuses to fill it for such a country.
+PUBLISH_CELLS_ONLY_MARK = "const PUBLISH_CELLS_ONLY"
+
+
 # A layer file is embedded in every copy of the page, so it is capped: past this, simplify
 # it (or serve it and give the config a `url`) rather than ship a multi-megabyte atlas.
 MAX_EMBEDDED_LAYER_BYTES = 5_000_000
+
+
+def small_rooftop_json(aoi: str) -> str:
+    cfg = atlas_config.load(aoi)
+    out = {"method": cfg.small_rooftop_method}
+    if cfg.small_rooftop_method == "roof_area":
+        out.update(roof_m2=list(cfg.small_rooftop_roof_m2),
+                   kwp_per_m2=cfg.small_rooftop_kwp_per_m2,
+                   register=cfg.small_rooftop_register)
+        if cfg.small_rooftop_constant_per:
+            out["constant_per"] = cfg.small_rooftop_constant_per
+    return json.dumps(out).replace("</", "<\\/")
 
 
 def map_layers_json(aoi: str) -> str:
@@ -895,8 +908,14 @@ def _load_calib_boxes(aoi: str, labels_dir: Path = Path("data/labels")) -> list[
     return out
 
 
-def _rings(geom, tolerance: float = 0.03) -> list:
-    """Exterior rings of a (Multi)Polygon, simplified and rounded for embedding."""
+def _rings(geom, tolerance: float = 0.03, min_part_km2: float | None = None) -> list:
+    if min_part_km2 and geom.geom_type == "MultiPolygon":
+        from shapely.geometry import MultiPolygon
+
+        from earthpv.labels import geodesic_area_m2
+        parts = sorted(geom.geoms, key=geodesic_area_m2, reverse=True)
+        kept = [g for g in parts if geodesic_area_m2(g) >= min_part_km2 * 1e6] or parts[:1]
+        geom = MultiPolygon(kept)
     simple = geom.simplify(tolerance, preserve_topology=True)
     polys = getattr(simple, "geoms", [simple])
     return [
@@ -1743,6 +1762,38 @@ def _osm_traced_ground(osm: pd.DataFrame) -> np.ndarray:
     return osm["panel_traced"].fillna(False).to_numpy(bool) & (osm["placement"] != "rooftop").to_numpy()
 
 
+def _osm_lifecycle_summary(aoi: str, osm_solar_path: Path, labels_dir: Path) -> dict:
+    """What the OSM file did with parks OpenStreetMap tags as not built
+    (`prepare_national_osm_solar.py`, `earthpv.osm_lifecycle`): planned and disused ones
+    left out (their outlines' capacity at the land constant, had they been built), and
+    under-construction ones counted at the share of the outline with panels. `applied`
+    False for a file built before the rule (no `lifecycle` column); `pulled` False for an
+    AOI whose OSM was never searched for them. The map draws the parks from
+    docs/assets/labels/osm_lifecycle/<aoi>.geojson, not from here."""
+    import pyarrow.parquet as pq
+
+    from earthpv import osm_lifecycle as lc
+
+    if "lifecycle" not in pq.read_schema(osm_solar_path).names:
+        return {"applied": False}
+    g = lc.load(aoi, labels_dir)
+    if g is None:
+        return {"applied": True, "pulled": False}
+    nat = pd.read_parquet(osm_solar_path, columns=["lifecycle", "area_m2"])
+    poly = g[g.geometry.geom_type.isin(("Polygon", "MultiPolygon"))]
+    mwp = lambda a: round(float(a) * lc.KWP_PER_M2_LAND / 1e3, 1)  # noqa: E731
+    out = {"applied": True, "pulled": True,
+           "osm_as_of": str(g["osm_as_of"].iloc[0])[:10] if len(g) else None}
+    for st in ("planned", "disused"):
+        s = poly[poly["status"] == st]
+        out[st] = {"n": int(len(s)), "mwp_if_built": mwp(s["area_m2"].sum())}
+    c = poly[poly["status"] == "construction"]
+    out["construction"] = {
+        "n": int(len(c)), "mwp_outline": mwp(c["area_m2"].sum()),
+        "mwp_counted": mwp(nat.loc[nat["lifecycle"] == "construction", "area_m2"].sum())}
+    return out
+
+
 def _apply_screen_credit(osm: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Credit a ground outline above the 5 km2 cap at the share `prepare_national_osm_solar.py`
     measured for it (`screen_credit`), after this page's own dissolve.
@@ -1847,6 +1898,8 @@ def _evidence_uncertainty(
     seed: int = EVIDENCE_DRAWS_SEED,
     ground: dict | None = None,
     roofclf_probability: bool = False,
+    perm_seed: int | None = None,
+    return_draws: bool = False,
 ) -> dict:
     """90% intervals for the evidence atlas's two tier totals, composed from every
     uncertainty this pipeline actually measures.
@@ -1895,6 +1948,14 @@ def _evidence_uncertainty(
     own). This is asserted, not assumed -- a mismatch means a component was added to the
     atlas and not to this function, and would silently report an interval for a different
     quantity than the number beside it.
+
+    **Combining countries** (`earthpv.combine`). The kWp draws come from one fixed seed,
+    so draw i is the same constant in every country and summing two countries' draw
+    vectors keeps that term fully shared, as it should be. The country's OWN terms (its
+    coverage bootstrap and farm-ground ratio) must not be: `perm_seed`
+    shuffles those vectors with a country-specific permutation, so they pair with another
+    country's at random. None (every country page) leaves them exactly as before.
+    `return_draws` adds the two tier draw vectors under `_draws` for the caller to pop.
     """
     from earthpv import capacity_calibration as cc
 
@@ -1944,6 +2005,12 @@ def _evidence_uncertainty(
         else:
             cov_meta[key] = info
 
+    if perm_seed is not None:
+        # ONE permutation for every coverage component: within a country they resample the
+        # same quadrats and must stay aligned (see `_aligned_coverage_factors`).
+        prng = np.random.default_rng(perm_seed)
+        perm = prng.permutation(n_draws)
+        cov = {k: v[perm] for k, v in cov.items()}
 
     f_ground, ground_interval = np.ones(n_draws), ""
     if components.get("small_ground"):
@@ -1966,6 +2033,8 @@ def _evidence_uncertainty(
             ground_interval = (f"stated judgement, x/÷{GROUND_JUDGEMENT_CI90[1]:g} at 90% "
                                f"({n_areas} mapped farm area{'' if n_areas == 1 else 's'}, "
                                f"fewer than {GROUND_MIN_AREAS})")
+        if perm_seed is not None:
+            f_ground = f_ground[np.random.default_rng(perm_seed + 1).permutation(n_draws)]
 
     from earthpv import solar_thermal as st
 
@@ -2024,7 +2093,10 @@ def _evidence_uncertainty(
     n_below = int((b_draws < v_draws).sum())
     b_draws = np.maximum(b_draws, v_draws)
 
+    drawn = ({"_draws": {"mwp_verified": v_draws, "mwp_best": b_draws}}
+             if return_draws else {})
     return {
+        **drawn,
         "n_draws": n_draws,
         "ci_pct": list(cc.CI_PCT),
         "mwp_verified_ci": _ci(v_draws),
@@ -2131,7 +2203,9 @@ def _assert_no_placeholders(html: str, template: str) -> str:
     substitution dict gaining the key, and the failure is silent: the literal `__NAME__`
     ships to readers. This turns that into an exception at build time.
     """
-    left = sorted(set(re.findall(r"__[A-Z0-9_]+__", html)))
+    # A placeholder stands alone: `__NAME__` inside a longer word is data, such as a PxWeb
+    # table path in a statistics URL (Latvia's CSP: .../START__NOZ__EN__ENA/ENA040/).
+    left = sorted(set(re.findall(r"(?<![A-Za-z0-9])__[A-Z0-9_]+__(?![A-Za-z0-9])", html)))
     if left:
         raise ValueError(f"{template}: unsubstituted placeholder(s) {left}. Add them to "
                          f"the substitution dict, or remove them from the template.")
@@ -2155,9 +2229,13 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
     def total(*keys):
         return sum(float((components.get(k) or {}).get("mwp", 0.0)) for k in keys)
 
+    small_roof = (
+        f"roofband (roof area priced against {cfg.small_rooftop_register}; rooftop PV below "
+        "400 m&sup2;, no classifier)" if cfg.small_rooftop_method == "roof_area" else
+        "roofclf's building-by-building estimate (rooftops of every size, in cells inside "
+        "its calibrated density range)")
     methods = [
-        ("roofclf's building-by-building estimate (rooftops of every size, in cells inside "
-         "its calibrated density range)", total("ge400_roof", "small_central")),
+        (small_roof, total("ge400_roof", "small_central")),
         ("installations mapped in OpenStreetMap"
          + (" (solar thermal power plants among them)" if total("osm_unmatched_csp") > 0 else ""),
          total("osm_unmatched_roof", "osm_unmatched_ground", "osm_unmatched_csp")
@@ -2537,7 +2615,10 @@ def build_evidence_atlas(
     ground_cells_path: Path | None = None,
     fetch_imagery_dates: bool = True,
     fetch_irradiance: bool = True,
-) -> Path:
+    partition=None,
+    cells_only: bool = False,
+    draws_seed: int | None = None,
+) -> Path | dict:
     """Two-tier evidence atlas -- promoted 2026-08-01 to the project's default capacity
     atlas, superseding the sub-400 m2 bracket atlas's Low/Central/High/All-PV framing
     (removed 2026-11-13). A third tier, Ceiling
@@ -2747,6 +2828,8 @@ def build_evidence_atlas(
     # Solar thermal power plants join the hand-mapped population at their electric rating
     # (2026-11-07, `_append_csp`); a country without a CSP table gets `checked: False`.
     osm, csp_status = _append_csp(osm, aoi, labels_dir)
+    if partition is not None:
+        osm = _within_partition(osm, partition, "OSM installations")
     cand = gpd.read_parquet(candidates_path)
     # The table `density` priced the candidates with (recorded in its meta.json), so the
     # recall the satellite total was divided by is the one OSM is reconciled against.
@@ -2761,6 +2844,9 @@ def build_evidence_atlas(
     cand, _ = capacity_relevant_candidates(
         cand, osm_screen=load_osm_screen(aoi),
         oversize_admission=load_oversize_admission(aoi, cand, seg_table))
+    if partition is not None:
+        # After admission, which matches review verdicts by candidate index and area.
+        cand = _within_partition(cand, partition, "candidates")
     match_m = osm_match_distance_m(seg_table, legacy_osm_addition)
     osm = osm.copy()
     osm["matched"] = ~new_lead_mask(osm, cand, min_distance_m=match_m)
@@ -3076,7 +3162,7 @@ def build_evidence_atlas(
     cell_cover: dict = {}
     reg_regions = None
     regions_path = density_dir / "regions.geoparquet"
-    if regions_path.exists():
+    if regions_path.exists() and not cells_only:
         reg_regions = _page_regions(aoi, regions_path)
         keep = [
             "mwp_verified", "mwp_best", "osm_mwp", "mwp_large",
@@ -3154,6 +3240,7 @@ def build_evidence_atlas(
         total_verified=total_verified, total_best=total_best,
         ground=ground_unc,
         roofclf_probability="probability" in roofclf_weighting.values(),
+        perm_seed=draws_seed, return_draws=cells_only,
     )
     if ground_status["measured"]:
         ground_status["interval"] = uncertainty["small_ground_interval"]
@@ -3161,8 +3248,38 @@ def build_evidence_atlas(
         "Evidence atlas: Verified %.1f MWp (90%% %.0f-%.0f), Best %.1f MWp (90%% %.0f-%.0f)",
         total_verified, *uncertainty["mwp_verified_ci"], total_best, *uncertainty["mwp_best_ci"],
     )
+    if cells_only:
+        # For `earthpv.combine`: the per-cell components and the draw vectors behind both
+        # tiers, before any page is rendered.
+        keep = [c for c in (
+            "cell", "gcell", "lon0", "lat0", "lon_center", "lat_center", "model_covered",
+            "osm_mwp", "osm_mwp_unmatched", "osm_n", "small_central",
+            "small_ground", "csp_mwp", "mwp_large_roof", "seg_ground_mwp", "mwp_large",
+            "in_domain", "n_pv_buildings", "mwp_verified", "mwp_best", "best_floor_lift",
+            "geometry") if c in grid.columns]
+        judged = (judged_mwp if isinstance(judged_mwp, pd.Series)
+                  else pd.Series(0.0, index=grid.index))
+        cells_df = grid[keep].assign(judged_park_mwp=judged.to_numpy(float))
+        return {
+            "cells": cells_df, "components": unc_components, "uncertainty": uncertainty,
+            "total_verified": total_verified, "total_best": total_best,
+            "total_large": total_large, "absorbed": absorbed,
+            "n_cells_best_floored": n_cells_best_floored,
+            "n_osm_ge400": n_osm_ge400, "n_osm_lt400": n_osm_lt400,
+        }
 
-    calib_boxes = _load_calib_boxes(aoi, labels_dir)
+    # `publish_cells_only` (configs/atlas/<aoi>.yaml; Ukraine, owner 2026-12-17): the page
+    # carries the 0.1 degree cells and the totals and nothing finer, so no calibration area,
+    # lead or outline link, data release or pose survey goes into its data, and the template
+    # (which reads `totals.publish_cells_only`) drops the live OSM overlay, the Propose control
+    # and the Overpass query. A template that cannot honour the flag is refused.
+    publish_cells_only = atlas_config.load(aoi).publish_cells_only
+    if publish_cells_only and PUBLISH_CELLS_ONLY_MARK not in EVIDENCE_TEMPLATE.read_text():
+        raise RuntimeError(
+            f"configs/atlas/{aoi}.yaml sets publish_cells_only, but {EVIDENCE_TEMPLATE} does not "
+            f"read it (no {PUBLISH_CELLS_ONLY_MARK!r}): the page would show the live OSM "
+            "overlay and the calibration-area controls. Apply the template change first.")
+    calib_boxes = [] if publish_cells_only else _load_calib_boxes(aoi, labels_dir)
     n_calib_rule1 = sum(1 for b in calib_boxes if b["status"] == "rule1")
 
     data = {
@@ -3198,9 +3315,25 @@ def build_evidence_atlas(
             "csp_mwp": round(float(grid.csp_mwp.sum()), 1),
             "csp_n": int(in_grid_osm["csp"].astype(bool).sum()),
             "csp_status": csp_status,
+            # Parks OSM tags as not built (earthpv.osm_lifecycle, owner 2026-12-17): what the
+            # OSM file left out or credited in part. Absent for a file built before the rule,
+            # so a page built from one equals a page published before it, key for key
+            # (scripts/patch_atlas_figures.py needs that of its control).
+            **({"osm_lifecycle": lcs} if (lcs := _osm_lifecycle_summary(
+                aoi, osm_solar_path, labels_dir)).get("applied") else {}),
             # Rooftop PV below 400 m2 exists only where a roofclf half ran; without one
             # small_central above is 0.0 by construction, and the page says "not measured".
-            "small_rooftop_status": {"measured": central_buildings_path is not None},
+            # `size_floor_m2` (one per density band, split at `size_floor_density_breaks`
+            # bldg/km2) is the roof size below which that half prices nothing: not measured
+            # there either (2026-12-02). Only the finite breaks: the band edges carry +-inf.
+            "small_rooftop_status": {
+                "measured": central_buildings_path is not None,
+                **({"size_floor_m2": central_summary["size_floor_m2"],
+                    "size_floor_density_breaks": [
+                        round(float(e), 1) for e in central_summary["size_floor_band_edges"]
+                        if np.isfinite(e)]}
+                   if central_summary.get("size_floor_applied") else {}),
+            },
             "pv_buildings": int(grid.n_pv_buildings.sum()),
             "n_cells": int(len(grid)),
             # How much of the country was imaged and run, both counted by cell centre inside
@@ -3230,6 +3363,8 @@ def build_evidence_atlas(
             "imagery_date_range": imagery_date_range,
         },
     }
+    if publish_cells_only:
+        data["totals"]["publish_cells_only"] = True
     ceiling = import_ceiling(aoi)
     if ceiling:
         data["totals"]["import_ceiling"] = ceiling
@@ -3241,7 +3376,7 @@ def build_evidence_atlas(
         dates = reconstruct_imagery_dates(aoi)
     if dates:
         data["totals"]["imagery_dates"] = dates
-    leads = leads_for_page(aoi)
+    leads = None if publish_cells_only else leads_for_page(aoi)
     if potential_totals:
         data["totals"]["potential"] = potential_totals
     # What the installed PV generates per year, on every page: from the AOI's cached PVGIS probe
@@ -3260,11 +3395,11 @@ def build_evidence_atlas(
         data["totals"]["generation"] = generation
     if leads:
         data["totals"]["leads"] = leads
-    polygons = polygons_release(aoi)
+    polygons = None if publish_cells_only else polygons_release(aoi)
     if polygons:
         data["totals"]["polygons"] = polygons
 
-    if downloads and data_release_url:
+    if downloads and data_release_url and not publish_cells_only:
         base = data_release_url.rstrip("/")
         data["totals"]["downloads"] = [
             {**d, "url": f"{base}/{d['file']}"} for d in downloads
@@ -3303,7 +3438,7 @@ def build_evidence_atlas(
     # `.pose-native` rather than living on `:root`/bare tag selectors like the
     # standalone page's own copy. Optional; an AOI with no glint-validation summary
     # yet gets no section at all rather than an empty one.
-    if pose_summary_csv is not None:
+    if pose_summary_csv is not None and not publish_cells_only:
         from earthpv import pose as pose_mod
 
         data["pose"] = pose_mod.compute_pose_survey_data(
@@ -3334,6 +3469,7 @@ def build_evidence_atlas(
         "__AOI_KEY__": aoi,
         "__AOI_OVERPASS_AREA_TAGS__": overpass_area_tags,
         "__LAYERS_JSON__": map_layers_json(aoi),
+        "__SMALL_ROOF_JSON__": small_rooftop_json(aoi),
         "__COMPOSITION_NOTE__": _composition_note(
             atlas_config.load(aoi), uncertainty["components"],
             uncertainty.get("best_floor_offset_mwp", 0.0), total_best,
@@ -3355,11 +3491,61 @@ def build_evidence_atlas(
         html = html.replace(key, value)
 
     out.write_text(_assert_no_placeholders(html, out.name))
+    from earthpv import solar_thermal as _st
+    _csp_table = _st.table_path(aoi, labels_dir)
+    # What this page was built from, beside the density run it read, so a combined atlas
+    # (`earthpv combine-atlas`) can rebuild the country's half without anyone retyping the
+    # command. Local paths only ever live here, never on the page.
+    _write_atlas_inputs(density_dir, {
+        "aoi": aoi, "page": str(out), "made": datetime.date.today().isoformat(),
+        "page_total_verified_mwp": round(total_verified, 1),
+        "page_total_best_mwp": round(total_best, 1),
+        "osm_solar": str(osm_solar_path), "candidates": str(candidates_path),
+        "sub400_central_cells": _opt_str(central_buildings_path),
+        "ge400_roof_cells": _opt_str(ge400_roof_buildings_path),
+        "ground_cells": _opt_str(ground_cells_path),
+        "csp_plants": _opt_str(_csp_table if _csp_table.exists() else None),
+        "include_offgrid_osm": bool(include_offgrid_osm),
+        "legacy_osm_addition": bool(legacy_osm_addition),
+        "labels_dir": str(labels_dir),
+    })
     log.info(
         "Wrote evidence atlas (verified %.0f / best %.0f MWp, %d/%d domain cells) -> %s",
         total_verified, total_best, n_domain_cells, len(grid), out,
     )
     return out
+
+
+ATLAS_INPUTS_NAME = "evidence_atlas_inputs.json"
+
+
+def _opt_str(p) -> str | None:
+    return None if p is None else str(p)
+
+
+def _write_atlas_inputs(density_dir: Path, record: dict) -> None:
+    """Record an evidence atlas's inputs as `<density_dir>/evidence_atlas_inputs.json`.
+    Never fails the build: the page is the deliverable, the record a convenience."""
+    try:
+        (Path(density_dir) / ATLAS_INPUTS_NAME).write_text(json.dumps(record, indent=2))
+    except OSError as e:
+        log.warning("Could not write %s in %s: %s", ATLAS_INPUTS_NAME, density_dir, e)
+
+
+def _within_partition(gdf: gpd.GeoDataFrame, partition, what: str) -> gpd.GeoDataFrame:
+    """Rows whose representative point lies inside `partition` (a country's border), for a
+    combined atlas that counts each object in exactly one country. A country's own page
+    keeps border cells whole, so its detections beyond the border count there."""
+    import shapely
+
+    if gdf.empty:
+        return gdf
+    pts = gdf.geometry.representative_point()
+    inside = shapely.contains_xy(partition, pts.x.to_numpy(), pts.y.to_numpy())
+    if (~inside).any():
+        log.info("Partition: %d of %d %s lie outside the border and are dropped",
+                 int((~inside).sum()), len(gdf), what)
+    return gdf[inside]
 
 
 # --------------------------------------------------------------------------------------
@@ -3676,8 +3862,16 @@ def _size_distribution_data(
             s, _ = _size_bin_sum(area_v, central_ground_kwp / 1000.0, edges)
             ground_mwp[:] += s
         else:
-            unbinned_roof += float(central_roof_kwp.sum()) / 1000.0
-            unbinned_ground += float(central_ground_kwp.sum()) / 1000.0
+            # Only the rows inside this grid, as the page's own totals count them: a
+            # register-priced half also prices cells that were never imaged (Australia,
+            # 3,311 MWp of them, put the chart 8.5% above the page; 2026-12-04).
+            pts = gpd.GeoDataFrame(
+                {"roof": central_roof_kwp, "ground": central_ground_kwp},
+                geometry=central.geometry.representative_point(), crs=central.crs)
+            inside = gpd.sjoin(pts, grid[["cell", "geometry"]], predicate="within", how="inner")
+            inside = inside[~inside.index.duplicated()]
+            unbinned_roof += float(inside["roof"].sum()) / 1000.0
+            unbinned_ground += float(inside["ground"].sum()) / 1000.0
         central_by_cell = _join_buildings_to_grid_cells(central, "est_kwp_sub400", grid) / 1000.0
 
     # --- hand-mapped OSM: counted feeds Best directly; the rest feeds the floor --------

@@ -1,0 +1,76 @@
+# TerraTorch fine-tuning config for PV segmentation -- v41: v28's ResNet-50 with v29's
+# size-weighted loss (2026-11-11).
+#
+# The two largest gains of the model plan came from different causes and were never combined.
+# At v14's pixel precision over six holdouts, rooftop arrays of 400-5,000 m2 / ground arrays:
+#   v14 0.573 / 0.908, v22 seeds 0.562-0.568 / 0.909-0.916 (seed spread about 0.006),
+#   v28 (ResNet-50 SSL4EO-S12 + UNet, plain Tversky) 0.798 / 0.914,
+#   v29 (TerraMind Tiny, size-weighted Tversky) 0.733 / 0.933.
+# TerraMind Small and Base (v35, v36) did not come near v28 zero-shot (rooftop 0.728 and 0.804
+# against 0.855), so the ResNet is the architecture to continue with (owner, 2026-11-11).
+# v41 is configs/terramind_pv_v28_resnet50_south_africa.yaml with the loss of
+# configs/terramind_pv_v29_sizeweight_south_africa.yaml and nothing else changed (seed 1).
+#
+# Question: do the gains stack? v29 fired on 57% more pixels than v14 at equal precision, so the
+# whole-cell scans (false sheets, unmapped objects, the judged parks) decide, not the chips.
+# Run and scored by scripts/run_v41_resnet_sizeweight.sh.
+
+data:
+  index_path: data/chips/combined_south_africa/index.parquet
+  batch_size: 8
+  num_workers: 4
+  jitter: {p: 0.5, gain: 0.07, offset: 0.01}
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    # ResNet-50 pretrained by MoCo on SSL4EO-S12 (13-band Sentinel-2 L1C / 10000, so our
+    # DN / 10000 input is on its scale). TerraTorch subsets conv1 to our 10 bands.
+    backbone: ssl4eos12_resnet50_sentinel2_all_moco
+    backbone_pretrained: true
+    backbone_model_bands: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+                           NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    # All five stages: 64 ch at 20 m (conv1), 256 at 40 m, 512 at 80 m, 1024 at 160 m,
+    # 2048 at 320 m. A plain UNet over them ends at 10 m.
+    backbone_out_indices: [0, 1, 2, 3, 4]
+    necks: []
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32, 32]
+    num_classes: 2
+    rescale: true
+  # v29's loss: v22's Tversky (recall-first, beta > alpha) with each 8-connected array's pixels
+  # weighted by size^-size_power, rescaled per batch so the positive mass is unchanged.
+  loss: size_weighted_tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0, size_power: 0.5}
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  # Stepped per optimizer step: 30,458 train rows / batch 8 / accumulation 2 = 1,904 a epoch.
+  scheduler: SequentialLR
+  scheduler_hparams:
+    interval: step
+    schedulers:
+      LinearLR: {start_factor: 0.01, end_factor: 1.0, total_iters: 1000}
+      CosineAnnealingLR: {T_max: 78968, eta_min: 1.0e-6}
+    milestones: [1000]
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 42
+  accumulate_grad_batches: 2
+
+seed: 1
+early_stopping: false
+ema: {decay: 0.9999}
+
+# -> /home/tobi/earthpv_data/models/v41_resnet50_sizeweight_south_africa (aidisc is the binding constraint)
+checkpoint_dir: data/models/v41_resnet50_sizeweight_south_africa
+# Selects the two informational top-k checkpoints only; the model is last.ckpt.
+monitor: val/mIoU
+monitor_mode: max
+
+# Training is protected against systemd-oomd restarts: continue from this run's own last.ckpt.
+resume: true

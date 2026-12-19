@@ -1,0 +1,32 @@
+# Per-country training-data switches for a localized segmentation model, read by
+# scripts/run_country_compute.sh through scripts/country_training.py before `merge`
+# (2026-12-03). They change what the country's training chips say, not the training recipe.
+#
+# osm_hardneg: add the country's OSM confuser classes (osm_negatives.CONFUSERS: water bodies,
+#   greenhouses, farm tanks and silos, barns and farmyards, quarries and bare rock, pools,
+#   wastewater plants) as hard-negative chips, merged at x1 beside the country's own
+#   (scripts/confuser_negatives.py).
+# roof_ignore: burn the released model's confident detections on unlabelled roofs as ignore in
+#   the country's training chips (scripts/roof_ignore.py apply), and train with the
+#   size-weighted Tversky loss (size_power 0.5). The size-weighted loss is never used without
+#   roof_ignore: elsewhere (Greece, Hungary, 2026-12-02) what it adds is mostly fields, rock and
+#   plain roofs.
+#
+# The rule for roof_ignore (2026-12-03). The chain always runs `roof_ignore.py mine` and
+# `audit` (the label audit) and writes FLAG into the pipeline log when the training chips hold
+# at least 0.20 unlabelled roof-blob pixels per labelled PV pixel (Slovenia 0.61, Greece 0.025,
+# Hungary 0.013). A flagged country gets roof_ignore if the Sentinel-2 page of 30 sampled roof
+# blobs (data/<aoi>_training/roof/review/) finds fewer than a third of them plainly not PV
+# (`roof_ignore.py tally` applies this). 10 m pixels rarely settle a roof, so the look can only
+# veto (greenhouses, tanks, bright roofs), and no other imagery may decide it (owner,
+# 2026-11-20). Setting it after the chain trained means deleting the country's merge, train,
+# pick and decide markers and later ones, and rerunning.
+#
+# These switches default to off until the tests in scripts/training_data_test/ (Slovenia roof_ignore,
+# Greece osm_hardneg) say otherwise; environment variables override this file for one run.
+defaults:
+  osm_hardneg: false
+  roof_ignore: false
+  register_ignore: false
+  fine_tune_v28: false
+countries: {}

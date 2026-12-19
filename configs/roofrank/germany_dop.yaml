@@ -1,0 +1,251 @@
+# Open orthophotos (DOP) of the 16 Laender for the roofrank Germany review
+# (scripts/roofrank_germany.py, docs/issues/roofrank-germany-test-plan.md).
+#
+# Inventory checked 2026-11-21: every GetCapabilities document fetched live; editor-layer-index
+# (ELI) at osmlab/editor-layer-index@1c99ff6; JOSM wiki Maps/Germany. josm_url is a JOSM WMS
+# template ({proj} {bbox} {width} {height}); templates for SH, HB, BY and Berlin's own service
+# were built by hand and tested with a GetMap in EPSG:3857.
+#
+# dates.kind:
+#   fixed        one window for the whole Land (from, to)
+#   featureinfo  WMS GetFeatureInfo at up to two random roofs per Gemeinde; `regex` captures
+#                the date text, every calendar date in it counts (Saxony gives several)
+#   arcgis_point ArcGIS REST query on a tile layer at the same points
+# A Gemeinde whose points return nothing gets `fallback` (or its Land's observed range).
+#
+# osm_upload: whether arrays traced on this imagery may go into OpenStreetMap. "ok" follows
+# ELI's permission_osm or a written permission; "hold" = CC BY 4.0 with no OSM permission found
+# (trace and save the layer; the survey reads the saved layer, upload waits). Owner decision.
+
+lands:
+  "01":
+    name: "SH DOP20 (LVermGeo SH)"
+    josm_url: "https://service.gdi-sh.de/WMS_SH_DOP20col_OpenGBD?FORMAT=image/jpeg&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=sh_dop20_rgb&STYLES=&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "CC BY 4.0"
+    attribution: "© GeoBasis-DE/LVermGeo SH/CC BY 4.0"
+    osm_upload: hold
+    osm_note: "CC BY 4.0, no OSM permission found"
+    dates:
+      kind: fixed
+      # East flown 2025, west 2024 (LVermGeo SH overview PDF of 19.03.2026); the split is not
+      # machine-readable, so the whole Land takes both seasons.
+      from: 2024-03-01
+      to: 2025-09-30
+      note: "campaign years only (east 2025, west 2024)"
+  "02":
+    name: "Hamburg DOP20 leaf-off 2026 (LGV)"
+    josm_url: "https://geodienste.hamburg.de/wms_dop_zeitreihe_unbelaubt?LAYERS=dop_zeitreihe_unbelaubt&STYLES=&FORMAT=image/jpeg&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "dl-de/by-2.0"
+    attribution: "Freie und Hansestadt Hamburg, LGV"
+    osm_upload: ok
+    osm_note: "ELI Hamburg-DOP20-unbelaubt; default TIME 2026 only (other years include closed satellite scenes)"
+    dates:
+      kind: fixed
+      from: 2026-02-01
+      to: 2026-04-30
+      note: "LGV 2026 leaf-off flight window"
+  "03":
+    name: "Niedersachsen DOP20 (LGLN)"
+    josm_url: "https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=ni_dop20&STYLES=&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "CC BY 4.0"
+    attribution: "© GeoBasis-DE/LGLN 2026, CC BY 4.0"
+    osm_upload: ok
+    osm_note: "ELI permission_osm explicit"
+    dates:
+      kind: featureinfo
+      url: "https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms"
+      layer: ni_dop20_info
+      version: "1.3.0"
+      info_format: "application/vnd.ogc.gml"
+      regex: "<BF_DATUM>(\\d{8})<"
+      fallback: {from: 2024-03-01, to: 2026-09-30}
+  "04":
+    name: "Bremen DOP10 2025 (GeoInformation Bremen)"
+    josm_url: "https://geodienste.bremen.de/wms_dop_lb?FORMAT=image/jpeg&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=dop10_2025_HB,dop10_2025_BHV&STYLES=&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "CC BY 4.0"
+    attribution: "Landesamt GeoInformation Bremen, CC BY 4.0"
+    osm_upload: hold
+    osm_note: "CC BY 4.0, no OSM permission found"
+    dates:
+      kind: fixed
+      from: 2025-03-01
+      to: 2025-08-31
+      note: "2025 flight dates unpublished; 2023 was flown in April-May"
+  "05":
+    name: "NRW DOP10 (Geobasis NRW)"
+    josm_url: "https://www.wms.nrw.de/geobasis/wms_nw_dop?LAYERS=nw_dop_rgb&STYLES=default&FORMAT=image/jpeg&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "dl-de/zero-2.0"
+    attribution: "Geobasis NRW"
+    osm_upload: ok
+    osm_note: "dl-de/zero-2.0"
+    dates:
+      kind: featureinfo
+      url: "https://www.wms.nrw.de/geobasis/wms_nw_dop"
+      layer: nw_dop_utm_info
+      version: "1.3.0"
+      info_format: "text/plain"
+      regex: "Bildflugdatum = '([^']*)'"
+      fallback: {from: 2024-03-01, to: 2026-06-30}
+  "06":
+    name: "Hessen DOP20 (HVBG)"
+    josm_url: "https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?LAYERS=he_dop20_rgb&STYLES=default&FORMAT=image/jpeg&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "dl-de/zero-2.0"
+    attribution: "Geobasisdaten © Hessische Verwaltung für Bodenmanagement und Geoinformation"
+    osm_upload: ok
+    osm_note: "dl-de/zero-2.0"
+    min_zoom: 16
+    dates:
+      kind: featureinfo
+      url: "https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows"
+      layer: he_dop_rgb_info
+      version: "1.3.0"
+      info_format: "text/plain"
+      regex: "bildflug = '([^']*)'"
+      fallback: {from: 2023-03-01, to: 2025-09-30}
+  "07":
+    name: "Rheinland-Pfalz DOP20 (LVermGeoRP)"
+    josm_url: "https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?LAYERS=rp_dop20&STYLES=&CRS={proj}&BBOX={bbox}&FORMAT=image/png&WIDTH={width}&HEIGHT={height}&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "dl-de/by-2.0"
+    attribution: "©GeoBasis-DE / LVermGeoRP (2026), dl-de/by-2-0"
+    osm_upload: ok
+    osm_note: "ELI permission_osm explicit"
+    dates:
+      kind: featureinfo
+      url: "https://geo4.service24.rlp.de/wms/rp_dop20.fcgi"
+      layer: rp_dop20_info
+      version: "1.3.0"
+      info_format: "text/plain"
+      regex: "erstellung = '([^']*)'"
+      note: "ISO creation date of the tile; taken as the flight date (unconfirmed)"
+      fallback: {from: 2023-03-01, to: 2025-09-30}
+  "08":
+    name: "Baden-Wuerttemberg DOP20 (LGL-BW)"
+    josm_url: "https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=IMAGES_DOP_20_RGB&STYLES=&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "dl-de/by-2.0"
+    attribution: "LGL-BW (2026) dl-de/by-2-0, www.lgl-bw.de"
+    osm_upload: ok
+    osm_note: "ELI permission_osm explicit"
+    dates:
+      kind: fixed
+      # No machine-readable flight date found (no queryable layer, no tile index; the LGL viewer
+      # host does not resolve). About half the Land is flown per year, leaf-on. The window is a
+      # guess at the two campaigns the service holds and is the weakest date in the test.
+      from: 2023-04-01
+      to: 2025-09-30
+      note: "NO DATE SOURCE: two-campaign guess"
+  "09":
+    name: "Bayern DOP20 (Bayerische Vermessungsverwaltung)"
+    josm_url: "https://geoservices.bayern.de/od/wms/dop/v1/dop20?FORMAT=image/jpeg&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&LAYERS=by_dop20c&STYLES=&SRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "CC BY 4.0"
+    attribution: "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, CC BY 4.0"
+    osm_upload: hold
+    osm_note: "CC BY 4.0, no statewide OSM permission found (ELI has Munich only)"
+    dates:
+      kind: featureinfo
+      url: "https://geoservices.bayern.de/od/wms/dop/v1/dop20"
+      layer: by_dop20_info
+      version: "1.1.1"
+      info_format: "text/plain"
+      regex: "ua = '([^']*)'"
+      fallback: {from: 2023-03-01, to: 2026-09-30}
+  "10":
+    name: "Saarland TrueDOP20 2026 (LVGL)"
+    josm_url: "https://geoportal.saarland.de/freewms/truedop?LAYERS=sl_dop20_rgb&STYLES=&CRS={proj}&BBOX={bbox}&FORMAT=image/png&WIDTH={width}&HEIGHT={height}&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "dl-de/by-2.0"
+    attribution: "© GeoBasis DE/LVGL-SL (2026), dl-de/by-2-0"
+    osm_upload: ok
+    osm_note: "ELI permission_osm implicit"
+    dates:
+      kind: fixed
+      from: 2026-04-23
+      to: 2026-05-24
+      note: "whole Land flown 2026; GetFeatureInfo 'Aktualisierung' 23.04-24.05.2026 on a 7x7 sample"
+  "11":
+    name: "Berlin TrueDOP 2026 (Geoportal Berlin)"
+    josm_url: "https://gdi.berlin.de/services/wms/truedop_2026?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=truedop_2026&STYLES=&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "dl-de/zero-2.0"
+    attribution: "Geoportal Berlin / Digitale farbige TrueOrthophotos 2026"
+    osm_upload: ok
+    osm_note: "dl-de/zero-2.0; JOSM Berlin-2026-TrueDOP"
+    dates:
+      kind: fixed
+      from: 2026-03-05
+      to: 2026-03-05
+      note: "one city-wide flight; metadata creation 2026-03-05"
+  "12":
+    name: "Brandenburg DOP20c (LGB)"
+    josm_url: "https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=bebb_dop20c&STYLES=&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "dl-de/by-2.0"
+    attribution: "© GeoBasis-DE/LGB, dl-de/by-2-0"
+    osm_upload: ok
+    osm_note: "ELI Brandenburg-DOP20c"
+    dates:
+      kind: featureinfo
+      url: "https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms"
+      layer: bb_dop_info
+      version: "1.3.0"
+      info_format: "text/plain"
+      regex: "Ersterstellung = '([^']*)'"
+      fallback: {from: 2023-03-01, to: 2026-06-30}
+  "13":
+    name: "Mecklenburg-Vorpommern DOP20 (LAiV)"
+    josm_url: "https://www.geodaten-mv.de/dienste/adv_dop?LAYERS=mv_dop&STYLES=&CRS={proj}&BBOX={bbox}&FORMAT=image/png&WIDTH={width}&HEIGHT={height}&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "CC BY 4.0"
+    attribution: "© GeoBasis-DE/M-V 2026"
+    osm_upload: ok
+    osm_note: "ELI permission_osm explicit"
+    dates:
+      kind: featureinfo
+      url: "https://www.geodaten-mv.de/dienste/adv_dop"
+      layer: mv_dop_info
+      version: "1.3.0"
+      info_format: "text/plain"
+      regex: "Befliegungszeitraum = '([^']*)'"
+      fallback: {from: 2023-03-01, to: 2025-09-30}
+  "14":
+    name: "Sachsen DOP20 RGB (GeoSN)"
+    josm_url: "https://geodienste.sachsen.de/wms_geosn_dop-rgb/guest?LAYERS=sn_dop_020&STYLES=&FORMAT=image/jpeg&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "dl-de/by-2.0"
+    attribution: "Landesamt für Geobasisinformation Sachsen (GeoSN), dl-de/by-2-0"
+    osm_upload: ok
+    osm_note: "written OSM permission 2026-03-06 (OSM wiki GeoSN_Open_Data)"
+    dates:
+      kind: featureinfo
+      url: "https://geodienste.sachsen.de/wms_geosn_dop-rgb/guest"
+      layer: sn_dop_020_info
+      version: "1.3.0"
+      info_format: "text/plain"
+      regex: "Datum: ([^|]*)\\|"
+      note: "several days per flight area, e.g. '20.03 + 21.03. + 28.04.2025'"
+      fallback: {from: 2024-03-01, to: 2025-09-30}
+  "15":
+    name: "Sachsen-Anhalt DOP20 (LVermGeo ST)"
+    josm_url: "https://www.geodatenportal.sachsen-anhalt.de/wss/service/ST_LVermGeo_DOP_WMS_OpenData/guest?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=lsa_lvermgeo_dop20_2&STYLES=&CRS={proj}&WIDTH={width}&HEIGHT={height}&BBOX={bbox}"
+    licence: "dl-de/by-2.0"
+    attribution: "© GeoBasis-DE / LVermGeo ST"
+    osm_upload: ok
+    osm_note: "ELI LSA-DOP20"
+    dates:
+      kind: arcgis_point
+      url: "https://www.geodatenportal.sachsen-anhalt.de/arcgis/rest/services/Geobasisdaten/atkis_geobasis_bestand/MapServer/5/query"
+      field: BFDATUM
+      # The tile index already lists 2026 flights; whether the open WMS shows them is
+      # unconfirmed, so a 2026 tile's window reaches back to the start of the 2025 campaign.
+      lo_if_after: {after: 2026-01-01, lo: 2025-04-03}
+      fallback: {from: 2025-04-03, to: 2026-06-25}
+  "16":
+    name: "Thueringen DOP20 (TLBG)"
+    josm_url: "https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP?LAYERS=th_dop&STYLES=&CRS={proj}&BBOX={bbox}&FORMAT=image/png&WIDTH={width}&HEIGHT={height}&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap"
+    licence: "CC BY 4.0 (since 2026-09-14; was dl-de/by-2.0)"
+    attribution: "© GDI-Th"
+    osm_upload: hold
+    osm_note: "licence changed to CC BY 4.0 on 2026-09-14; whether the 2024 OSM permission carries over is disputed"
+    dates:
+      kind: featureinfo
+      url: "https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP"
+      layer: th_dop_info
+      version: "1.3.0"
+      info_format: "text/plain"
+      regex: "Erstellung=([^$]*)\\$"
+      note: "creation date; taken as the flight date (unconfirmed)"
+      fallback: {from: 2024-03-01, to: 2025-09-30}

@@ -1,0 +1,78 @@
+# TerraTorch fine-tuning config for PV segmentation -- v23: every country's chips pooled with
+# their label defects treated (2026-10-31), step 2 of the best-base-model plan.
+#
+# Corpus: data/chips/combined_pooled_v23/index.parquet (scripts/build_corpus_v2.py). The
+# sources v18 pooled plus Namibia and Egypt's OSM hard negatives, with, on training rows only:
+# unlabelled VIDA roofs burned as ignore where the label audit found unmapped rooftop PV
+# common (Vietnam, Germany national, Germany, India, Gujarat, Nigeria), MaStR discs as
+# ignore in both German sources, and solar-thermal outlines as ignore. Each source's share of
+# the draws is proportional to the square root of its training chips (index `weight`),
+# instead of v18's repeats.
+#
+# Recipe: v22's unchanged (configs/terramind_pv_v22_recipe_south_africa.yaml), which tied
+# v14 on v14's own corpus and removed the epoch lottery: 79,968 optimizer steps (42 epochs of
+# 30,464 draws, batch 8, accumulation 2, the same 1,904 steps an epoch), 1,000 warmup steps,
+# cosine to 1e-6, weight EMA 0.9999, radiometric jitter, seed 1. So the corpus is the only
+# variable against v22. The model is the final averaged weights (last.ckpt), scored by
+# scripts/run_pooled_v23.sh against v14, v18 and v22 with compare_backbones.py and the
+# fairer scoring (scripts/fair_score.py).
+
+data:
+  index_path: data/chips/combined_pooled_v23/index.parquet
+  batch_size: 8
+  num_workers: 4
+  jitter: {p: 0.5, gain: 0.07, offset: 0.01}
+  samples_per_epoch: 30464
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    backbone: terramind_v1_tiny
+    backbone_pretrained: true
+    backbone_modalities: [S2L2A]
+    backbone_bands:
+      S2L2A: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+              NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    necks:
+      - name: SelectIndices
+        indices: [2, 5, 8, 11]
+      - name: ReshapeTokensToImage
+        remove_cls_token: false
+      - name: LearnedInterpolateToPyramidal
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32]
+    num_classes: 2
+    rescale: true
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  scheduler: SequentialLR
+  scheduler_hparams:
+    interval: step
+    schedulers:
+      LinearLR: {start_factor: 0.01, end_factor: 1.0, total_iters: 1000}
+      CosineAnnealingLR: {T_max: 78968, eta_min: 1.0e-6}
+    milestones: [1000]
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 42
+  accumulate_grad_batches: 2
+
+seed: 1
+early_stopping: false
+ema: {decay: 0.9999}
+
+# -> /home/tobi/earthpv_data/models/v23_pooled_v2 (aidisc is the binding constraint)
+checkpoint_dir: data/models/v23_pooled_v2
+# Selects the two informational top-k checkpoints only; the model is last.ckpt.
+monitor: val/mIoU
+monitor_mode: max
+
+resume: true

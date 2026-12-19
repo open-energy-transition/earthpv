@@ -1,5 +1,22 @@
 # EuropePV: an evidence atlas for the Continental Europe Synchronous Area, plan, 2026-11-12
 
+!!! note "BUILDING (2026-11-25)"
+
+    The owner started the build on 2026-11-25: all of Europe, the EU core and Switzerland
+    first (wave 1: Austria, Switzerland, Czechia, Hungary, Slovenia, Slovakia, Croatia,
+    Greece, Bulgaria, Romania; wave 2 the rest), each country published as
+    a first-iteration Bronze atlas when its checks pass. The region is
+    `configs/combined/europe.yaml`, run by `scripts/regional_atlas.py`. The register half
+    below 400 m&sup2; is `scripts/sub400_band.py` (`earthpv.band_roof`) on the registers in
+    `configs/external/pv_registers.yaml`, prepared by `scripts/pv_register_prep.py`. Its
+    first fits: Germany 0.03208 kWp/m&sup2; over all 10,629 municipalities (median municipal
+    error 31.4%; the published 0.03493 was fitted on a smaller building list), the United
+    Kingdom 0.01112 kWp/m&sup2; of domestic PV over 650 constituencies (25.5%). Municipal
+    registers were found for Switzerland, Hungary and the United Kingdom, county ones for
+    Romania, national small-PV figures for Czechia, Slovenia and Croatia, none usable for
+    Austria, Slovakia, Greece and Bulgaria. The atlas page does not yet show this half
+    outside Germany: its method text and interval are written for roofclf.
+
 !!! note "PLANNED, NOT STARTED (2026-11-12)"
 
     Nothing on this page has been built or run. It is the proposed design, the data
