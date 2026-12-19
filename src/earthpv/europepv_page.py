@@ -118,15 +118,6 @@ def _fmt(x: float) -> str:
     return f"{x:,.0f}"
 
 
-def _kwp(x: float) -> str:
-    """A system size for prose: 270 kWp, 7.9 MWp, 43 MWp."""
-    if x >= 10000:
-        return f"{x / 1000:,.0f} MWp"
-    if x >= 1000:
-        return f"{x / 1000:,.1f} MWp"
-    return f"{x:,.0f} kWp"
-
-
 def _and(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
@@ -166,6 +157,77 @@ def apply_regex(text: str, name: str, pattern: str, new: str, count: int) -> str
     if n != count:
         raise ValueError(f"patch {name!r}: pattern found {n} times, expected {count}")
     return re.sub(pattern, new, text)
+
+
+SIZE_TABLE_HTML = """        <div class="card rank">
+          <h3>Full size-bin figures</h3>
+          <details class="tablewrap">
+            <summary>All bins</summary>
+            <div style="overflow-x:auto;"><table id="btable">
+              <thead><tr><th>Size bin</th><th>Rooftop MWp</th><th>Ground MWp</th>
+                <th>Rooftop n</th><th>Ground n</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+            <div class="hero-desc" id="btableNote" hidden style="margin-top:8px;min-height:0;font-size:12px;"></div>
+          </details>
+        </div>"""
+
+SIZE_ASIDE_TEMPLATE = """    // Each claim only where this page's own bins bear it out (Yemen's largest bin is empty).
+    const u = sizeUnsplit(), last = DATA.bins[DATA.bins.length - 1];
+    const smallSum = k => DATA.bins.filter(b => binBelow400(b.label)).reduce((a, b) => a + b[k], 0);
+    const claims = [];
+    if (HAS_SMALL_ROOF && smallSum("roof_mwp") + u.roof > smallSum("ground_mwp") + u.ground)
+      claims.push(["Rooftop", "dominates the small end"]);
+    if (last && last.ground_mwp > last.roof_mwp)
+      claims.push(["ground-mount", "dominates the largest bin (utility-scale plants)"]);
+    document.getElementById("sizeAside").innerHTML = "Total capacity, split by placement across "
+      + "every size bin. "
+      + (claims.length ? claims.map(([w, t], i) => `<b>${i ? w : w[0].toUpperCase() + w.slice(1)}</b> ${t}`)
+        .join("; ") + ". " : "")
+      + (HAS_SMALL_ROOF ? "" : "The rooftop figure leaves out rooftop PV below 400 m², which is not "
+        + "measured here.")
+      + (ROOF_FLOOR > 0 ? `The rooftop figure leaves out rooftop PV on ${roofFloorText()}, which is `
+        + "not measured here." : "");"""
+
+SIZE_DESC_TEMPLATE = """  function sizeDescHtml(){
+    const u = sizeUnsplit();
+    let h = "The same total photovoltaic capacity detectable with Sentinel-2, re-cut by installation "
+      + "size instead of geography. ";
+    h += HAS_SMALL_ROOF
+      ? "Rooftop runs across every bin, while ground-mount sits almost entirely at &ge;400 m². "
+        + (ROOF_FLOOR > 0 ? `<b>Rooftop PV on ${roofFloorText()} is not measured</b>: the rooftop `
+          + "estimate leaves those roofs out, so the rooftop part of every bin reaching below "
+          + `${fmt(ROOF_FLOOR)} m² is a floor, not an estimate. ` : "")
+      : "<b>Rooftop PV below 400 m² is not measured in this atlas</b>: the rooftop classifier "
+        + "that estimates it has not been calibrated for this country, so below 400 m² the "
+        + "rooftop bars hold only installations mapped in OpenStreetMap and the few small arrays "
+        + "the segmentation model outlines. Household rooftop PV is missing from them: read "
+        + "them as a floor, not an estimate. ";
+    // Farm ground PV is named only where it is relevant (GROUND_RELEVANT).
+    if (HAS_GROUND) h += "Small ground arrays beside fields come from the farm ground-PV detector. ";
+    else if (GROUND_NM) h += `<b>Farm ground PV below 400 m² is not measured${HAS_SMALL_ROOF ? "" : " either"}</b>: `
+        + "the detector for small arrays beside fields has not been run for this country. ";
+    if (u.roof > 0 || u.ground > 0)
+      h += `The first column, ${SIZE_UNSPLIT}, holds capacity below 400 m² that is estimated as `
+        + "a total rather than per installation, so it cannot be split between the two bins. ";
+    return h + "The detectors split the total by placement <i>and</i> size, not size alone.";
+  }"""
+
+SIZE_DESC_EUROPE = """  function sizeDescHtml(){
+    const u = sizeUnsplit();
+    let h = "The bars combine hand-mapped OpenStreetMap installations, array outlines from "
+      + "<i>segmentation</i> of Sentinel-2 imagery, and statistical estimates of small rooftop "
+      + "PV, split by size and placement. ";
+    h += "Below 400 m², <i>roofband</i> multiplies building roof area by a rate fitted to "
+      + "each country's register, while <i>roofclf placement</i> also weights roofs by the "
+      + "probability Pakistan's Sentinel-2 classifier assigns to PV. ";
+    h += "Where no small-rooftop method is calibrated, the bars hold only mapped installations "
+      + "and detected arrays, so they are a floor, not a complete estimate. ";
+    if (u.roof > 0 || u.ground > 0)
+      h += `The first column, ${SIZE_UNSPLIT}, holds capacity estimated only as a total, so it `
+        + "cannot be assigned to individual installations or size bins.";
+    return h;
+  }"""
 
 
 def europe_patches(eu: dict) -> list[tuple]:
@@ -309,28 +371,18 @@ def europe_patches(eu: dict) -> list[tuple]:
          '      + "mapped panel by panel are what such an estimate is fitted on.");',
          f'      + "up. Rooftop installations below 400 m² are measured in {b4} only, {how}; "\n'
          f'      + "in the other {rest} countries they are not measured yet.");'),
-        ("size desc small",
-         '      : "<b>Rooftop PV below 400 m² is not measured in this atlas</b>: the rooftop classifier "\n'
-         '        + "that estimates it has not been calibrated for this country, so below 400 m² the "\n'
-         '        + "rooftop bars hold only installations mapped in OpenStreetMap and the few small arrays "\n'
-         '        + "the segmentation model outlines. Household rooftop PV is missing from them: read "\n'
-         '        + "them as a floor, not an estimate. ";',
-         f'      : "<b>Rooftop PV below 400 m² is measured in {b4} only</b>, {how}. "\n'
-         f'        + "Elsewhere the rooftop bars below 400 m² hold only mapped installations and the few "\n'
-         f'        + "small arrays the model outlines: a floor, not an estimate. ";'),
-        ("size desc ground", "the detector for small arrays beside fields has not been run for this country. ",
-         "the detector for small arrays beside fields has not been run for any of these countries. "),
+        ("size desc methods", SIZE_DESC_TEMPLATE, SIZE_DESC_EUROPE),
         ("nm small", '"Rooftop PV below 400 m² needs the rooftop classifier, which has not been calibrated for this country yet"',
          f'"Rooftop PV below 400 m² is measured in {b4} only; in the other {rest} countries it is not measured yet"'),
         ("nm ground", '"The farm ground-PV detector has not been run for this country yet"',
          '"The farm ground-PV detector has not been run for any of these countries yet"'),
         ("size tile small", '(HAS_SMALL_ROOF ? "" : nmTile("small_all", "Rooftop &lt;400 m², MWp"))',
          f'(HAS_SMALL_ROOF ? "" : nmTile("small_all", "Rooftop &lt;400 m², MWp, in {rest} of the {n} countries"))'),
-        ("size aside",
-         '(HAS_SMALL_ROOF ? "" : "The rooftop figure leaves out rooftop PV below 400 m², which is not "\n'
-         '        + "measured here.")',
-         f'(HAS_SMALL_ROOF ? "" : "The rooftop figure holds rooftop PV below 400 m² in {b4} only; "\n'
-         f'        + "in the other {rest} countries it is not measured.")'),
+        ("size table", SIZE_TABLE_HTML, ""),
+        ("size table call", "    drawSizeTable();\n", ""),
+        ("size aside element",
+         '          <div class="hero-desc" id="sizeAside" style="margin-top:0;"></div>\n', ""),
+        ("size aside", SIZE_ASIDE_TEMPLATE, ""),
         # ── how the estimate is built, the footer
         ("method roofband",
          "    if (hasRoofclf && ROOF_AREA) steps.push(step(\"accent\",",
@@ -613,7 +665,6 @@ SIZES_HTML = """  <style>
         <div class="sec-title"><a class="title-link" href="#countrysizes">How big the installations are, country by country</a></div>
       </div>
     </div>
-    <p class="ref-lede" id="csLede"></p>
     <div class="pair">
       <div class="card chart-card">
         <div class="fig-head">
@@ -642,7 +693,6 @@ SIZES_HTML = """  <style>
       </div>
     </div>
     <div class="card rank" style="margin-top: var(--sp-4);">
-      <div class="hero-desc" id="csNote" style="margin-top:0;"></div>
       <details class="tablewrap">
         <summary>All countries' size figures (size classes as shares of all its capacity)</summary>
         <div style="overflow-x:auto;"><table id="cstable">
@@ -802,8 +852,6 @@ SIZES_JS = r"""
           + `<td>${r.cnt && r.cnt[1] > 0 ? fmt(r.cnt[1]) : "–"}</td><td>${fmt(r.n)}</td></tr>`;
       }).join("");
     }
-    document.getElementById("csLede").innerHTML = EU.sizes_lede || "";
-    document.getElementById("csNote").innerHTML = EU.sizes_note || "";
     csLegends();
     csTable();
     registerPlot("country-size-shares", "csShareMount", needsPlot(csShareChart), {
@@ -1144,42 +1192,6 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     sizes.sort(key=lambda r: -r["cap"][1])
     eu_row = size_row(es, f"Europe, {n_c} countries", europe=True)
     sizes.insert(0, eu_row)
-    srt = sizes[1:]
-    big, small = srt[0], srt[-1]
-    from_bins = [r["name"] for r in srt if r["from_bins"]]
-    park_heavy = [r["name"] for r in srt if r["ge400"] > 0 and r["cls"][-1] / r["ge400"] >= 0.8]
-    roof_heavy = [r["name"] for r in srt if r["ge400"] > 0 and r["cls"][0] / r["ge400"] >= 0.8]
-    sizes_lede = (
-        f"From 400 m² up, half of Europe's capacity is in installations larger than "
-        f"<b>{_kwp(eu_row['cap'][1])}</b>, but the typical installation is far smaller: half the "
-        f"{_fmt(eu_row['n'])} located are below <b>{_kwp(eu_row['cnt'][1])}</b>. Country by "
-        f"country the capacity median runs from <b>{_kwp(small['cap'][1])}</b> in {small['name']} "
-        f"to <b>{_kwp(big['cap'][1])}</b> in {big['name']}. "
-        + (f"In {_and(park_heavy)} at least four fifths of it is in solar parks of 100,000 m² "
-           f"and more; " if park_heavy else "")
-        + (f"in {_and(roof_heavy)} at least four fifths is in installations of 400 to "
-           f"100,000 m²." if roof_heavy else "")
-    )
-    sizes_note = (
-        "<b>How the sizes are measured.</b> Every installation of 400 m² and up located on the "
-        "map, mapped in OpenStreetMap or outlined by the model, converts to capacity by its "
-        "area, as everywhere on this page: 0.18 kWp per m² of panel on a roof, 0.05 kWp per m² "
-        "of site for a ground-mounted park (400 m² is 72 kWp on a roof, 20 kWp on the ground). "
-        "The <i>median by capacity</i> splits each country's capacity in two: half of it is in "
-        "installations smaller than the median. Each size bin's capacity is spread over the "
-        "installations located in it, so it includes the model's estimate of the arrays it "
-        "misses. The <i>median installation</i> counts the located installations, each once, "
-        "whatever its size. Below 400 m² rooftop PV is measured in "
-        f"{_and(b4m_names)} only, priced against registers per cell, not per installation; "
-        "it is the first part of each bar and is written beside it. Elsewhere that part is "
-        "hatched: it holds only the installations mapped in OpenStreetMap and the few small "
-        "arrays the model outlines, so more is missing there by an unknown amount, and the "
-        "larger classes' shares are of a total without it. The median of all sizes is in the "
-        "table's download."
-        + (f" * {_and(from_bins)}: no located installations are at hand, so its sizes are "
-           "spread over its size bins' totals." if from_bins else "")
-    )
-
     # ── method text
     m2 = by_method.get("roofclf placement", [])
     method_roofband_html = (
@@ -1414,7 +1426,6 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
             "countries": [{"iso": i, "name": names[i], "aoi": status[i]["aoi"],
                            "b4m": i in b4m, "b4": b4_method.get(i)} for i in order],
             "size_classes": [c for c, _ in SIZE_CLASSES], "sizes": sizes,
-            "sizes_lede": sizes_lede, "sizes_note": sizes_note,
             "atlas_rows": atlas_rows, "ref_notes": ref_notes, "ref_lede": ref_lede,
             "method_roofband_html": method_roofband_html, "method_join_html": method_join_html,
         },
