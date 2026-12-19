@@ -1,0 +1,674 @@
+# PV registers that calibrate the half below 400 m2 (EuropePV; scripts/sub400_band.py,
+# earthpv.band_roof). One entry per AOI:
+#
+#   name, publisher   as the page writes them: "fitted against <name>, published by
+#                     <publisher>" (so a name reads as English, `title` is the formal one)
+#   title, url, licence, vintage   provenance
+#   short         the page's label, "Roof area priced against <short>": `register` in the
+#                 country's `small_rooftop` atlas config block (sub400_band.py build prints it)
+#   resolution    unit_coords | municipality | region | national
+#   municipalities  {path, key[, filter: [column, value]]}: polygons the truth joins to
+#   truth           {path, key, column[, unit: kW|MW, sep, encoding]}: per municipality, the
+#                   register's small rooftop capacity (the quantity band roof area predicts)
+#   national        {small_rooftop_mw, source}: for resolution national, the level only
+#   band_m2         [min, max] roof sizes priced, when not the default 200-400 m2: chosen by
+#                   `sub400_band.py bands` under band_roof.choose_band's rule, then used by fit
+#                   and build unless --min-m2/--max-m2 say otherwise
+#
+# The truth column is what the constant converts band roof area INTO, so it must be the same
+# quantity everywhere: registered rooftop (or, where a register has no placement field,
+# distributed / small-scale) capacity at or below about 100 kW. Each entry says which.
+
+germany:
+  short: MaStR
+  name: the Marktstammdatenregister
+  title: Marktstammdatenregister (open-MaStR snapshot)
+  publisher: the Bundesnetzagentur
+  url: https://www.marktstammdatenregister.de/MaStR/Datendownload
+  licence: dl-de/by-2-0
+  vintage: "2026-07-08"
+  resolution: municipality
+  municipalities: {path: data/calibration/vg250_gem.parquet, key: ags}
+  truth: {path: data/calibration/mastr_gemeinden.parquet, key: ags, column: kw_rooftop_le100}
+  # Germany's published half was fitted on the roofclf scoring's building list at 0.03493
+  # (scripts/build_germany_sub400_atlas_inputs.py); this entry refits on VIDA (0.03208).
+  quantity: registered rooftop units at or below 100 kW
+
+# ---- EuropePV wave 1 and the United Kingdom (2026-11-25) ------------------------------------
+# Raw downloads and the derived tables are in data/registers/<aoi>/ (-> /home), written by
+# scripts/pv_register_prep.py <aoi>, whose truth_meta.json records filter, cut-off and the
+# share of the register it placed. NOT every truth is "rooftop <= 100 kW": several registers
+# only isolate households, so `quantity` says what each constant converts band roof area into,
+# and a page must say the same.
+
+switzerland:
+  short: the BFE plant register
+  name: the federal register of electricity production plants
+  title: Elektrizitaetsproduktionsanlagen (ch.bfe.elektrizitaetsproduktionsanlagen)
+  publisher: the Swiss Federal Office of Energy (BFE)
+  url: https://data.geo.admin.ch/ch.bfe.elektrizitaetsproduktionsanlagen/csv/2056/ch.bfe.elektrizitaetsproduktionsanlagen.zip
+  licence: opendata.swiss terms_by (open use, source must be credited)
+  vintage: "2026-11-09"
+  resolution: municipality
+  municipalities: {path: data/registers/switzerland/municipalities.parquet, key: bfs}
+  truth: {path: data/registers/switzerland/municipal_truth.parquet, key: bfs, column: kw_rooftop_le100}
+  quantity: >-
+    registered PV units at or below 100 kW on a building (attached or integrated) in operation
+    by 2026-06-30, placed by their coordinates (99.4% of them); the register holds every plant
+    in the guarantee-of-origin system and runs ~9% below the federal statistic
+
+united_kingdom:
+  short: DESNZ
+  name: the government's count of domestic solar PV by parliamentary constituency
+  title: Solar photovoltaics deployment (ET 6.3), Table_3_dom_by_PC
+  publisher: the Department for Energy Security and Net Zero (DESNZ)
+  url: https://assets.publishing.service.gov.uk/media/6ae0cc0c16428df537606259/ET_6.3_SOLAR_PV_OCT_26.xlsx
+  licence: Open Government Licence v3.0
+  vintage: "2026-09-30"
+  resolution: constituency
+  municipalities: {path: data/registers/united_kingdom/municipalities.parquet, key: pcon24cd}
+  truth: {path: data/registers/united_kingdom/municipal_truth.parquet, key: pcon24cd, column: kw_domestic}
+  quantity: >-
+    domestic PV (on a domestic property, per MCS or the Central FiT Register), any size, 650
+    constituencies; non-domestic small rooftops are not in it
+  # British houses are small: every roof below 400 m2 prices the constituencies better than
+  # the 200-400 m2 band (leave-one-out median error 20.4% against 25.5%, capacity-weighted
+  # 24.7% against 30.6%, Spearman 0.82 against 0.69; results/sub400_band/united_kingdom_bands.csv).
+  band_m2: [25, 400]
+  # One constant per nation (owner, 2026-12-03): one UK constant priced Northern Ireland at
+  # twice its register (108% median error there) and Scotland at 52%. Each nation is fitted on
+  # its own constituencies and each constituency is left out within its nation
+  # (band_roof.fit_constant_by); each roof is priced at the constant of the nation its
+  # constituency lies in (band_roof.roof_strata). Measured first in
+  # scripts/united_kingdom_roofclf_osm_test.py `nations` (20.2% -> 18.6% on 619 constituencies).
+  constant_per:
+    name: nation
+    key_prefix: {E: England, W: Wales, S: Scotland, N: Northern Ireland}
+
+romania:
+  short: ANRE
+  name: the energy regulator's count of prosumers by county
+  title: Situatie prosumatori, septembrie 2026 (Tabelul nr. 6)
+  publisher: ANRE, Romania's energy regulator
+  url: https://anre.ro/wp-content/uploads/2026/11/situatie-prosumatori_septembrie_2026.pdf
+  licence: not stated (official statistics)
+  vintage: "2026-09-30"
+  resolution: region
+  # `pv_register_prep.py romania` (2026-11-25, main tree): Tabelul nr. 6, natural persons
+  # (PF), 357,148 units, 2,273.5 MW, 6.4 kW per unit; geoBoundaries ROU ADM1 (42 counties).
+  municipalities: {path: data/registers/romania/municipalities.parquet, key: county}
+  truth: {path: data/registers/romania/municipal_truth.parquet, key: county, column: kw_pf}
+  quantity: >-
+    installed capacity of natural-person (household) prosumers per county at the end of
+    September 2026; legal-person prosumers, which reach several MW and include ground arrays,
+    are left out
+
+czechia:
+  short: ERU
+  name: the energy regulator's national count of installations up to 100 kW
+  title: Ctvrtletni zprava o provozu ES CR, III. ctvrtleti 2026, chapter 4.4
+  publisher: ERU, the Czech energy regulator
+  url: https://eru.gov.cz/sites/default/files/obsah/prilohy/eruelektroq32026.pdf
+  licence: not stated (official statistics)
+  vintage: "2026-09-30"
+  resolution: national
+  national:
+    small_rooftop_mw: 2559.3
+    source: >-
+      ERU Q3 2026 report, chapter 4.4, September 2026: <= 10 kW 1,583.7, 10-30 kW 487.7,
+      30-100 kW 487.9 MW. ERU's open per-plant register lists licensed plants only (~20% of
+      small PV) and cannot place the rest.
+  quantity: all PV installations at or below 100 kW (no placement field), national level only
+
+slovenia:
+  short: MOPE
+  name: the energy ministry's national count of household self-supply PV
+  title: Soncne elektrarne 2016-2025, table 1 (news release of 30 January 2026)
+  publisher: MOPE, the Slovenian energy ministry
+  url: https://www.gov.si/novice/2026-01-30-slovenija-vec-kot-potrojila-soncne-kapacitete-v-stirih-letih/
+  licence: not stated (official statistics)
+  vintage: "2025-12-31"
+  resolution: national
+  national:
+    small_rooftop_mw: 815.0
+    source: >-
+      MOPE news release of 30 January 2026, table 1, 2025: individual self-supply 63,730
+      plants / 815 MW (community self-supply 36 MW and plants with metered output 720 MW not
+      counted). Self-supply by municipality is not published (only total PV per municipality
+      and self-supply per postal region, on the FE UL PV portal).
+  quantity: individual (household) self-supply PV, national level only
+
+croatia:
+  short: HEP ODS
+  name: the distribution operator's national count of self-supply customers
+  title: Desetogodisnji (2026.-2035.) plan razvoja distribucijske mreze
+  publisher: HEP ODS, the Croatian distribution operator
+  url: https://www.hep.hr/ods/UserDocsImages/dokumenti/Javne_rasprave/2026/10g_plan_2026/10g_2026_2035.pdf
+  licence: not stated
+  vintage: "2025-09-30"
+  resolution: national
+  national:
+    small_rooftop_mw: 240.8
+    source: >-
+      HEP ODS ten-year plan, p. 72: "ukupno 29.903 proizvodaca u statusu korisnika postrojenja
+      za samoopskrbu ukupne prikljucne snage 240.818 kW" at 30.09.2025.
+  quantity: >-
+    self-supply customers (households), connection power, national level only; a year before
+    the imagery window ends
+
+hungary:
+  short: MEKH
+  name: the energy regulator's count of household-sized plants by settlement
+  title: HMKE_2025_Statisztika.xlsx, sheet HMKE PV telepulesi bontasban
+  publisher: MEKH, the Hungarian energy regulator
+  url: https://www-wb.mekh.hu/api/v1/media/content/81c93747-0f00-4bc8-a885-715729329659
+  licence: not stated (official statistics)
+  vintage: "2025-12-31"
+  resolution: municipality
+  # Settlement polygons from the Geofabrik extract (OSM admin_level=8, ODbL), joined by name:
+  # geoBoundaries HUN ADM3 names are corrupt (30% match) and GISCO LAU is non-commercial.
+  # Built by `pv_register_prep.py hungary`, which refuses a join placing < 97% of the kW
+  # (it places 100%, 3,155 settlements, since 2026-12-02).
+  # FITTED, NOT ON THE PAGE (2026-12-02): leave-one-out median error 87.9% per settlement,
+  # 49.9% capacity-weighted, 43% per district, 27% per county. The error is a bias with
+  # settlement size, not noise: villages with up to 100 band roofs hold ~0.58 of the
+  # capacity the constant gives them, towns with over 1,000 hold 1.35x. No band and no
+  # local building-density stratum removes it, so a per-cell map would misplace capacity.
+  municipalities: {path: data/registers/hungary/municipalities.parquet, key: name}
+  truth: {path: data/registers/hungary/municipal_truth.parquet, key: name, column: kw_hmke}
+  quantity: >-
+    household-sized PV plants (HMKE, up to 50 kVA) per settlement, all 3,155 settlements;
+    larger small rooftops (50-100 kW) are not in it
+
+norway:
+  short: Elhub
+  name: Elhub's count of prosumer solar by municipality
+  title: >-
+    Energy data, installed capacity per metering point type group and municipality
+    (INSTALLED_CAPACITY_PER_METERING_POINT_TYPE_GROUP_MUNICIPALITY_DAILY), 30 September 2026
+  publisher: Elhub (Norway's national metering data hub, owned by Statnett)
+  url: https://api.elhub.no/energy-data/v0/municipalities?dataset=INSTALLED_CAPACITY_PER_METERING_POINT_TYPE_GROUP_MUNICIPALITY_DAILY&startDate=2026-09-30T00:00:00%2B02:00&endDate=2026-10-01T00:00:00%2B02:00
+  licence: CC BY 4.0
+  vintage: "2026-09-30"
+  resolution: municipality
+  # Kommune polygons from the Geofabrik extract (OSM admin_level=7, ODbL), joined by
+  # municipality number; built by `pv_register_prep.py norway` (2026-12-16), which places
+  # 100% of the prosumer kW (323 kommuner).
+  municipalities: {path: data/registers/norway/municipalities.parquet, key: knr}
+  truth: {path: data/registers/norway/municipal_truth.parquet, key: knr, column: kw_prosumer_solar}
+  quantity: >-
+    solar on prosumer (combined, E19) metering points per kommune on 2026-09-30, inverter (AC)
+    kW: households and businesses that may feed at most 100 kW into the grid; solar on
+    production metering points (power plants, 75.6 MW) is not in it
+
+netherlands:
+  short: CBS
+  name: Statistics Netherlands' count of solar installations up to 15 kWp by municipality
+  title: Zonnestroom; vermogen en vermogensklasse, bedrijven en woningen, regio (85005NED)
+  publisher: Statistics Netherlands (CBS)
+  url: https://opendata.cbs.nl/ODataApi/odata/85005NED
+  licence: CC BY 4.0
+  vintage: "2026-06-30"
+  resolution: municipality
+  # Gemeente polygons: CBS gebiedsindelingen 2026 (PDOK, CC BY 4.0), the indeling of the 2026
+  # figures; `pv_register_prep.py netherlands` (2026-12-16) places 342 of 342 gemeenten.
+  municipalities: {path: data/registers/netherlands/municipalities.parquet, key: statcode}
+  truth: {path: data/registers/netherlands/municipal_truth.parquet, key: statcode, column: kwp_le15}
+  # Dutch houses are small: every roof of 50-400 m2 prices the gemeenten far better than the
+  # 200-400 m2 band (leave-one-out median error 17.8% against 30.0%, capacity-weighted 23.2%
+  # against 32.6%, Spearman 0.90 against 0.76; results/sub400_band/netherlands_bands.csv,
+  # 2026-12-16). Pakistan's roofclf as the placement (20.1%) does not beat it.
+  band_m2: [50, 400]
+  quantity: >-
+    panel (DC) capacity of every solar installation of at most 15 kWp, homes and businesses,
+    per gemeente on 30 June 2026 (provisional); rooftops of 15 to about 72 kWp are published
+    only together with larger roofs and are not in it
+
+luxembourg:
+  short: Leneda
+  name: Creos's Leneda list of production installations by commune
+  title: La production d'energie electrique au Luxembourg, weekly file of 2026-12-14, not grouped
+  publisher: Creos Luxembourg (Leneda), on data.public.lu
+  url: https://data.public.lu/fr/datasets/la-production-denergie-electrique-au-luxembourg/
+  licence: CC0
+  vintage: "2026-12-14"
+  resolution: municipality
+  # One row per installation with commune and installed kW: the small class is cut at 72 kW,
+  # about 400 m2 of modules, so no size-class bridge applies. 100 communes (PCN polygons, CC0).
+  municipalities: {path: data/registers/luxembourg/municipalities.parquet, key: LAU2}
+  truth: {path: data/registers/luxembourg/municipal_truth.parquet, key: LAU2, column: kw_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kW per commune, as registered with the grid
+    operator on 14 December 2026 (about three months after the imagery window), rooftop and
+    ground together (the file has no placement)
+
+belgium:
+  short: Fluvius
+  name: Fluvius's list of decentralised production installations (Flanders)
+  title: Lijst van decentrale productie-installaties gekoppeld aan het distributienet (1_20)
+  publisher: Fluvius
+  url: https://opendata.fluvius.be/explore/dataset/1_20-lijst-van-decentrale-productie-installaties-gekoppeld-aan-het-distributiene/
+  licence: Open data license - FLUVIUS (free reuse, commercial included; credit Fluvius and the date of the last update)
+  vintage: "2026-11-30"
+  resolution: municipality
+  # FLANDERS ONLY: Wallonia (ORES, RESA) and Brussels (Sibelga) publish no per-unit list
+  # here, so a constant fitted on this entry describes Flemish roofs; `build` must not price
+  # Wallonia and Brussels with it unchecked. Built by `pv_register_prep.py belgium`
+  # (2026-12-16): 285 municipalities of 2025 (VRBG), postcodes placed through Fluvius 1_17.
+  municipalities: {path: data/registers/belgium/municipalities.parquet, key: NISCODE}
+  truth: {path: data/registers/belgium/municipal_truth.parquet, key: NISCODE, column: kva_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kVA (inverter, AC) on Fluvius's grid (Flanders)
+    per municipality, in service by 30 November 2026 (5.1% of it commissioned in 2026),
+    rooftop and ground together (the list has no placement)
+
+portugal:
+  short: E-REDES
+  name: E-REDES's count of self-consumption units by parish, summed to municipalities
+  title: Total production Units for Self-Consumption - Monthly (8-total-upac-mensal), September 2026
+  publisher: E-REDES
+  url: https://e-redes.opendatasoft.com/explore/dataset/8-total-upac-mensal/
+  licence: CC BY 4.0
+  vintage: "2026-09-30"
+  resolution: municipality
+  # MAINLAND ONLY (E-REDES's grid): the Azores and Madeira are served by EDA and EEM. Summed to
+  # the 278 mainland concelhos (`pv_register_prep.py portugal_concelho`); the parish-level fit
+  # failed gates (38.9%), the concelho-level fit passed (23.1% with donor placement).
+  municipalities: {path: data/registers/portugal_concelho/municipalities.parquet, key: dico}
+  truth: {path: data/registers/portugal_concelho/municipal_truth.parquet, key: dico, column: kw_upac_le30}
+  quantity: >-
+    solar self-consumption units (UPAC) of at most 30 kW with an active contract on 30
+    September 2026, mainland Portugal, per concelho; rooftops of 30 to about 72 kWp sit in the
+    30-1000 kW class and are not in it
+
+france:
+  short: ODRE
+  name: the national register of production installations (ODRE)
+  title: Registre national des installations de production et de stockage d'electricite (year-end vintages)
+  publisher: ODRE (RTE, Enedis and the other grid operators)
+  url: https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/
+  licence: Licence Ouverte v2.0 (Etalab)
+  vintage: "2024-07-31"
+  resolution: municipality
+  # Units below 36 kW appear only as per-commune aggregates; individual units up to 72 kW are
+  # added, so the class edge is the 400 m2 one. Summed to the 96 metropolitan departements
+  # (`pv_register_prep.py france_departement`); the commune-level fit failed gates (39.7%),
+  # the departement-level fit passed (33.8%). Interpolated between the end-2023 and end-2024
+  # vintages to the composites' median scene date.
+  municipalities: {path: data/registers/france_departement/municipalities.parquet, key: dep}
+  truth: {path: data/registers/france_departement/municipal_truth.parquet, key: dep, column: kw_le72}
+  quantity: >-
+    photovoltaic units of at most 72 kW per departement, rooftop and ground together, read
+    back to 31 July 2024 between the end-2023 and end-2024 vintages
+
+catalonia:
+  # A REGIONAL register read from the Spain atlas's roofs (`register_placement_test.py
+  # --aoi spain --register catalonia`); not an AOI, so `sub400_band.py` and
+  # `regional_atlas.py` do not pick it up.
+  aoi: spain
+  short: the Catalan register of production installations
+  name: the Generalitat de Catalunya's register of electricity production installations
+  title: "Instal·lacions de producció d'energia elèctrica. Dades individualitzades (arbg-m6sq)"
+  publisher: Generalitat de Catalunya (Departament d'Empresa i Treball)
+  url: https://analisi.transparenciacatalunya.cat/d/arbg-m6sq
+  licence: the portal's terms of use (open use with attribution); to confirm before a page cites it
+  vintage: "2023-12-31"
+  resolution: municipality
+  # One row per installation per year; the latest year (2023) is taken. ICGC municipis
+  # (CC BY 4.0), joined by CODIMUNI; `pv_register_prep.py catalonia` (2026-12-16) places 100%.
+  municipalities: {path: data/registers/catalonia/municipalities.parquet, key: CODIMUNI}
+  truth: {path: data/registers/catalonia/municipal_truth.parquet, key: CODIMUNI, column: kw_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kW per municipality at the end of 2023 (93% of
+    it self-consumption), rooftop and ground together; about three years before Spain's
+    imagery window
+
+wallonia:
+  # A REGIONAL register read from the Belgium atlas's roofs (`register_placement_test.py
+  # --aoi belgium --register wallonia`); ORES's area only (most of Wallonia; RESA in Liege,
+  # AIEG, AIESH, REW and Brussels are not in it).
+  aoi: belgium
+  short: ORES
+  name: ORES's installed power of decentralised production by localite
+  title: 024 - ORES Electricite - Puissance des productions decentralisees par localite (Annuel)
+  publisher: ORES, on the Walloon open data portal (ODWB)
+  url: https://www.odwb.be/explore/dataset/ores-electricite-puissance-des-productions-decentralisees-par-localite-annuel/
+  licence: CC0
+  vintage: "2025-12-31"
+  resolution: municipality
+  # Communes: the dataset's Geoshape is the commune polygon repeated on each localite;
+  # `pv_register_prep.py wallonia` (2026-12-16) sums 1,181 localites to 199 communes.
+  municipalities: {path: data/registers/wallonia/municipalities.parquet, key: key}
+  truth: {path: data/registers/wallonia/municipal_truth.parquet, key: key, column: kva_pv_le10}
+  quantity: >-
+    photovoltaic producers of at most 10 kVA (inverter) on ORES's grid per localite at the end
+    of 2025; Wallonia's compensation scheme stopped at 10 kVA, so rooftops of 10 to about
+    72 kWp are in the >10 kVA class with larger plants
+
+portugal_concelho:
+  # The same E-REDES register summed to the 278 mainland concelhos (`pv_register_prep.py
+  # portugal_concelho`); priced on portugal's features (`register_placement_test.py price
+  # --aoi portugal --register portugal_concelho --features-from portugal`).
+  aoi: portugal
+  short: E-REDES
+  name: E-REDES's count of self-consumption units by parish, summed to municipalities
+  title: Total production Units for Self-Consumption - Monthly (8-total-upac-mensal), September 2026
+  publisher: E-REDES
+  url: https://e-redes.opendatasoft.com/explore/dataset/8-total-upac-mensal/
+  licence: CC BY 4.0
+  vintage: "2026-09-30"
+  resolution: municipality
+  municipalities: {path: data/registers/portugal_concelho/municipalities.parquet, key: dico}
+  truth: {path: data/registers/portugal_concelho/municipal_truth.parquet, key: dico, column: kw_upac_le30}
+  quantity: >-
+    solar self-consumption units (UPAC) of at most 30 kW with an active contract on 30
+    September 2026, mainland Portugal, per concelho
+
+catalonia_comarca:
+  # Catalonia's register summed to its 43 comarques (`pv_register_prep.py catalonia_comarca`);
+  # priced on catalonia's features (`register_placement_test.py price --aoi spain --register
+  # catalonia_comarca --features-from catalonia`).
+  aoi: spain
+  short: the Catalan register of production installations
+  name: the Generalitat de Catalunya's register of electricity production installations, by comarca
+  title: "Instal·lacions de producció d'energia elèctrica. Dades individualitzades (arbg-m6sq)"
+  publisher: Generalitat de Catalunya (Departament d'Empresa i Treball)
+  url: https://analisi.transparenciacatalunya.cat/d/arbg-m6sq
+  licence: the portal's terms of use (open use with attribution); to confirm before a page cites it
+  vintage: "2023-12-31"
+  resolution: municipality
+  municipalities: {path: data/registers/catalonia_comarca/municipalities.parquet, key: CODICOMAR}
+  truth: {path: data/registers/catalonia_comarca/municipal_truth.parquet, key: CODICOMAR, column: kw_pv_le72}
+  quantity: >-
+    photovoltaic installations of at most 72 kW per comarca at the end of 2023, rooftop and
+    ground together
+
+hungary_district:
+  # Hungary's settlement register summed to its 174 districts and Budapest
+  # (`pv_register_prep.py hungary_district`); priced on hungary's features
+  # (`register_placement_test.py price --aoi hungary --register hungary_district
+  # --features-from hungary`).
+  aoi: hungary
+  short: MEKH
+  name: the energy regulator's count of household-sized plants by settlement, summed to districts
+  title: HMKE_2025_Statisztika.xlsx, sheet HMKE PV telepulesi bontasban
+  publisher: MEKH, the Hungarian energy regulator
+  url: https://www-wb.mekh.hu/api/v1/media/content/81c93747-0f00-4bc8-a885-715729329659
+  licence: not stated (official statistics)
+  vintage: "2025-12-31"
+  resolution: municipality
+  municipalities: {path: data/registers/hungary_district/municipalities.parquet, key: district}
+  truth: {path: data/registers/hungary_district/municipal_truth.parquet, key: district, column: kw_hmke}
+  quantity: >-
+    household-sized PV plants (HMKE, up to 50 kVA) per district (jaras), Budapest one unit
+
+france_departement:
+  # France's commune register summed to the 96 metropolitan departements
+  # (`pv_register_prep.py france_departement`); priced on france's features
+  # (`register_placement_test.py price --aoi france --register france_departement
+  # --features-from france`).
+  aoi: france
+  short: ODRE
+  name: the national register of production installations (ODRE), summed to departements
+  title: Registre national des installations de production et de stockage d'electricite (year-end vintages)
+  publisher: ODRE (RTE, Enedis and the other grid operators)
+  url: https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/
+  licence: Licence Ouverte v2.0 (Etalab)
+  vintage: "2024-07-31"
+  resolution: municipality
+  municipalities: {path: data/registers/france_departement/municipalities.parquet, key: dep}
+  truth: {path: data/registers/france_departement/municipal_truth.parquet, key: dep, column: kw_le72}
+  quantity: >-
+    photovoltaic units of at most 72 kW per departement, rooftop and ground together, read
+    back to 31 July 2024
+
+sweden:
+  short: Energimyndigheten
+  name: the Swedish Energy Agency's survey of grid-connected PV by kommun
+  title: Natanslutna solcellsanlaggningar (EN0123), installed capacity below 20 kW (Kolada N45971)
+  publisher: Energimyndigheten (the Swedish Energy Agency), mirrored by Kolada (RKA)
+  url: https://api.kolada.se/v3/data/kpi/N45971/year/2023,2024,2025
+  licence: "Energimyndigheten's terms of use (free reuse, credited 'Kalla: Energimyndigheten'); Kolada open API"
+  vintage: "2024-12-31"
+  resolution: municipality
+  # The agency's own database (pxexternal.energimyndigheten.se) did not answer on
+  # 2026-12-16; Kolada carries the same survey per kommun and size class. 2024 is complete
+  # (290 kommuner, 2,790.4 MW, equal to the national figure); 2025 suppresses 51 kommuner.
+  # `pv_register_prep.py sweden` joins OSM admin_level=7 kommuner by the four-digit code.
+  municipalities: {path: data/registers/sweden/municipalities.parquet, key: kod}
+  truth: {path: data/registers/sweden/municipal_truth.parquet, key: kod, column: kw_lt20}
+  quantity: >-
+    installed capacity of grid-connected PV installations below 20 kW per kommun at the end
+    of 2024, almost all on homes; 20 kW to 72 kW is in the next class (20-1,000 kW) and not
+    in it
+
+lithuania:
+  short: Lithuanian Energy Agency
+  name: the Lithuanian Energy Agency's count of on-site prosumers by municipality
+  title: Savivaldybiu darnios energetikos pletros 2024 m. pazangos apzvalga, table 3A
+  publisher: Lithuanian Energy Agency (from the DSO, ESO); population from Statistics Lithuania
+  url: https://ena.lt/uploads/PDF-AEI/savzhanga-2024/SAVIVALDYBIU-2024-PAZANGOS-APZVALGA.pdf
+  licence: not stated (public report); population Statistics Lithuania open data
+  vintage: "2024-12-31"
+  resolution: municipality
+  # Table 3A gives MW per 1,000 inhabitants to two decimals; `pv_register_prep.py lithuania`
+  # (2026-12-16) multiplies by the population at the start of 2025 and joins all 60
+  # municipalities (geoBoundaries LTU ADM2, keyed by Statistics Lithuania's code).
+  municipalities: {path: data/registers/lithuania/municipalities.parquet, key: code}
+  truth: {path: data/registers/lithuania/municipal_truth.parquet, key: code, column: kw_onsite_prosumers}
+  quantity: >-
+    installed capacity of ordinary (on-site) prosumers per municipality at the end of 2024,
+    every size, rooftop and ground together; remote prosumers (shares in parks) are not in it
+
+denmark:
+  short: Energinet
+  name: Energinet's installed solar capacity by kommune, kommuner without mapped parks
+  title: Energi Data Service, CapacityPerMunicipality, September 2026
+  publisher: Energinet
+  url: https://www.energidataservice.dk/tso-electricity/CapacityPerMunicipality
+  licence: Energi Data Service terms (free reuse, credit Energinet)
+  vintage: "2026-09-01"
+  resolution: municipality
+  # Every solar unit of every size, minus each kommune's OSM-mapped ground PV. The 46 of 98
+  # kommuner whose mapped parks are at most 10% of Energinet's figure (`pv_register_prep.py
+  # denmark_noparks`); the full-country fit failed gates (47.3%), the noparks fit passed
+  # (19.5% with donor placement).
+  municipalities: {path: data/registers/denmark_noparks/municipalities.parquet, key: knr}
+  truth: {path: data/registers/denmark_noparks/municipal_truth.parquet, key: knr, column: kw_small}
+  quantity: >-
+    solar capacity per kommune in September 2026, every size, where mapped parks are at most
+    10% of it, minus those parks
+
+denmark_noparks:
+  # The 46 of 98 kommuner whose OSM-mapped ground PV is at most 10% of Energinet's figure
+  # (`pv_register_prep.py denmark_noparks`); priced on denmark's features.
+  aoi: denmark
+  short: Energinet
+  name: Energinet's installed solar capacity by kommune, kommuner without mapped parks
+  title: Energi Data Service, CapacityPerMunicipality, September 2026
+  publisher: Energinet
+  url: https://www.energidataservice.dk/tso-electricity/CapacityPerMunicipality
+  licence: Energi Data Service terms (free reuse, credit Energinet)
+  vintage: "2026-09-01"
+  resolution: municipality
+  municipalities: {path: data/registers/denmark_noparks/municipalities.parquet, key: knr}
+  truth: {path: data/registers/denmark_noparks/municipal_truth.parquet, key: knr, column: kw_small}
+  quantity: >-
+    solar capacity per kommune in September 2026, every size, where mapped parks are at most
+    10% of it, minus those parks
+
+lower_austria:
+  # Lower Austria only, on Austria's atlas (`register_placement_test.py features --aoi
+  # austria --register lower_austria`).
+  aoi: austria
+  short: eNu PV-Liga
+  name: the Lower Austrian energy agency's PV league of municipalities
+  title: Photovoltaik-Liga 2024, Gemeinden
+  publisher: eNu, Energie- und Umweltagentur des Landes Niederoesterreich
+  url: https://www.energie-noe.at/downloads/PV-Liga-Gemeinden-2024.pdf
+  licence: not stated (public report)
+  vintage: "2024-12-31"
+  resolution: municipality
+  # Every system of every size per Gemeinde; `pv_register_prep.py lower_austria`
+  # (2026-12-16) subtracts the OSM-mapped ground PV and joins 567 of 573 Gemeinden
+  # (geoBoundaries AUT ADM3 by name).
+  municipalities: {path: data/registers/lower_austria/municipalities.parquet, key: gid}
+  truth: {path: data/registers/lower_austria/municipal_truth.parquet, key: gid, column: kw_small}
+  quantity: >-
+    PV capacity per Gemeinde of Lower Austria in December 2024, every size, minus the
+    OSM-mapped ground PV
+
+lower_austria_noparks:
+  aoi: austria
+  short: eNu PV-Liga
+  name: the Lower Austrian energy agency's PV league, Gemeinden without mapped parks
+  title: Photovoltaik-Liga 2024, Gemeinden
+  publisher: eNu, Energie- und Umweltagentur des Landes Niederoesterreich
+  url: https://www.energie-noe.at/downloads/PV-Liga-Gemeinden-2024.pdf
+  licence: not stated (public report)
+  vintage: "2024-12-31"
+  resolution: municipality
+  municipalities: {path: data/registers/lower_austria_noparks/municipalities.parquet, key: gid}
+  truth: {path: data/registers/lower_austria_noparks/municipal_truth.parquet, key: gid, column: kw_small}
+  quantity: >-
+    PV capacity per Gemeinde of Lower Austria in December 2024, every size, where mapped
+    parks are at most 10% of it, minus those parks
+
+greece:
+  short: HEDNO
+  name: HEDNO's net-metering register, summed by regional unit
+  title: Net-metering register (NET-METERING-1.xlsx), October 2026
+  publisher: HEDNO (DEDDIE), the Greek distribution operator
+  url: https://deddie.gr/wp-content/uploads/2026/10/NET-METERING-1.xlsx
+  licence: not stated; the rows name owners (decision 6), so only municipal sums are kept
+  vintage: "2026-09-30"
+  resolution: municipality
+  # `pv_register_prep.py greece_pe` sums the municipal sums to the 51 regional units; the
+  # municipality-level fit failed gates (35.6%), the regional-unit fit passed (24.9%).
+  municipalities: {path: data/registers/greece_pe/municipalities.parquet, key: pe}
+  truth: {path: data/registers/greece_pe/municipal_truth.parquet, key: pe, column: kw_bldg_small}
+  quantity: >-
+    net-metered PV on buildings of at most 72 kW per regional unit, activated by 30
+    September 2026; the old rooftop programme (up to 10 kW, feed-in) is in another scheme and
+    not in it
+
+greece_pe:
+  # Greece's municipal sums summed to regional units (`pv_register_prep.py greece_pe`);
+  # priced on greece's features.
+  aoi: greece
+  short: HEDNO
+  name: HEDNO's net-metering register, summed by regional unit
+  title: Net-metering register (NET-METERING-1.xlsx), October 2026
+  publisher: HEDNO (DEDDIE), the Greek distribution operator
+  url: https://deddie.gr/wp-content/uploads/2026/10/NET-METERING-1.xlsx
+  licence: not stated; the rows name owners (decision 6), so only municipal sums are kept
+  vintage: "2026-09-30"
+  resolution: municipality
+  municipalities: {path: data/registers/greece_pe/municipalities.parquet, key: pe}
+  truth: {path: data/registers/greece_pe/municipal_truth.parquet, key: pe, column: kw_bldg_small}
+  quantity: >-
+    net-metered PV on buildings of at most 72 kW per regional unit, activated by 30
+    September 2026
+
+# Not configured (2026-11-25):
+#   austria: no small-PV register; E-Control publishes only "bis 1 MW" nationally (8,289.8 MW,
+#     2025) and nothing by Land. Vienna (CC BY 4.0) alone publishes its own count. Lower
+#     Austria's PV-Liga (every size, per Gemeinde) is the test region since 2026-12-16
+#     (`lower_austria` above).
+#   slovakia: no register; only an industry estimate (SAPI: 31% of 1,357 MW in households).
+#   greece: only the rooftop programme (<= 10 kW, 375.4 MW, 2026-08) nationally. Superseded
+#     2026-12-16: HEDNO's net-metering register per installation (`greece` above, municipal
+#     sums only) holds 762 MW on buildings.
+#   bulgaria: SEEA register per unit with settlement codes (11,031 units <= 100 kW, 385.6 MW),
+#     but no licence and household systems look largely missing (Sofia City 5.1 MW).
+
+# ---- Australia (2026-12-04, owner: "implement 1") -------------------------------------------
+# California's register, DGStats (CPUC), was looked at the same day and is NOT used: its terms
+# of use (version 1, 2016-09-01) prohibit use "other than for the purposes of the Net Energy
+# Metering program" and derivative works, and it holds the three investor-owned utilities only.
+
+australia:
+  short: CER
+  name: the Clean Energy Regulator's count of small-scale solar by postcode
+  title: Small-scale installation postcode data, SGU-Solar rated output (current to 31 October 2026)
+  publisher: the Clean Energy Regulator
+  url: https://cer.gov.au/markets/reports-and-data/small-scale-installation-postcode-data
+  licence: >-
+    CC BY 4.0 (based on Clean Energy Regulator material licensed under a Creative Commons
+    Attribution 4.0 licence); postal areas ABS ASGS Edition 3, CC BY 4.0
+  vintage: "2026-10-31"
+  resolution: postcode
+  municipalities: {path: data/registers/australia/municipalities.parquet, key: poa}
+  truth: {path: data/registers/australia/municipal_truth.parquet, key: poa, column: kw_small_scale}
+  # One constant per state, as the United Kingdom's per nation: `pv_register_prep.py
+  # australia` writes each postal area's state into its key ("NSW-2000", the state holding
+  # most of its area). The fit records the single constant beside it (`one_constant`).
+  constant_per:
+    name: state
+    key_prefix: {NSW-: New South Wales, VIC-: Victoria, QLD-: Queensland,
+                 SA-: South Australia, WA-: Western Australia, TAS-: Tasmania,
+                 NT-: Northern Territory, ACT-: Australian Capital Territory}
+  quantity: >-
+    small-scale PV up to 100 kW under the Small-scale Renewable Energy Scheme, any placement
+    (homes, businesses, farms; the register has no placement field), the rated output of every
+    system installed by March 2026 (the end of the imagery window) that created certificates,
+    cumulative: replaced or removed systems are not subtracted
+
+# ---- California (2026-12-04): a level only -----------------------------------------------
+# DGStats (above) is ruled out by its terms, so California has no per-area register this
+# project may use. EIA's state estimate gives the level alone: fitted, NOT ON THE PAGE, as
+# for Czechia, Slovenia and Croatia; whether a level without geography goes on California's
+# page is the owner's call.
+california:
+  short: EIA
+  name: EIA's estimate of residential small-scale solar for the state
+  title: Estimated small-scale solar PV capacity, Form EIA-861M, sheet "Monthly Totals- States"
+  publisher: the U.S. Energy Information Administration
+  url: https://www.eia.gov/electricity/data/eia861m/xls/small_scale_solar_2026.xlsx
+  licence: public domain (U.S. government work; https://www.eia.gov/about/copyrights_reuse.php)
+  vintage: "2026-09-30"
+  resolution: national
+  national:
+    small_rooftop_mw: 17718.1
+    source: >-
+      EIA-861M small-scale solar, California, September 2026 (preliminary), residential
+      14,628.106 MWac, divided by EIA's own DC-to-AC factor of 0.8256: 17,718.1 MWdc.
+      September is the end of the imagery window (May to September 2026). Commercial
+      (4,762.2 MWac) and industrial (1,982.0 MWac) small-scale are left out: they run to
+      1 MW, mostly on roofs above 400 m2, and EIA does not split them by size.
+  quantity: >-
+    residential PV behind the meter (any size, almost all on roofs below 400 m2), statewide
+    level only, an estimate modelled from utility reports rather than a count of systems;
+    small commercial roofs below 400 m2 are not in it
+
+# ---- Japan (2026-12-04) ------------------------------------------------------------------
+japan:
+  short: METI
+  name: the government's feed-in tariff table of installed capacity by municipality
+  title: FIT/FIP information disclosure, table B (市町村別認定・導入量), end of June 2026
+  publisher: the Agency for Natural Resources and Energy (METI)
+  url: https://www.fit-portal.go.jp/PublicInfoSummary
+  licence: not stated (official statistics, Government of Japan)
+  vintage: "2026-06-30"
+  resolution: municipality
+  # Municipality polygons from the Geofabrik extract (OSM admin_level=7: municipalities and
+  # Tokyo's 23 special wards, ODbL), each given the admin_level=4 prefecture its
+  # representative point falls in, joined on prefecture + normalized name. Built by
+  # `pv_register_prep.py japan`, which refuses a join placing < 97% of the named kW; METI's
+  # per-prefecture 市町村不明 rows (municipality unknown) cannot be placed.
+  # FITTED, NOT ON THE PAGE (2026-12-04): the owner decides after seeing the fit. Bands
+  # (results/sub400_band/japan_bands.csv, leave-one-out over 1,725 municipalities): 200-400
+  # m2 69.1% median / 53.8% capacity-weighted, rho 0.78; 50-100 m2 (kept by choose_band)
+  # 53.7% / 41.0%, rho 0.83, 0.014207 kW/m2. The error is structured: heavy-snow
+  # prefectures hold a fraction of the constant's capacity (Akita 0.19, Niigata 0.23,
+  # Hokkaido 0.34 at 200-400 m2), Kyushu and Shikoku more (Fukuoka 1.88), and villages
+  # less than cities (median 0.45 under 300 band roofs, 1.16 over 10,000). One constant
+  # per prefecture (origin/main's `constant_per`) would give 38.5% / 31.1% at 50-100 m2
+  # (scratch measurement), against the UK's 19.8% and Switzerland's 23.0%.
+  municipalities: {path: data/registers/japan/municipalities.parquet, key: key}
+  truth: {path: data/registers/japan/municipal_truth.parquet, key: key, column: kw_lt10}
+  band_m2: [50, 100]
+  quantity: >-
+    solar below 10 kW in operation under the feed-in tariff and premium schemes (new and
+    migrated pre-2012 certifications) per municipality, almost all household rooftops; 10-50
+    kW systems, rooftop and ground alike, and PV built outside the schemes are not in it

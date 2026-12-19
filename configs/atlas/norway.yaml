@@ -1,0 +1,41 @@
+# Norway's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Norway, national, a member of the europe regional atlas (configs/combined/europe.yaml),
+# set up 2026-12-02 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Norway's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/norway_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/norway.md; nothing here quotes a figure a rebuild could change.
+
+title: Norway
+
+# The rooftop estimate below 400 m2 uses no classifier: roof area in the 200-400 m2 band,
+# priced against Elhub (scripts/sub400_band.py --method size_band). Fitted on 323
+# municipalities. Leave-one-out median error 61.7% with band-only placement: high, and a
+# donor-model placement (M2) was tested at 39.1% and also failed the quality gate. Read
+# the sub-400 half as a level, not geography.
+small_rooftop:
+  method: roof_area
+  roof_m2: [200, 400]
+  kwp_per_m2: 0.00983
+  register: Elhub
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Oslo", 10.739, 59.913]
+  - ["Bergen", 5.326, 60.394]
+  - ["Stavanger", 5.732, 58.97]
+  - ["Trondheim", 10.395, 63.43]
+  - ["Drammen", 10.204, 59.744]
+  - ["Fredrikstad", 10.936, 59.213]
+  - ["Kristiansand", 7.996, 58.146]
+  - ["Sandnes", 5.738, 58.852]
+  - ["Tønsberg", 10.408, 59.268]
+  - ["Ålesund", 6.155, 62.471]
+  - ["Skien", 9.608, 59.209]
+  - ["Sarpsborg", 11.11, 59.284]
+  - ["Moss", 10.662, 59.435]
+  - ["Sandefjord", 10.226, 59.13]
+  - ["Haugesund", 5.268, 59.414]
+  - ["Arendal", 8.765, 58.46]
