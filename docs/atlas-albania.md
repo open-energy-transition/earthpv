@@ -5,7 +5,7 @@ hide:
   - toc
 ---
 
-<div class="page-full-bleed fit" markdown>
+<div class="page-full-bleed fit">
 <nav class="atlas-switch" aria-label="Choose a country atlas">
   <label class="atlas-switch__label" for="atlas-country-select">Country atlas</label>
   <select id="atlas-country-select" class="atlas-switch__select" data-atlas-navigate>

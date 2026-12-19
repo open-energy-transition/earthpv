@@ -310,21 +310,21 @@ def region_campaign(html: str) -> str:
            "against. Every real lead mapped adds to the mapped part at the atlas's next build.")
     meter = (
         '  <div class="atlas-campaign__meter">\n'
-        f'    <p class="atlas-campaign__figure"><i class="atlas-campaign__sw is-mapped"></i>'
-        f'<b>{_gw(mapped)}</b> of solar PV is mapped in OpenStreetMap ({share:.0f}%), and '
-        f'<i class="atlas-campaign__sw is-best"></i>this atlas\'s best estimate is '
-        f"<b>{_gw(best)}</b> ({bshare:.0f}%), of the {_gw(whole)} {ref['name']} counts for "
-        f"these countries at the end of {year}.</p>\n"
+        '    <div class="atlas-campaign__figure">\n'
+        f'      <p><i class="atlas-campaign__sw is-mapped"></i>'
+        f'<span>Mapped in OpenStreetMap</span><b>{_gw(mapped)} ({share:.0f}%)</b></p>\n'
+        f'      <p><i class="atlas-campaign__sw is-best"></i>'
+        f'<span>This atlas\'s best estimate</span><b>{_gw(best)} ({bshare:.0f}%)</b></p>\n'
+        "    </div>\n"
         f'    <div class="atlas-campaign__track" role="img" aria-label="{mapped / 1000:,.1f} GW '
         f"mapped in OpenStreetMap ({share:.0f}%) and a best estimate of {best / 1000:,.1f} GW "
         f"({bshare:.0f}%), of {ref['name']}'s {whole / 1000:,.1f} GW\" "
         f'title="{htmlmod.escape(tip)}">'
-        f'<div class="atlas-campaign__fill" style="width: {share:.1f}%">'
-        f'<span class="atlas-campaign__long">Mapped&nbsp;</span>{share:.0f}%</div>'
-        f'<div class="atlas-campaign__best" style="width: {bshare - share:.1f}%">'
-        f'<span class="atlas-campaign__long">Best estimate&nbsp;</span>{bshare:.0f}%</div>'
-        f'<span class="atlas-campaign__whole"><span class="atlas-campaign__long">'
-        f'{ref["name"]}, end of {year}: </span>{_gw(whole)}</span></div>\n'
+        f'<span class="atlas-campaign__fill" style="width: {share:.1f}%"></span>'
+        f'<span class="atlas-campaign__best" style="width: {bshare - share:.1f}%"></span>'
+        "</div>\n"
+        f'    <p class="atlas-campaign__whole"><span>{ref["name"]}, end of {year}, '
+        f'for these countries</span><b>{_gw(whole)}</b></p>\n'
         "  </div>\n")
 
     # The countries with leads to check, most first; confirmed leads (judged solar by a
@@ -358,25 +358,26 @@ def region_campaign(html: str) -> str:
     rows.sort(key=lambda r: r[:2])
     n_check = sum(r[2] for r in rows)
     options = "".join(
-        f'    <option value="{link(c)}" title="{htmlmod.escape(t)}">'
+        f'        <option value="{link(c)}" title="{htmlmod.escape(t)}">'
         f'{htmlmod.escape(c["name"])} &mdash; {n:,}</option>\n'
         for _, _, n, c, t in rows)
     chips = "".join(
         f'<li><a href="{link(c)}" title="{htmlmod.escape(t)}">{c["name"]} <b>{n:,}</b></a></li>'
         for _, _, n, c, t in rows)
     leads = (
-        f'  <p class="atlas-campaign__leads"><b>{n_check:,} mapping leads</b> wait to be '
-        f"checked in {len(rows)} countries. Open a country's leads, check each on recent "
-        "imagery, and map the real ones: every one moves the bar.</p>\n"
-        '  <div class="atlas-campaign__picker">\n'
-        '    <label for="atlas-campaign-country">Countries with leads to check, '
-        'most first</label>\n'
-        '    <select id="atlas-campaign-country" class="atlas-campaign__countries" '
+        '  <div class="atlas-campaign__leadpicker">\n'
+        f'    <p class="atlas-campaign__leads"><b>{n_check:,} mapping leads</b> wait to be '
+        f"checked in {len(rows)} countries, most first. Open a country's leads, check each on "
+        "recent imagery, and map the real ones: every one moves the bar.</p>\n"
+        '    <div class="atlas-campaign__picker">\n'
+        '      <label for="atlas-campaign-country">Choose a country</label>\n'
+        '      <select id="atlas-campaign-country" class="atlas-campaign__countries" '
         'data-atlas-navigate>\n'
-        f'      <option value="">Choose a country ({len(rows)})</option>\n'
+        f'        <option value="">Most leads first ({len(rows)})</option>\n'
         f'{options}'
-        '    </select>\n'
-        f'    <noscript><ul class="atlas-campaign__countries">{chips}</ul></noscript>\n'
+        '      </select>\n'
+        f'      <noscript><ul class="atlas-campaign__countries">{chips}</ul></noscript>\n'
+        '    </div>\n'
         '  </div>\n')
 
     confirmed.sort(key=lambda r: (-r[0], r[1]["name"]))
@@ -394,9 +395,11 @@ def region_campaign(html: str) -> str:
                'or <a href="../contribute/calibration-areas/">mapped calibration areas</a>.')
     return (
         '<div class="atlas-tier-alert atlas-campaign" role="note">\n'
-        f'  <p class="atlas-campaign__lede"><strong>{CAMPAIGN}</strong> Help map Europe\'s '
+        '  <div class="atlas-campaign__head">\n'
+        f'    <p class="atlas-campaign__lede"><strong>{CAMPAIGN}</strong> Help map Europe\'s '
         "solar PV in OpenStreetMap.</p>\n"
-        f'  <p class="atlas-campaign__cta">{CAMPAIGN_CTA}</p>\n'
+        f'    <p class="atlas-campaign__cta">{CAMPAIGN_CTA}</p>\n'
+        '  </div>\n'
         + meter + leads
         + f'  <p class="atlas-campaign__key">{" ".join(key)}</p>\n'
         '  <button class="atlas-tier-close" type="button" aria-label="Close this notice" '
@@ -462,8 +465,10 @@ def page(stem: str, country: str, html: str, title: str | None) -> str:
     # `fit`: embed-theme.js sizes the frame to the whole atlas, so the page scrolls as one
     # and the switcher and tier banner scroll away above the map (owner, 2026-11-06)
     # instead of staying pinned over an atlas scrolling inside a viewport-high frame.
+    # Everything inside is raw HTML. Do not add `markdown`: md_in_html rewrites nested
+    # select and meter markup, including breaking the campaign banner's closing tags.
     parts = ["---", f'title: "EarthPV: {country}"', "hide:", "  - navigation", "  - toc",
-             "---", "", '<div class="page-full-bleed fit" markdown>', switcher(stem)]
+             "---", "", '<div class="page-full-bleed fit">', switcher(stem)]
     earned = earned_of(html)
     if earned == "gold" and tier == "silver" and not atlas.lead_rule_gaps(aoi_of(html)):
         # Gold's glint rule (atlas.glint_surveyed): not a reader's to do, so the usual link.
