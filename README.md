@@ -180,10 +180,13 @@ and ship it as a GitHub Release asset: commit the manifest, never the pack. One 
 be automated: after national `roofclf` scoring, check 20 random cells against
 high-resolution imagery.
 
-**Working with an agent such as Claude Code?** `CLAUDE.md` is the repository's agent brief.
+**Working with an agent?** EarthPV recommends [OpenCode](https://opencode.ai/) with
+**Mistral 5 Nano** (`mistral/mistral-5-nano`). `CLAUDE.md` is the repository's agent brief.
 Let it run the preflight, the config, the long stages and the draft page, and stop it before
 anything that needs human eyes: drawing or certifying calibration areas, and signing off
-validation. Full runbook:
+validation. For a remote GPU host, tmux, monitoring and sshfs, see
+[Agentic development environment](https://open-energy-transition.github.io/earthpv/development-environment/).
+Full runbook:
 [Contribute your country atlas back](https://open-energy-transition.github.io/earthpv/reproduce/#contribute-your-country-atlas-back).
 
 ## Community

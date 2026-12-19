@@ -263,6 +263,7 @@ nav:
       - Pretrained model: pretrained-model.md
       - Training runs: training-runs.md
       - Tutorial: tutorial.md
+      - Agentic development environment: development-environment.md
       - Setup New Country: reproduce.md
   # History last: what was tried, and what is still undecided. Every page under
   # Experiments carries a status banner, because several describe a pipeline that has
