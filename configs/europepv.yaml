@@ -85,6 +85,14 @@ countries:
 # roofband halves their pages publish. `class` is the register's own size class: what lies
 # between its edge and about 72 kWp (400 m2 of modules) is not measured. `tested_per` is the
 # unit the gates were read at (decision 9). `states`: release-1 states allowed (default [1]).
+# `level_overlap`: the register counts every size, so its level is cut by what the member's
+# atlas already credits inside its municipalities (`roof`: rooftop arrays of 400 m2 and up;
+# `ground_unmapped`: ground PV beyond the mapped parks; scripts/europepv_below400.py).
+# Romania, Sweden, Lithuania and Lower Austria were added on the owner's word (2026-12-17:
+# "implement it for all countries you have mentioned here as candidates"), Lithuania at
+# state 2 and the two every-size registers with `level_overlap`. `partly_imaged: register`:
+# a municipality the test left out because its atlas imaged under 95% of its roofs gets its
+# own register figure x the share imaged, not the constant fitted on the fully imaged ones.
 below400:
   netherlands:
     registers: [netherlands]
@@ -123,3 +131,37 @@ below400:
     not_measured: >-
       the old rooftop programme (up to 10 kW, feed-in, 375.4 MW nationally), a separate
       scheme in no municipal table
+  romania:
+    partly_imaged: register
+    registers: [romania]
+    class: >-
+      household (natural-person) prosumers, 6.4 kW on average, at the end of September 2026
+    tested_per: county (judet)
+    not_measured: >-
+      the prosumers that are firms or institutions (legal persons, 2,116 MW nationally, some
+      of them ground arrays of several MW), which the register counts apart and in no county
+      table of its size class
+  sweden:
+    partly_imaged: register
+    registers: [sweden]
+    class: installations below 20 kW, almost all on homes, at the end of 2024
+    tested_per: kommun
+    not_measured: rooftops of 20 to about 72 kWp, and the cells its atlas did not image
+  lithuania:
+    partly_imaged: register
+    registers: [lithuania]
+    states: [1, 2]
+    class: >-
+      on-site prosumers of every size, rooftop and ground together, at the end of 2024; the
+      on-site arrays of 72 kWp and up the model missed are inside it
+    tested_per: municipality (savivaldybe)
+    level_overlap: [roof]
+  austria:
+    partly_imaged: register
+    registers: [lower_austria]
+    class: >-
+      every PV system in Lower Austria in December 2024, less its mapped parks; the rooftops
+      of 72 kWp and up the model missed are inside it
+    tested_per: Gemeinde (Lower Austria only)
+    level_overlap: [roof, ground_unmapped]
+    not_measured: the other eight federal states, which publish no municipal figure

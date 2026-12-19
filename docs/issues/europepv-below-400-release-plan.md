@@ -423,6 +423,48 @@ to 0.0164). The worst kommuner are in Norrbotten and Västerbotten, where roofba
 20 times the few hundred kW they hold. M2 waits on Sweden's composites; the atlas was built
 elsewhere (PR #53). The class stops at 20 kW, so 20 to 72 kW is not in it.
 
+**Four more members (2026-12-17).** The owner asked for every remaining candidate to be
+built into the Europe atlas: Romania, Sweden, Lithuania and Lower Austria.
+
+| Register (quantity, vintage) | Units | Roofband (M1), 200-400 m² | Pakistan's roofclf (M2), best form | State, method |
+|---|---|---|---|---|
+| **Romania: ANRE, household (natural-person) prosumers, Sept 2026, table 6** | 40 of 42 counties | **21.8%, 27.9%, 0.93-1.12** | 40.2%, worse by 16.6 (3.3 to 25.9) | **1, M1** |
+| **Sweden, on its page's imaged cells only** | 91 of 290 kommuner | **21.0%, 22.8%, 0.91-1.05** | not run (no composites here) | **1, M1** |
+
+- **Romania** has a county table after all (the gap table above files it under "no
+  small-class figure"): ANRE's table 6 splits every county's prosumers into natural persons
+  (357,148, 2,273.5 MW, 6.4 kW each) and legal persons (37,720, 2,116.2 MW). The household
+  class is priced; the firms' class is not measured. The donor ranks Romanian PV roofs no
+  better than size within size (AUC 0.50 on 16 mapped roofs) and its mean score runs against
+  adoption (Spearman -0.28).
+- **Sweden** was re-tested on the cells its published page imaged (`register_placement_test.py
+  features --page`, footprints only, OSM from the Geofabrik extract of 2026-12-15): 82% of its
+  50-400 m² roofs. The 91 fully imaged kommuner pass; their constant (0.0186 kW per m²) is
+  19% above the all-kommuner fit (0.0157), because they are the denser south.
+- **Partly imaged units are priced at their own figure** (`partly_imaged: register`): at the
+  constant, Sweden's 193 partly imaged kommuner got 1,595 MWp against 1,144 by their own
+  register figures times the share of roofs imaged, and Lithuania's 23 municipalities 270
+  against 191. Each such unit now gets its own figure x its imaged share, spread over its
+  roofs by the method. The published seven keep the constant: there it would move Hungary by about
+  -9, Portugal by -5 and the Netherlands by -2 MWp.
+- **Every-size registers are combined, not added** (`level_overlap`): Lithuania's on-site
+  prosumers and Lower Austria's PV league count every size, so the rooftop arrays of 400 m²
+  and up that the atlas already counts inside the register's municipalities (and, for Lower
+  Austria, the ground PV it credits beyond the mapped parks) come off the level first:
+  6.9 of 1,020.3 MW in Lithuania, 16.0 of 1,937.6 MW in Lower Austria (no ground beyond the
+  mapped parks). The rooftops of 72 kWp and up that the model missed stay in the half; the
+  page says so.
+- **Lithuania enters at state 2** (owner, 2026-12-17), the first state 2 member; the page
+  names it and the gate it misses (a size quintile at 0.61).
+- **Sweden's atlas was built elsewhere**, so the half is added to its page's own cells
+  (`cutout_layout.add_page_half`): Best's per-cell floor absorbs it first, as on any page.
+  No roof is dropped under a detection (elsewhere that removes 0.03-0.3%).
+
+Halves after the OSM combination: Romania 2,264.7, Sweden 2,297.1, Lithuania 986.8, Lower
+Austria 1,950.5 MWp; the per-cell floor absorbs 296, 86, 112 and 94 of them. The Europe
+atlas's Best goes from 265,639.4 to 272,525.7 MWp (Poland's member was also refreshed onto
+its republished page, -24.8), below 400 m² measured in 14 of 34 countries.
+
 Step 0.5 has not started. The test drops OSM rooftop arrays within 30 m of mapped ground PV:
 2,942 of 4,556 in Portugal, 323 of 22,549 in Belgium.
 

@@ -22,6 +22,12 @@ repeatable one for every municipal register in `configs/external/pv_registers.ya
     # 3. release 1's method per register (best state, then lowest median error)
     python scripts/register_placement_test.py choose
 
+    # A member whose composites are not on this machine (Sweden, built elsewhere): its
+    # published page's imaged cells, an OSM pull named here, footprints only. Only roofband
+    # (M1) is priced; the donor's estimators need the imagery.
+    python scripts/register_placement_test.py features --aoi sweden \
+        --page docs/assets/interactive/sweden_pv_evidence_atlas.html --osm-solar <pull>
+
 Estimators priced (all on the same footprints, VIDA with its OSM fill):
 
 * `band`: roofband, roof area in the country's own band (`band_m2` of its register entry, else
@@ -103,9 +109,42 @@ def work_dir(aoi: str, out_dir: str | None) -> Path:
     return Path(out_dir) if out_dir else DATA / aoi
 
 
-def prepare_inputs(aoi: str, wd: Path, reg_name: str | None = None) -> dict:
+def _national_pull(raw, src: Path, wd: Path) -> tuple:
+    """An OSM pull not made national by `prepare_national_osm_solar.py` (Sweden's, read
+    from its Geofabrik extract here): `small` generators become rooftop and a rooftop
+    outline above the merge cap ground, as that script does; written beside the inputs so
+    the half's build reads the same layer (`osm_pull_path`)."""
+    from earthpv.postprocess import MAX_CANDIDATE_M2
+
+    g = raw.copy()
+    pl = g["placement"].astype(str)
+    g.loc[pl == "small", "placement"] = "rooftop"
+    big = (g["placement"].astype(str) == "rooftop") & (g["area_m2"].fillna(0) > MAX_CANDIDATE_M2)
+    g.loc[big, "placement"] = "ground"
+    out = wd / "osm_solar_national.parquet"
+    g.to_parquet(out)
+    log.info("%s: %d features, %d small -> rooftop, %d rooftop above %.0f m2 -> ground",
+             src, len(g), int((pl == "small").sum()), int(big.sum()), MAX_CANDIDATE_M2)
+    return g, out
+
+
+def page_cells(page: Path) -> pd.DataFrame:
+    """The 0.1 degree cells a published atlas page imaged (its `pv` data block)."""
+    import re
+
+    html = Path(page).read_text()
+    d = json.loads(re.search(r'<script id="pv" type="application/json">(.*?)</script>',
+                             html, re.S).group(1))
+    return pd.DataFrame(d["cells"], columns=d["cell_cols"])[["lon0", "lat0"]]
+
+
+def prepare_inputs(aoi: str, wd: Path, reg_name: str | None = None,
+                   page: Path | None = None, osm_solar: Path | None = None) -> dict:
     """Small files the workers read once: municipalities (key, polygon), the OSM rooftop
-    points (park rows dropped) and ground polygons, the cell manifest."""
+    points (park rows dropped) and ground polygons, the cell manifest. With `page` (a
+    member whose composites are not here) the cells are the page's imaged cells and no
+    roof gets the donor's features; `osm_solar` names the pull to read instead of
+    data/labels."""
     import geopandas as gpd
     import shapely
 
@@ -125,14 +164,18 @@ def prepare_inputs(aoi: str, wd: Path, reg_name: str | None = None) -> dict:
     munis.to_parquet(wd / "munis.parquet")
 
     pull = None
+    if osm_solar is not None:
+        pull, pull_path = _national_pull(gpd.read_parquet(osm_solar).to_crs(4326),
+                                         Path(osm_solar), wd)
+        src = str(osm_solar)
     for name in (f"{aoi}_national_osm_solar.parquet", f"{aoi}_overpass_solar.parquet"):
         p = REPO / "data" / "labels" / name
-        if p.exists():
+        if pull is None and p.exists():
             pull = gpd.read_parquet(p).to_crs(4326)
-            src = name
+            src, pull_path = name, p
             break
     if pull is None:
-        raise SystemExit(f"{aoi}: no OSM solar pull in data/labels")
+        raise SystemExit(f"{aoi}: no OSM solar pull in data/labels (or --osm-solar)")
     utm = pull.estimate_utm_crs()
     pu = pull.to_crs(utm)
     is_poly = pu.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
@@ -152,9 +195,20 @@ def prepare_inputs(aoi: str, wd: Path, reg_name: str | None = None) -> dict:
 
     settings = Settings.load()
     _, cfg = resolve_aoi(aoi, settings)
-    comp = composite_index(str(REPO / "data" / "composites" / aoi))
     origin = _grid_origin(aoi, cfg, settings)
-    man = canonical_composite_manifest(comp, origin, CELL_DEG)
+    if page is not None:
+        from earthpv.band_roof import _aoi_cell
+
+        pc = page_cells(page)
+        names = _aoi_cell(pc["lon0"].to_numpy(float) + CELL_DEG / 2,
+                          pc["lat0"].to_numpy(float) + CELL_DEG / 2, origin)
+        man = pd.DataFrame({"cell": names, "lon0": pc["lon0"].to_numpy(float),
+                            "lat0": pc["lat0"].to_numpy(float)})
+        if man["cell"].duplicated().any():
+            raise SystemExit(f"{page}: page cells are not on {aoi}'s grid ({origin})")
+    else:
+        comp = composite_index(str(REPO / "data" / "composites" / aoi))
+        man = canonical_composite_manifest(comp, origin, CELL_DEG)
     # only cells that touch a municipality of the register (a regional register, Flanders,
     # Catalonia, reads its own region, not the whole atlas)
     n_all_cells = len(man)
@@ -169,8 +223,11 @@ def prepare_inputs(aoi: str, wd: Path, reg_name: str | None = None) -> dict:
             "n_munis": int(len(munis)), "cells_atlas": int(n_all_cells),
             "osm_pull": src, "osm_rooftop_arrays": int(roof_mask.sum()),
             "osm_rooftop_park_rows_dropped": int((roof_mask & near).sum()),
+            "osm_pull_path": str(Path(pull_path).resolve()),
             "cells": int(len(man)), "cell_deg": CELL_DEG, "grid_origin": list(origin),
-            "roof_m2": [MIN_M2, MAX_M2], "donor_model": str(DONOR_MODEL.resolve())}
+            "roof_m2": [MIN_M2, MAX_M2], "donor_model": str(DONOR_MODEL.resolve()),
+            "footprints_only": page is not None,
+            "cells_from": str(page) if page is not None else "composites"}
     (wd / "inputs.json").write_text(json.dumps(meta, indent=2))
     log.info("%s: %d municipalities, %d OSM rooftop arrays (%d park rows dropped), %d cells",
              aoi, len(munis), meta["osm_rooftop_arrays"] - meta["osm_rooftop_park_rows_dropped"],
@@ -204,7 +261,8 @@ def _worker_state(aoi: str, wd: Path) -> dict:
         "osm_lon": osm.lon.to_numpy(), "osm_lat": osm.lat.to_numpy(),
         "ground": grd.geometry.to_numpy(),
         "ground_tree": shapely.STRtree(grd.geometry.to_numpy()) if len(grd) else None,
-        "comp": composite_index(str(REPO / "data" / "composites" / aoi)),
+        "comp": (None if meta.get("footprints_only")
+                 else composite_index(str(REPO / "data" / "composites" / aoi))),
         "model": model, "feats": feats,
     })
     return _W
@@ -247,20 +305,27 @@ def cell_job(args) -> tuple[str, int]:
     muni[hit[0]] = W["muni_id"][hit[1]]
     bu = gpd.GeoDataFrame({"area_m2": t["area_in_meters"].to_numpy(float)},
                           geometry=shapely.from_wkb(t["geometry"].to_numpy()), crs=4326)
-    res = W["comp"].read_window((x0, y0, x0 + deg, y0 + deg))
-    if res is None:
-        empty.to_parquet(out)
-        return cell, -2
-    f, covered = epoch_feature_frame(bu, *res, 0, True, False)
-    f = f[KEEP].astype("float32")
-    f["roof_area_m2"] = bu["area_m2"].to_numpy(np.float32)
-    f["bf_confidence"] = np.float32("nan")  # not a model input; design_matrix derives it
-    valid = f[[c for c in W["feats"] if c != "log_roof_area"]].notna().all(axis=1).to_numpy()
-    p = np.full(len(f), np.nan, dtype=np.float32)
-    if valid.any():
-        p[valid] = predict_proba(W["model"], design_matrix(f[valid], W["feats"]))
-    f["p_donor"] = p
-    f["covered"] = covered
+    if W["comp"] is None:
+        # footprints only (the page's imaged cells): no reflectance, no donor score
+        f = pd.DataFrame({"roof_area_m2": bu["area_m2"].to_numpy(np.float32)})
+        f["bf_confidence"] = np.float32("nan")
+        f["p_donor"] = np.full(len(f), np.nan, dtype=np.float32)
+        f["covered"] = True
+    else:
+        res = W["comp"].read_window((x0, y0, x0 + deg, y0 + deg))
+        if res is None:
+            empty.to_parquet(out)
+            return cell, -2
+        f, covered = epoch_feature_frame(bu, *res, 0, True, False)
+        f = f[KEEP].astype("float32")
+        f["roof_area_m2"] = bu["area_m2"].to_numpy(np.float32)
+        f["bf_confidence"] = np.float32("nan")  # not a model input; design_matrix derives it
+        valid = f[[c for c in W["feats"] if c != "log_roof_area"]].notna().all(axis=1).to_numpy()
+        p = np.full(len(f), np.nan, dtype=np.float32)
+        if valid.any():
+            p[valid] = predict_proba(W["model"], design_matrix(f[valid], W["feats"]))
+        f["p_donor"] = p
+        f["covered"] = covered
     f["lon"], f["lat"] = lon, lat
     f["cell"] = cell
     f["muni_id"] = muni
@@ -295,7 +360,7 @@ def cell_job(args) -> tuple[str, int]:
 def cmd_features(args) -> int:
     wd = work_dir(args.register or args.aoi, args.out_dir)
     if not (wd / "inputs.json").exists() or args.refresh_inputs:
-        prepare_inputs(args.aoi, wd, args.register)
+        prepare_inputs(args.aoi, wd, args.register, page=args.page, osm_solar=args.osm_solar)
     if args.prepare_only:
         log.info("inputs written to %s; no features (--prepare-only)", wd)
         return 0
@@ -536,11 +601,15 @@ def cmd_price(args) -> int:
     log.info("%s: %d roofs %g-%g m2, %d with OSM rooftop PV, %d near ground PV, covered %.3f",
              args.aoi, len(t), MIN_M2, MAX_M2, int(t.y.sum()), int(t.drop_ground.sum()),
              t.covered.mean())
+    if args.local_fit and meta.get("footprints_only"):
+        raise SystemExit(f"{name}: footprints only, no reflectance for --local-fit")
     oof = _oof_scores(files, t, args.local_fit)
     t["p_size"] = oof["size"]
     if args.local_fit:
         t["p_local"] = oof["local"]
-    pcols = ["p_donor", "p_size"] + (["p_local"] if args.local_fit else [])
+    # a footprints-only member (no composites here) has no donor score: roofband only
+    donor = bool(t["p_donor"].notna().any())
+    pcols = (["p_donor"] if donor else []) + ["p_size"] + (["p_local"] if args.local_fit else [])
     for c in pcols:
         t[c] = t[c].fillna(t.groupby("cell")[c].transform("mean")).fillna(float(np.nanmean(t[c])))
     a = t.roof_area_m2.to_numpy(float)
@@ -593,8 +662,9 @@ def cmd_price(args) -> int:
         g["stratum"] = br.strata_of(g[key], strata_cfg["key_prefix"]).to_numpy()
     g.to_parquet(wd / "municipal.parquet")
 
-    x_cols = ["band", "band200_400", "area50_400", "size_p_area", "donor_p_area", "donor_p",
-              "donor_p_area_band"] + (["local_p_area", "local_p"] if args.local_fit else [])
+    x_cols = (["band", "band200_400", "area50_400", "size_p_area"]
+              + (["donor_p_area", "donor_p", "donor_p_area_band"] if donor else [])
+              + (["local_p_area", "local_p"] if args.local_fit else []))
     cov = muni_coverage(args.aoi, wd)
     g = g.drop(columns=[c for c in cov.columns if c != "muni_id" and c in g.columns]) \
         .merge(cov, on="muni_id", how="left")
@@ -656,7 +726,8 @@ def cmd_price(args) -> int:
     out["pricing"] = res
     # does the mean score per municipality follow adoption (kW per m2 of 50-400 m2 roof)?
     adopt = c.truth_kw / c.area50_400
-    for col, tag in (("donor_p", "donor"),) + ((("local_p", "local"),) if args.local_fit else ()):
+    for col, tag in ((("donor_p", "donor"),) if donor else ()) + (
+            (("local_p", "local"),) if args.local_fit else ()):
         mp = c[col] / c.n50
         out[f"rho_mean_p_{tag}_vs_adoption"] = round(float(spearmanr(mp, adopt)[0]), 4)
     best = min((x for x in x_cols if x != "band"), key=lambda x: res[x]["loo_median_ape"])
@@ -740,6 +811,11 @@ def main() -> int:
                    help="write the inputs (municipalities, cells) and stop: for a register "
                         "priced on another register's features (price --features-from)")
     s.add_argument("--out-dir", default=None)
+    s.add_argument("--page", type=Path, default=None,
+                   help="a published atlas page: its imaged cells, footprints only (a member "
+                        "whose composites are not on this machine)")
+    s.add_argument("--osm-solar", type=Path, default=None,
+                   help="the OSM solar pull to read instead of data/labels/<aoi>_*")
     s = sub.add_parser("price")
     s.add_argument("--aoi", required=True)
     s.add_argument("--register", default=None)

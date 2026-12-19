@@ -29,6 +29,28 @@ per country, under `data/europepv/below400/<aoi>/`:
 - `sub400_band_meta.json`: per register the method, constant, unit tested, errors, size
   class and vintage, and the MW before and after the deduplication.
 
+A register that counts installations of EVERY size (Lithuania's on-site prosumers, Lower
+Austria's PV league; `level_overlap:` in the country's config) also counts what the member's
+atlas already credits there: rooftop arrays of 400 m2 and up (detected or mapped), and with
+`ground_unmapped` the ground PV Best credits beyond the mapped parks the register's truth
+left out. Its constant is scaled by (register - that) / register over the register's
+municipalities (combine, don't add), read from the member's own split atlas
+(`data/europepv/members/<aoi>/long_lattice.parquet`, `scripts/europepv_layout.py`); what is
+left still holds the rooftops of 72 kWp and up the detector missed, so the class says so.
+
+With `partly_imaged: register`, a municipality the register test left out because the
+member's atlas imaged under 95% of its roofs (`municipal.parquet`, `imaged_share`) is not
+priced at the tested constant: it gets its own register figure times the share of its
+roofs imaged, spread over those roofs by the same weights. The constant comes from the
+fully imaged municipalities, which in a country imaged only where it is settled are the
+denser ones; on the rest it over-prices (2026-12-17: Sweden's 193 partly imaged kommuner
+1,595 MWp at the constant against 1,144 by their own figures; Lithuania's 23, 270 against 191).
+
+A member built from its published page only (`page_only:`, Sweden) has no candidates and no
+OSM pull of the run that made it: roofs under a mapped OSM polygon of the register test's
+own pull (`inputs.json`, `osm_pull_path`) are dropped and its small rooftop PV is combined
+as elsewhere, but no roof is dropped under a detection (elsewhere that drops 0.03-0.3%).
+
     PYTHONPATH=src pixi run python scripts/europepv_below400.py           # every country
     PYTHONPATH=src pixi run python scripts/europepv_below400.py --only belgium
 """
@@ -108,12 +130,23 @@ def register_spec(name: str, methods: pd.DataFrame, allow_states: set[int]) -> d
     }
 
 
-def read_features(aoi: str) -> pd.DataFrame:
+def features_dir(aoi: str, regs: list[dict]) -> Path:
+    """Where the country's priced roofs are: the AOI's own work dir, else that of its first
+    register with features (Lower Austria's, read from Austria's atlas, sit under
+    `lower_austria`)."""
+    for d in [DATA / aoi] + [Path(r["work_dir"]) for r in regs]:
+        if (d / "features").is_dir():
+            return d
+    raise SystemExit(f"{DATA / aoi}/features: no feature files (run "
+                     f"`register_placement_test.py features --aoi {aoi}`)")
+
+
+def read_features(aoi: str, wd: Path | None = None) -> pd.DataFrame:
     from register_placement_test import _feature_files, _read_cols, fill_donor_p
 
-    files = _feature_files(DATA / aoi)
+    files = _feature_files(wd or DATA / aoi)
     if not files:
-        raise SystemExit(f"{DATA / aoi}/features: no feature files (run "
+        raise SystemExit(f"{wd or DATA / aoi}/features: no feature files (run "
                          f"`register_placement_test.py features --aoi {aoi}`)")
     t = _read_cols(files, ["lon", "lat", "roof_area_m2", "p_donor", "cell"])
     t["p_donor"] = fill_donor_p(t["p_donor"], t["cell"])
@@ -146,6 +179,105 @@ def assign_municipality(lon: np.ndarray, lat: np.ndarray, munis) -> np.ndarray:
     return out
 
 
+# What a member's split atlas credits that an every-size register also counts: the
+# components of Best (`cutout_layout.BEST_COMPONENTS`) by placement and size class
+# (`cutout_layout.SIZE_CLASSES`: S below 72 kWp, M, L, XL above).
+OVERLAP_KINDS = ("roof", "ground_unmapped")
+
+
+def level_overlap(aoi: str, munis, truth: pd.DataFrame, key: str, kinds: list[str],
+                  cfg: dict) -> dict:
+    """The share of an every-size register's level that the member's atlas already counts
+    inside the register's municipalities, and the scale (1 - share) for its constant.
+
+    `roof`: rooftop arrays of 400 m2 and up in Best: the model's rooftop detections
+    (`mwp_large_roof`, every size class it located) and mapped rooftop PV of 72 kWp and up
+    no detection matched (`osm_mwp_unmatched`; the mapped rooftop PV below that is combined
+    per cell already). `ground_unmapped`: ground PV Best credits beyond the mapped parks
+    (`seg_ground_mwp` + unmatched mapped ground - all mapped ground), for a register whose
+    truth is every size less the mapped parks (Lower Austria). The member's 0.1 degree cells
+    are assigned by centre, and its split is read from the layout's member cache, which
+    must exist (`europepv_layout.py` once without the half: these components do not move
+    with it)."""
+    from earthpv.cutout_layout import CutoutGrid
+
+    bad = set(kinds) - set(OVERLAP_KINDS)
+    if bad:
+        raise SystemExit(f"{aoi}: unknown level_overlap {sorted(bad)} ({OVERLAP_KINDS})")
+    p = Path(cfg.get("members_dir", "data/europepv/members")) / aoi / "long_lattice.parquet"
+    if not p.exists():
+        raise SystemExit(f"{p}: no split of {aoi}'s atlas (run scripts/europepv_layout.py "
+                         f"--only {aoi} once without its half)")
+    long = pd.read_parquet(p)
+    grid = CutoutGrid.lattice()
+    cx = grid.x(long["kx"].to_numpy())   # the lattice's x, y are cell centres
+    cy = grid.y(long["ky"].to_numpy())
+    sub = long["sub"].astype(str).str.split("|")
+    place, cls = sub.str[0], sub.str[1]
+    # what lies beyond the member's border is left out of the Europe atlas, so of this too
+    inside = ((assign_municipality(np.asarray(cx, float), np.asarray(cy, float), munis) >= 0)
+              & (sub.str[2].fillna("in") != "out").to_numpy())
+    comp, v = long["comp"], long["v"].astype(float)
+    parts = {}
+    if "roof" in kinds:
+        parts["roof_detected_mwp"] = float(v[inside & (comp == "mwp_large_roof")].sum())
+        parts["roof_mapped_ge72kwp_mwp"] = float(v[inside & (comp == "osm_mwp_unmatched")
+                                                   & (place == "roof")
+                                                   & cls.isin(["M", "L", "XL"])].sum())
+    if "ground_unmapped" in kinds:
+        best_g = float(v[inside & comp.isin(["seg_ground_mwp", "osm_mwp_unmatched"])
+                         & (place == "ground")].sum())
+        mapped_g = float(v[inside & (comp == "osm_mwp") & (place == "ground")].sum())
+        parts["ground_beyond_mapped_mwp"] = max(0.0, best_g - mapped_g)
+    t_mw = float(truth[truth[key].astype(str).isin(munis[key].astype(str))]["truth_kw"].sum()
+                 / 1e3)
+    d_mw = sum(parts.values())
+    scale = max(0.0, 1.0 - d_mw / t_mw) if t_mw > 0 else 1.0
+    out = {"kinds": list(kinds), **{k: round(x, 1) for k, x in parts.items()},
+           "overlap_mwp": round(d_mw, 1), "register_mwp": round(t_mw, 1),
+           "scale": round(scale, 5), "source": str(p)}
+    log.info("%s: every-size register %.1f MW, of which the atlas already credits %.1f MWp "
+             "(%s): constant x %.4f", aoi, t_mw, d_mw,
+             ", ".join(f"{k} {x:.1f}" for k, x in parts.items()), scale)
+    return out
+
+
+def partly_imaged_at_register(kwp: np.ndarray, w: np.ndarray, m: np.ndarray,
+                              claim: np.ndarray, covered, key: str, r: dict,
+                              scale: float) -> dict:
+    """Reprice, in place in `kwp`, the roofs of every municipality the register test left
+    out for imaging (`imaged_share` below the test's `min_imaged_share`): the register's own
+    figure for it x the share of its 50-400 m2 roofs imaged (x `scale`, an every-size
+    register's overlap cut), spread over its claimed roofs by their weights `w`."""
+    summ = json.loads((RESULTS / f"{r['register']}_summary.json").read_text())
+    lo = float(summ["municipalities"].get("min_imaged_share", 0.95))
+    g = pd.read_parquet(Path(r["work_dir"]) / "municipal.parquet")
+    g = g.set_index(g[key].astype(str))
+    ck = covered[key].astype(str).to_numpy()
+    share = g["imaged_share"].reindex(ck).to_numpy(float)
+    truth = g["truth_kw"].reindex(ck).fillna(0.0).to_numpy(float)
+    out = {"min_imaged_share": lo, "municipalities": 0, "roofs": 0,
+           "mwp_at_constant": 0.0, "mwp_at_register": 0.0}
+    sel = claim & (m >= 0)
+    idx = np.flatnonzero(sel)
+    mm = m[idx]
+    wsum = np.bincount(mm, weights=w[idx], minlength=len(covered))
+    for k in np.flatnonzero((np.nan_to_num(share, nan=0.0) < lo) & (wsum > 0)):
+        rows = idx[mm == k]
+        level = truth[k] * float(np.nan_to_num(share[k], nan=0.0)) * scale
+        out["municipalities"] += 1
+        out["roofs"] += int(len(rows))
+        out["mwp_at_constant"] += float(kwp[rows].sum()) / 1e3
+        kwp[rows] = level * w[rows] / wsum[k]
+        out["mwp_at_register"] += level / 1e3
+    out["mwp_at_constant"] = round(out["mwp_at_constant"], 1)
+    out["mwp_at_register"] = round(out["mwp_at_register"], 1)
+    log.info("%s: %d partly imaged municipalities priced at their own figure x share imaged: "
+             "%.1f MWp (%.1f at the constant)", r["register"], out["municipalities"],
+             out["mwp_at_register"], out["mwp_at_constant"])
+    return out
+
+
 def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
                   out_root: Path) -> dict:
     import geopandas as gpd
@@ -161,8 +293,19 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
     for r in regs:
         if r["aoi"] != aoi:
             raise SystemExit(f"{r['register']}: its roofs are {r['aoi']}'s, not {aoi}'s")
-    inp = member_inputs(aoi, layout_config(Path(cfg["_path"]))["specs"][aoi])
-    feats = read_features(aoi)
+    page_only = aoi in (cfg.get("page_only") or [])
+    if page_only:
+        # Its inputs are not on this machine: the register test's own OSM pull, no
+        # candidates, the grid origin the test named its cells by.
+        first = json.loads((Path(regs[0]["work_dir"]) / "inputs.json").read_text())
+        if not first.get("osm_pull_path"):
+            raise SystemExit(f"{aoi}: page-only, and its register test names no OSM pull")
+        inp = {"osm_solar": first["osm_pull_path"], "candidates": "", "density_dir": "",
+               "_origin": first["grid_origin"]}
+    else:
+        inp = member_inputs(aoi, layout_config(Path(cfg["_path"]))["specs"][aoi])
+    fdir = features_dir(aoi, regs)
+    feats = read_features(aoi, fdir)
     lon, lat = feats["lon"].to_numpy(), feats["lat"].to_numpy()
     a = feats["roof_area_m2"].to_numpy(float)
     p = feats["p_donor"].to_numpy(float)
@@ -180,6 +323,11 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
         covered = munis[munis[key].astype(str).isin(truth[key].astype(str))].reset_index(drop=True)
         r["municipalities_in_register"] = int(len(covered))
         r["municipalities_without_register_row"] = int(len(munis) - len(covered))
+        if spec.get("level_overlap"):
+            ov = level_overlap(aoi, covered, truth, key, spec["level_overlap"], cfg)
+            r["level_overlap"] = ov
+            r["kwp_per_unit_fitted"] = r["kwp_per_unit"]
+            r["kwp_per_unit"] = round(r["kwp_per_unit"] * ov["scale"], 8)
         m = assign_municipality(lon, lat, covered)
         claim = (m >= 0) & (owner < 0)
         r["roofs_also_in_an_earlier_register"] = int(((m >= 0) & (owner >= 0)).sum())
@@ -187,6 +335,11 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
         owner[claim] = i
         in_muni |= m >= 0
         kwp[claim] = r["kwp_per_unit"] * w[claim]
+        if spec.get("partly_imaged") == "register":
+            r["partly_imaged"] = partly_imaged_at_register(
+                kwp, w, m, claim, covered, key, r, (r.get("level_overlap") or {}).get("scale", 1.0))
+        elif spec.get("partly_imaged") is not None:
+            raise SystemExit(f"{aoi}: partly_imaged must be 'register' or absent")
         r["roofs_in_municipalities"] = int(claim.sum())
         r["roofs_priced"] = int((claim & (w > 0)).sum())
         r["priced_mw_before_dedup"] = round(float(kwp[claim].sum() / 1e3), 1)
@@ -203,7 +356,7 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
     b = pd.DataFrame({"lon": lon[priced], "lat": lat[priced], "area_m2": a[priced],
                       "kwp": kwp[priced]})
     osm = Path(inp["osm_solar"])
-    cands = Path(inp["candidates"])
+    cands = Path(inp["candidates"]) if inp["candidates"] else Path("/nonexistent")
     keep = br.incremental_mask(b, osm if osm.exists() else None,
                                cands if cands.exists() else None,
                                osm_rooftop_combined_below_m2=br.BAND_MAX_M2)
@@ -215,8 +368,9 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
         inside = assign_municipality(osm_small["lon"].to_numpy(), osm_small["lat"].to_numpy(),
                                      allm) >= 0
         osm_small = osm_small[inside].reset_index(drop=True)
-    meta_path = Path(inp["density_dir"]) / "meta.json"
-    origin = json.loads(meta_path.read_text()).get("grid_origin") if meta_path.exists() else None
+    meta_path = Path(inp["density_dir"]) / "meta.json" if inp["density_dir"] else None
+    origin = (inp.get("_origin") or (json.loads(meta_path.read_text()).get("grid_origin")
+                                     if meta_path is not None and meta_path.exists() else None))
     if origin is None:
         from earthpv.config import Settings
         from earthpv.density import _grid_origin
@@ -235,7 +389,7 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
     meta = {
         "aoi": aoi, "method": "EuropePV release 1 (scripts/europepv_below400.py)",
         "registers": [{k: v for k, v in r.items() if not k.startswith("_")} for r in regs],
-        "features": str((DATA / aoi / "features").resolve()),
+        "features": str((fdir / "features").resolve()),
         "roofs_in_features": int(len(feats)),
         "roofs_priced": int(priced.sum()),
         "priced_mw_before_dedup": round(float(kwp.sum() / 1e3), 1),
@@ -246,6 +400,7 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
         "osm_small_rooftop_in_registers_mw": round(float(osm_small["kwp"].sum() / 1e3), 1)
         if len(osm_small) else 0.0,
         "osm_solar": str(osm), "candidates": str(cands) if cands.exists() else None,
+        "page_only": page_only,
         "grid_origin": list(origin),
         "cells_with_roofs": int(len(dom)),
         "cells_half_or_more_in_register": int((dom["share_in_register"] >= 0.5).sum()),
