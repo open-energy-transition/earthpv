@@ -33,9 +33,13 @@ grid-dependent, so a member's combined Best differs slightly from its page's. A 
 re-run with EuropePV's register-priced half below 400 m2 from
 `scripts/europepv_below400.py`), `scripts/europepv_atlite.py`, `scripts/europepv_page.py
 --data-release-url` (data files on a `europe-atlas-data-<date>` release, the page alone in
-`docs/assets/interactive/`). Its member cache is invalidated only by a changed half: after a
-member's page is republished, rerun the layout with `--rebuild --only <aoi>`, or its control
-is never re-checked. It is listed in `build_atlas_pages.REGIONS`, never `ATLASES` (the
+`docs/assets/interactive/`). A `page_only` member (Sweden) takes its half on its page's
+own cells (`cutout_layout.add_page_half`, floor first); an every-size register's level is cut
+by what the member already credits (`level_overlap`, read from the member cache, so build the
+member once without its half first); `partly_imaged: register` prices units under 95% imaged
+at their own register figure (2026-12-17, Romania, Sweden, Lithuania, Lower Austria). Its
+member cache is invalidated only by a changed half: after a member's page is republished,
+rerun the layout with `--rebuild --only <aoi>`, or its control is never re-checked. It is listed in `build_atlas_pages.REGIONS`, never `ATLASES` (the
 globe would count its Best twice), and not in `check_atlas_templates.PUBLISHED` (it names
 every member by design). Owner, 2026-12-17:
 - **No OSM lifecycle layer on its map**, neither planned parks nor parks under construction

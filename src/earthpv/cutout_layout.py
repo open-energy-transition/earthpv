@@ -442,12 +442,18 @@ def build_member(grids: dict[str, CutoutGrid], inp: dict, published_page: Path,
             "draws": {k: np.asarray(v, float) for k, v in draws.items()}, "meta": meta}
 
 
-def page_member(grids: dict[str, CutoutGrid], aoi: str, published_page: Path) -> dict:
+def page_member(grids: dict[str, CutoutGrid], aoi: str, published_page: Path,
+                below400_cells: Path | None = None) -> dict:
     """A member whose inputs are not on this machine: its published page's 0.1 degree
     cells, split by area. Placement and size class are unknown, no installation is
     located, and its detections beyond the border cannot be told apart (kept). Its draws
     are a lognormal matched to the page's 90% interval, independent of every other
-    member's: its share of any total here is small."""
+    member's: its share of any total here is small.
+
+    With `below400_cells` (EuropePV's own half below 400 m2 for it,
+    `scripts/europepv_below400.py`), the half is added to the page's cells as the atlas adds
+    one (`add_page_half`): Best's per-cell floor absorbs what it can, and the added capacity
+    takes the module constant's draw, as a roofband half does on a country page."""
     import re
 
     html = Path(published_page).read_text()
@@ -464,11 +470,18 @@ def page_member(grids: dict[str, CutoutGrid], aoi: str, published_page: Path) ->
     t = data["totals"]
     if abs(pb - float(t["mwp_best"])) > 0.5:
         raise RuntimeError(f"{aoi}: page cells sum to {pb:.1f}, totals say {t['mwp_best']}")
+    half = None
+    if below400_cells is not None:
+        vals, half = add_page_half(vals, below400_cells, aoi)
+        pb = sum(float(vals[c].fillna(0).sum()) for c in BEST_COMPONENTS if c in vals)
     longs, imaged = {}, {}
     for name, grid in grids.items():
         parts = grid.area_parts(cells[["cell", "lon0", "lat0"]])
+        # Placement is unknown for the page's own components; a half below 400 m2
+        # (`small_central`, EuropePV's or the page's) is rooftop below 72 kWp wherever it is.
         longs[name], _ = _split_all(grid, vals, {}, parts,
-                                    area_sub=lambda d: "n" if d == "n" else "unk|U|in")
+                                    area_sub=lambda d: d if d in ("n", "roof|S|in")
+                                    else "unk|U|in")
         imaged[name] = _imaged(parts, cells)
     n = 1000
     rng = np.random.default_rng(int.from_bytes(aoi.encode(), "little") % 2**32)
@@ -481,20 +494,93 @@ def page_member(grids: dict[str, CutoutGrid], aoi: str, published_page: Path) ->
 
     meta = {"aoi": aoi, "published_page": str(published_page), "page_only": True,
             "page_mwp_best": float(t["mwp_best"]), "page_mwp_verified": float(t["mwp_verified"]),
+            # Best of what is split here: the page's, or the page's with EuropePV's half.
+            "mwp_best": round(pb, 1),
             "control_mwp_best_ci": t.get("mwp_best_ci"),
             "control_mwp_verified_ci": t.get("mwp_verified_ci"),
             "page_mwp_roof": t.get("mwp_roof"), "page_mwp_ground": t.get("mwp_ground"),
+            "below400_source": "europepv" if half else None,
+            "below400_cells": str(below400_cells) if half else None,
             "below400_mwp": float(vals["small_central"].sum()) if "small_central" in vals else 0.0,
             "n_native_cells": int(len(cells)), "share_split_by_area": 1.0,
             "beyond_border_mwp": 0.0}
+    best_draws = _lognormal(float(t["mwp_best"]), t.get("mwp_best_ci"))
+    if half:
+        meta["below400_page_half"] = half
+        # The size bins: the page's own, with the half as rooftop capacity below 400 m2
+        # carried unbinned, as a country page carries a register-priced half.
+        meta["size_bins"] = data.get("bins")
+        meta["size_totals"] = {
+            "mwp_roof": float(t.get("mwp_roof") or 0.0) + half["half_mwp"],
+            "mwp_ground": float(t.get("mwp_ground") or 0.0),
+            "size_unbinned_roof_mwp": float(t.get("size_unbinned_roof_mwp") or 0.0)
+            + half["half_mwp"],
+            "size_unbinned_ground_mwp": float(t.get("size_unbinned_ground_mwp") or 0.0)}
+        best_draws = best_draws + half["added_mwp"] * _module_factor(n)
     log.info("%s: page cells only, Best %.1f MWp split by area", aoi, pb)
     return {"long": longs, "imaged": imaged,
             "inst": pd.DataFrame(columns=["x", "y", "kwp", "area_m2", "placement", "source"]),
             "beyond": pd.DataFrame(columns=["area_m2", "placement", "mwp"]),
-            "draws": {"mwp_best": _lognormal(float(t["mwp_best"]), t.get("mwp_best_ci")),
+            "draws": {"mwp_best": best_draws,
                       "mwp_verified": _lognormal(float(t["mwp_verified"]),
                                                  t.get("mwp_verified_ci"))},
             "meta": meta}
+
+
+def _module_factor(n: int) -> np.ndarray:
+    """The module constant's relative draw, the vector every country page multiplies its
+    rooftop components by (`atlas._evidence_uncertainty`: same seed, so draw i is the same
+    constant in every member)."""
+    from earthpv import capacity_calibration as cc
+    from earthpv.atlas import EVIDENCE_DRAWS_SEED
+
+    k = cc.kwp_draws(n_draws=n, seed=EVIDENCE_DRAWS_SEED)["module"]
+    return np.asarray(k, float) / cc.DEFAULT_KWP_PER_M2_MODULE
+
+
+def add_page_half(vals: pd.DataFrame, below400_cells: Path, aoi: str
+                  ) -> tuple[pd.DataFrame, dict]:
+    """EuropePV's half below 400 m2 added to a page's own cells (`vals`, indexed by cell,
+    with `lon0`, `lat0` and Best's components), as `atlas.build_evidence_atlas` adds a
+    `--sub400-central-cells` half: the half is a component of Best (`small_central`), and
+    Best's per-cell floor at Verified plus what a person judged (`best_floor_lift`) absorbs
+    it first, so a cell's Best grows by max(0, half - lift). The half's rows are matched to
+    the page's cells by global cell; a row in a cell the page did not image is refused."""
+    from earthpv import global_grid
+
+    h = pd.read_parquet(below400_cells, columns=["gcell", "est_kwp_sub400"])
+    h = h.groupby("gcell")["est_kwp_sub400"].sum() / 1e3
+    v = vals.copy()
+    g = pd.Series(global_grid.names_for_corners(v["lon0"].to_numpy(float),
+                                                v["lat0"].to_numpy(float)), index=v.index)
+    if g.duplicated().any():
+        raise RuntimeError(f"{aoi}: two page cells on one global cell")
+    missing = h.index.difference(pd.Index(g.to_numpy()))
+    if len(missing):
+        raise RuntimeError(f"{aoi}: the half has {len(missing)} cells the page did not image "
+                           f"({h.loc[missing].sum():.1f} MWp), e.g. {list(missing[:3])}")
+    add = g.map(h).fillna(0.0).astype(float)
+    if "small_central" in v and float(v["small_central"].fillna(0).sum()) > 0:
+        raise RuntimeError(f"{aoi}: its page already carries a half below 400 m2; "
+                           "EuropePV adds none")
+    lift = v["best_floor_lift"].fillna(0.0).astype(float) if "best_floor_lift" in v \
+        else pd.Series(0.0, index=v.index)
+    new_lift = (lift - add).clip(lower=0.0)
+    v["small_central"] = add
+    v["best_floor_lift"] = new_lift
+    grow = add - (lift - new_lift)
+    if "mwp_best" in v:
+        v["mwp_best"] = v["mwp_best"].fillna(0.0) + grow
+    info = {"half_mwp": round(float(add.sum()), 3),
+            "absorbed_by_floor_mwp": round(float((lift - new_lift).sum()), 3),
+            "added_mwp": round(float(grow.sum()), 3),
+            "cells_with_half": int((add > 0).sum()),
+            "cells_floored_before": int((lift > 0).sum()),
+            "cells_floored_after": int((new_lift > 0).sum())}
+    log.info("%s: half %.1f MWp on %d page cells, %.1f absorbed by the per-cell floor, "
+             "Best +%.1f MWp", aoi, info["half_mwp"], info["cells_with_half"],
+             info["absorbed_by_floor_mwp"], info["added_mwp"])
+    return v, info
 
 
 # --------------------------------------------------------------------------------------

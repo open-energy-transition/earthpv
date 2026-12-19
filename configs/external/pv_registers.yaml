@@ -85,6 +85,24 @@ united_kingdom:
     name: nation
     key_prefix: {E: England, W: Wales, S: Scotland, N: Northern Ireland}
 
+romania:
+  short: ANRE
+  name: the energy regulator's count of prosumers by county
+  title: Situatie prosumatori, septembrie 2026 (Tabelul nr. 6)
+  publisher: ANRE, Romania's energy regulator
+  url: https://anre.ro/wp-content/uploads/2026/11/situatie-prosumatori_septembrie_2026.pdf
+  licence: not stated (official statistics)
+  vintage: "2026-09-30"
+  resolution: region
+  # `pv_register_prep.py romania` (2026-11-25, main tree): Tabelul nr. 6, natural persons
+  # (PF), 357,148 units, 2,273.5 MW, 6.4 kW per unit; geoBoundaries ROU ADM1 (42 counties).
+  municipalities: {path: data/registers/romania/municipalities.parquet, key: county}
+  truth: {path: data/registers/romania/municipal_truth.parquet, key: county, column: kw_pf}
+  quantity: >-
+    installed capacity of natural-person (household) prosumers per county at the end of
+    September 2026; legal-person prosumers, which reach several MW and include ground arrays,
+    are left out
+
 czechia:
   short: ERU
   name: the energy regulator's national count of installations up to 100 kW

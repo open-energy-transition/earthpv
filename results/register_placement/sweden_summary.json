@@ -1,0 +1,157 @@
+{
+  "aoi": "sweden",
+  "register_entry": "sweden",
+  "register": "Energimyndigheten",
+  "register_vintage": "2024-12-31",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "roofs": 3688552,
+  "osm_pv_roofs": 1683,
+  "roofs_near_ground_pv": 307,
+  "covered_share": 1.0,
+  "roofs_outside_municipalities": 2674,
+  "donor_model": "/run/media/tobi/aidisc/earthpv/data/roofclf/model_full.json",
+  "inputs": {
+    "aoi": "sweden",
+    "register": "sweden",
+    "iso3": "SWE",
+    "muni_key": "kod",
+    "n_munis": 290,
+    "cells_atlas": 1910,
+    "osm_pull": "/run/media/tobi/datatrav/earthpv/register_placement/sweden/labels/sweden_overpass_solar.parquet",
+    "osm_rooftop_arrays": 15903,
+    "osm_rooftop_park_rows_dropped": 308,
+    "osm_pull_path": "/run/media/tobi/datatrav/earthpv/register_placement/sweden/osm_solar_national.parquet",
+    "cells": 1910,
+    "cell_deg": 0.1,
+    "grid_origin": [
+      11.1,
+      55.3
+    ],
+    "roof_m2": [
+      25.0,
+      400.0
+    ],
+    "donor_model": "/run/media/tobi/aidisc/earthpv/data/roofclf/model_full.json",
+    "footprints_only": true,
+    "cells_from": "docs/assets/interactive/sweden_pv_evidence_atlas.html"
+  },
+  "auc_p_size": 0.666,
+  "auc_within_size_p_size": 0.5299,
+  "municipalities": {
+    "in_register": 290,
+    "min_imaged_share": 0.95,
+    "in_register_partly_imaged": 199,
+    "register_mw_partly_imaged": 1492.4,
+    "common_set": 91,
+    "register_mw_common_set": 1297.9,
+    "register_mw_all": 2790.4
+  },
+  "pricing": {
+    "band": {
+      "loo_median_ape": 0.2104,
+      "loo_weighted_ape": 0.2278,
+      "spearman": 0.8846,
+      "truth_over_pred_by_size_quintile": [
+        0.907,
+        0.939,
+        1.048,
+        1.035,
+        0.996
+      ],
+      "kwp_per_unit": 0.018584,
+      "size_bias": 0.0976,
+      "state": 1
+    },
+    "band200_400": {
+      "loo_median_ape": 0.2104,
+      "loo_weighted_ape": 0.2278,
+      "spearman": 0.8846,
+      "truth_over_pred_by_size_quintile": [
+        0.907,
+        0.939,
+        1.048,
+        1.035,
+        0.996
+      ],
+      "kwp_per_unit": 0.018584,
+      "size_bias": 0.0976,
+      "d_median_vs_band": [
+        0.0,
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0,
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "state": 1
+    },
+    "area50_400": {
+      "loo_median_ape": 0.2659,
+      "loo_weighted_ape": 0.2366,
+      "spearman": 0.899,
+      "truth_over_pred_by_size_quintile": [
+        0.877,
+        0.938,
+        1.034,
+        0.957,
+        1.046
+      ],
+      "kwp_per_unit": 0.007339,
+      "size_bias": 0.1312,
+      "d_median_vs_band": [
+        0.049,
+        [
+          0.014,
+          0.0862
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0079,
+        [
+          -0.0208,
+          0.0377
+        ]
+      ],
+      "state": 1
+    },
+    "size_p_area": {
+      "loo_median_ape": 0.2642,
+      "loo_weighted_ape": 0.2364,
+      "spearman": 0.8962,
+      "truth_over_pred_by_size_quintile": [
+        0.856,
+        0.942,
+        1.058,
+        0.988,
+        1.024
+      ],
+      "kwp_per_unit": 9.376689,
+      "size_bias": 0.1555,
+      "d_median_vs_band": [
+        0.05,
+        [
+          0.007,
+          0.0845
+        ]
+      ],
+      "d_weighted_vs_band": [
+        0.0082,
+        [
+          -0.0094,
+          0.0273
+        ]
+      ],
+      "state": 1
+    }
+  },
+  "best_placement": "band200_400"
+}
