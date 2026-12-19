@@ -20,6 +20,8 @@ above three monitoring panes:
 +--------+--------+--------------+
 ```
 
+![Example of the reference layout: OpenCode above the bmon, nvtop and htop monitoring panes.](assets/figures/opencode-reference-layout.png)
+
 | Pane | Command | What to watch |
 | --- | --- | --- |
 | Agent | `opencode` | The current agent session and its working directory |
