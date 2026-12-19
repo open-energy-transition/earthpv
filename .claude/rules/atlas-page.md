@@ -114,14 +114,16 @@ Page rules worth knowing before touching the template:
   one. The markup, CSS and script are written by `scripts/patch_atlas_anchors.py`, which made
   the template's copy too; `check_atlas_templates.py` fails a published atlas without them.
 - **One Data section, no "Read more" line (owner, 2026-12-17)**: everything a reader can
-  download sits in `#downloads`, in one grid: the capacity per cell first, across its width
+  download sits in `#downloads`: the capacity per cell first, across its width
   (`atlas.download_section_html(card=True)`: the CSV built in the browser and the GeoParquet,
-  inside the `earthpv:cellcsv` markers), then the lead, outline and ground cards, then a page's
-  release files (`T.downloads`) as cards of the same grid, with only the Overpass query folded.
-  There is no separate "Capacity data" section and no collapsed "Download the underlying
-  data". The line linking the methods pages under Background is gone and its space left empty.
-  `scripts/patch_atlas_data_section.py` made the change on the template and the pages; the
-  older templates (pv_atlas, the growth atlas) keep the section form.
+  inside the `earthpv:cellcsv` markers), then the lead, outline and ground cards with their
+  notes and links visible. A page's release files (`T.downloads`) and the Overpass query sit
+  under the closed **Download the underlying data** disclosure (owner, 2026-12-20); the
+  mapping-lead details are not collapsed. There is no separate "Capacity data" section. The
+  line linking the methods pages under Background is gone and its space left empty.
+  `scripts/patch_atlas_data_section.py` made the one-section change on the template and the
+  pages; `patch_atlas_hunks.py --context 1` carried the 2026-12-20 disclosure change to all
+  60 published pages. The older templates (pv_atlas, the growth atlas) keep the section form.
 - **Quality checklist** (`earthpv.quality`, `__QUALITY_HTML__`, section `#quality` below the
   panel orientation, above the background notes; owner, 2026-11-19): 16 checks in five stages (detection, map ground truth, checked by
   people, below 400 m², independent), each done / with flags / under way / not yet / n/a and

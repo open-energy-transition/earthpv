@@ -65,8 +65,8 @@ date rather than relying on the screenshot's counts.
 1. Open the country's atlas from the [Countries](../atlas.md) tab and scroll to **Download
    the raw data and new OpenStreetMap hints behind this atlas**. The card *Mapping leads:
    solar arrays the model found that OpenStreetMap does not have yet* links the confirmed
-   file first, where there is one, then the lead file and the very large outlines. Open its
-   **Show lead files and details** disclosure to see the date, screening notes and file links.
+   file first, where there is one, then the lead file and the very large outlines. Its date,
+   screening notes and file links are visible on the card.
 2. Note the date on the card. Leads are checked against OpenStreetMap as of that day, so an
    installation mapped since can still be in the file; continuous download (step 5) shows
    you when it is.

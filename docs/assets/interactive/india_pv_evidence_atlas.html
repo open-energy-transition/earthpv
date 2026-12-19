@@ -184,19 +184,17 @@
     gap: 14px 22px; align-items: start; margin-bottom: 14px; }
   .dl-pair .leads-item { margin-bottom: 0; }
   /* One Data section (owner, 2026-12-17): the capacity per cell across the top, then the
-     leads and outline cards, then a page's release files in the same columns. The card sits
-     above .dl-pair, not in it, so a lone lead card still takes the full width. */
+     leads and outline cards, then a page's release files under a disclosure (owner,
+     2026-12-20). The capacity card sits above .dl-pair, not in it, so a lone lead card still
+     takes the full width. */
   .dl-item.dl-cell { margin-bottom: 14px; align-items: center; }
   .dl-cell .dl-link { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
   .dl-cell .dl-link a.dl-btn { margin-left: 0; color: var(--accent); text-decoration: none; }
   .dl-files .dl-list { display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
     gap: 14px 22px; align-items: start; }
-  .dl-overpass { margin-top: 14px; }
-  .dl-overpass > summary { cursor: pointer; font-family: var(--font-text); font-size: 13.5px;
-    font-weight: 600; color: var(--muted); }
-  .dl-overpass > .dl-query { margin-top: 8px; }
-  .dl-overpass > .hero-desc { font-size: 14.5px; line-height: 1.55; }
+  .dl-files.xdetails .xbody { max-width: none; font-family: var(--font-text); font-size: 16px;
+    line-height: 1.6; }
   @media (max-width: 560px) {
     .dl-item.dl-cell, .dl-files .dl-item { flex-direction: column; align-items: flex-start; }
     .dl-files .dl-link { align-items: flex-start; }
@@ -674,14 +672,6 @@
   .dl-size { font-family: var(--font-text); font-size: 13px; color: var(--muted); }
   /* Mapping leads: a release file linked from the page (scripts/release_leads.py). */
   .leads-item { margin-bottom: 14px; }
-  .leads-item .dl-main { flex: 1; }
-  .leads-details { margin-top: 10px; }
-  .leads-details summary { cursor: pointer; font-family: var(--font-text); font-size: 14.5px;
-    font-weight: 600; color: var(--ink-2); }
-  .leads-details summary:hover { color: var(--ink); }
-  .leads-details[open] summary { margin-bottom: 10px; }
-  .leads-details .dl-link { align-items: flex-start; margin-top: 12px; }
-  .leads-details .dl-link a { display: block; }
   @media (max-width: 560px) {
     .leads-item { flex-direction: column; }
     .leads-item .dl-link { align-items: flex-start; }
@@ -1544,13 +1534,9 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="dl-item leads-item" id="leadsItem" hidden>
       <div class="dl-main">
         <div class="dl-name">Mapping leads: solar arrays the model found that OpenStreetMap does not have yet</div>
-        <div class="dl-note">Lead files, screening details and mapping guidance.</div>
-        <details class="leads-details">
-          <summary>Show lead files and details</summary>
-          <div class="dl-note" id="leadsNote"></div>
-          <div class="dl-link" id="leadsLink"></div>
-        </details>
+        <div class="dl-note" id="leadsNote"></div>
       </div>
+      <div class="dl-link" id="leadsLink"></div>
     </div>
 
     <div class="dl-item leads-item" id="polygonsItem" hidden>
@@ -1570,10 +1556,12 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     </div>
     </div>
 
-    <div class="dl-files" id="dlDetails">
-      <div class="dl-list" id="dlList"></div>
-      <details class="dl-overpass">
-        <summary>Live OpenStreetMap solar, not this snapshot: an Overpass query</summary>
+    <details class="xdetails dl-files" id="dlDetails">
+      <summary><span><span class="xt">Download the underlying data</span>
+        <span class="xs">release files and the live OpenStreetMap query</span></span><span class="xi">+</span></summary>
+      <div class="xbody">
+        <div class="dl-list" id="dlList"></div>
+        <div class="dl-query-label">Live OSM PV, not this snapshot -- Overpass query</div>
         <div class="dl-query">[out:json][timeout:180];
 
 area
@@ -1594,8 +1582,8 @@ out geom;</div>
         to <code>https://overpass-api.de/api/interpreter</code> from a script. The raw-detections
         download above predates this page and will go stale as mappers keep editing; this query
         always reflects live OSM state.</div>
-      </details>
-    </div>
+      </div>
+    </details>
   </section>
   <div class="foot" id="foot"></div>
 </div>
