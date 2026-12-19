@@ -129,4 +129,5 @@ docs-build = "mkdocs build --strict"
 [feature.ml.tasks]
 train = "python -m earthpv.cli train"
 infer = "python -m earthpv.cli infer"
+training-dashboard = "python scripts/build_training_runs_dashboard.py"
 gpu-check = "python -c 'import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))'"

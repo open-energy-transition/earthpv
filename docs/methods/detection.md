@@ -34,7 +34,9 @@ reproducible on hardware a university lab already owns.
 
 TerraMind is a plain vision transformer, so a UNet decoder needs a feature pyramid built
 for it. The neck stack is `SelectIndices` into `ReshapeTokensToImage` into
-`LearnedInterpolateToPyramidal`. Checkpoints monitor validation mIoU (mean Intersection over Union).
+`LearnedInterpolateToPyramidal`. Checkpoints monitor validation mIoU (mean Intersection over Union). The
+[training runs dashboard](../training-runs.md) shows the available epoch curves, model families
+and checkpoint decisions behind that metric.
 
 **Bands.** Local composites carry 10 bands, B02 through B12 minus the two 60 m atmospheric
 bands B01 and B09. TerraMind's pretrained Sentinel-2 L2A patch embedding expects 12, so

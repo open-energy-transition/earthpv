@@ -213,6 +213,7 @@ nav:
       - Validity and limitations: methods/validity.md
   - Setup:
       - Pretrained model: pretrained-model.md
+      - Training runs: training-runs.md
       - Tutorial: tutorial.md
       - Setup New Country: reproduce.md
       - Country data registry: data-registry.md
