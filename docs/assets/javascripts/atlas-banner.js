@@ -37,6 +37,18 @@
   }
 
   function attach() {
+    var selects = document.querySelectorAll("select[data-atlas-navigate]");
+    for (var i = 0; i < selects.length; i++) {
+      var select = selects[i];
+      if (select.dataset.pvNavigateBound) continue;
+      select.dataset.pvNavigateBound = "1";
+      select.addEventListener("change", function (s) {
+        return function () {
+          if (s.value) window.location.assign(new URL(s.value, document.baseURI).href);
+        };
+      }(select));
+    }
+
     var banners = document.querySelectorAll(".atlas-tier-alert");
     for (var i = 0; i < banners.length; i++) {
       var banner = banners[i];

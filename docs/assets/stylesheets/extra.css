@@ -604,7 +604,7 @@
 .atlas-switch {
   display: flex;
   gap: 0.4rem;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   padding: 0.45rem 0.2rem 0.55rem;
   font-size: 0.76rem;
@@ -617,6 +617,44 @@
   font-size: 0.78rem;
   font-weight: 600;
   margin-right: 0.15rem;
+}
+
+.md-typeset .atlas-switch .atlas-switch__select {
+  flex: 0 1 20rem;
+  width: 20rem;
+  max-width: 100%;
+  padding: 0.35rem 2rem 0.35rem 0.65rem;
+  border: 1px solid var(--pv-accent);
+  border-radius: 999px;
+  background: var(--pv-panel-2);
+  color: var(--pv-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.atlas-switch__select:focus-visible,
+.atlas-campaign__countries:focus-visible {
+  outline: 2px solid var(--pv-accent);
+  outline-offset: 2px;
+}
+
+.atlas-switch__select option,
+.atlas-campaign__countries option {
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+}
+
+.atlas-switch noscript,
+.atlas-campaign noscript {
+  display: contents;
+}
+
+.atlas-switch__fallback {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
 }
 
 /* `.md-typeset a` colours links site-wide, so these need equal specificity to win. */
@@ -793,6 +831,7 @@
 
 .atlas-campaign__meter,
 .md-typeset .atlas-campaign .atlas-campaign__leads,
+.md-typeset .atlas-campaign .atlas-campaign__picker,
 .md-typeset .atlas-campaign ul.atlas-campaign__countries,
 .md-typeset .atlas-campaign .atlas-campaign__key {
   grid-column: 1 / -1;
@@ -883,6 +922,39 @@
   margin-top: 0.2rem;
 }
 
+.atlas-campaign__picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__picker label {
+  color: var(--pv-ink-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.md-typeset .atlas-campaign select.atlas-campaign__countries {
+  flex: 1 1 22rem;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0;
+  padding: 0.4rem 2rem 0.4rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--tier-colour) 55%, transparent);
+  border-radius: 999px;
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.md-typeset .atlas-campaign select.atlas-campaign__countries:hover {
+  border-color: var(--tier-colour);
+  background: color-mix(in srgb, var(--tier-colour) 12%, var(--pv-panel));
+}
+
 /* One link per country, most leads first: its name, then how many leads wait there. */
 .md-typeset .atlas-campaign ul.atlas-campaign__countries {
   display: flex;
@@ -938,6 +1010,7 @@
   .atlas-campaign__meter { order: 1; }
   .atlas-campaign__cta { order: 2; justify-self: start; }
   .md-typeset .atlas-campaign .atlas-campaign__leads { order: 3; }
+  .md-typeset .atlas-campaign .atlas-campaign__picker { order: 4; }
   .md-typeset .atlas-campaign ul.atlas-campaign__countries { order: 4; }
   .md-typeset .atlas-campaign .atlas-campaign__key { order: 5; }
 

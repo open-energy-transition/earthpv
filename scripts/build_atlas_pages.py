@@ -357,6 +357,10 @@ def region_campaign(html: str) -> str:
         rows.append((-n_check, c["name"], n_check, c, t))
     rows.sort(key=lambda r: r[:2])
     n_check = sum(r[2] for r in rows)
+    options = "".join(
+        f'    <option value="{link(c)}" title="{htmlmod.escape(t)}">'
+        f'{htmlmod.escape(c["name"])} &mdash; {n:,}</option>\n'
+        for _, _, n, c, t in rows)
     chips = "".join(
         f'<li><a href="{link(c)}" title="{htmlmod.escape(t)}">{c["name"]} <b>{n:,}</b></a></li>'
         for _, _, n, c, t in rows)
@@ -364,8 +368,16 @@ def region_campaign(html: str) -> str:
         f'  <p class="atlas-campaign__leads"><b>{n_check:,} mapping leads</b> wait to be '
         f"checked in {len(rows)} countries. Open a country's leads, check each on recent "
         "imagery, and map the real ones: every one moves the bar.</p>\n"
-        f'  <ul class="atlas-campaign__countries" aria-label="Countries with leads to check, '
-        f'most first">{chips}</ul>\n')
+        '  <div class="atlas-campaign__picker">\n'
+        '    <label for="atlas-campaign-country">Countries with leads to check, '
+        'most first</label>\n'
+        '    <select id="atlas-campaign-country" class="atlas-campaign__countries" '
+        'data-atlas-navigate>\n'
+        f'      <option value="">Choose a country ({len(rows)})</option>\n'
+        f'{options}'
+        '    </select>\n'
+        f'    <noscript><ul class="atlas-campaign__countries">{chips}</ul></noscript>\n'
+        '  </div>\n')
 
     confirmed.sort(key=lambda r: (-r[0], r[1]["name"]))
     done = [c["name"] for c in members if c["b4m"]]
@@ -396,26 +408,36 @@ def _href(stem: str) -> str:
 
 
 def switcher(current: str) -> str:
-    lines = ['<nav class="atlas-switch" aria-label="Choose a country atlas">',
-             '  <span class="atlas-switch__label">Countries</span>']
+    groups = []
     for tier, (label, desc) in TIERS.items():
         rows = [r for r in ATLASES if tier_of(r[2]) == tier]
-        if not rows:      # a level no country shows (Silver from 2026-10-31): no empty label
-            continue
-        lines.append(f'  <span class="atlas-switch__tier atlas-switch__tier--{tier}" '
-                     f'title="{desc}">{label}</span>')
-        for stem, country, html, *_ in rows:
+        if rows:
+            groups.append((label, desc, rows, tier))
+    groups.append(("Regions", REGIONS_DESC, REGIONS, "region"))
+    lines = ['<nav class="atlas-switch" aria-label="Choose a country atlas">',
+             '  <label class="atlas-switch__label" for="atlas-country-select">'
+             'Country atlas</label>',
+             '  <select id="atlas-country-select" class="atlas-switch__select" '
+             'data-atlas-navigate>']
+    for label, desc, rows, _ in groups:
+        lines.append(f'    <optgroup label="{htmlmod.escape(label)}" '
+                     f'title="{htmlmod.escape(desc)}">')
+        for stem, country, *_ in rows:
+            selected = ' selected aria-current="page"' if stem == current else ""
+            lines.append(f'      <option value="{_href(stem)}"{selected}>'
+                         f'{htmlmod.escape(country)}</option>')
+        lines.append("    </optgroup>")
+    lines.append("  </select>")
+    lines.append('  <noscript><div class="atlas-switch__fallback">')
+    for label, desc, rows, tier in groups:
+        lines.append(f'    <span class="atlas-switch__tier atlas-switch__tier--{tier}" '
+                     f'title="{htmlmod.escape(desc)}">{htmlmod.escape(label)}</span>')
+        for stem, country, *_ in rows:
             if stem == current:
-                lines.append(f'  <span aria-current="page">{country}</span>')
+                lines.append(f'    <span aria-current="page">{htmlmod.escape(country)}</span>')
             else:
-                lines.append(f'  <a href="{_href(stem)}">{country}</a>')
-    lines.append(f'  <span class="atlas-switch__tier atlas-switch__tier--region" '
-                 f'title="{REGIONS_DESC}">Regions</span>')
-    for stem, name, *_ in REGIONS:
-        if stem == current:
-            lines.append(f'  <span aria-current="page">{name}</span>')
-        else:
-            lines.append(f'  <a href="{_href(stem)}">{name}</a>')
+                lines.append(f'    <a href="{_href(stem)}">{htmlmod.escape(country)}</a>')
+    lines.append("  </div></noscript>")
     lines.append('  <a class="atlas-switch__about" href="../atlas-quality-levels/">'
                  'What the levels mean</a>')
     lines.append("</nav>")
