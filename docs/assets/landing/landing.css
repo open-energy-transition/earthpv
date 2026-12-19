@@ -329,6 +329,38 @@ a:focus-visible, .mode:focus-visible { outline: 2px solid var(--shu); outline-of
 .card__size-label.is-small, .card__size-value.is-small { color: var(--shu); font-weight: 600; }
 .card__size-value.not-measured { color: var(--shu); font-style: italic; font-weight: 400; }
 
+.atlas-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 20px;
+  padding: 10px 16px;
+  border: 1px solid var(--shu);
+  border-radius: 3px;
+  background: var(--paper-2);
+  box-shadow: var(--card-shadow);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.atlas-banner strong {
+  margin-right: 6px;
+  color: var(--shu);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.atlas-banner a {
+  color: var(--shu);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.atlas-banner a:hover, .atlas-banner a:focus-visible { text-decoration: underline; }
+
 /* ------------------------------------------------- title, as on a Grid2Poster */
 .title {
   position: relative;
