@@ -675,6 +675,14 @@
   .dl-size { font-family: var(--font-text); font-size: 13px; color: var(--muted); }
   /* Mapping leads: a release file linked from the page (scripts/release_leads.py). */
   .leads-item { margin-bottom: 14px; }
+  .leads-item .dl-main { flex: 1; }
+  .leads-details { margin-top: 10px; }
+  .leads-details summary { cursor: pointer; font-family: var(--font-text); font-size: 14.5px;
+    font-weight: 600; color: var(--ink-2); }
+  .leads-details summary:hover { color: var(--ink); }
+  .leads-details[open] summary { margin-bottom: 10px; }
+  .leads-details .dl-link { align-items: flex-start; margin-top: 12px; }
+  .leads-details .dl-link a { display: block; }
   @media (max-width: 560px) {
     .leads-item { flex-direction: column; }
     .leads-item .dl-link { align-items: flex-start; }
@@ -1563,9 +1571,13 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
     <div class="dl-item leads-item" id="leadsItem" hidden>
       <div class="dl-main">
         <div class="dl-name">Mapping leads: solar arrays the model found that OpenStreetMap does not have yet</div>
-        <div class="dl-note" id="leadsNote"></div>
+        <div class="dl-note">Lead files, screening details and mapping guidance.</div>
+        <details class="leads-details">
+          <summary>Show lead files and details</summary>
+          <div class="dl-note" id="leadsNote"></div>
+          <div class="dl-link" id="leadsLink"></div>
+        </details>
       </div>
-      <div class="dl-link" id="leadsLink"></div>
     </div>
 
     <div class="dl-item leads-item" id="uncheckedItem" hidden>

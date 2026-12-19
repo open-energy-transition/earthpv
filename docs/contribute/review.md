@@ -115,7 +115,7 @@ upload it or to download into it: it is a list of places to look, never data.
 
 ### 2. Set up JOSM
 
-Set JOSM up as in [Map the leads with JOSM](leads.md#2-set-up-josm-and-the-three-plugins):
+Set JOSM up as in [Map the leads in JOSM](leads.md#2-set-up-josm-and-the-plugins):
 the **Todo list** to step through the leads and **continuous download** to have the
 OpenStreetMap data ready wherever you land (OpenData is not needed here).
 

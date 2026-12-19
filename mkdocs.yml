@@ -223,7 +223,7 @@ nav:
   - Contribute:
       - contribute/index.md
       - Check large installations: contribute/review.md
-      - Map the leads: contribute/leads.md
+      - Map the leads in JOSM: contribute/leads.md
       - Map a calibration area: contribute/calibration-areas.md
       - Map with iD: contribute/id.md
       - Map with JOSM: contribute/josm.md

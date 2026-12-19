@@ -23,7 +23,7 @@ the outline. Each turn starts from a more complete map and a more local model.
 | you have | do this | guide |
 |---|---|---|
 | a browser and ten minutes | map a few of a country's leads in iD | [Map the leads in iD](leads.md#a-few-leads-in-id) |
-| an evening and JOSM | work through a country's leads with the Todo list | [Map the leads with JOSM](leads.md#2-set-up-josm-and-the-three-plugins) |
+| an evening and JOSM | work through a country's leads with the Todo list | [Map the leads in JOSM](leads.md#2-set-up-josm-and-the-plugins) |
 | a few evenings | map a calibration area completely, starting at the star | [Map a calibration area](calibration-areas.md) |
 | EarthPV running on your PC | judge the solar farms on Sentinel-2 and review the large installations in JOSM | [Check large installations](review.md) |
 | knowledge of your country | point us to its register, statistics or a study | [Share a local dataset](local-data.md) |
@@ -108,8 +108,8 @@ file first, and work through them from the top. Find each installation on high-r
 trace what is really there, and never copy the model's outline. Leads carry no completeness rule: map
 as many as you like. Each installation you add is counted at the next rebuild, and becomes a
 training example for the country's own model in stage 6.
-[Map the leads with JOSM](leads.md) walks through it with the OpenData, Todo list and
-continuous download plugins.
+[Map the leads in JOSM](leads.md) walks through it with the Todo list and continuous
+download plugins, with OpenData for cut-down lists.
 
 **How far to go.** Every confirmed lead is a real installation, so a confirmed file is worth
 finishing; in the unchecked lead file, the top third holds most of the real ones. Tell us how far you got in an

@@ -246,7 +246,7 @@ CTA = {
 CAMPAIGN = "#tracethesun"
 CAMPAIGN_REF = "ember_2025"     # the `totals.references` entry that is the bar's whole
 CAMPAIGN_CTA = (f'<a class="atlas-tier-cta" href="../contribute/leads/">Join {CAMPAIGN}: '
-                'check leads in OpenStreetMap &rarr;</a>')
+                'read the JOSM guide, then check leads in OpenStreetMap &rarr;</a>')
 # Country names read with an article inside a sentence.
 _THE = {"Netherlands", "United Kingdom"}
 
