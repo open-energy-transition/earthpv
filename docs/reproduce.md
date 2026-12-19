@@ -957,16 +957,18 @@ whether calibration areas exist and how many, the random-cell validation result,
 figure is a floor rather than an estimate. A segmentation-only atlas that says so plainly is
 more useful than a confident number with no evidence under it.
 
-### Running this with Claude or another coding agent
+### Running this with OpenCode or another coding agent
 
 Most of this pipeline is long-running, resumable and heavily documented, which suits an
-agent well. `CLAUDE.md` in the repository root is the brief: it is the current state of the
-pipeline, its invariants and the mistakes already made, and an agent that has read it will
-avoid most of them.
+agent well. EarthPV recommends [OpenCode](https://opencode.ai/) with **Mistral 5 Nano**
+(`mistral/mistral-5-nano`) for this work. `CLAUDE.md` in the repository root is the brief: it
+is the current state of the pipeline, its invariants and the mistakes already made, and an
+agent that has read it will avoid most of them. For the remote-host, tmux, monitoring and
+sshfs setup, see [Agentic development environment](development-environment.md).
 
 ```bash
 # from the repository root, after forking
-claude
+opencode
 ```
 
 Then give it the country and let it work from the runbook, for example:

@@ -220,8 +220,11 @@ the test, which took a few hours on the same card. Mapping is what makes that po
 
 ## Let a coding agent run it
 
-Most of this is long, resumable and well documented, which suits an agent. `CLAUDE.md` in the
-repository is its brief. Start one in the repository folder and give it the country:
+Most of this is long, resumable and well documented, which suits an agent. EarthPV recommends
+[OpenCode](https://opencode.ai/) with **Mistral 5 Nano** (`mistral/mistral-5-nano`).
+`CLAUDE.md` in the repository is its brief. For a remote GPU host, SSH, tmux, htop, nvtop,
+bmon and sshfs, see [Agentic development environment](../development-environment.md). Start
+one in the repository folder and give it the country:
 
 > Read CLAUDE.md and docs/contribute/new-atlas.md. Build a segmentation-only evidence atlas for
 > YOUR_COUNTRY (key YOUR_AOI, ISO3 YOUR_ISO3, box YOUR_BBOX), following that page step by step. Run

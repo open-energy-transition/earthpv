@@ -162,12 +162,14 @@ badge, and what it still lacks, is in the corner of its atlas; every criterion i
 ## Help from an LLM assistant
 
 You do not have to work any stage alone. An LLM assistant (a chat assistant, or a coding
-agent such as Claude Code in a copy of this repository) is good at the parts around the
-mapping: explaining a JOSM or iD step, a plugin error or a validator warning; which tags a
-rooftop array, a solar water heater or a fenced park takes; finding and reading a
-country's register or statistics; and running the pipeline, for which the repository is
+agent such as OpenCode with Mistral 5 Nano in a copy of this repository) is good at the parts
+around the mapping: explaining a JOSM or iD step, a plugin error or a validator warning;
+which tags a rooftop array, a solar water heater or a fenced park takes; finding and reading
+a country's register or statistics; and running the pipeline, for which the repository is
 written to be read by an agent, with `CLAUDE.md` as its brief and a
-[runbook for agents](../reproduce.md#running-this-with-claude-or-another-coding-agent).
+[runbook for agents](../reproduce.md#running-this-with-opencode-or-another-coding-agent).
+The [agentic development environment](../development-environment.md) describes OpenCode,
+SSH, tmux, monitoring and sshfs.
 
 What it must not do is the part only a person can vouch for. **Never let an assistant edit
 OpenStreetMap**, draw geometry for upload, judge an outline on a review page or decide that

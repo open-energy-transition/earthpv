@@ -145,15 +145,17 @@ re-derive its precision table. The next turn of station 1 starts from all of it.
 
 ### An LLM assistant at every station
 
-EarthPV is built and run with an LLM coding assistant, and the repository is written to be
-read by one: `CLAUDE.md` holds the pipeline's current state, its invariants and the
-mistakes already made ([running this with a coding
-agent](reproduce.md#running-this-with-claude-or-another-coding-agent)). Around the wheel an
-assistant runs and watches the long stages, finds a country's registers and statistics and
-reads them (India's MNRE register was fetched through the statistics ministry's own data
-service this way), prepares candidate areas and review pages, gives a first reading of a
-sample that a person then reviews, and answers mappers' questions about the editors and
-tagging.
+EarthPV is built and run with an LLM coding assistant, and the recommended setup is
+[OpenCode](https://opencode.ai/) with **Mistral 5 Nano** (`mistral/mistral-5-nano`). The
+repository is written to be read by an agent: `CLAUDE.md` holds the pipeline's current state,
+its invariants and the mistakes already made ([running this with OpenCode or another coding
+agent](reproduce.md#running-this-with-opencode-or-another-coding-agent)). For the shared
+remote development setup, see [Agentic development environment](development-environment.md).
+Around the wheel an assistant runs and watches the long stages, finds a country's registers
+and statistics and reads them (India's MNRE register was fetched through the statistics
+ministry's own data service this way), prepares candidate areas and review pages, gives a
+first reading of a sample that a person then reviews, and answers mappers' questions about
+the editors and tagging.
 
 The boundary is fixed. An assistant never edits OpenStreetMap, never declares a
 calibration area complete, and never signs off a validation or a published number: every
