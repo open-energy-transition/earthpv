@@ -795,11 +795,15 @@
 /* A region's banner, the #tracethesun mapping campaign (scripts/build_atlas_pages.py
    `region_campaign`): a header, the progress meter, then the lead text beside its country
    picker. Labels and values sit outside the track, so they cannot overlap the segments or
-   change their widths. The mapped part is the accent, the atlas's Best beyond it a middle
-   step and the unfilled track a lighter step of the same hue. */
+   change their widths. The thick meter uses the landing globe's warm brush-stroke gradients
+   and fine bristle texture; the unfilled track stays a lighter step of the same hue. */
 .atlas-campaign {
   --tier-colour: var(--pv-accent);
   --seg-done-ink: #fff;
+  --meter-bristle: repeating-linear-gradient(115deg, rgba(42, 34, 22, 0.14) 0 1px, transparent 1px 4px);
+  --meter-mapped: linear-gradient(90deg, var(--pv-accent-2), var(--pv-accent));
+  --meter-best: linear-gradient(90deg, var(--pv-accent),
+    color-mix(in srgb, var(--pv-accent) 72%, var(--pv-panel)));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
@@ -809,6 +813,9 @@
 
 [data-md-color-scheme="slate"] .atlas-campaign {
   --seg-done-ink: var(--pv-page);
+  --meter-bristle: repeating-linear-gradient(115deg, rgba(255, 228, 172, 0.2) 0 1px, transparent 1px 4px);
+  --meter-mapped: linear-gradient(90deg, #ffe4ac, #ffaa68);
+  --meter-best: linear-gradient(90deg, #ffaa68, #f0707c);
 }
 
 .md-typeset .atlas-campaign p,
@@ -879,12 +886,16 @@
 .atlas-campaign__track {
   display: flex;
   align-items: stretch;
-  height: 0.9rem;
-  margin: 0.55rem 0 0.3rem;
+  height: 1.5rem;
+  margin: 0.75rem 0 0.45rem;
   overflow: hidden;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tier-colour) 26%, var(--pv-panel));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-colour) 70%, transparent);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(115deg, rgba(120, 80, 20, 0.08) 0 1px, transparent 1px 5px),
+    color-mix(in srgb, var(--tier-colour) 26%, var(--pv-panel));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tier-colour) 70%, transparent),
+    0 2px 8px rgba(80, 55, 15, 0.12);
   cursor: default;
 }
 
@@ -896,30 +907,26 @@
   min-width: 0;
 }
 
+/* The globe's progress stroke is a warm, slightly dry brush rather than a flat UI fill.
+   These gradients meet at the mapped/Best boundary; the fine diagonal lines are its bristles.
+   The labels and swatches still name the two parts, so the meaning does not rest on colour. */
 .atlas-campaign__fill {
-  border-radius: 6px 0 0 6px;
-  background: var(--tier-colour);
-}
-
-/* The atlas's Best beyond the mapped: a middle step of the same hue (72% of the accent on
-   the light page, 55% on the dark; dataviz ordinal check PASS against the banner), with a
-   2px gap where the mapped part ends. */
-.atlas-campaign__best,
-.atlas-campaign__sw.is-best {
-  background: color-mix(in srgb, var(--tier-colour) 72%, var(--pv-panel));
-}
-
-[data-md-color-scheme="slate"] .atlas-campaign__best,
-[data-md-color-scheme="slate"] .atlas-campaign__sw.is-best {
-  background: color-mix(in srgb, var(--tier-colour) 55%, var(--pv-panel));
+  border-radius: 4px 0 0 4px;
+  background: var(--meter-bristle), var(--meter-mapped);
 }
 
 .atlas-campaign__best {
   margin-left: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--meter-bristle), var(--meter-best);
 }
 
 .atlas-campaign__sw.is-mapped {
-  background: var(--tier-colour);
+  background: var(--meter-mapped);
+}
+
+.atlas-campaign__sw.is-best {
+  background: var(--meter-best);
 }
 
 .atlas-campaign__sw {
