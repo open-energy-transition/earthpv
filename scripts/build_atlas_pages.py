@@ -42,7 +42,6 @@ levels follow (`quality_page`); the switcher links it.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import html as htmlmod
 import json
 import re
@@ -159,17 +158,11 @@ def aoi_of(html: str) -> str:
     return re.sub(r"(_pv)?_evidence_atlas\.html$", "", html)
 
 
-def data_block_of(html: str) -> str:
-    """The page's raw embedded JSON, whose fingerprint the campaign scenario checks."""
-    text = (DOCS / "assets" / "interactive" / html).read_text()
-    m = re.search(r'<script id="pv" type="application/json">(.*?)</script>', text, re.S)
-    return m.group(1) if m else ""
-
-
 def data_of(html: str) -> dict:
     """The page's whole data block (`totals`, `provinces`, ...)."""
-    raw = data_block_of(html)
-    return json.loads(raw) if raw else {}
+    text = (DOCS / "assets" / "interactive" / html).read_text()
+    m = re.search(r'<script id="pv" type="application/json">(.*?)</script>', text, re.S)
+    return json.loads(m.group(1)) if m else {}
 
 
 def totals_of(html: str) -> dict:
@@ -245,13 +238,11 @@ CTA = {
 }
 
 # A region's banner is the #tracethesun mapping campaign (owner, 2026-12-17). Its continuous
-# bar has three stages (owner, 2026-12-20): solar PV mapped in OpenStreetMap (Verified), the
-# atlas's current Best (EarthPV), and an illustrative future scenario at 100%. Only unmatched,
-# unconfirmed leads add capacity; the retrain uplift applies only to that new increment, never
-# to existing Best components. It is not a forecast or a new Best. Every member with mapping
-# leads still to check follows, most first, linked to its own atlas's lead files.
+# bar has three cumulative stages (owner, 2026-12-20): solar PV mapped in OpenStreetMap
+# (Verified), the atlas's current Best (EarthPV), and the missing capacity up to the upper end
+# of Best's 90% range. Every label sits inside the bar. Members with leads to check follow,
+# most first, linked to their own atlas's lead files.
 CAMPAIGN = "#tracethesun"
-CAMPAIGN_SCENARIO = REPO / "configs" / "europepv_campaign.json"
 CAMPAIGN_CTA = (f'<a class="atlas-tier-cta" href="../contribute/leads/">Join {CAMPAIGN}: '
                 'read the JOSM guide, then check leads in OpenStreetMap &rarr;</a>')
 
@@ -260,30 +251,10 @@ def _gw(mw: float) -> str:
     return f"{mw / 1000:,.1f}&nbsp;GW"
 
 
-def _gw_text(mw: float) -> str:
-    return f"{mw / 1000:,.1f} GW"
-
-
-def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _scenario_source(name: str) -> Path:
-    path = Path(name)
-    return path if path.is_absolute() else REPO / path
-
-
 def region_campaign(html: str) -> str:
-    """A region's banner (REGIONS): the three-stage campaign meter and the countries with
-    leads to check, read from the page (`provinces`, `totals.leads.by_country`, written by
-    scripts/europepv_leads.py) and the tracked scenario aggregate. Closable like the tier
-    banners (docs/assets/javascripts/atlas-banner.js)."""
-    raw_data = data_block_of(html)
-    data = json.loads(raw_data) if raw_data else {}
+    """A region's banner (REGIONS): three cumulative labels inside the campaign meter and
+    the countries with leads to check, read from the page's own totals and provinces."""
+    data = data_of(html)
     T = data["totals"]
     members = T["europe"]["countries"]
     by_country = T.get("leads", {}).get("by_country")
@@ -298,127 +269,50 @@ def region_campaign(html: str) -> str:
     if lost:
         raise SystemExit(f"{html}: no Verified, atlas page or lead counts for {lost}")
 
-    # Only previously unmatched, unconfirmed leads add capacity. The recall uplift applies to
-    # that new increment, not to Best's existing recall-corrected or register-priced components.
     best_of = {p["name"]: p["mwp_best"] for p in data["provinces"]}
     mapped = sum(verified[c["name"]] for c in members)
     best = sum(best_of[c["name"]] for c in members)
-    scenario = json.loads(CAMPAIGN_SCENARIO.read_text())
-    leads = T["leads"]
-    download = next((d for d in T.get("downloads", [])
-                     if d.get("file") == Path(scenario["sources"]["installations"]).name), None)
-    checks = {
-        "page fingerprint": scenario["page_data_sha256"]
-        == hashlib.sha256(raw_data.encode()).hexdigest(),
-        "page date": scenario["base_page_generated_at"] == T["generated_at"],
-        "Verified": abs(scenario["base_verified_mwp"] - mapped) <= 0.001,
-        "Best": abs(scenario["base_best_mwp"] - best) <= 0.001,
-        "lead date": scenario["leads_made"] == leads["made"],
-        "lead count": scenario["n_leads"] == leads["n"],
-        "lead kinds": scenario["n_by_kind"] == leads["n_by_kind"],
-        "lead size": scenario["leads_size_bytes"] == leads["size_bytes"],
-        "installations size": bool(download) and scenario["installations_size_bytes"]
-        == download["size_bytes"],
-    }
-    # A clean docs checkout has no data/ products; locally, also compare their content hashes.
-    for key in ("leads", "installations"):
-        source = _scenario_source(scenario["sources"][key])
-        if source.exists():
-            checks[f"{key} content"] = scenario[f"{key}_sha256"] == _file_sha256(source)
-    candidate_sources = scenario["candidate_sources"]
-    present = 0
-    for candidate in candidate_sources:
-        source = _scenario_source(candidate["path"])
-        if source.exists():
-            present += 1
-            checks[f"candidate {candidate['iso']} content"] = (
-                candidate["sha256"] == _file_sha256(source))
-    if present and present != len(candidate_sources):
-        checks["candidate cache complete"] = False
-    checks["candidate population"] = bool(candidate_sources) and scenario["n_best_points"] == sum(
-        c["n_points"] for c in candidate_sources)
-    uplift = scenario["retrain_recall_after"] / scenario["retrain_recall_before"] - 1.0
-    detection_uplift = scenario["uncredited_lead_mwp"] * uplift
-    future = best + scenario["uncredited_lead_mwp"] + detection_uplift
-    checks["scenario arithmetic"] = abs(future - scenario["future_mwp"]) <= 0.001
-    stale = [name for name, ok in checks.items() if not ok]
-    if stale:
-        raise SystemExit(f"{html}: stale campaign scenario ({', '.join(stale)}); rerun "
-                         "scripts/europepv_campaign_scenario.py")
-    share, bshare = 100 * mapped / future, 100 * best / future
+    upper = float(T["mwp_best_ci"][1])
+    missing = upper - best
+    if not mapped <= best <= upper:
+        raise SystemExit(f"{html}: campaign stages are out of order: {mapped:.1f}, "
+                         f"{best:.1f}, {upper:.1f} MWp")
+    share, bshare = 100 * mapped / upper, 100 * best / upper
+    missing_share = 100 * missing / upper
     mapped_width = round(share, 3)
     best_width = round(bshare - share, 3)
-    future_width = round(100.0 - mapped_width - best_width, 3)
-    if not mapped <= best <= future:
-        raise SystemExit(f"{html}: campaign stages are out of order: {mapped:.1f}, "
-                         f"{best:.1f}, {future:.1f} MWp")
-    held_names = [c["name"] for c in scenario.get("held_fixed", [])]
-    held_tip = (f" {', '.join(held_names)} held fixed because priced Best candidates are "
-                "unavailable; no lead increment or uplift is added there." if held_names else "")
+    missing_width = round(100.0 - mapped_width - best_width, 3)
     tip = (
-        "OpenStreetMap: this atlas's Verified, the capacity of solar PV mapped in "
-        "OpenStreetMap, from each installation's mapped area. EarthPV: this atlas's current "
-        "Best, including cell-allocated rooftop PV below 400 m² where measured. Gross "
-        "level-only register totals remain separate and are not added. Future scenario (100%): "
-        "an illustrative detection-limited scenario, not a measured forecast or a new Best. "
-        "Every lead is treated as real and mapped. It starts with today's Best and adds "
-        f"{_gw_text(scenario['uncredited_lead_mwp'])} for "
-        f"{scenario['n_leads_unmatched']:,} previously unmatched, unconfirmed leads in "
-        f"{len(scenario['countries_with_best_candidates'])} countries with priced Best candidates; "
-        f"matched or person-confirmed leads add zero.{held_tip} It then adds "
-        f"{_gw_text(detection_uplift)} by "
-        "applying Yemen's mapped-leads retrain recall gain from "
-        f"{scenario['retrain_recall_before']:.3f} to {scenario['retrain_recall_after']:.3f} "
-        f"at matched precision ({uplift:.2%} relative) only to that new increment. Existing "
-        "recall-corrected and register-priced components are not uplifted. The scenario "
-        "assumes installation-count recall scales capacity proportionally and that leads keep "
-        "their outline area. Actual localized retraining can raise or lower detections and "
-        f"differs by country. Current Best covers all {len(members)} countries.")
-    assumption_items = "".join(f"<li>{htmlmod.escape(a)}</li>"
-                               for a in scenario["assumptions"])
-    held_note = (f" {', '.join(held_names)} held fixed (no priced Best candidates)."
-                 if held_names else "")
-    scenario_note = (
-        f"Illustrative only: {scenario['n_leads_unmatched']:,} unmatched, unconfirmed leads add "
-        f"capacity; matched or confirmed leads add zero.{held_note} The uplift applies only to "
-        "that new increment, "
-        "not to existing recall-corrected or register-priced components.")
-    assumptions_html = (
-        '    <details class="atlas-campaign__assumptions" '
-        'id="atlas-campaign-assumptions">\n'
-        '      <summary>Scenario method and assumptions</summary>\n'
-        f'      <p>{htmlmod.escape(scenario["formula"])}.</p>\n'
-        f'      <ul>{assumption_items}</ul>\n'
-        '    </details>\n')
+        f"OpenStreetMap: {mapped / 1000:,.1f} GW, this atlas's Verified, from each mapped "
+        f"installation's area. EarthPV: {best / 1000:,.1f} GW, the current Best, including "
+        "cell-allocated rooftop PV below 400 m² where measured. Gross level-only register "
+        f"totals remain separate. missing: {missing / 1000:,.1f} GW ({missing_share:.0f}%) "
+        "between current Best and the upper end of Best's 90% range. The full bar is "
+        f"{upper / 1000:,.3f} GW (100%), that upper 90% Best estimate.")
     meter = (
         '  <div class="atlas-campaign__meter">\n'
-        '    <div class="atlas-campaign__figure">\n'
-        f'      <p><i class="atlas-campaign__sw is-mapped">1</i>'
-        f'<span class="atlas-campaign__label">OpenStreetMap</span>'
-        f'<b>{_gw(mapped)} ({share:.0f}%)</b></p>\n'
-        f'      <p><i class="atlas-campaign__sw is-best">2</i>'
-        f'<span class="atlas-campaign__label">EarthPV</span>'
-        f'<b>{_gw(best)} ({bshare:.0f}%)</b></p>\n'
-        f'      <p><i class="atlas-campaign__sw is-future">3</i>'
-        f'<span class="atlas-campaign__label">Future scenario</span>'
-        f'<b>{_gw(future)} (100%)</b></p>\n'
-        "    </div>\n"
         f'    <div class="atlas-campaign__track" role="img" aria-label="OpenStreetMap: '
         f'{mapped / 1000:,.1f} GW ({share:.0f}%); EarthPV: {best / 1000:,.1f} GW '
-        f'({bshare:.0f}%); illustrative future scenario: {future / 1000:,.1f} GW (100%)" '
-        'aria-describedby="atlas-campaign-scenario-note atlas-campaign-assumptions" '
+        f'({bshare:.0f}%); missing gap: {missing / 1000:,.1f} GW ({missing_share:.0f}%); '
+        f'full bar: upper 90% Best estimate {upper / 1000:,.3f} GW (100%)" '
         f'title="{htmlmod.escape(tip)}">'
         f'<span class="atlas-campaign__fill" style="width: {mapped_width:.3f}%">'
-        '<span class="atlas-campaign__level"><b>1</b><span>OpenStreetMap</span></span></span>'
+        '<span class="atlas-campaign__level"><b>1</b><span class="atlas-campaign__level-text">'
+        '<span class="atlas-campaign__level-name">OpenStreetMap</span>'
+        f'<span class="atlas-campaign__level-value">{_gw(mapped)} ({share:.0f}%)</span>'
+        '</span></span></span>'
         f'<span class="atlas-campaign__best" style="width: {best_width:.3f}%">'
-        '<span class="atlas-campaign__level"><b>2</b><span>EarthPV</span></span></span>'
-        f'<span class="atlas-campaign__future" style="width: {future_width:.3f}%">'
-        '<span class="atlas-campaign__level"><b>3</b><span>Future</span></span></span>'
+        '<span class="atlas-campaign__level"><b>2</b><span class="atlas-campaign__level-text">'
+        '<span class="atlas-campaign__level-name">EarthPV</span>'
+        f'<span class="atlas-campaign__level-value">{_gw(best)} ({bshare:.0f}%)</span>'
+        '</span></span></span>'
+        f'<span class="atlas-campaign__missing" style="width: {missing_width:.3f}%">'
+        '<span class="atlas-campaign__level"><b>3</b><span class="atlas-campaign__level-text">'
+        '<span class="atlas-campaign__level-name">missing</span>'
+        f'<span class="atlas-campaign__level-value">{upper / 1000:,.3f}&nbsp;GW (100%)</span>'
+        '</span></span></span>'
         "</div>\n"
-        '    <p class="atlas-campaign__scenario" id="atlas-campaign-scenario-note">'
-        f'<span>{htmlmod.escape(scenario_note)}</span><b>Not a forecast</b></p>\n'
-        + assumptions_html
-        + "  </div>\n")
+        "  </div>\n")
 
     # The countries with leads to check, most first.
     def link(c: dict) -> str:
