@@ -214,19 +214,13 @@ SIZE_DESC_TEMPLATE = """  function sizeDescHtml(){
   }"""
 
 SIZE_DESC_EUROPE = """  function sizeDescHtml(){
-    const u = sizeUnsplit();
-    let h = "The bars combine hand-mapped OpenStreetMap installations, array outlines from "
-      + "<i>segmentation</i> of Sentinel-2 imagery, and statistical estimates of small rooftop "
-      + "PV, split by size and placement. ";
-    h += "Below 400 m², <i>roofband</i> multiplies building roof area by a rate fitted to "
-      + "each country's register, while <i>roofclf placement</i> also weights roofs by the "
-      + "probability Pakistan's Sentinel-2 classifier assigns to PV. ";
-    h += "Where no small-rooftop method is calibrated, the bars hold only mapped installations "
-      + "and detected arrays, so they are a floor, not a complete estimate. ";
-    if (u.roof > 0 || u.ground > 0)
-      h += `The first column, ${SIZE_UNSPLIT}, holds capacity estimated only as a total, so it `
-        + "cannot be assigned to individual installations or size bins.";
-    return h;
+    return "<i>Segmentation</i> outlines solar arrays in Sentinel-2 imagery, alongside "
+      + "installations mapped by hand in OpenStreetMap. Below 400 m², two register-based "
+      + "statistical methods estimate rooftop PV: <i>roofband</i> distributes totals by building "
+      + "roof area, while <i>roofclf placement</i> weights roofs by the probability that "
+      + "Pakistan's Sentinel-2 classifier assigns to PV. Where neither method is calibrated, "
+      + "only mapped and detected installations are counted, so the bars are a floor, not a "
+      + "complete estimate.";
   }"""
 
 

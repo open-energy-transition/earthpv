@@ -5320,25 +5320,13 @@ out geom;</div>
   }
   // What the size chart can and cannot say, from the page's own statuses.
   function sizeDescHtml(){
-    const u = sizeUnsplit();
-    let h = "The same total photovoltaic capacity detectable with Sentinel-2, re-cut by installation "
-      + "size instead of geography. ";
-    h += HAS_SMALL_ROOF
-      ? "Rooftop runs across every bin, while ground-mount sits almost entirely at &ge;400 m². "
-        + (ROOF_FLOOR > 0 ? `<b>Rooftop PV on ${roofFloorText()} is not measured</b>: the rooftop `
-          + "estimate leaves those roofs out, so the rooftop part of every bin reaching below "
-          + `${fmt(ROOF_FLOOR)} m² is a floor, not an estimate. ` : "")
-      : "<b>Rooftop PV below 400 m² is measured in Austria, Belgium, France, Germany, Greece, Hungary, Lithuania, Luxembourg, Netherlands, Portugal, Romania, Sweden, Switzerland and United Kingdom only</b>, each priced against its own register: by roofband in Austria, Belgium, France, Germany, Greece, Luxembourg, Netherlands, Romania, Sweden, Switzerland and United Kingdom; by roofclf placement in Hungary, Lithuania and Portugal. "
-        + "Elsewhere the rooftop bars below 400 m² hold only mapped installations and the few "
-        + "small arrays the model outlines: a floor, not an estimate. ";
-    // Farm ground PV is named only where it is relevant (GROUND_RELEVANT).
-    if (HAS_GROUND) h += "Small ground arrays beside fields come from the farm ground-PV detector. ";
-    else if (GROUND_NM) h += `<b>Farm ground PV below 400 m² is not measured${HAS_SMALL_ROOF ? "" : " either"}</b>: `
-        + "the detector for small arrays beside fields has not been run for any of these countries. ";
-    if (u.roof > 0 || u.ground > 0)
-      h += `The first column, ${SIZE_UNSPLIT}, holds capacity below 400 m² that is estimated as `
-        + "a total rather than per installation, so it cannot be split between the two bins. ";
-    return h + "The detectors split the total by placement <i>and</i> size, not size alone.";
+    return "<i>Segmentation</i> outlines solar arrays in Sentinel-2 imagery, alongside "
+      + "installations mapped by hand in OpenStreetMap. Below 400 m², two register-based "
+      + "statistical methods estimate rooftop PV: <i>roofband</i> distributes totals by building "
+      + "roof area, while <i>roofclf placement</i> weights roofs by the probability that "
+      + "Pakistan's Sentinel-2 classifier assigns to PV. Where neither method is calibrated, "
+      + "only mapped and detected installations are counted, so the bars are a floor, not a "
+      + "complete estimate.";
   }
 
   countUp("heroNum", T.mwp_best, 700);
