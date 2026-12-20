@@ -13,8 +13,8 @@
 
     `level_only: true` now has a non-spatial path through `scripts/europepv_below400.py`,
     `scripts/europepv_layout.py` and the Europe page. It writes no cell inputs and needs no
-    roofband fit or national classifier scoring. All seven records are control-tested in
-    the isolated level-only port; publication follows integration.
+    roofband fit or national classifier scoring. All seven records are control-tested and
+    published in `europe-atlas-data-2026-12-20`.
 
     | Country | Gross register level, MW | Declared basis | Class |
     |---|---:|---|---|
