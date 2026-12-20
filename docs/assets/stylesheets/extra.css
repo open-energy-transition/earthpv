@@ -645,9 +645,14 @@
   color: var(--pv-ink);
 }
 
-.atlas-switch noscript,
-.atlas-campaign noscript {
-  display: contents;
+/* Only make the fallback a layout participant when scripting is unavailable. An unscoped
+   display: contents overrides the browser's noscript { display: none } rule when scripting
+   is enabled, exposing the fallback's literal HTML as text below the dropdown. */
+@media (scripting: none) {
+  .atlas-switch noscript,
+  .atlas-campaign noscript {
+    display: contents;
+  }
 }
 
 .atlas-switch__fallback {
