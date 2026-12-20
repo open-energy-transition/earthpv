@@ -795,7 +795,7 @@
 /* A region's banner, the #tracethesun mapping campaign (scripts/build_atlas_pages.py
    `region_campaign`): three cumulative labels inside a thick dry-brush meter, then the lead
    text beside its country picker. Irregular edges, fine bristles and hand-drawn number
-   markers keep the stroke informal; the missing stage is hatched. */
+   markers keep the stroke informal; the missing stage is solid white with black text. */
 .atlas-campaign {
   --tier-colour: var(--pv-accent);
   --seg-done-ink: #fff;
@@ -805,9 +805,6 @@
   --meter-mapped: linear-gradient(90deg, var(--pv-accent-2), var(--pv-accent));
   --meter-best: linear-gradient(90deg, var(--pv-accent),
     color-mix(in srgb, var(--pv-accent) 72%, var(--pv-panel)));
-  --meter-missing: linear-gradient(90deg,
-    color-mix(in srgb, var(--pv-accent) 42%, var(--pv-panel)),
-    color-mix(in srgb, var(--pv-accent) 24%, var(--pv-panel)));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
@@ -822,7 +819,6 @@
     repeating-linear-gradient(65deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 7px);
   --meter-mapped: linear-gradient(90deg, #ffe4ac, #ffaa68);
   --meter-best: linear-gradient(90deg, #ffaa68, #f0707c);
-  --meter-missing: linear-gradient(90deg, #9b6670, #59444f);
 }
 
 .md-typeset .atlas-campaign p,
@@ -915,11 +911,7 @@
 .atlas-campaign__missing {
   border-left: 2px dashed color-mix(in srgb, var(--tier-colour) 65%, transparent);
   border-radius: 3px 12px 10px 4px / 5px 10px 12px 4px;
-  background:
-    var(--meter-bristle),
-    repeating-linear-gradient(135deg, transparent 0 7px,
-      color-mix(in srgb, var(--tier-colour) 18%, transparent) 7px 9px),
-    var(--meter-missing);
+  background: #fff;
 }
 
 .atlas-campaign__level {
@@ -977,7 +969,7 @@
 }
 
 .atlas-campaign__missing .atlas-campaign__level {
-  color: var(--pv-ink);
+  color: #000;
   text-shadow: none;
 }
 

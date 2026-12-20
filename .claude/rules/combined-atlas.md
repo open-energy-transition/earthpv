@@ -76,10 +76,11 @@ every member by design).
   three cumulative labels inside the bar since 2026-12-20, owner): OpenStreetMap (the page's
   Verified, from `provinces`), EarthPV (the current Best), and **missing**, the gap up to the
   upper end of Best's 90% range (`totals.mwp_best_ci[1]`). The full bar is that upper estimate
-  at 100%; the third label shows its cumulative value, while the tooltip gives the missing gap.
-  There is no scenario generator, assumptions disclosure or forecast caveat. Gross level-only
-  register totals stay separate, and Ember appears nowhere in this banner. Every member with
-  unchecked leads follows, most first, each linked to its atlas's lead files
+  at 100%; the third label shows only the missing capacity, while the tooltip gives both the
+  missing gap and full-bar total. There is no scenario generator, assumptions disclosure or
+  forecast caveat. Gross level-only register totals stay separate, and Ember appears nowhere in
+  this banner. Every member with unchecked leads follows, most first, each linked to its atlas's
+  lead files
   (`../atlas-<x>/#downloads`), from `totals.leads.by_country`. The call to action is checking
   leads in OpenStreetMap (`contribute/leads`). `by_country` is written by `europe_leads`; on
   a published page without a rebuild, `scripts/europepv_leads.py --from-file <the released

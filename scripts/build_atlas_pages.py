@@ -308,8 +308,8 @@ def region_campaign(html: str) -> str:
         '</span></span></span>'
         f'<span class="atlas-campaign__missing" style="width: {missing_width:.3f}%">'
         '<span class="atlas-campaign__level"><b>3</b><span class="atlas-campaign__level-text">'
-        '<span class="atlas-campaign__level-name">missing</span>'
-        f'<span class="atlas-campaign__level-value">{upper / 1000:,.3f}&nbsp;GW (100%)</span>'
+        '<span class="atlas-campaign__level-name">Missing</span>'
+        f'<span class="atlas-campaign__level-value">{_gw(missing)}</span>'
         '</span></span></span>'
         "</div>\n"
         "  </div>\n")
