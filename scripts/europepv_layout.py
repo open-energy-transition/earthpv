@@ -21,6 +21,8 @@ the two grids carry the same totals. Writes, under --out:
 - `europepv_cutout_by_country.parquet`: per country and cutout cell (the atlite step's
   matrix); `europepv_cutout_cells.geoparquet` / `.csv`: every layer per cutout cell.
 - `europepv_sizes_by_country.csv`: each country's capacity by installation size.
+- `europepv_country_totals.parquet`: cell Best and separate register-level totals by country,
+  including the unit, class and allocation of each estimate;
 - `summary.json`: per-country totals, each checked against its published page, and
   Europe's joint 90% interval.
 
@@ -31,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import logging
 import re
@@ -47,6 +50,23 @@ from earthpv import cutout_layout as cl  # noqa: E402
 log = logging.getLogger("europepv_layout")
 
 CACHE_VERSION = 2
+# Version 3 was written by the preserved level-only prototype. Record and input comparisons
+# below invalidate changed members directly, so both cache generations remain readable.
+CACHE_VERSIONS = {2, 3}
+# Member-local logic changes invalidate only the affected cache. Sweden's page-only size
+# accounting now carries the gross half and a separate floor-absorption adjustment (v3).
+LOGIC_VERSION_BY_AOI = {"sweden": 3}
+
+
+def file_sha256(path: Path) -> str:
+    """Content hash of a cell input, so equal totals cannot hide changed assignments."""
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 LAYERS = {  # NetCDF variable -> (cells column, long name)
     "best_mw": ("best_mw", "Best estimate, all solar (MWp; CSP at its electric MW)"),
     "best_rooftop_mw": ("best_roof_mw", "Best estimate, rooftop PV (MWp)"),
@@ -102,10 +122,67 @@ def page_data(page: Path) -> dict:
 # Members
 # --------------------------------------------------------------------------------------
 
+def level_only_record(aoi: str, cfg: dict) -> dict | None:
+    """A gross, non-spatial register total, if this member has one.
+
+    These records are reference totals beside Best, never net increments to it. Their source
+    units and class must be explicit; no AC/DC conversion or overlap is invented here.
+    """
+    if not (cfg.get("below400") or {}).get(aoi, {}).get("level_only"):
+        return None
+    p = Path(cfg.get("level_only_dir", "data/europepv/level_only")) / aoi / "level_only.json"
+    if not p.exists():
+        raise SystemExit(f"{aoi}: no level-only record in {p}; run "
+                         f"scripts/europepv_below400.py --only {aoi}")
+    rec = json.loads(p.read_text())
+    if "level_mw" not in rec or rec.get("capacity_basis") not in ("DC", "AC", "unstated"):
+        raise SystemExit(f"{p}: level_mw and capacity_basis (DC, AC or unstated) are required")
+    return rec
+
+
+def has_published_ge400(totals: dict) -> bool:
+    """Whether the page's authoritative weighting schema carries ge400 replacement.
+
+    Current pages always emit a zero `uncertainty.components.ge400_roof`, even with no
+    input, so that component cannot prove presence. An empty weighting map is an explicit
+    absence; a missing weighting schema is ambiguous and fails closed.
+    """
+    weighting = totals.get("roofclf_weighting")
+    if weighting is None:
+        raise SystemExit("published page has no ge400 weighting evidence; refusing to clear inputs")
+    return "ge400_roof" in weighting
+
+
+def level_only_inputs(inp: dict, spec: dict, page: Path, level: dict | None) -> dict:
+    """Remove stale cell-priced halves a member's published page does not carry.
+
+    This runs for every member before its control; EuropePV's own half is added afterwards.
+    Sub-400 and >=400 replacement have different page evidence and are checked independently.
+    Explicit member config always wins; ambiguous published evidence fails closed.
+    """
+    totals = page_data(page)["totals"]
+    sub_keys = ("sub400_central_cells", "global_sub400_central_cells")
+    ge_keys = ("ge400_roof_cells", "global_ge400_roof_cells")
+    if any(key not in spec for key in sub_keys):
+        measured = (totals.get("small_rooftop_status") or {}).get("measured")
+        if measured is None:
+            raise SystemExit("published page has no sub-400 evidence; refusing to clear inputs")
+        if not measured:
+            for key in sub_keys:
+                if key not in spec:
+                    inp[key] = None
+    if any(key not in spec for key in ge_keys) and not has_published_ge400(totals):
+        for key in ge_keys:
+            if key not in spec:
+                inp[key] = None
+    return inp
+
+
 def below400_half(aoi: str, cfg: dict) -> tuple[Path | None, dict | None]:
     """EuropePV's own half below 400 m2 for a country (`below400:` in the config, built by
     scripts/europepv_below400.py): the cells file and its record, or (None, None)."""
-    if aoi not in (cfg.get("below400") or {}):
+    spec = (cfg.get("below400") or {}).get(aoi) or {}
+    if not spec or spec.get("level_only"):
         return None, None
     d = Path(cfg.get("below400_dir", "data/europepv/below400")) / aoi
     cells, meta = d / "sub400_central_incremental_buildings.parquet", d / "sub400_band_meta.json"
@@ -115,6 +192,12 @@ def below400_half(aoi: str, cfg: dict) -> tuple[Path | None, dict | None]:
     return cells, json.loads(meta.read_text())
 
 
+def every_size_register(meta: dict) -> bool:
+    """Whether a cell-priced register explicitly includes installations of every size."""
+    record = meta.get("below400_record") or {}
+    return any(r.get("level_overlap") for r in record.get("registers", []))
+
+
 def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) -> dict | None:
     from earthpv.combine import member_inputs
 
@@ -122,19 +205,35 @@ def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) ->
     if not page.exists():
         return None
     half, half_meta = below400_half(aoi, cfg)
+    half_signature = file_sha256(half) if half is not None else None
+    logic_version = LOGIC_VERSION_BY_AOI.get(aoi, 1)
+    level = level_only_record(aoi, cfg)
+    if aoi in cfg.get("page_only", []):
+        input_signature = {"page_only": True, "published_page": str(page)}
+    else:
+        spec = cfg["specs"][aoi]
+        input_signature = level_only_inputs(member_inputs(aoi, spec), spec, page, level)
     d = out / "members" / aoi
     meta_p = d / "meta.json"
     cached = json.loads(meta_p.read_text()) if meta_p.exists() else {}
-    # A cached member is stale when its half below 400 m2 changed (added, removed, rebuilt).
+    # Compare the whole half record, not just its total: domain or register changes matter even
+    # when central MWp is unchanged. Level-only inputs are signed for the same reason.
     same_half = (cached.get("below400_cells") == (str(half) if half else None)
-                 and (cached.get("below400_record") or {}).get("central_mwp")
-                 == (half_meta or {}).get("central_mwp"))
-    if not rebuild and cached.get("cache_version") == CACHE_VERSION and same_half:
+                 and cached.get("below400_record") == half_meta
+                 and cached.get("below400_cells_sha256") == half_signature)
+    same_level = (cached.get("level_only_record") == level
+                  and cached.get("member_input_signature",
+                                 cached.get("level_only_input_signature")) == input_signature)
+    same_logic = cached.get("logic_version", 1) == logic_version
+    same_items = all((d / f"best_items_{g}.parquet").exists() for g in grids)
+    if (not rebuild and cached.get("cache_version") in CACHE_VERSIONS
+            and same_half and same_level and same_logic and same_items):
         dr = np.load(d / "draws.npz")
         return {"long": {g: pd.read_parquet(d / f"long_{g}.parquet") for g in grids},
                 "imaged": {g: pd.read_parquet(d / f"imaged_{g}.parquet") for g in grids},
                 "inst": pd.read_parquet(d / "inst.parquet"),
                 "beyond": pd.read_parquet(d / "beyond.parquet"),
+                "best_items": {g: pd.read_parquet(d / f"best_items_{g}.parquet") for g in grids},
                 "draws": {k: dr[k] for k in dr.files},
                 "meta": json.loads(meta_p.read_text())}
     d.mkdir(parents=True, exist_ok=True)
@@ -142,15 +241,27 @@ def build_or_load(grids: dict, aoi: str, cfg: dict, out: Path, rebuild: bool) ->
         m = cl.page_member(grids, aoi, page, below400_cells=half)
         m["meta"]["below400_record"] = half_meta
     else:
-        m = cl.build_member(grids, member_inputs(aoi, cfg["specs"][aoi]), page, d,
-                            below400_cells=half)
+        inp = input_signature
+        m = cl.build_member(grids, inp, page, d, below400_cells=half)
         m["meta"]["below400_record"] = half_meta
+    m["meta"]["member_input_signature"] = input_signature
+    if level is not None:
+        # Gross register metadata only: Best, cells, placement and draws are left untouched.
+        m["meta"]["level_only_record"] = level
+        m["meta"]["level_only_input_signature"] = input_signature
+    else:
+        m["meta"].pop("level_only_record", None)
+        m["meta"].pop("level_only_input_signature", None)
     for g in grids:
         m["long"][g].to_parquet(d / f"long_{g}.parquet")
         m["imaged"][g].to_parquet(d / f"imaged_{g}.parquet")
     m["inst"].astype({"kwp": float, "area_m2": float}).to_parquet(d / "inst.parquet")
     m["beyond"].astype({"area_m2": float, "mwp": float}).to_parquet(d / "beyond.parquet")
+    for g in grids:
+        m["best_items"][g].to_parquet(d / f"best_items_{g}.parquet")
     np.savez(d / "draws.npz", **m["draws"])
+    m["meta"]["below400_cells_sha256"] = half_signature
+    m["meta"]["logic_version"] = logic_version
     m["meta"]["cache_version"] = CACHE_VERSION
     meta_p.write_text(json.dumps(m["meta"], indent=2))
     return m
@@ -166,9 +277,38 @@ def _and(xs: list[str]) -> str:
 
 
 def below400_status(meta: dict, sr: dict, roof_status: dict, spec: dict | None) -> dict:
-    """How a country's rooftop PV below 400 m2 is measured: by its own page (Germany, the
-    United Kingdom and Switzerland: roofband), by EuropePV's register-priced half
-    (`below400:` in the config), or not at all."""
+    """Cell-allocated evidence, or a gross register total kept separate from Best."""
+    level = meta.get("level_only_record")
+    if level is not None:
+        spec = spec or {}
+        explicit_below400 = bool(level.get("below400_scope")) \
+            and level.get("placement") == "roof" and level.get("capacity_basis") == "DC"
+        return {
+            "small_pv_level_only": True,
+            "below400_level_only": explicit_below400,
+            "below400_measured": False, "below400_source": "europepv-level-only",
+            "below400_state": 3, "below400_allocation": level.get("allocation", "country"),
+            "below400_allocation_detail": "gross register total only; no cells",
+            "below400_method": level.get("method"),
+            "below400_register": level.get("short") or level.get("register"),
+            "below400_registers": [level],
+            "below400_class": spec.get("class") or level.get("class"),
+            "below400_scope_label": (spec.get("scope_label") or level.get("scope_label")
+                                     or level.get("scope")),
+            "below400_scope_kind": spec.get("scope_kind") or level.get("scope_kind"),
+            "below400_tested_per": spec.get("tested_per"),
+            "below400_not_measured": " ".join(str(
+                spec.get("not_measured") or level.get("not_measured") or "").split())
+            or "the geographic distribution and every cell below the register total",
+            "below400_gross_level_mw": level["level_mw"],
+            "below400_capacity_basis": level["capacity_basis"],
+            "below400_size_scope": level.get("size_scope", "register_class"),
+            "below400_scope": explicit_below400,
+            "below400_geography": "unmeasured",
+            "below400_placement": level.get("placement", "any"),
+            "below400_overlap": "not computed; gross total shown separately, not added to Best",
+            "below400_page_only": bool(meta.get("page_only")),
+        }
     if meta.get("below400_source") == "europepv":
         rec, spec = meta["below400_record"], spec or {}
         regs = [{k: r.get(k) for k in (
@@ -180,6 +320,9 @@ def below400_status(meta: dict, sr: dict, roof_status: dict, spec: dict | None) 
             "kwp_per_unit_fitted", "partly_imaged")} for r in rec["registers"]]
         return {
             "below400_measured": True, "below400_source": "europepv",
+            "below400_state": max((int(r["state"]) if str(r["state"]).isdigit() else 3
+                                   for r in regs), default=1),
+            "below400_allocation": "cells",
             "below400_method": _and(sorted({FAMILY_NAME[r["family"]] for r in regs})),
             "below400_register": _and([r["short"] for r in regs]),
             "below400_registers": regs,
@@ -198,6 +341,8 @@ def below400_status(meta: dict, sr: dict, roof_status: dict, spec: dict | None) 
     measured = bool(roof_status.get("measured"))
     return {
         "below400_measured": measured, "below400_source": "page" if measured else None,
+        "below400_state": 1 if measured else 5,
+        "below400_allocation": "cells" if measured else None,
         "below400_method": (("roofband" if sr.get("method") == "roof_area" else "roofclf")
                             if measured else None),
         "below400_register": sr.get("register") if sr.get("method") == "roof_area" else None,
@@ -247,7 +392,9 @@ def member_bins(pd_: dict, beyond: pd.DataFrame, beyond_mwp: float) -> tuple[lis
     t = pd_["totals"]
     unbinned = {"roof": float(t.get("size_unbinned_roof_mwp") or 0.0),
                 "ground": float(t.get("size_unbinned_ground_mwp") or 0.0)}
-    return bins, {"unbinned": unbinned, "beyond_removed": removed}
+    return bins, {"unbinned": unbinned, "beyond_removed": removed,
+                  "floor_absorption_mwp": float(t.get("floor_absorption_mwp") or 0.0),
+                  "component_reconciliation": t.get("size_component_reconciliation")}
 
 
 def size_population(bins: list[dict], unbinned: dict, inst: pd.DataFrame) -> pd.DataFrame:
@@ -466,6 +613,59 @@ def main() -> int:
         pop = size_population(bins, extra["unbinned"], m["inst"])
         pops.append(pop)
         st = size_stats(bins, extra["unbinned"], m["inst"], pop)
+        absorption = float(extra.get("floor_absorption_mwp") or 0.0)
+        size_best = (sum(b["roof_mwp"] + b["ground_mwp"] for b in bins)
+                     + sum(extra["unbinned"].values()) - absorption)
+        size_difference = size_best - layout_best
+        size_tolerance = max(1.0, 0.02 * layout_best)
+        if abs(size_difference) > size_tolerance:
+            raise RuntimeError(f"{aoi}: size bins total {size_best:.1f} MWp against Best "
+                               f"{layout_best:.1f} MWp (difference {size_difference:.1f}, "
+                               f"tolerance {size_tolerance:.1f})")
+        st["size_best_mwp"] = round(size_best, 1)
+        st["size_best_difference_mwp"] = round(size_difference, 1)
+        st["size_floor_absorption_mwp"] = round(absorption, 3)
+        if meta.get("page_only") and not extra.get("component_reconciliation"):
+            extra["component_reconciliation"] = (
+                "unreconciled: published page does not carry installation size classes")
+        st["component_reconciliation"] = extra.get("component_reconciliation")
+        if every_size_register(meta):
+            # These registers count every size and explicitly leave missed >=72 kWp roofs in
+            # the component. It is not a verified below-400 split, so do not certify one.
+            extra["component_reconciliation"] = (
+                "unreconciled: register class includes installations at and above 72 kWp")
+            st["component_reconciliation"] = extra["component_reconciliation"]
+        bi = m["best_items"]["lattice"]
+        comp = bi["comp"]
+        area = bi["area_m2"]
+        is_best = comp.isin(cl.BEST_COMPONENTS)
+        is_pv = ~bi["sub"].astype(str).str.startswith("csp")
+        located_small = is_best & is_pv & area.notna() & (area < 400.0)
+        unlocated_small = is_best & area.isna() & comp.isin(["small_central", "small_ground"])
+        below_best = float(bi.loc[located_small | unlocated_small, "v"].sum())
+        unknown_area = is_best & is_pv & area.isna() & ~comp.isin(["small_central", "small_ground"])
+        if float(bi.loc[unknown_area, "v"].sum()) > 1e-6 and not extra.get(
+                "component_reconciliation"):
+            extra["component_reconciliation"] = (
+                "unreconciled: area-split Best components have no installation area")
+            st["component_reconciliation"] = extra["component_reconciliation"]
+        if not extra.get("component_reconciliation"):
+            below_size = (sum(b["roof_mwp"] + b["ground_mwp"] for b in bins[:2])
+                          + sum(extra["unbinned"].values()))
+            below_difference = below_size - below_best
+            below_tolerance = max(1.0, 0.02 * below_best)
+            if abs(below_difference) > below_tolerance:
+                raise RuntimeError(f"{aoi}: below-400 size components total {below_size:.1f} "
+                                   f"MWp against Best's {below_best:.1f} MWp "
+                                   f"(difference {below_difference:.1f}, "
+                                   f"tolerance {below_tolerance:.1f})")
+            st["size_below400_mwp"] = round(below_size, 1)
+            st["size_below400_best_mwp"] = round(below_best, 1)
+            st["size_below400_difference_mwp"] = round(below_difference, 1)
+        else:
+            st["size_below400_mwp"] = None
+            st["size_below400_best_mwp"] = round(below_best, 1)
+            st["size_below400_difference_mwp"] = None
         sr = pdata.get("small_roof") or {}
         roof_status = t.get("small_rooftop_status") or {}
         b4 = below400_status(meta, sr, roof_status, cfg.get("below400", {}).get(aoi))
@@ -548,6 +748,38 @@ def main() -> int:
         args.out / "europepv_cells_0p1_by_country.parquet")
     inst.to_parquet(args.out / "europepv_installations.parquet")
 
+    def scope_display(s: dict) -> str | None:
+        if s.get("below400_scope_kind") == "region" and s.get("below400_scope_label"):
+            country_label = cfg["specs"][s["aoi"]].get("label", s["aoi"])
+            return f"{s['below400_scope_label']} ({country_label})"
+        return None
+
+    country_rows = []
+    for iso, s in status.items():
+        if not s.get("aoi") or "layout_mwp_best" not in s:
+            continue
+        country_rows.append({
+            "country": iso, "aoi": s["aoi"],
+            "best_cells_mwp": s["layout_mwp_best"], "best_total_mwp": s["layout_mwp_best"],
+            "below400_state": s.get("below400_state", 5),
+            "below400_allocation": s.get("below400_allocation"),
+            "small_rooftop_cells_mwp": s.get("best_below400_mw", 0.0),
+            "small_pv_level_only": bool(s.get("small_pv_level_only")),
+            "register_level_mw": s.get("below400_gross_level_mw"),
+            "register_capacity_basis": s.get("below400_capacity_basis"),
+            "register_size_scope": s.get("below400_size_scope"),
+            "register_scope_label": s.get("below400_scope_label"),
+            "register_scope_kind": s.get("below400_scope_kind"),
+            "register_scope_display": scope_display(s),
+            "register_class": s.get("below400_class"),
+            "rooftop_below400_register_level_mw": (
+                s.get("below400_gross_level_mw") if s.get("below400_level_only") else None),
+            "verified_mwp": s.get("verified_mw", 0.0),
+            "page_mwp_best": s.get("page_mwp_best"),
+            "layout_mwp_best": s["layout_mwp_best"],
+        })
+    pd.DataFrame(country_rows).to_parquet(args.out / "europepv_country_totals.parquet")
+
     # ---- atlite cutout
     by_cut = pd.concat(cut_frames, ignore_index=True).rename(columns={"img": "imaged_frac"})
     by_cut.to_parquet(args.out / "europepv_cutout_by_country.parquet")
@@ -581,6 +813,9 @@ def main() -> int:
         "not_measured": "NaN = no country imaged the cell; fill 0 explicitly. Below 400 m2 of "
                         "roof is measured only where below400_measured is listed",
         "below400_measured": ",".join(sorted(measured400)),
+        "register_level_only": ",".join(sorted(
+            iso for iso, s in status.items() if s.get("small_pv_level_only"))),
+        "register_level_only_note": "Gross register totals are excluded from cells and atlite",
         "outside_cutout_mw": round(float(outside.sum()), 1),
         "outside_cutout": ", ".join(f"{k} {v:.1f} MW" for k, v in outside.items() if v > 0),
         "crs": "EPSG:4326"})
@@ -590,6 +825,12 @@ def main() -> int:
     for iso, s in sizes.items():
         r = {"country": iso, "aoi": status[iso]["aoi"],
              "below400_measured": status[iso]["below400_measured"],
+             "small_pv_level_only": bool(status[iso].get("small_pv_level_only")),
+             "register_level_mw": status[iso].get("below400_gross_level_mw"),
+             "register_capacity_basis": status[iso].get("below400_capacity_basis"),
+             "register_scope_label": status[iso].get("below400_scope_label"),
+             "register_scope_kind": status[iso].get("below400_scope_kind"),
+             "register_scope_display": scope_display(status[iso]),
              **{k: v for k, v in s.items() if k not in ("bins", "unbinned", "beyond_removed")},
              "unbinned_roof_mwp": s["unbinned"]["roof"],
              "unbinned_ground_mwp": s["unbinned"]["ground"]}
@@ -600,13 +841,32 @@ def main() -> int:
     pd.DataFrame(rows).to_csv(args.out / "europepv_sizes_by_country.csv", index=False,
                               float_format="%.4f")
     db, dv = sum(draws_b), sum(draws_v)
+    register_dc = round(sum(float(s.get("below400_gross_level_mw") or 0.0)
+                            for s in status.values()
+                            if s.get("small_pv_level_only")
+                            and s.get("below400_capacity_basis") == "DC"), 1)
+    register_ac = round(sum(float(s.get("below400_gross_level_mw") or 0.0)
+                            for s in status.values()
+                            if s.get("small_pv_level_only")
+                            and s.get("below400_capacity_basis") == "AC"), 1)
+    register_unstated = round(sum(float(s.get("below400_gross_level_mw") or 0.0)
+                                  for s in status.values()
+                                  if s.get("small_pv_level_only")
+                                  and s.get("below400_capacity_basis") == "unstated"), 1)
     # Europe as one population: every country's sizes pooled.
     eu_bins = [{k: (sum(sizes[i]["bins"][j][k] for i in sizes) if k != "label"
                     else sizes[next(iter(sizes))]["bins"][j]["label"])
                 for k in sizes[next(iter(sizes))]["bins"][j]}
                for j in range(len(BIN_EDGES_M2) - 1)]
     eu_unb = {k: sum(sizes[i]["unbinned"][k] for i in sizes) for k in ("roof", "ground")}
+    eu_absorption = sum(float(sizes[i].get("size_floor_absorption_mwp") or 0.0)
+                        for i in sizes)
+    eu_unreconciled = [i for i in sizes if sizes[i].get("component_reconciliation")]
     europe_sizes = {"bins": eu_bins, "unbinned": eu_unb,
+                    "floor_absorption_mwp": round(eu_absorption, 3),
+                    "component_reconciliation": (
+                        f"includes unreconciled floor split in {_and(eu_unreconciled)}"
+                        if eu_unreconciled else None),
                     **size_stats(eu_bins, eu_unb, inst, pd.concat(pops, ignore_index=True))}
     summary = {
         "made": dt.date.today().isoformat(),
@@ -616,6 +876,12 @@ def main() -> int:
         "imagery_dates": pooled_imagery_dates(dates),
         "totals": {
             **{k: round(float(ccells[v].sum()), 1) for k, (v, _) in LAYERS.items()},
+            "register_level_only_dc_mwp": register_dc,
+            "register_level_only_ac_mw": register_ac,
+            "register_level_only_unstated_mw": register_unstated,
+            "register_level_only_note": (
+                "Sums of displayed gross totals (mixed classes and vintages); not added to Best "
+                "or a like-for-like Europe total"),
             "mwp_best_0p1": round(float(cells["mwp_best"].sum()), 1),
             "mwp_verified_0p1": round(float(cells["mwp_verified"].sum()), 1),
             "mwp_best_ci": _ci(db), "mwp_verified_ci": _ci(dv), "ci_pct": list(CI_PCT),
@@ -633,8 +899,11 @@ def main() -> int:
     }
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2))
     log.info("EuropePV: %d 0.1 degree cells, %d cutout cells, Best %.1f (90%% %s), Verified "
-             "%.1f MWp", len(cells), len(ccells), summary["totals"]["mwp_best_0p1"],
-             summary["totals"]["mwp_best_ci"], summary["totals"]["mwp_verified_0p1"])
+             "%.1f MWp; separate gross register totals %.1f MWp DC, %.1f MW AC and "
+             "%.1f MW with basis unstated",
+             len(cells), len(ccells), summary["totals"]["mwp_best_0p1"],
+             summary["totals"]["mwp_best_ci"], summary["totals"]["mwp_verified_0p1"],
+             register_dc, register_ac, register_unstated)
     return 0
 
 

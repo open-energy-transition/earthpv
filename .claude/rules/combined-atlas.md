@@ -41,7 +41,24 @@ at their own register figure (2026-12-17, Romania, Sweden, Lithuania, Lower Aust
 member cache is invalidated only by a changed half: after a member's page is republished,
 rerun the layout with `--rebuild --only <aoi>`, or its control is never re-checked. It is listed in `build_atlas_pages.REGIONS`, never `ATLASES` (the
 globe would count its Best twice), and not in `check_atlas_templates.PUBLISHED` (it names
-every member by design). Owner, 2026-12-17:
+every member by design).
+- **State-3 level-only register totals are gross and non-spatial** (`level_only: true` in
+  `configs/europepv.yaml`, built by `scripts/europepv_below400.py` into
+  `data/europepv/level_only/<aoi>/level_only.json`). They need no roofband fit or national
+  classifier scoring and are shown **beside Best, never added to it**: no cells, size bars,
+  placement totals, intervals or atlite change, and no overlap or AC/DC conversion is invented.
+  `level_mw` keeps the source unit; `capacity_basis` is DC, AC or explicitly unstated.
+  `size_scope: register_class` is the default. Only `below400_scope: true` with `placement: roof`,
+  `capacity_basis: DC` and a class edge at or below 72 kWp marks a separate below-400 total.
+  If a later unpublished atlas run left cell-priced halves in `evidence_atlas_inputs.json`, a
+  level-only member whose published page lacks them ignores those stale fields; sub-400 and
+  >=400 replacement are detected independently, and explicit config always wins. The cache
+  compares the whole half record, cell-file content hash, member input signature and logic
+  version. A page-only half's floor absorption is a separate negative adjustment; if the
+  published page lacks the installation sizes needed to rebin it, the component split is marked
+  unreconciled rather than guessed. Every-size register classes are also marked unreconciled,
+  never certified as below-400 by the reconciliation check. Implemented 2026-12-20.
+  Owner, 2026-12-17:
 - **No OSM lifecycle layer on its map**, neither planned parks nor parks under construction
   (`LIFECYCLE_PATCHES` drop the page's `loadLifecycle()`; no `osm_lifecycle/europe.geojson`).
   The members' own pages still draw both, and the totals still count construction at

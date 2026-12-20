@@ -165,3 +165,101 @@ below400:
     tested_per: Gemeinde (Lower Austria only)
     level_overlap: [roof, ground_unmapped]
     not_measured: the other eight federal states, which publish no municipal figure
+
+  # State 3: gross register-scope totals shown beside Best, never allocated to cells or added
+  # to Best. `max_kwp` records the class edge for display/validation only; no overlap is computed.
+  # `capacity_basis` is DC, AC or explicitly unstated. The default size_scope is register_class,
+  # so mixed-placement classes and classes above 72 kWp are not called sub-400 rooftop measurements.
+  czechia:
+    level_only: true
+    registers: [czechia]
+    max_kwp: 100
+    placement: any
+    capacity_basis: unstated
+    class: all PV installations up to 100 kW, national total
+    tested_per: national total; no sub-national allocation
+    not_measured: >-
+      the split at about 72 kWp (400 m²), rooftop versus ground, and every cell below the
+      national total
+  slovenia:
+    level_only: true
+    registers: [slovenia]
+    max_kwp: 72
+    placement: any
+    capacity_basis: unstated
+    class: individual household self-supply PV, national total
+    tested_per: national total; no sub-national allocation
+    not_measured: rooftop versus ground and every cell below the national total
+  croatia:
+    level_only: true
+    registers: [croatia]
+    max_kwp: 72
+    placement: any
+    capacity_basis: unstated
+    class: household self-supply customers, national total
+    tested_per: national total; no sub-national allocation
+    not_measured: rooftop versus ground and every cell below the national total
+  norway:
+    level_only: true
+    registers: [norway]
+    scope: elhub
+    scope_kind: register
+    allocation: country
+    max_kwp: 100
+    placement: any
+    capacity_basis: AC
+    class: >-
+      prosumer solar on combined E19 metering points, up to 100 kW AC, end-2026-09-30
+    tested_per: municipal register summed to its national total; no cell allocation
+    not_measured: >-
+      every cell below the municipal register totals, the split at about 72 kWp (400 m²),
+      and rooftop versus ground
+  poland:
+    level_only: true
+    registers: [poland]
+    max_kwp: 50
+    placement: any
+    capacity_basis: DC
+    class: >-
+      pure-PV microinstallations up to 50 kW, all placements, national total at end-2025
+    tested_per: national total; no sub-national allocation
+    not_measured: >-
+      the 50 to 72 kW band, off-grid systems, the PV share of hybrids, rooftop versus ground,
+      and every cell below the national total
+    processing: National total read directly from URE table 1; no EarthPV rescaling.
+    retrieved: "2026-12-20"
+  spain:
+    level_only: true
+    registers: [catalonia]
+    scope: catalonia
+    scope_label: Catalonia
+    scope_kind: region
+    allocation: region
+    max_kwp: 72
+    placement: any
+    capacity_basis: unstated
+    class: >-
+      Catalonia registered PV up to 72 kW, rooftop and ground together, at end-2023
+    tested_per: publisher register total for Catalonia; no cell allocation
+    not_measured: >-
+      the rest of Spain, rooftop versus ground, any AC/DC conversion, and every cell below
+      the municipal register totals
+    processing: Publisher rows filtered to 0 < power <= 72 kW and summed; no rescaling.
+    retrieved: "2026-12-20"
+
+  # Enabled by the owner on 2026-12-20. GSE's CC BY-NC-SA 3.0 IT attribution,
+  # non-commercial and share-alike terms are displayed with the total.
+  italy:
+    level_only: true
+    registers: [italy]
+    max_kwp: 50
+    placement: any
+    capacity_basis: DC
+    class: all operating PV up to 50 kWp, all placements, national total at end-2025
+    tested_per: national total; no sub-national allocation
+    not_measured: >-
+      the 50 to 72 kWp band, rooftop versus ground, and every cell below the national total
+    processing: >-
+      Cumulative up-to-50-kW class read from the publisher XLSX annex; no EarthPV rescaling.
+      Enabled by the owner on 2026-12-20.
+    retrieved: "2026-12-20"

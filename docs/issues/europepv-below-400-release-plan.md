@@ -9,6 +9,48 @@
     the United Kingdom and Switzerland, whose own atlases carry theirs. The rest of this page
     is the plan of 2026-12-11 and its measurements.
 
+!!! note "STATE-3 LEVEL-ONLY TOTALS IMPLEMENTED (2026-12-20)"
+
+    `level_only: true` now has a non-spatial path through `scripts/europepv_below400.py`,
+    `scripts/europepv_layout.py` and the Europe page. It writes no cell inputs and needs no
+    roofband fit or national classifier scoring. All seven records are control-tested in
+    the isolated level-only port; publication follows integration.
+
+    | Country | Gross register level, MW | Declared basis | Class |
+    |---|---:|---|---|
+    | Czechia | 2,559.3 | unstated | all PV up to 100 kW, national |
+    | Croatia | 240.8 | unstated | household self-supply, national |
+    | Norway | 934.2 | AC | Elhub prosumers up to 100 kW AC, national sum |
+    | Slovenia | 815.0 | unstated | household self-supply, national |
+    | Poland | 13,856.508 | DC | pure-PV microinstallations up to 50 kW, all placements, national, end-2025 |
+    | Spain (Catalonia only) | 638.093658 | unstated | registered PV up to 72 kW, all placements, end-2023 |
+    | Italy | 13,105.441144 | DC | all operating PV up to 50 kW, all placements, national, end-2025 |
+
+    All seven stay `size_scope: register_class`: none is silently called a rooftop-sub-400
+    measurement. The gross totals are shown **beside Best, not added to it**. No overlap is
+    computed, so there is no net increment and no AC/DC conversion. Best, cells, placement,
+    intervals and atlite are unchanged. DC, AC and declared-unstated totals stay in separate
+    categories; their sums are display aggregates across mixed classes and vintages, not a
+    like-for-like Europe total. Only an explicit `below400_scope: true` rooftop class with `capacity_basis: DC`
+    at or below 72 kWp marks a separate below-400 total.
+
+    Reconciliation now checks grand totals and below-400 components per country within the
+    atlas's existing max(1 MWp, 2%) tolerance. Every-size register classes (Austria and
+    Lithuania) and area-unknown splits are marked unreconciled, not certified as below-400.
+    Sweden's page-only half keeps its gross
+    2,297.116 MWp small-rooftop component and shows the **86.004 MWp floor absorption** as a
+    separate negative adjustment; its component split is marked unreconciled because the
+    published page lacks the matched-installation sizes needed to rebin that reduction.
+
+    Italy's precise GSE total, **13,105.441144 MWp DC** for all PV up to 50 kW at end-2025,
+    is enabled with GSE's **CC BY-NC-SA 3.0 IT** attribution, non-commercial and share-alike
+    terms displayed beside it. The strict rooftop below-400 domain remains
+    "not measured" for Italy, Poland, Spain and the other investigated countries: the enabled
+    classes are all-placement partial levels, and Poland's 50-72 kW band, Catalonia's placement
+    split and every cell below these totals remain unmeasured. Broader, inconsistent or
+    restricted series for Spain outside Catalonia, Finland, Ireland, Latvia, Estonia and
+    Slovakia are not substituted for that target.
+
 !!! note "PLANNED (2026-12-11)"
 
     Nothing on this page is built beyond what it names as built. It turns the 2026-12-03 plan

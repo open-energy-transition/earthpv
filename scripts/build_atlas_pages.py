@@ -260,6 +260,8 @@ def _in_text(name: str) -> str:
 
 
 def _and(items: list[str]) -> str:
+    if not items:
+        return ""
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
@@ -302,9 +304,10 @@ def region_campaign(html: str) -> str:
              + (f" ({_and(no_whole)} have none)" if no_whole else ""))
     tip = (f"Mapped: this atlas's Verified, the capacity of the solar PV mapped in "
            f"OpenStreetMap, from each installation's mapped area. Best estimate: this atlas's "
-           "Best, the mapped solar plus what its model detects and, where measured, rooftop PV "
-           "below 400 m²; the part beyond the mapped is what the atlas estimates OpenStreetMap "
-           f"does not have yet. Both in {which}. {ref['name']}'s figures for the end of {year} "
+           "Best, the mapped solar plus what its model detects and cell-allocated rooftop PV "
+           "below 400 m² where measured. Gross register totals are shown separately and are not "
+           "added to Best or this meter; the part beyond the mapped is what the atlas estimates "
+           f"OpenStreetMap does not have yet. Both in {which}. {ref['name']}'s figures for the end of {year} "
            "are IRENA's: AC capacity for some countries, DC for others, and Europe has "
            "installed more since. They are context, not a target the estimate is checked "
            "against. Every real lead mapped adds to the mapped part at the atlas's next build.")
@@ -382,16 +385,23 @@ def region_campaign(html: str) -> str:
 
     confirmed.sort(key=lambda r: (-r[0], r[1]["name"]))
     done = [c["name"] for c in members if c["b4m"]]
-    todo = [c["name"] for c in members if not c["b4m"]]
+    level_only = [c.get("register_scope_label") or c["name"] for c in members if c.get("b4l")]
+    todo = [c["name"] for c in members if not c["b4m"] and not c.get("b4l")]
     key = []
     if confirmed:
         names = _and([f'<a href="{link(c)}" title="{n:,} judged solar">{_in_text(c["name"])}'
                       "</a>" for n, c in confirmed])
         key.append(f"Ready to trace: {sum(n for n, _ in confirmed):,} installations a person "
                    f"has judged solar, in {names}.")
-    key.append(f'<span title="Measured in {htmlmod.escape(_and(done))}">Rooftop PV below '
-               f"400&nbsp;m&sup2; is measured in {len(done)} of {len(members)} countries</span>; "
-               f'the other {len(todo)} need a <a href="../contribute/local-data/">register</a> '
+    done_title = htmlmod.escape(_and(done))
+    level_title = htmlmod.escape(_and(level_only)) if level_only else ""
+    key.append(f'<span title="Cell-allocated in {done_title}">Rooftop PV below '
+               f"400&nbsp;m&sup2; is cell-allocated in {len(done)} of {len(members)} "
+               "countries</span>"
+               + (f'; <span title="Gross totals, no cell geography and not added to Best in {level_title}">'
+                  f'gross register totals shown separately in {len(level_only)}</span>'
+                  if level_only else "")
+               + f'; the other {len(todo)} need a <a href="../contribute/local-data/">register</a> '
                'or <a href="../contribute/calibration-areas/">mapped calibration areas</a>.')
     return (
         '<div class="atlas-tier-alert atlas-campaign" role="note">\n'

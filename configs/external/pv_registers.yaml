@@ -18,6 +18,12 @@
 # The truth column is what the constant converts band roof area INTO, so it must be the same
 # quantity everywhere: registered rooftop (or, where a register has no placement field,
 # distributed / small-scale) capacity at or below about 100 kW. Each entry says which.
+#
+# EuropePV `level_only` entries read `national.small_rooftop_mw` (or the truth-table sum)
+# directly and need no roofband fit. They are gross totals shown beside Best, never net
+# increments to it. Their `quantity` must state size class and placement; configs/europepv.yaml
+# declares `capacity_basis: DC`, `AC` or `unstated`. A below400_scope claim additionally needs
+# `placement: roof` and `capacity_basis: DC`; otherwise the total stays register-class only.
 
 germany:
   short: MaStR
@@ -281,6 +287,60 @@ portugal:
     September 2026, mainland Portugal, per parish; rooftops of 30 to about 72 kWp sit in the
     30-1000 kW class and are not in it
 
+poland:
+  short: URE
+  name: the energy regulator's count of pure-PV microinstallations
+  title: Raport Prezesa URE art. 6au OZE, table 1 (2025)
+  publisher: Urząd Regulacji Energetyki (URE), Poland's energy regulator
+  url: https://www.ure.gov.pl/download/3/20600/RaportPrezesaUREart6auOZE.pdf
+  licence_url: https://bip.ure.gov.pl/bip/informacja-publiczna/1061,Ponowne-wykorzystywanie-informacji-sektora-publicznego.html
+  licence: >-
+    Statutory public-sector reuse: cite the source and retrieval date and identify processing.
+    URE publishes aggregates because the underlying producer records contain personal data.
+  vintage: "2025-12-31"
+  resolution: national
+  national:
+    small_rooftop_mw: 13856.508
+    source: >-
+      URE 2025 microinstallation report, table 1: 1,635,499 pure-PV microinstallations,
+      13,856.508 MW module-nameplate active power (DC under RES Act art. 2(19b)).
+      Retrieved 2026-12-20. The all-technology total of 13,876.700 MW and whole-hybrid
+      nameplate rows are not used.
+  quantity: >-
+    Pure-PV microinstallations up to 50 kW, grid-connected below 110 kV, prosumer and
+    non-prosumer, all placements, at end-2025; module-nameplate DC. Off-grid systems and
+    the PV share of hybrid installations are excluded; no gmina or powiat split.
+  processing: National total read directly from URE table 1; no EarthPV rescaling.
+  retrieved: "2026-12-20"
+
+italy:
+  # Enabled by the owner on 2026-12-20; GSE's NC-SA terms are displayed with the total.
+  short: GSE
+  name: Gestore dei Servizi Energetici's national PV statistics
+  title: Solare Fotovoltaico, Rapporto Statistico 2025 and XLSX annex
+  publisher: Gestore dei Servizi Energetici (GSE), Italy
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Rapporti%20statistici/Solare%20Fotovoltaico%20-%20Rapporto%20Statistico%202025.pdf
+  licence_url: https://www.gse.it/dati-e-scenari/statistiche
+  licence: >-
+    CC BY-NC-SA 3.0 IT (attribution, non-commercial and share-alike). Enabled by the owner
+    on 2026-12-20; these terms and the publisher attribution are displayed with the total.
+  vintage: "2025-12-31"
+  resolution: national
+  national:
+    small_rooftop_mw: 13105.441144
+    source: >-
+      Publisher XLSX annex, cumulative class up to 50 kW: 13,105.441144 MWp and
+      2,009,313 installations; module-nameplate DC at STC. The alternative up-to-10-kW
+      and up-to-30-kW bins are not additive. Retrieved 2026-12-20.
+  quantity: >-
+    All operating PV and economic sectors up to 50 kW, rooftop and ground together,
+    national only, at end-2025; module-nameplate DC. The 50-72 kW band and the placement
+    split are not measured.
+  processing: >-
+    Cumulative up-to-50-kW class read from the publisher XLSX annex; no EarthPV rescaling.
+    Enabled by the owner on 2026-12-20.
+  retrieved: "2026-12-20"
+
 france:
   short: ODRE
   name: the national register of production installations (ODRE)
@@ -311,7 +371,10 @@ catalonia:
   title: "Instal·lacions de producció d'energia elèctrica. Dades individualitzades (arbg-m6sq)"
   publisher: Generalitat de Catalunya (Departament d'Empresa i Treball)
   url: https://analisi.transparenciacatalunya.cat/d/arbg-m6sq
-  licence: the portal's terms of use (open use with attribution); to confirm before a page cites it
+  licence_url: https://administraciodigital.gencat.cat/ca/dades/dades-obertes/informacio-practica/llicencies/
+  licence: >-
+    Generalitat open-use terms: attribute the source, preserve content and meaning, state the
+    last-update date, and add no sublicence or additional restrictions. Terms read 2026-12-20.
   vintage: "2023-12-31"
   resolution: municipality
   # One row per installation per year; the latest year (2023) is taken. ICGC municipis
@@ -319,9 +382,14 @@ catalonia:
   municipalities: {path: data/registers/catalonia/municipalities.parquet, key: CODIMUNI}
   truth: {path: data/registers/catalonia/municipal_truth.parquet, key: CODIMUNI, column: kw_pv_le72}
   quantity: >-
-    photovoltaic installations of at most 72 kW per municipality at the end of 2023 (93% of
-    it self-consumption), rooftop and ground together; about three years before Spain's
-    imagery window
+    Registered PV rows with 0 < power <= 72 kW in Catalonia at end-2023: 638.093658 MW
+    across 102,471 rows, rooftop and ground together; AC/DC is not stated. The register
+    has municipality, comarca and province fields but no placement field.
+  processing: >-
+    Publisher rows filtered to 0 < power <= 72 kW and summed by EarthPV; no rescaling.
+    Self-consumption (593.043148 MW) and non-self-consumption (45.050510 MW) reconcile to
+    the gross total. Dataset last update 2023-12-31.
+  retrieved: "2026-12-20"
 
 wallonia:
   # A REGIONAL register read from the Belgium atlas's roofs (`register_placement_test.py
@@ -374,7 +442,10 @@ catalonia_comarca:
   title: "Instal·lacions de producció d'energia elèctrica. Dades individualitzades (arbg-m6sq)"
   publisher: Generalitat de Catalunya (Departament d'Empresa i Treball)
   url: https://analisi.transparenciacatalunya.cat/d/arbg-m6sq
-  licence: the portal's terms of use (open use with attribution); to confirm before a page cites it
+  licence_url: https://administraciodigital.gencat.cat/ca/dades/dades-obertes/informacio-practica/llicencies/
+  licence: >-
+    Generalitat open-use terms: attribute the source, preserve content and meaning, state the
+    last-update date, and add no sublicence or additional restrictions. Terms read 2026-12-20.
   vintage: "2023-12-31"
   resolution: municipality
   municipalities: {path: data/registers/catalonia_comarca/municipalities.parquet, key: CODICOMAR}

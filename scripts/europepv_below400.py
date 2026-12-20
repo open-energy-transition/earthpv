@@ -53,6 +53,14 @@ as elsewhere, but no roof is dropped under a detection (elsewhere that drops 0.0
 
     PYTHONPATH=src pixi run python scripts/europepv_below400.py           # every country
     PYTHONPATH=src pixi run python scripts/europepv_below400.py --only belgium
+
+State-3 entries (`level_only: true`) instead write `data/europepv/level_only/<aoi>/level_only.json`:
+a gross, non-spatial register total and scope. They never write cell inputs and are shown
+beside Best, not added to it: no overlap or AC/DC conversion is invented. `level_mw` keeps the
+source unit and a declared `capacity_basis` (DC, AC or unstated) is required. `size_scope: register_class` (the
+default) keeps the register's own size and placement class explicit; only `below400_scope: true`
+with `placement: roof` and `capacity_basis: DC` marks a total as rooftop PV below 400 m2.
+A register total is not a roofband fit and needs no national classifier scoring.
 """
 from __future__ import annotations
 
@@ -415,10 +423,83 @@ def build_country(aoi: str, spec: dict, cfg: dict, methods: pd.DataFrame,
     return meta
 
 
+def build_level_only(aoi: str, spec: dict, out_root: Path) -> dict:
+    """Write a non-spatial state-3 register record; never write cell inputs.
+
+    The level comes straight from the register entry (or its truth table), not from a
+    roofband constant. `max_kwp` records the class edge for display and validation only; no
+    overlap is computed. `below400_scope` must be set explicitly, and only for a DC rooftop
+    class that really stops at about 72 kWp. Every record declares DC, AC or an unstated basis.
+    """
+    import sub400_band as sb
+
+    names = spec.get("registers") or []
+    if len(names) != 1:
+        raise SystemExit(f"{aoi}: a level-only half needs exactly one register")
+    reg = sb.registers().get(names[0])
+    if not reg:
+        raise SystemExit(f"{aoi}: no register named {names[0]}")
+    basis = spec.get("capacity_basis")
+    if basis not in ("DC", "AC", "unstated"):
+        raise SystemExit(f"{aoi}: level_only requires `capacity_basis: DC`, `AC` or `unstated`")
+    if spec.get("below400_scope") and spec.get("placement", "any") != "roof":
+        raise SystemExit(f"{aoi}: below400_scope requires `placement: roof`")
+    if spec.get("below400_scope") and float(spec.get("max_kwp", 72)) > 72.0:
+        raise SystemExit(f"{aoi}: below400_scope cannot use a class above 72 kWp")
+    if spec.get("below400_scope") and spec.get("capacity_basis") != "DC":
+        raise SystemExit(f"{aoi}: below400_scope requires an explicit `capacity_basis: DC`")
+
+    source = Path("configs/external/pv_registers.yaml")
+    source_fit = None
+    if reg.get("resolution") == "national":
+        level_mw = float(reg["national"]["small_rooftop_mw"])
+        fit_path = Path("results/sub400_band") / f"{aoi}_fit.json"
+        if fit_path.exists():
+            fit = json.loads(fit_path.read_text())
+            if fit.get("resolution") != "national" or fit.get("geography") != "unmeasured":
+                raise SystemExit(f"{fit_path}: not a national, geography-unmeasured fit")
+            if abs(float(fit["truth_mw"]) - level_mw) > 0.05:
+                raise SystemExit(f"{fit_path}: truth {fit['truth_mw']} MW != register "
+                                 f"{level_mw} MW")
+            source_fit = str(fit_path)
+    else:
+        level_mw = float(sb.truth_table(aoi, reg)["truth_kw"].sum() / 1000.0)
+        source = Path(reg["truth"]["path"])
+        summary_path = Path("results/register_placement") / f"{names[0]}_summary.json"
+        if summary_path.exists():
+            source_fit = str(summary_path)
+
+    scope = spec.get("scope", "country")
+    rec = {
+        "aoi": aoi, "register": names[0], "short": reg.get("short") or reg.get("name"),
+        "scope": scope, "scope_label": spec.get("scope_label", scope),
+        "scope_kind": spec.get("scope_kind", "country" if scope == "country" else "register"),
+        "state": 3, "allocation": spec.get("allocation", "country"),
+        "level_mw": level_mw, "max_kwp": float(spec.get("max_kwp", 72)),
+        "placement": spec.get("placement", "any"),
+        "capacity_basis": basis,
+        "size_scope": spec.get("size_scope", "register_class"),
+        "below400_scope": bool(spec.get("below400_scope", False)),
+        "method": spec.get("method", "register total"), "vintage": reg.get("vintage"),
+        "class": spec.get("class"), "not_measured": spec.get("not_measured"),
+        "quantity": reg.get("quantity"), "publisher": reg.get("publisher"),
+        "url": reg.get("url"), "licence": reg.get("licence"),
+        "licence_url": reg.get("licence_url"),
+        "processing": spec.get("processing") or reg.get("processing"),
+        "retrieved": spec.get("retrieved") or reg.get("retrieved"),
+        "source": str(source), "source_fit": source_fit,
+    }
+    out_dir = Path(out_root) / aoi
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "level_only.json").write_text(json.dumps(rec, indent=2) + "\n")
+    return rec
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--config", type=Path, default=Path("configs/europepv.yaml"))
     ap.add_argument("--out", type=Path, default=Path("data/europepv/below400"))
+    ap.add_argument("--level-only-out", type=Path, default=Path("data/europepv/level_only"))
     ap.add_argument("--only", nargs="*")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -429,10 +510,16 @@ def main() -> int:
     for aoi, spec in cfg["below400"].items():
         if args.only and aoi not in args.only:
             continue
-        m = build_country(aoi, spec, cfg, methods, args.out)
-        done[aoi] = {"central_mwp": m["central_mwp"],
-                     "priced_mw_before_dedup": m["priced_mw_before_dedup"],
-                     "registers": [r["register"] for r in m["registers"]]}
+        if spec.get("level_only"):
+            rec = build_level_only(aoi, spec, args.level_only_out)
+            done[aoi] = {"state": 3, "allocation": rec["allocation"],
+                         "level_mw": rec["level_mw"], "capacity_basis": rec["capacity_basis"],
+                         "register": rec["register"], "size_scope": rec["size_scope"]}
+        else:
+            m = build_country(aoi, spec, cfg, methods, args.out)
+            done[aoi] = {"central_mwp": m["central_mwp"],
+                         "priced_mw_before_dedup": m["priced_mw_before_dedup"],
+                         "registers": [r["register"] for r in m["registers"]]}
     print(json.dumps(done, indent=1))
     return 0
 

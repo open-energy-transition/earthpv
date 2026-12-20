@@ -182,13 +182,14 @@ def _pick(captured, test):
 # 2. Located items
 # --------------------------------------------------------------------------------------
 
-ITEM_COLS = ["cell", "x", "y", "sub", "w"]
+ITEM_COLS = ["cell", "x", "y", "sub", "w", "area_m2"]
 
 
-def _items(cell, x, y, w, sub) -> pd.DataFrame:
+def _items(cell, x, y, w, sub, area_m2=None) -> pd.DataFrame:
+    area = np.full(len(w), np.nan) if area_m2 is None else np.asarray(area_m2, float)
     return pd.DataFrame({"cell": np.asarray(cell, dtype=object), "x": np.asarray(x, float),
                          "y": np.asarray(y, float), "sub": np.asarray(sub, dtype=object),
-                         "w": np.asarray(w, dtype=float)})
+                         "w": np.asarray(w, dtype=float), "area_m2": area})
 
 
 def detections(inp: dict, border) -> pd.DataFrame:
@@ -246,10 +247,12 @@ def member_items(inp: dict, captured, border) -> tuple[dict, pd.DataFrame, pd.Da
     osub = oplace + "|" + size_class(okwp) + "|in"
     counted = ~osm["matched"].astype(bool).to_numpy()
     items = {
-        "osm_mwp": _items(osm["cell"], ox, oy, okwp, osub),
-        "osm_mwp_unmatched": _items(osm["cell"], ox, oy, okwp * counted, osub),
-        "csp_mwp": _items(osm["cell"], ox, oy, okwp * (oplace == "csp"), osub),
-        "osm_n": _items(osm["cell"], ox, oy, np.ones(len(osm)), "n"),
+        "osm_mwp": _items(osm["cell"], ox, oy, okwp, osub, osm["area_m2"]),
+        "osm_mwp_unmatched": _items(osm["cell"], ox, oy, okwp * counted, osub,
+                                    osm["area_m2"]),
+        "csp_mwp": _items(osm["cell"], ox, oy, okwp * (oplace == "csp"), osub,
+                          osm["area_m2"]),
+        "osm_n": _items(osm["cell"], ox, oy, np.ones(len(osm)), "n", osm["area_m2"]),
     }
     # The floor lift sits on the cell's OSM installations the model matched and its judged
     # parks, as the page's size chart puts it (`atlas._size_distribution_data`); a cell
@@ -260,7 +263,8 @@ def member_items(inp: dict, captured, border) -> tuple[dict, pd.DataFrame, pd.Da
     if jud is not None and len(jud):
         jk = jud["mwp"].to_numpy(float) * 1000
         items["judged_park_mwp"] = _items(jud["cell"], jud.geometry.x, jud.geometry.y, jk,
-                                          "ground|" + size_class(jk) + "|in")
+                                          "ground|" + size_class(jk) + "|in",
+                                          jud["area_m2"] if "area_m2" in jud else None)
         floor.append(items["judged_park_mwp"])
     has = set(pd.concat(floor)["cell"])
     floor.append(items["osm_mwp"][pv & ~osm["cell"].isin(has).to_numpy()])
@@ -269,7 +273,7 @@ def member_items(inp: dict, captured, border) -> tuple[dict, pd.DataFrame, pd.Da
     det = detections(inp, border)
     dsub = (np.where(det["roof"], "roof", "ground") + "|" + size_class(det["size_kwp"]) + "|"
             + np.where(det["in_country"], "in", "out"))
-    d = _items(det["cell"], det["x"], det["y"], det["est_kwp_rc"], dsub)
+    d = _items(det["cell"], det["x"], det["y"], det["est_kwp_rc"], dsub, det["area_m2"])
     items["mwp_large_roof"] = d[det["roof"].to_numpy()]
     items["seg_ground_mwp"] = d[~det["roof"].to_numpy()]
     items["n_pv_buildings"] = d[det["roof"].to_numpy()].assign(w=1.0, sub="n")
@@ -297,14 +301,20 @@ def member_items(inp: dict, captured, border) -> tuple[dict, pd.DataFrame, pd.Da
 # --------------------------------------------------------------------------------------
 
 def split(values: pd.Series, items: pd.DataFrame, parts: pd.DataFrame,
-          default_sub: str, grid: CutoutGrid) -> tuple[pd.DataFrame, float]:
-    """`values` (per native 0.1 degree cell) spread over (target cell, sub) by the items'
-    weights in each cell, each item in the target cell its position falls in; a cell with
-    no weighted item is spread by area. Returns the pieces and the share of the total that
-    was spread by area."""
+          default_sub: str, grid: CutoutGrid) -> tuple[pd.DataFrame, float, pd.DataFrame]:
+    """Spread cell values by located items and by area, preserving item-level Best values.
+
+    Returns the grid pieces, the area-split share, and one row per located item or area
+    piece with its actual component value and (where known) installation area in m2.
+    """
     values = values[values != 0]
-    it = items[items["cell"].isin(values.index) & (items["w"] > 0)]
+    it = items[items["cell"].isin(values.index) & (items["w"] > 0)].copy()
     it = it.assign(kx=grid.kx(it["x"]), ky=grid.ky(it["y"]))
+    if len(it):
+        totals = it.groupby("cell")["w"].transform("sum")
+        it = it.assign(v=it["w"] / totals * it["cell"].map(values))
+    else:
+        it = it.assign(v=pd.Series(dtype=float))
     g = it.groupby(["cell", "kx", "ky", "sub"], as_index=False)["w"].sum()
     g["v"] = g["w"] / g.groupby("cell")["w"].transform("sum") * g["cell"].map(values)
     miss = values.index.difference(pd.Index(g["cell"].unique()))
@@ -313,8 +323,13 @@ def split(values: pd.Series, items: pd.DataFrame, parts: pd.DataFrame,
     p["v"] = p["frac"] * p["cell"].map(values)
     total = float(values.sum())
     by_area = float(values.loc[miss].sum()) / total if total else 0.0
-    return pd.concat([g[["cell", "kx", "ky", "sub", "v"]], p[["cell", "kx", "ky", "sub", "v"]]],
-                     ignore_index=True), by_area
+    pieces = pd.concat([g[["cell", "kx", "ky", "sub", "v"]],
+                        p[["cell", "kx", "ky", "sub", "v"]]], ignore_index=True)
+    iv = it[["cell", "kx", "ky", "sub", "v", "area_m2", "x", "y"]]
+    p["area_m2"], p["x"], p["y"] = np.nan, np.nan, np.nan
+    item_values = pd.concat([iv, p[["cell", "kx", "ky", "sub", "v", "area_m2", "x", "y"]]],
+                            ignore_index=True)
+    return pieces, by_area, item_values
 
 
 # Component -> the sub an area-split piece gets.
@@ -327,17 +342,18 @@ AREA_SUB = {
 
 
 def _split_all(grid: CutoutGrid, vals: pd.DataFrame, items: dict, parts: pd.DataFrame,
-               area_sub=None) -> tuple[pd.DataFrame, dict]:
-    pieces, by_area = [], {}
+               area_sub=None) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
+    pieces, item_pieces, by_area = [], [], {}
     empty = pd.DataFrame(columns=ITEM_COLS)
     for comp, dflt in AREA_SUB.items():
         if comp not in vals.columns:
             continue
         sub = dflt if area_sub is None else area_sub(dflt)
-        p, a = split(vals[comp].astype(float).fillna(0.0), items.get(comp, empty), parts, sub,
-                     grid)
+        p, a, iv = split(vals[comp].astype(float).fillna(0.0), items.get(comp, empty), parts,
+                         sub, grid)
         by_area[comp] = round(a, 4)
         pieces.append(p.assign(comp=comp))
+        item_pieces.append(iv.assign(comp=comp))
     long = pd.concat(pieces, ignore_index=True).astype({"v": float, "kx": np.int64,
                                                         "ky": np.int64})
     long = long.groupby(["kx", "ky", "comp", "sub"], as_index=False)["v"].sum()
@@ -346,7 +362,8 @@ def _split_all(grid: CutoutGrid, vals: pd.DataFrame, items: dict, parts: pd.Data
             a, b = long.loc[long["comp"] == comp, "v"].sum(), float(vals[comp].fillna(0).sum())
             if abs(a - b) > max(1e-3, 1e-7 * abs(b)):
                 raise RuntimeError(f"{comp} sums to {a} on the target grid, {b} on 0.1")
-    return long, by_area
+    item_long = pd.concat(item_pieces, ignore_index=True)
+    return long, by_area, item_long
 
 
 def _imaged(parts: pd.DataFrame, cells: pd.DataFrame) -> pd.DataFrame:
@@ -359,7 +376,8 @@ def build_member(grids: dict[str, CutoutGrid], inp: dict, published_page: Path,
                  work: Path, below400_cells: Path | None = None) -> dict:
     """One country on every target grid: `long[name]` (kx, ky, comp, sub, v: every
     component's pieces), `imaged[name]`, `inst` (located installations, positions),
-    `beyond` (detections beyond the border), `draws` (the tier draw vectors) and `meta`.
+    `best_items[name]` (actual component values with installation area where known), `beyond`
+    (detections beyond the border), `draws` (the tier draw vectors) and `meta`.
 
     With `below400_cells` (EuropePV's own register-priced half below 400 m2,
     `scripts/europepv_below400.py`, for a country whose page has none), the member's own
@@ -402,11 +420,11 @@ def build_member(grids: dict[str, CutoutGrid], inp: dict, published_page: Path,
     items, inst, beyond = member_items(inp, captured, border)
     vals = cells.set_index("cell")
 
-    longs, imaged, by_area = {}, {}, {}
+    longs, imaged, by_area, best_items = {}, {}, {}, {}
     for name, grid in grids.items():
         parts = grid.area_parts(cells[["cell", "lon0", "lat0"]])
         try:
-            long, by_area[name] = _split_all(grid, vals, items, parts)
+            long, by_area[name], best_items[name] = _split_all(grid, vals, items, parts)
         except RuntimeError as e:
             raise RuntimeError(f"{aoi} on {name}: {e}") from None
         best = long[long["comp"].isin(BEST_COMPONENTS)]["v"].sum()
@@ -439,6 +457,7 @@ def build_member(grids: dict[str, CutoutGrid], inp: dict, published_page: Path,
     log.info("%s: Best %.1f MWp, %.1f MWp detected beyond the border", aoi,
              res["total_best"], out_mwp)
     return {"long": longs, "imaged": imaged, "inst": inst, "beyond": beyond,
+            "best_items": best_items,
             "draws": {k: np.asarray(v, float) for k, v in draws.items()}, "meta": meta}
 
 
@@ -474,12 +493,12 @@ def page_member(grids: dict[str, CutoutGrid], aoi: str, published_page: Path,
     if below400_cells is not None:
         vals, half = add_page_half(vals, below400_cells, aoi)
         pb = sum(float(vals[c].fillna(0).sum()) for c in BEST_COMPONENTS if c in vals)
-    longs, imaged = {}, {}
+    longs, imaged, best_items = {}, {}, {}
     for name, grid in grids.items():
         parts = grid.area_parts(cells[["cell", "lon0", "lat0"]])
         # Placement is unknown for the page's own components; a half below 400 m2
         # (`small_central`, EuropePV's or the page's) is rooftop below 72 kWp wherever it is.
-        longs[name], _ = _split_all(grid, vals, {}, parts,
+        longs[name], _, best_items[name] = _split_all(grid, vals, {}, parts,
                                     area_sub=lambda d: d if d in ("n", "roof|S|in")
                                     else "unk|U|in")
         imaged[name] = _imaged(parts, cells)
@@ -511,16 +530,26 @@ def page_member(grids: dict[str, CutoutGrid], aoi: str, published_page: Path,
         # carried unbinned, as a country page carries a register-priced half.
         meta["size_bins"] = data.get("bins")
         meta["size_totals"] = {
-            "mwp_roof": float(t.get("mwp_roof") or 0.0) + half["half_mwp"],
+            # Grand roof total grows by the floor-adjusted increment. The small-rooftop
+            # component itself stays gross; the absorption is a separate negative adjustment.
+            "mwp_roof": float(t.get("mwp_roof") or 0.0) + half["added_mwp"],
             "mwp_ground": float(t.get("mwp_ground") or 0.0),
             "size_unbinned_roof_mwp": float(t.get("size_unbinned_roof_mwp") or 0.0)
             + half["half_mwp"],
-            "size_unbinned_ground_mwp": float(t.get("size_unbinned_ground_mwp") or 0.0)}
+            "size_unbinned_ground_mwp": float(t.get("size_unbinned_ground_mwp") or 0.0),
+            "floor_absorption_mwp": half["absorbed_by_floor_mwp"],
+        }
+        if half["absorbed_by_floor_mwp"] > 0:
+            # The published page has no matched-installation sizes with which to assign the
+            # reduction to its original bins. Do not invent that split.
+            meta["size_component_reconciliation"] = (
+                "unreconciled: floor absorption by size bin is unavailable from the published page")
         best_draws = best_draws + half["added_mwp"] * _module_factor(n)
     log.info("%s: page cells only, Best %.1f MWp split by area", aoi, pb)
     return {"long": longs, "imaged": imaged,
             "inst": pd.DataFrame(columns=["x", "y", "kwp", "area_m2", "placement", "source"]),
             "beyond": pd.DataFrame(columns=["area_m2", "placement", "mwp"]),
+            "best_items": best_items,
             "draws": {"mwp_best": best_draws,
                       "mwp_verified": _lognormal(float(t["mwp_verified"]),
                                                  t.get("mwp_verified_ci"))},
