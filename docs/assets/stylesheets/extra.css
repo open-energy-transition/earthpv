@@ -793,15 +793,14 @@
 }
 
 /* A region's banner, the #tracethesun mapping campaign (scripts/build_atlas_pages.py
-   `region_campaign`): three direct labels inside a simple rounded meter, then the lead text
-   beside its country picker. Solid, distinct fills and straight boundaries keep the stages
-   easy to compare; the missing stage stays solid white with black text. */
+   `region_campaign`): one combined EarthPV total and a missing-capacity segment inside a
+   simple rounded meter, then the lead text beside its country picker. The combined segment uses
+   the theme's previous golden accent with black text. There is no internal OpenStreetMap divider;
+   the missing segment stays solid white with black text. */
 .atlas-campaign {
   --tier-colour: var(--pv-accent);
   --seg-done-ink: #fff;
-  --meter-mapped: #0f766e;
-  --meter-best: #1c6fa8;
-  --meter-label: #fff;
+  --meter-best: var(--pv-accent);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
@@ -869,7 +868,6 @@
   background: var(--pv-panel-2);
 }
 
-.atlas-campaign__fill,
 .atlas-campaign__best,
 .atlas-campaign__missing {
   box-sizing: border-box;
@@ -882,12 +880,7 @@
   overflow: hidden;
 }
 
-.atlas-campaign__fill {
-  background: var(--meter-mapped);
-}
-
 .atlas-campaign__best {
-  border-left: 2px solid rgba(255, 255, 255, 0.9);
   background: var(--meter-best);
 }
 
@@ -907,7 +900,7 @@
   max-width: 100%;
   padding: 0 0.5rem;
   overflow: hidden;
-  color: var(--meter-label);
+  color: #000;
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.2;
@@ -930,6 +923,11 @@
   font-weight: 600;
   overflow-wrap: break-word;
   white-space: normal;
+}
+
+.atlas-campaign__best .atlas-campaign__level-value {
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .atlas-campaign__missing .atlas-campaign__level {

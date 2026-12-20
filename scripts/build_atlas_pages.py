@@ -238,10 +238,10 @@ CTA = {
 }
 
 # A region's banner is the #tracethesun mapping campaign (owner, 2026-12-17). Its continuous
-# bar has three stages (owner, 2026-12-20): solar PV mapped in OpenStreetMap (Verified), the
-# atlas's current Best (EarthPV), and the missing capacity up to the upper end of Best's 90%
-# range. Every label sits directly inside its segment. Members with leads to check follow,
-# most first, linked to their own atlas's lead files.
+# bar has two segments (owner, 2026-12-20): the atlas's current Best (EarthPV), including solar
+# PV mapped in OpenStreetMap, and the missing capacity up to the upper end of Best's 90% range.
+# The combined segment shows only the EarthPV total, without an internal OpenStreetMap divider.
+# Members with leads to check follow, most first, linked to their own atlas's lead files.
 CAMPAIGN = "#tracethesun"
 CAMPAIGN_CTA = (f'<a class="atlas-tier-cta" href="../contribute/leads/">Join {CAMPAIGN}: '
                 'read the JOSM guide, then check leads in OpenStreetMap &rarr;</a>')
@@ -252,8 +252,8 @@ def _gw(mw: float) -> str:
 
 
 def region_campaign(html: str) -> str:
-    """A region's banner (REGIONS): three direct labels inside the campaign meter and the
-    countries with leads to check, read from the page's own totals and provinces."""
+    """A region's banner (REGIONS): a combined EarthPV segment and a missing-capacity segment,
+    plus the countries with leads to check, read from the page's own totals and provinces."""
     data = data_of(html)
     T = data["totals"]
     members = T["europe"]["countries"]
@@ -279,31 +279,24 @@ def region_campaign(html: str) -> str:
                          f"{best:.1f}, {upper:.1f} MWp")
     share, bshare = 100 * mapped / upper, 100 * best / upper
     missing_share = 100 * missing / upper
-    mapped_width = round(share, 3)
-    best_width = round(bshare - share, 3)
-    missing_width = round(100.0 - mapped_width - best_width, 3)
+    best_width = round(bshare, 3)
+    missing_width = round(100.0 - best_width, 3)
     tip = (
-        f"OpenStreetMap: {mapped / 1000:,.1f} GW, this atlas's Verified, from each mapped "
-        f"installation's area. EarthPV: {best / 1000:,.1f} GW, the current Best, including "
+        f"EarthPV total: {best / 1000:,.1f} GW, the current Best. It includes OpenStreetMap "
+        f"Verified ({mapped / 1000:,.1f} GW), from each mapped installation's area, and "
         "cell-allocated rooftop PV below 400 m² where measured. Gross level-only register "
-        f"totals remain separate. missing: {missing / 1000:,.1f} GW ({missing_share:.0f}%) "
+        f"totals remain separate. Missing: {missing / 1000:,.1f} GW ({missing_share:.0f}%) "
         "between current Best and the upper end of Best's 90% range. The full bar is "
         f"{upper / 1000:,.3f} GW (100%), that upper 90% Best estimate.")
     meter = (
         '  <div class="atlas-campaign__meter">\n'
-        f'    <div class="atlas-campaign__track" role="img" aria-label="OpenStreetMap: '
-        f'{mapped / 1000:,.1f} GW ({share:.0f}%); EarthPV: {best / 1000:,.1f} GW '
-        f'({bshare:.0f}%); missing gap: {missing / 1000:,.1f} GW ({missing_share:.0f}%); '
-        f'full bar: upper 90% Best estimate {upper / 1000:,.3f} GW (100%)" '
-        f'title="{htmlmod.escape(tip)}">'
-        f'<span class="atlas-campaign__fill" style="width: {mapped_width:.3f}%">'
-        '<span class="atlas-campaign__level">'
-        '<span class="atlas-campaign__level-name">OpenStreetMap</span>'
-        f'<span class="atlas-campaign__level-value">{_gw(mapped)} ({share:.0f}%)</span>'
-        '</span></span>'
+        f'    <div class="atlas-campaign__track" role="img" aria-label="EarthPV total: '
+        f'{best / 1000:,.1f} GW ({bshare:.0f}%), including OpenStreetMap: '
+        f'{mapped / 1000:,.1f} GW ({share:.0f}%); missing gap: {missing / 1000:,.1f} GW '
+        f'({missing_share:.0f}%); full bar: upper 90% Best estimate '
+        f'{upper / 1000:,.3f} GW (100%)" title="{htmlmod.escape(tip)}">'
         f'<span class="atlas-campaign__best" style="width: {best_width:.3f}%">'
         '<span class="atlas-campaign__level">'
-        '<span class="atlas-campaign__level-name">EarthPV</span>'
         f'<span class="atlas-campaign__level-value">{_gw(best)} ({bshare:.0f}%)</span>'
         '</span></span>'
         f'<span class="atlas-campaign__missing" style="width: {missing_width:.3f}%">'

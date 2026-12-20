@@ -73,15 +73,17 @@ every member by design).
   `scripts/europepv_leads.py --patch-page` links it on the published page without a rebuild.
   Rebuild and re-upload it whenever a member's lead files change.
 - **Its banner is the #tracethesun campaign meter** (`build_atlas_pages.region_campaign`;
-  three direct labels inside a clean rounded bar since 2026-12-20, owner): OpenStreetMap (the
-  page's Verified, from `provinces`), EarthPV (the current Best), and **missing**, the gap up to
-  the upper end of Best's 90% range (`totals.mwp_best_ci[1]`). The full bar is that upper estimate
-  at 100%; the third label shows only the missing capacity, while the tooltip gives both the
-  missing gap and full-bar total. Solid fills, straight boundaries and no number badges keep the
-  stages easy to compare. There is no scenario generator, assumptions disclosure or forecast
-  caveat. Gross level-only register totals stay separate, and Ember appears nowhere in this
-  banner. Every member with unchecked leads follows, most first, each linked to its atlas's lead
-  files (`../atlas-<x>/#downloads`), from `totals.leads.by_country`. The call to action is checking
+  two segments inside a clean rounded bar since 2026-12-20, owner): the combined EarthPV current
+  Best, including OpenStreetMap Verified from `provinces`, and **missing**, the gap up to the
+  upper end of Best's 90% range (`totals.mwp_best_ci[1]`). The full bar is that upper estimate
+  at 100%. The combined segment shows only the EarthPV total and share, with no internal
+  OpenStreetMap divider; Missing shows only the missing capacity. The tooltip gives the mapped
+  component, missing gap and full-bar total. The combined segment uses the theme's golden accent
+  with black text; Missing stays white with black text. Straight boundaries keep the segments easy
+  to compare. There is no scenario generator, assumptions disclosure or forecast caveat.
+  Gross level-only register totals stay separate, and Ember appears nowhere in this banner. Every
+  member with unchecked leads follows, most first, each linked to its atlas's lead files
+  (`../atlas-<x>/#downloads`), from `totals.leads.by_country`. The call to action is checking
   leads in OpenStreetMap (`contribute/leads`). `by_country` is written by `europe_leads`; on
   a published page without a rebuild, `scripts/europepv_leads.py --from-file <the released
   lead file> --relink-page <page>` reads it from the file's header and replaces only
