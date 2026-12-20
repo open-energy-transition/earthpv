@@ -73,16 +73,29 @@ every member by design).
   `scripts/europepv_leads.py --patch-page` links it on the published page without a rebuild.
   Rebuild and re-upload it whenever a member's lead files change.
 - **Its banner is the #tracethesun campaign meter** (`build_atlas_pages.region_campaign`;
-  continuous since 2026-12-18, owner): the solar PV mapped in OpenStreetMap (the page's
-  Verified, from `provinces`) and the atlas's Best beyond it, against Ember's total
-  (`totals.references` `ember_2025`), all over the members Ember has a figure for (Ember is
-  the bar's scale, never a target the estimate is checked against); then every member with unchecked leads, most
-  first, each linked to its atlas's lead files (`../atlas-<x>/#downloads`), from
-  `totals.leads.by_country`; then the confirmed leads to trace and the members still
-  without a measure below 400 m2. The call to action is checking leads in OpenStreetMap
-  (`contribute/leads`). `by_country` is written by `europe_leads`; on a published page
-  without a rebuild, `scripts/europepv_leads.py --from-file <the released lead file>
-  --relink-page <page>` reads it from the file's header and replaces only `totals.leads`.
+  three stages since 2026-12-20, owner): OpenStreetMap (the page's Verified, from
+  `provinces`), EarthPV (the current Best), and an illustrative future scenario at 100%.
+  The scenario is **not a forecast or a new Best**. `scripts/europepv_campaign_scenario.py`
+  aggregates the released lead outlines and the **full priced Best-candidate population**
+  (including OSM-matched detections omitted from located rows) into tracked
+  `configs/europepv_campaign.json`: current Best + only previously unmatched, unconfirmed lead
+  outlines absent from that population + that same increment times the relative recall gain
+  measured in Yemen's mapped-leads retrain (0.128 to 0.152 at matched precision). Matched
+  or person-confirmed leads add zero; countries without a priced candidate population are held
+  fixed and named (currently Sweden). Small per-country point caches under
+  `data/europepv/campaign/` make the membership auditable. The uplift never touches existing
+  recall-corrected or register-priced components, and gross level-only register totals stay
+  separate. The installation-count-to-capacity assumption and all other caveats are visible in
+  an accessible disclosure. The generator checks the embedded page fingerprint and release
+  metadata, plus local lead, installation and candidate-cache content hashes when present;
+  rerun the scenario script after any change.
+  Ember is not the bar's scale and appears nowhere in this banner. Every member with
+  unchecked leads follows, most first, each linked to its atlas's lead files
+  (`../atlas-<x>/#downloads`), from `totals.leads.by_country`. The call to action is checking
+  leads in OpenStreetMap (`contribute/leads`). `by_country` is written by `europe_leads`; on
+  a published page without a rebuild, `scripts/europepv_leads.py --from-file <the released
+  lead file> --relink-page <page>` reads it from the file's header and replaces only
+  `totals.leads`.
 
 `density` writes `gcell` on an on-lattice grid, `candidate_estimates.parquet` (every priced
 detection; `candidate_row` counts density's cap-filtered frame, not candidates.parquet, so join
