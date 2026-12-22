@@ -193,7 +193,7 @@ repository; nothing was deleted on failure.
 | [A ResNet-50 instead of TerraMind (v28)](#a-convolutional-network-instead-of-terramind-v28-resnet-50-2026-11-12) | <span class="outcome works">shipped</span> | A CNN pretrained on SSL4EO-S12, on v14's corpus with v22's recipe. At v14's pixel precision it finds far more rooftop arrays of 400 to 5,000 m<sup>2</sup> (in-corpus holdouts 0.798 against 0.573; zero-shot over ten countries 0.855 against 0.777) and a few more ground arrays (0.914 and 0.821 against 0.908 and 0.796). Over 1,000 whole South African cells at 0.3 it finds 0.853 of rooftop arrays against 0.664 with about as many unmapped objects, and keeps all five judged parks. Released as the baseline model 2026-11-12 (`segmentation-model-v28-2026-11-12`, CC BY 4.0); the country atlases keep their own checkpoints. It loses ground arrays to the localized TerraMind in Namibia and Morocco. |
 | [TerraMind Small and Base (v35, v36)](#a-convolutional-network-instead-of-terramind-v28-resnet-50-2026-11-12) | <span class="outcome negative">rejected</span> | v28's corpus and recipe on the larger TerraMinds. Zero-shot rooftop 0.728 (Small) and 0.804 (Base) against v28's 0.855; Small loses even to Tiny. Large does not fit the 6 GB GPU. |
 | [The ResNet with a size-weighted loss (v41)](#a-convolutional-network-instead-of-terramind-v28-resnet-50-2026-11-12) | <span class="outcome negative">rejected</span> | v28 plus v29's per-array weighting. Best on its own corpus's holdouts (rooftop 0.864) but zero-shot it finds fewer rooftop arrays than v14 (0.731), draws twice v28's unmapped objects over whole cells (South Africa 39.6 against 19.3 per 1,000 km<sup>2</sup>) and drops a judged park: it fails the rule fixed before it ran. |
-| [Italy: fine-tuning the released v28 against retraining from scratch](#italy-fine-tuning-the-released-v28-against-retraining-from-scratch-2026-12-22) | <span class="outcome mixed">partial</span> | On Italy's 1,723 held-out chips, six epochs of replay fine-tuning on top of the released v28 beat a from-scratch SSL4EO-S12 retrain on the same corpus (recall over installations of 500 m<sup>2</sup> and up 0.77 against 0.71 at matched precision), tie the release zero-shot on recall and beat it on pixel IoU (+0.036), and beat Italy's published v34 by +0.11. The from-scratch model loses even to the release zero-shot. Not shipped: the whole-cell guard has not run. |
+| [Italy: fine-tuning the released v28 against retraining from scratch](#italy-fine-tuning-the-released-v28-against-retraining-from-scratch-2026-12-22) | <span class="outcome negative">rejected</span> | On Italy's 1,723 held-out chips, six epochs of replay fine-tuning on top of the released v28 beat a from-scratch SSL4EO-S12 retrain on the same corpus (recall over installations of 500 m<sup>2</sup> and up 0.77 against 0.71 at matched precision), tied the release zero-shot on recall and beat it on pixel IoU (+0.036), and beat the published v34 by +0.11; over 150 whole cells away from training it then failed the 2026-12-10 guard (115.2 against 43.05 unmapped objects per 1,000 km<sup>2</sup>, limit 65.57), so v34 keeps shipping. The from-scratch model loses even to the release zero-shot. |
 | [Italy: fusing overlapping inference windows differently](#italy-fusing-overlapping-inference-windows-differently-2026-12-20) | <span class="outcome negative">rejected</span> | Logit-mean, per-pixel max and noisy-or fusion of the overlap-add windows all lose to the production uint8 mean at matched precision (away-from-training recall 0.48 to 0.62 against 0.83); the float mean is identical to the uint8 mean at every uint8-representable threshold. |
 | [PSF weights, buffered footprints, context and model-form blocks](#the-capacity-chain-is-a-quantification-problem-2026-10-22) | <span class="outcome negative">rejected</span> | Eleven more feature, weighting and training-set variants; none better than +0.0005 within size band. |
 | External corroboration: nightlights and a wealth index | <span class="outcome mixed">partial</span> | VIIRS nightlights and Meta's Relative Wealth Index correlate with published capacity (r=0.76, r=0.66), but partial correlation shows most of that tracks the same building-density confound (0.54, 0.35). Kept as a plausibility citation, not promoted to a stratification input. |
@@ -3825,34 +3825,6 @@ Verdict: rejected. Production inference keeps the uint8 mean. Code:
 `scripts/inference_fusion_experiment.py`, `scripts/evaluate_inference_fusion.py`. Results:
 `results/italy_resnet_experiments/v28_screen_v2/`.
 
-## The partial result worth watching
-
-### Time-series step detection below the floor
-
-At a median installation area near 50 m², the trained model reads 0.000 probability on 99.8%
-of true footprints and glint validates zero of 1,021. Static appearance is exhausted. But
-*appearance in time* is a different signal: a panel installed in 2023 is a step change in a
-dense per-pixel Sentinel-2 series, even if no single scene shows it.
-
-`scripts/pv_step_signal.py` removes common-mode atmosphere against reference pixels, guards
-co-registration by phase correlation, learns the PV installation change vector spectrally
-rather than assuming a fixed index, deseasonalises with annual harmonics and per-orbit
-offsets, and scans for the best breakpoint per pixel.
-
-**The good part:** Area under the ROC curve of 0.875 and 0.74 on held-out halves, against
-0.50 for the model on the same footprints. That is the first non-zero discrimination anyone
-here has achieved below 500 m².
-
-**The part that failed:** Converting that into a city-scale unmapped-capacity number was
-**rejected by its own control**. The method's estimate of unmapped area per built-up pixel sat
-inside the false-area floor measured on two PV-free cropland control cubes, so nothing in its
-totals block is quotable as capacity. What survives is the ranking: step-leads are defensible
-as a lead ordering.
-
-Two landmines are documented for anyone continuing: a propensity confound (the households
-that install panels differ systematically from those that do not, in ways visible from space)
-and duplicated Sentinel-2 baseline products that silently double-count dates.
-
 ### Italy: fine-tuning the released v28 against retraining from scratch (2026-12-22)
 
 The owner rule for a new country is to localize on its own labels and ship whichever
@@ -3886,14 +3858,52 @@ product cannot use it. Fine-tuning inherits the release's recall and adds outlin
 The surprise is the published v34, the weakest of the four on this holdout, 11 points below
 ft28 at matched precision.
 
-Verdict: partial. ft28 is a ship candidate for Italy once the 2026-12-10 whole-cell guard
-(`scripts/wholecell_guard.py`, 150 cells) passes; no atlas has been rebuilt and no published
-number changes yet. Related work in progress: the composite scene-ranking and reducer
-ablation (`configs/italy_resnet_experiments/composite/v2.yaml`) has pixel-level audits only,
-no segmentation verdict, and the native-10 m `fullres_ft28` config is written but untrained.
+Verdict: rejected. The whole-cell guard ran on 2026-12-22 over the 150 seeded random cells
+away from both models' training chips (13,890 km<sup>2</sup>, composites of 2026-11-09 to 11,
+all before v34's national inference): ft28 at its ship threshold 0.3 draws 115.20 unmapped
+objects per 1,000 km<sup>2</sup> against v34's 43.05 at its 0.7, above the limit of 65.57
+(1.5x + 1), so v34 keeps shipping
+(`results/italy_resnet_experiments/ft28_vs_v34_wholecell_guard.json`). The failure is not a
+threshold artifact: ft28 draws more unmapped objects than v34 at every threshold on the
+recorded curve (75.88 against 66.31 even at 0.98 against v34's 0.3), the same false-sheet
+pattern as Indonesia's v48r. Its recall advantage over mapped installations in the sample is
+real (rooftop 400 to 5,000 m<sup>2</sup> 0.351 against 0.211, ground 0.897 against 0.768,
+both McNemar-significant), but chip holdouts cannot see false sheets over open land, which is
+exactly what the guard exists to catch. Related work in progress: the composite scene-ranking
+and reducer ablation (`configs/italy_resnet_experiments/composite/v2.yaml`) has pixel-level
+audits only, no segmentation verdict, and the native-10 m `fullres_ft28` config is written but
+untrained.
 Code: `configs/italy_resnet_experiments/*.yaml`, `scripts/pick_checkpoint_by_recall.py`,
 `scripts/compare_local_vs_v5.py`. Results: `results/italy_resnet_experiments/` (checkpoints
 on the SD card).
+
+## The partial result worth watching
+
+### Time-series step detection below the floor
+
+At a median installation area near 50 m², the trained model reads 0.000 probability on 99.8%
+of true footprints and glint validates zero of 1,021. Static appearance is exhausted. But
+*appearance in time* is a different signal: a panel installed in 2023 is a step change in a
+dense per-pixel Sentinel-2 series, even if no single scene shows it.
+
+`scripts/pv_step_signal.py` removes common-mode atmosphere against reference pixels, guards
+co-registration by phase correlation, learns the PV installation change vector spectrally
+rather than assuming a fixed index, deseasonalises with annual harmonics and per-orbit
+offsets, and scans for the best breakpoint per pixel.
+
+**The good part:** Area under the ROC curve of 0.875 and 0.74 on held-out halves, against
+0.50 for the model on the same footprints. That is the first non-zero discrimination anyone
+here has achieved below 500 m².
+
+**The part that failed:** Converting that into a city-scale unmapped-capacity number was
+**rejected by its own control**. The method's estimate of unmapped area per built-up pixel sat
+inside the false-area floor measured on two PV-free cropland control cubes, so nothing in its
+totals block is quotable as capacity. What survives is the ranking: step-leads are defensible
+as a lead ordering.
+
+Two landmines are documented for anyone continuing: a propensity confound (the households
+that install panels differ systematically from those that do not, in ways visible from space)
+and duplicated Sentinel-2 baseline products that silently double-count dates.
 
 ## Deeper write-ups
 
