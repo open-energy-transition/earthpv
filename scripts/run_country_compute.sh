@@ -351,8 +351,22 @@ read -r NTRAIN NVAL NPOS < "$MARK/chips_checked"
 # Local train rows repeated so they are roughly a quarter of the corpus (v5's other
 # corpora are ~23,000 train rows), capped at x8 like Zambia's v7.
 REPEAT=$($PY -c "print(max(1, min(8, round(7000 / max(1, $NTRAIN)))))")
+# Hard negatives (default since 2026-12-22, open question 29): when the country's centers
+# file exists -- data/labels/<aoi>_hardneg_centers.parquet, from landcover_hard_negatives.py
+# or hard_negatives.py with the country's own confusable land covers; producing it is a
+# per-country preparation step, like quadrats -- cut the chips and merge them into training.
+# Indonesia's v61r, the one ResNet country success, trained with them; neither Italy corpus
+# held a single hard_negative chip.
+if [ -f "data/labels/${AOI}_hardneg_centers.parquet" ]; then
+  step hard_neg $PY -m earthpv.cli hard-negative-chips --aoi $AOI \
+    --centers "data/labels/${AOI}_hardneg_centers.parquet"
+else
+  say "hard_neg: no data/labels/${AOI}_hardneg_centers.parquet -- training without hard negatives"
+fi
+MERGE_SPECS="$BASE_CORPUS $AOI:$REPEAT"
+[ -f "data/chips/${AOI}_hard_neg/index.parquet" ] && MERGE_SPECS="$MERGE_SPECS ${AOI}_hard_neg"
 step merge $PY scripts/merge_chip_index.py --out data/chips/combined_$AOI/index.parquet \
-  $BASE_CORPUS $AOI:$REPEAT
+  $MERGE_SPECS
 step train gpu $MLPY -m earthpv.cli train --config $CONFIG
 
 # The pick and decide markers hold the checkpoint on line 1 and its operating threshold on
@@ -382,12 +396,43 @@ if [ ! -s "$MARK/pick" ]; then
 fi
 LOCAL=$(sed -n 1p "$MARK/pick"); LTHR=$(sed -n 2p "$MARK/pick"); LTHR=${LTHR:-0.3}
 
+# ---- whole-cell thresholds (2026-12-22, open question 29): the ship threshold comes from
+# the whole-cell curve over random cells away from the training chips, not from the chip
+# pick (Indonesia precedent: v61r shipped at 0.95, the whole-cell threshold, not the pick's
+# 0.3). Both models are inferred over the sample once; the post-decide guard reuses the
+# rasters. TRAIN_INDEX is the training corpus's own index, so a replay fine-tune is out of
+# sample there too. Runs only while the ship decision is still open.
+TRAIN_INDEX=$($PY -c "
+import yaml
+print((yaml.safe_load(open('$CONFIG')).get('data') or {}).get('index_path') or '')" 2>/dev/null)
+WC_DIR=data/sheet_scan/$AOI/wholecell_thr
+if [ ! -s "$MARK/decide" ] && [ ! -s "$MARK/wc_thr" ]; then
+  WC_TI=()
+  [ -n "$TRAIN_INDEX" ] && WC_TI=(--train-index "$TRAIN_INDEX")
+  say "start wc_thr: whole-cell thresholds for $LOCAL @$LTHR and $BASELINE over random cells"
+  WC=$(gpu $PY scripts/pick_threshold_wholecell.py --aoi $AOI --local "$LOCAL" \
+         --local-threshold "$LTHR" --baseline "$BASELINE" --baseline-threshold 0.3 \
+         "${WC_TI[@]}" 2>>"$LOG" | tee -a "$LOG" | tail -2)
+  if [ -z "$WC" ] || [ ! -s "$WC_DIR/cells.txt" ]; then
+    say "FAILED wc_thr: no thresholds or no sample returned -- stopping the run"
+    exit 1
+  fi
+  echo "$WC" > "$MARK/wc_thr"
+  say "done wc_thr: local at $(echo "$WC" | sed -n 1p), baseline at $(echo "$WC" | sed -n 2p)"
+fi
+WC_LOCAL_THR=$LTHR; WC_BASE_THR=0.3
+if [ -s "$MARK/wc_thr" ]; then
+  WC_LOCAL_THR=$(sed -n 1p "$MARK/wc_thr"); WC_BASE_THR=$(sed -n 2p "$MARK/wc_thr")
+fi
+
 # ---- the owner's ship rule: whichever scores better on the held-out region ------------
 if [ ! -s "$MARK/decide" ]; then
-  say "start decide: $LOCAL vs $BASELINE on the $AOI val chips"
-  # Both scored at the same pixel precision (2026-11-06); the winner's threshold comes back too.
+  say "start decide: $LOCAL vs $BASELINE on the $AOI val chips, at whole-cell thresholds $WC_LOCAL_THR / $WC_BASE_THR"
+  # Thresholds come from the whole-cell curve (wc_thr above), not precision matching; the
+  # winner's threshold comes back too.
   DECIDED=$(gpu $MLPY scripts/compare_local_vs_v5.py --aoi $AOI --local "$LOCAL" \
-              --local-threshold "$LTHR" --v5 "$BASELINE" 2>>"$LOG" | tee -a "$LOG" | tail -2)
+              --local-threshold "$WC_LOCAL_THR" --v5 "$BASELINE" --v5-threshold "$WC_BASE_THR" \
+              2>>"$LOG" | tee -a "$LOG" | tail -2)
   CHOSEN=$(echo "$DECIDED" | sed -n 1p)
   [ -f "$CHOSEN" ] || { say "FAILED decide: no checkpoint returned"; exit 1; }
   echo "$DECIDED" > "$MARK/decide"; say "done decide: shipping $CHOSEN at threshold $(echo "$DECIDED" | sed -n 2p) (results/${AOI}_checkpoint_decision.json)"
@@ -399,6 +444,51 @@ OTHER_THR=$($PY -c "
 import json
 d = json.load(open('results/${AOI}_checkpoint_decision.json'))
 print(d.get('thresholds', {}).get('v5' if d['winner'] == 'local' else 'local', 0.3))" 2>/dev/null || echo 0.3)
+
+# ---- whole cells: the ship rule above sees only holdout chips (2026-12-10) ------------------
+# Chips cut around mapped PV cannot see false objects over open countryside. The shipped model
+# may draw at most 1.5x the other's unmapped objects + 1 per 1,000 km2 over 150 seeded cells
+# holding no training chip, each at its own threshold; otherwise the other model ships.
+# The marker holds what ships, two lines as decide. A failure stops the run (fatal since
+# 2026-12-22). The thresholds are the whole-cell ones from wc_thr, so the guard confirms a
+# decision that was constructed to pass it; it reuses the wc_thr sample and rasters.
+if [ ! -s "$MARK/wholecell" ]; then
+  if [ "${WHOLECELL_GUARD:-1}" != 1 ]; then
+    say "wholecell guard skipped (WHOLECELL_GUARD=0)"
+    printf '%s\n%s\n' "$CHOSEN" "$THR" > "$MARK/wholecell"
+  elif [ -f "$MARK/infer" ] || ls data/predictions/$AOI/prob/*.tif >/dev/null 2>&1; then
+    say "WARNING wholecell guard SKIPPED: inference had already started -- the holdout decision stands UNGUARDED (pre-2026-12-22 run; to re-guard, delete $MARK/wholecell and move data/predictions/$AOI aside)"
+    printf '%s\n%s\n' "$CHOSEN" "$THR" > "$MARK/wholecell"
+  else
+    say "start wholecell: $CHOSEN @$THR vs $OTHER @$OTHER_THR over random cells away from the training chips"
+    GUARD_ARGS=()
+    if [ -f "$WC_DIR/cells.txt" ]; then
+      # reuse the wc_thr sample and rasters: same cells, no second inference
+      if [ "$CHOSEN" = "$LOCAL" ]; then
+        GUARD_ARGS=(--cells-file "$WC_DIR/cells.txt" --chosen-prob-dir "$WC_DIR/local/$AOI/prob" \
+                    --other-prob-dir "$WC_DIR/baseline/$AOI/prob")
+      else
+        GUARD_ARGS=(--cells-file "$WC_DIR/cells.txt" --chosen-prob-dir "$WC_DIR/baseline/$AOI/prob" \
+                    --other-prob-dir "$WC_DIR/local/$AOI/prob")
+      fi
+    fi
+    GUARDED=$(gpu $PY scripts/wholecell_guard.py --aoi $AOI --chosen "$CHOSEN" --chosen-thr $THR \
+                --other "$OTHER" --other-thr $OTHER_THR "${GUARD_ARGS[@]}" \
+                2>>"$LOG" | tee -a "$LOG" | tail -2)
+    if [ ! -f "$(echo "$GUARDED" | sed -n 1p)" ]; then
+      say "FAILED wholecell: wholecell_guard.py returned no checkpoint -- stopping the run (fatal since 2026-12-22; was non-fatal)"
+      exit 1
+    fi
+    echo "$GUARDED" > "$MARK/wholecell"
+    say "done wholecell: shipping $(echo "$GUARDED" | sed -n 1p) at threshold $(echo "$GUARDED" | sed -n 2p)"
+    # the wc_thr rasters have served their purpose; both curves live in the JSON records
+    rm -rf "$WC_DIR/local" "$WC_DIR/baseline"
+  fi
+fi
+if [ "$(sed -n 1p "$MARK/wholecell")" != "$CHOSEN" ]; then  # the guard swapped the models
+  OTHER=$CHOSEN; OTHER_THR=$THR; CHOSEN=$(sed -n 1p "$MARK/wholecell")
+fi
+THR=$(sed -n 2p "$MARK/wholecell"); THR=${THR:-0.3}
 
 # ---- inference ----------------------------------------------------------------------------
 if [ "$INCREMENTAL" = 1 ]; then

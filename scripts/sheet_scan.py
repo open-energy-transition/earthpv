@@ -65,20 +65,83 @@ def _composite_cells(aoi: str) -> dict[str, Path]:
             .glob("*/composite_0.tif")}
 
 
+TRAIN_SPLITS = ("train", "buffer")  # a country's own chips a local model trained on (or beside)
+
+
+def cells_holding_chips(aoi: str, cells: list[str], splits=TRAIN_SPLITS,
+                        index_paths: list[Path] | None = None) -> set[str]:
+    """The cells whose composite footprint holds the centre of one of the training chips in
+    `splits`. Composite tiles overlap their neighbours by ~1%, so a chip near a seam marks
+    both cells, which errs towards excluding.
+
+    `index_paths` defaults to the AOI's own chip index. Pass the training corpus's index as
+    well when the model trained on a merged or replay corpus -- a fine-tune from the release
+    trains on chips outside data/chips/<aoi>, and without them the away-from-training sample
+    is in-sample for that model (Italy ft28, measured 2026-12-22).
+    """
+    import rasterio
+    import rasterio.warp
+
+    paths = ([REPO / "data" / "chips" / aoi / "index.parquet"]
+             + [Path(p) for p in (index_paths or [])])
+    frames = [pd.read_parquet(p, columns=["lon", "lat", "split"]) for p in paths if p.exists()]
+    if not frames:
+        return set()
+    ch = pd.concat(frames, ignore_index=True)
+    ch = ch[ch.split.isin(splits)]
+    if ch.empty:
+        return set()
+    lon, lat = ch.lon.to_numpy(), ch.lat.to_numpy()
+    comp = _composite_cells(aoi)
+    out = set()
+    for c in cells:
+        with rasterio.open(comp[c]) as r:
+            x0, y0, x1, y1 = rasterio.warp.transform_bounds(r.crs, "EPSG:4326", *r.bounds)
+        if ((lon >= x0) & (lon <= x1) & (lat >= y0) & (lat <= y1)).any():
+            out.add(c)
+    return out
+
+
+def sample_cells(aoi: str, n: int, seed: int, ref_dir: Path | None = None,
+                 away_from_training: bool = False,
+                 train_index: Path | list[Path] | None = None) -> tuple[list[str], dict]:
+    """A seeded random sample of the AOI's composited cells: with `ref_dir`, only cells that
+    also have a raster there; with `away_from_training`, only cells holding none of the
+    training chips, where neither a localized model nor the general one has seen a label
+    (so their false objects, and their recall of what is mapped there, compare out of
+    sample). `train_index` adds chip index(es) beyond the AOI's own -- the training
+    corpus's index for a model that trained on a merged or replay corpus."""
+    comp = _composite_cells(aoi)
+    cells = sorted(comp)
+    if ref_dir is not None:
+        cells = sorted(set(cells) & {p.stem for p in Path(ref_dir).glob("*.tif")})
+    info = dict(aoi=aoi, seed=seed, composited=len(comp),
+                ref_dir=str(ref_dir) if ref_dir is not None else None)
+    if away_from_training:
+        paths = ([Path(p) for p in train_index] if isinstance(train_index, (list, tuple))
+                 else ([Path(train_index)] if train_index else []))
+        held = cells_holding_chips(aoi, cells, index_paths=paths or None)
+        cells = [c for c in cells if c not in held]
+        info["cells_with_training_chips_excluded"] = len(held)
+        if paths:
+            info["train_index"] = [str(p) for p in paths]
+    rng = np.random.default_rng(seed)
+    pick = sorted(rng.choice(cells, size=min(n, len(cells)), replace=False).tolist()) \
+        if cells else []
+    info.update(n=len(pick), of=len(cells), drawn=time.strftime("%F %T"))
+    return pick, info
+
+
 def cmd_sample(a) -> None:
-    ref_dir = a.ref_dir or REPO / "data" / "predictions" / a.aoi / "prob"
-    comp = _composite_cells(a.aoi)
-    cells = sorted(set(comp) & {p.stem for p in Path(ref_dir).glob("*.tif")})
-    rng = np.random.default_rng(a.seed)
-    pick = sorted(rng.choice(cells, size=min(a.n, len(cells)), replace=False).tolist())
-    d = SCAN / a.aoi
+    ref_dir = None if a.composites_only else (
+        a.ref_dir or REPO / "data" / "predictions" / a.aoi / "prob")
+    pick, info = sample_cells(a.aoi, a.n, a.seed, ref_dir, a.away_from_training)
+    d = a.out_dir or SCAN / a.aoi
     d.mkdir(parents=True, exist_ok=True)
     (d / "cells.txt").write_text("\n".join(pick) + "\n")
     (d / "cells.csv").write_text(",".join(pick))
-    (d / "sample.json").write_text(json.dumps(dict(
-        aoi=a.aoi, n=len(pick), of=len(cells), seed=a.seed, ref_dir=str(ref_dir),
-        drawn=time.strftime("%F %T")), indent=2))
-    print(f"{len(pick)} of {len(cells)} cells -> {d / 'cells.txt'}")
+    (d / "sample.json").write_text(json.dumps(info, indent=2))
+    print(f"{len(pick)} of {info['of']} cells -> {d / 'cells.txt'}")
 
 
 def _objects(mask: np.ndarray):
@@ -258,34 +321,63 @@ def _model_dirs(aoi: str, specs: list[str]) -> dict[str, Path]:
     return out
 
 
-def cmd_curve(a) -> None:
+def _outline_windows(geoms, tr, shape) -> list:
+    """(index, r0, r1, c0, c1, mask) per outline that touches the raster: each outline is
+    rasterized (all_touched) on its own pixel-aligned window, identical pixel for pixel to a
+    full-cell rasterize, at a few hundred bytes instead of a cell-sized mask per outline (the
+    UK holds 573k mapped rooftops)."""
+    from rasterio import Affine
+    from rasterio import features as rio_features
+
+    inv, (h, w), out = ~tr, shape, []
+    for idx, g in geoms:
+        if g is None or g.is_empty:
+            continue
+        x0, y0, x1, y1 = g.bounds
+        cs, rs = zip(*(inv * xy for xy in ((x0, y0), (x0, y1), (x1, y0), (x1, y1))))
+        c0, c1 = max(int(np.floor(min(cs))) - 1, 0), min(int(np.ceil(max(cs))) + 1, w)
+        r0, r1 = max(int(np.floor(min(rs))) - 1, 0), min(int(np.ceil(max(rs))) + 1, h)
+        if c0 >= c1 or r0 >= r1:
+            continue
+        m = rio_features.rasterize([(g, 1)], out_shape=(r1 - r0, c1 - c0),
+                                   transform=tr * Affine.translation(c0, r0),
+                                   all_touched=True).astype(bool)
+        if m.any():
+            out.append((idx, r0, r1, c0, c1, m))
+    return out
+
+
+def curve_table(aoi: str, cells: list[str], models: dict[str, Path],
+                labels_path: Path | None = None, thresholds=None, log_every: int = 100):
+    """Per model and threshold over whole cells: unmapped objects (>= MIN_PX px, touching no
+    mapped solar) per 1,000 km2, their area, the flagged area and its share on mapped solar,
+    and recall of mapped installations (any pixel >= threshold on the outline). Returns
+    (curve, installations, groups, area_km2, labels_path)."""
     import rasterio
     import rasterio.warp
     from rasterio import features as rio_features
 
-    from compare_backbones import mcnemar_exact
     from earthpv.chips import _newest_overpass_path, _overpass_labels
     from earthpv.labels import geodesic_area_m2
 
-    d = SCAN / a.aoi
-    cells = (a.cells_file or d / "cells.txt").read_text().split()
-    models = _model_dirs(a.aoi, a.model)
+    grid = sorted(set(CURVE_GRID) | {round(float(t), 4) for t in (thresholds or [])})
     for name, p in models.items():
         lack = [c for c in cells if not (p / f"{c}.tif").exists()]
         if lack:
             raise SystemExit(f"{name}: {len(lack)} of {len(cells)} cells have no raster in {p}")
-    labels_path = a.labels or _newest_overpass_path(a.aoi, REPO / "data" / "labels")
+    labels_path = labels_path or _newest_overpass_path(aoi, REPO / "data" / "labels")
     osm = _overpass_labels(labels_path).reset_index(drop=True)
     osm["area_m2"] = [geodesic_area_m2(g) for g in osm.geometry]
     sindex = osm.sindex
     first = next(iter(models))
     maxp = {m: np.full(len(osm), -1, np.int16) for m in models}  # uint8 max; -1 = not imaged
-    nt = len(CURVE_GRID)
+    nt = len(grid)
     fa = {m: np.zeros(nt, np.int64) for m in models}
+    fa_px = {m: np.zeros(nt, np.int64) for m in models}
     flagged = {m: np.zeros(nt, np.int64) for m in models}
     on_known = {m: np.zeros(nt, np.int64) for m in models}
-    thr8 = np.array(CURVE_GRID, np.float32)
-    area_km2 = 0.0
+    thr8 = np.array(grid, np.float32)
+    area_km2, px_m2 = 0.0, 100.0
     for i, cell in enumerate(cells):
         with rasterio.open(models[first] / f"{cell}.tif") as r:
             tr, crs, shape, px_m2 = r.transform, r.crs, r.shape, abs(r.transform.a * r.transform.e)
@@ -298,18 +390,14 @@ def cmd_curve(a) -> None:
             geoms = hits.geometry.to_crs(crs)
             known = rio_features.rasterize([(g, 1) for g in geoms], out_shape=shape, transform=tr,
                                            all_touched=True).astype(bool)
-            for idx, g in zip(hits.index, geoms):
-                o = rio_features.rasterize([(g, 1)], out_shape=shape, transform=tr,
-                                           all_touched=True).astype(bool)
-                if o.any():
-                    outlines.append((idx, o))
+            outlines = _outline_windows(zip(hits.index, geoms), tr, shape)
         for m, p in models.items():
             with rasterio.open(p / f"{cell}.tif") as r:
                 prob = r.read(1)
             if prob.shape != shape:
                 raise SystemExit(f"{m} {cell}: not on {first}'s grid")
-            for idx, o in outlines:
-                maxp[m][idx] = max(maxp[m][idx], int(prob[o].max()))
+            for idx, r0, r1, c0, c1, o in outlines:
+                maxp[m][idx] = max(maxp[m][idx], int(prob[r0:r1, c0:c1][o].max()))
             pf = prob.astype(np.float32) / 255.0
             for j, t in enumerate(thr8):
                 on = pf >= t
@@ -317,9 +405,10 @@ def cmd_curve(a) -> None:
                 on_known[m][j] += int((on & known).sum())
                 lab, n, size = _objects(on)
                 if n:
-                    touch = _touching(lab, n, known)
-                    fa[m][j] += int(((size >= MIN_PX) & ~touch)[1:].sum())
-        if i % 100 == 0:
+                    alone = ((size >= MIN_PX) & ~_touching(lab, n, known))[1:]
+                    fa[m][j] += int(alone.sum())
+                    fa_px[m][j] += int(size[1:][alone].sum())
+        if log_every and i % log_every == 0:
             print(f"{i}/{len(cells)} {cell}", flush=True)
     inst = osm[["placement", "area_m2"]].copy()
     for m in models:
@@ -329,14 +418,43 @@ def cmd_curve(a) -> None:
               "ground_ge400": (inst.placement == "ground") & (inst.area_m2 >= 400)}
     rows = []
     for m in models:
-        for j, t in enumerate(CURVE_GRID):
+        for j, t in enumerate(grid):
             r = dict(model=m, thr=t, unmapped_objects_per_1000km2=round(fa[m][j] / area_km2 * 1e3, 2),
+                     unmapped_km2=round(fa_px[m][j] * px_m2 / 1e6, 3),
                      flagged_km2=round(flagged[m][j] * px_m2 / 1e6, 2),
                      flagged_on_mapped=round(on_known[m][j] / max(flagged[m][j], 1), 4))
             for g, msk in groups.items():
-                r[g] = round(float((inst.loc[msk, f"p_{m}"] >= t).mean()), 4)
+                r[g] = round(float((inst.loc[msk, f"p_{m}"] >= t).mean()), 4) if msk.any() \
+                    else float("nan")
             rows.append(r)
-    cur = pd.DataFrame(rows)
+    return pd.DataFrame(rows), inst, groups, area_km2, labels_path
+
+
+def paired_lines(inst: pd.DataFrame, groups: dict, specs: list[str]) -> list[str]:
+    """`name@thr` hit rates per installation group against the first spec (McNemar)."""
+    from compare_backbones import mcnemar_exact
+
+    def hit(spec):
+        m, _, t = spec.partition("@")
+        return inst[f"p_{m}"] >= float(t)
+
+    base, lines = hit(specs[0]), []
+    for spec in specs[1:]:
+        h = hit(spec)
+        for g, msk in groups.items():
+            gain, loss = int((h & ~base)[msk].sum()), int((~h & base)[msk].sum())
+            lines.append(f"{spec} vs {specs[0]} {g}: {h[msk].mean():.3f} vs "
+                         f"{base[msk].mean():.3f} (+{gain}/-{loss}, p={mcnemar_exact(gain, loss):.2g})")
+    return lines
+
+
+def cmd_curve(a) -> None:
+    d = a.out_dir or SCAN / a.aoi
+    d.mkdir(parents=True, exist_ok=True)
+    cells = (a.cells_file or SCAN / a.aoi / "cells.txt").read_text().split()
+    models = _model_dirs(a.aoi, a.model)
+    extra = [float(s.partition("@")[2]) for s in a.paired] + list(a.threshold)
+    cur, inst, groups, area_km2, _ = curve_table(a.aoi, cells, models, a.labels, extra)
     tag = "_".join(models)
     cur.to_csv(d / f"curve_{tag}.csv", index=False)
     inst.to_parquet(d / f"curve_{tag}_installations.parquet")
@@ -344,16 +462,7 @@ def cmd_curve(a) -> None:
              + ", ".join(f"{g} n={int(msk.sum())}" for g, msk in groups.items()),
              cur.to_string(index=False)]
     if len(a.paired) > 1:
-        def hit(spec):
-            m, _, t = spec.partition("@")
-            return inst[f"p_{m}"] >= float(t)
-        base = hit(a.paired[0])
-        for spec in a.paired[1:]:
-            h = hit(spec)
-            for g, msk in groups.items():
-                gain, loss = int((h & ~base)[msk].sum()), int((~h & base)[msk].sum())
-                lines.append(f"{spec} vs {a.paired[0]} {g}: {h[msk].mean():.3f} vs "
-                             f"{base[msk].mean():.3f} (+{gain}/-{loss}, p={mcnemar_exact(gain, loss):.2g})")
+        lines += paired_lines(inst, groups, a.paired)
     (d / f"curve_{tag}.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
@@ -433,6 +542,11 @@ def main() -> int:
     s.add_argument("--n", type=int, default=1000)
     s.add_argument("--seed", type=int, default=20261106)
     s.add_argument("--ref-dir", type=Path)
+    s.add_argument("--composites-only", action="store_true",
+                   help="sample composited cells whether or not a reference raster exists")
+    s.add_argument("--away-from-training", action="store_true",
+                   help="only cells holding none of the AOI's own train/buffer chips")
+    s.add_argument("--out-dir", type=Path, help="default data/sheet_scan/<aoi>")
     c = sub.add_parser("compare")
     c.add_argument("--aoi", default="south_africa")
     c.add_argument("--name", required=True, help="the candidate's run name under data/sheet_scan/<aoi>/")
@@ -450,6 +564,9 @@ def main() -> int:
     k.add_argument("--paired", nargs="+", default=[], help="name@thr ...; the first is the base")
     k.add_argument("--labels", type=Path)
     k.add_argument("--cells-file", type=Path, help="default data/sheet_scan/<aoi>/cells.txt")
+    k.add_argument("--threshold", type=float, nargs="+", default=[],
+                   help="thresholds to add to the grid (a shipped one off the grid)")
+    k.add_argument("--out-dir", type=Path, help="default data/sheet_scan/<aoi>")
     b = sub.add_parser("blobs")
     b.add_argument("--aoi", default="south_africa")
     b.add_argument("--model", action="append", default=[], help=m + "; repeat")

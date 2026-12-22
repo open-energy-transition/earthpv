@@ -92,11 +92,16 @@ def main() -> int:
     ap.add_argument("--out", type=Path, help="default results/<aoi>_checkpoint_decision.json")
     ap.add_argument("--fixed-threshold", action="store_true",
                     help="the comparison before 2026-11-06: both at 0.3, precision not matched")
+    ap.add_argument("--v5-threshold", type=float, default=None,
+                    help="the baseline's operating threshold chosen on whole cells "
+                         "(scripts/pick_threshold_wholecell.py); with --local-threshold, scores "
+                         "both there and skips precision matching")
     a = ap.parse_args()
 
     from earthpv.evaluate import evaluate
 
-    grid = tuple(sorted(set(GRID) | {a.local_threshold, FIXED_THRESHOLD}))
+    grid = tuple(sorted(set(GRID) | {a.local_threshold, FIXED_THRESHOLD}
+                        | ({a.v5_threshold} if a.v5_threshold is not None else set())))
     scores, reports = {}, {}
     for name, ckpt in (("local", a.local), ("v5", a.v5)):
         rep = evaluate(aoi=a.aoi, checkpoint=Path(ckpt), chips_dir=Path("data/chips"),
@@ -110,6 +115,18 @@ def main() -> int:
     ship = {"local": FIXED_THRESHOLD, "v5": FIXED_THRESHOLD}
     if a.fixed_threshold:
         matching = "fixed threshold 0.3 for both (pre-2026-11-06 comparison)"
+    elif a.v5_threshold is not None:
+        # Thresholds chosen on whole cells (pick_threshold_wholecell.py): score both there,
+        # no precision matching -- the guard limit was applied when they were chosen.
+        tl, tv = a.local_threshold, a.v5_threshold
+        matching = f"thresholds chosen on whole cells: local {tl}, v5 {tv}"
+        ship = {"local": tl, "v5": tv}
+        for name, t in (("local", tl), ("v5", tv)):
+            m = _at(reports[name], t)
+            scores[name].update(recall_ge500=m["recall_ge500"], pixel_iou=m["pixel_iou"],
+                                detected_ge500=m["detected_ge500"], matched=m,
+                                at_fixed_threshold=_at(reports[name], FIXED_THRESHOLD))
+        print(f"whole-cell thresholds: {matching}", flush=True)
     else:
         tl = a.local_threshold
         target = _at(reports["local"], tl)["precision"]

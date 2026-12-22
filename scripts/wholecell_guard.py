@@ -82,6 +82,9 @@ def main() -> int:
     ap.add_argument("--keep-rasters", action="store_true")
     ap.add_argument("--cells-file", type=Path,
                     help="use these cells instead of drawing a sample (e.g. an earlier scan's)")
+    ap.add_argument("--train-index", type=Path, action="append", default=[],
+                    help="extra chip index whose train/buffer chips also exclude cells (the "
+                         "training corpus of a replay or merged run); repeatable")
     ap.add_argument("--chosen-prob-dir", type=Path,
                     help="existing rasters of the chosen model (e.g. a published national run's "
                          "data/predictions/<aoi>/prob), used when they hold every sampled cell")
@@ -94,7 +97,8 @@ def main() -> int:
         cells = a.cells_file.read_text().split()
         info = dict(aoi=a.aoi, n=len(cells), cells_from=str(a.cells_file), away_from_training=None)
     else:
-        cells, info = sample_cells(a.aoi, a.n, a.seed, away_from_training=True)
+        cells, info = sample_cells(a.aoi, a.n, a.seed, away_from_training=True,
+                                   train_index=a.train_index or None)
         info["away_from_training"] = True
     if not a.cells_file and len(cells) < MIN_CELLS:
         print(f"only {len(cells)} cells hold no training chip; sampling all cells instead "

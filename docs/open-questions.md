@@ -1014,3 +1014,54 @@ every verdict. Staging re-pointed them with `scripts/building_layer_remap_review
 - republishing Belgium and the Netherlands on OSM-first or EUBUCCO, after the verdict keying;
 - Germany: refit roofclf on EUBUCCO's ALKIS/LoD2 footprints and rescore the country (hours),
   the test the 2026-09 OSM-footprint pass left confounded.
+
+### 29. New-atlas defaults: whole-cell thresholds, hard negatives, and the ResNet rule (measured 2026-12-22)
+
+**What changed.** The Italy segmentation experiments (2026-12-20 to 22) measured four models
+on the same 150 whole cells away from training (13,890 km&sup2;): the released v28 zero-shot
+draws 176.9 unmapped objects per 1,000 km&sup2; at 0.3, the v28 replay fine-tune 115.2, the
+from-scratch ResNet 56.1, and the published TerraMind-tiny v34 43.05 at 0.7. The fine-tune
+won every chip comparison (recall over installations of 500 m&sup2; and up 0.770 against
+v34's 0.658 at matched precision) and then failed the 2026-12-10 whole-cell guard (limit
+65.57), so v34 keeps shipping; the from-scratch model lost every chip comparison and is the
+only ResNet that passes the guard. Chip holdouts and whole cells rank the models almost
+oppositely. [Register entry](experiments.md#italy-fine-tuning-the-released-v28-against-retraining-from-scratch-2026-12-22).
+
+**What is still open.** The default for new atlases, five parts:
+
+1. **Ship thresholds from whole cells.** Implemented 2026-12-22 in
+   `scripts/pick_threshold_wholecell.py`, wired into `run_country_compute.sh` as the `wc_thr`
+   stage between pick and decide: the baseline keeps its established threshold (the reference
+   standard); the local model takes the lowest curve threshold matching the baseline's
+   false-alarm rate (Indonesia precedent: v61r shipped at 0.95, owner 2026-11-26). Confirmed
+   on Italy: the fine-tune is flagged at 0.99 (meets the budget nowhere), the from-scratch
+   model takes 0.95 and then beats v34 on the chips (recall 0.686 against 0.645) and passes
+   the guard (43.27 against 43.05) -- under the new flow it, not v34, would be Italy's ship
+   candidate. Open: the budget ratio (default 1.0x match; `--ratio 0.5` lets the local model
+   drop to 0.1, measured -- which policy do we want?), and whether the baseline's threshold
+   should itself be whole-cell-chosen per country (Indonesia used v28 at 0.98).
+2. **Hard negatives as a standard stage.** Wired 2026-12-22: when
+   `data/labels/<aoi>_hardneg_centers.parquet` exists, the country run cuts the chips and
+   merges them into training. Open: producing the centers per country (the land-cover class
+   choice is regional -- oil palm is tropical, Italy's and Spain's confusers are unmeasured).
+   Country-chip oversampling already defaults (`REPEAT`, capped x8).
+3. **The guard non-skippable and fatal.** Wired 2026-12-22: script failure now stops the
+   run; the inference-started skip stays for old runs with a loud warning. Open: retro-running
+   the guard for atlases decided before 2026-12-10 (Italy's v34 among them; it passes easily
+   against the release, 43.05 against 176.9).
+4. **Away-from-training sampling reads the training corpus.** Implemented 2026-12-22
+   (`--train-index` in `sample_cells`, `wholecell_guard.py`, `pick_threshold_wholecell.py`;
+   the country run passes the config's `data.index_path`), so a replay fine-tune is out of
+   sample. Confirmed on Italy: the pool drops from 1,145 to 1,143 cells and the draw avoids
+   the combined corpus's chips by construction.
+5. **The ResNet default itself.** On Italy the TerraMind-tiny incumbent beats every
+   ResNet-50 on false sheets (43.05 against 56.1 to 176.9). The 2026-11-19 rule has one
+   country success (Indonesia, with hard negatives and a whole-cell threshold) and one
+   failure (Italy, without).
+
+**What would settle it.** Redo Italy or Spain with the full v61r ingredient list -- hard
+negatives, own chips oversampled, whole-cell threshold: if the ResNet passes the guard
+against the incumbent with better recall, the default is confirmed with the recipe fixed; if
+not, the no-TerraMind rule (owner, 2026-11-19) deserves a revisit for conservative
+landscapes. Parts 1-4 are code (implemented and confirmed on Italy, 2026-12-22); part 5, the
+ratio policy in part 1, and the retro-guards in part 3 are the owner's call.
