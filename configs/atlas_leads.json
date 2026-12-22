@@ -1881,6 +1881,39 @@
         "blobs": 94
       }
     },
+    "tunisia": {
+      "file": "tunisia_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/tunisia_pv_new_leads.geojson",
+      "n": 674,
+      "size_bytes": 569154,
+      "osm_as_of": "2026-12-22",
+      "min_distance_m": 100,
+      "made": "2026-12-22",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 2,
+        "review": 2,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 38
+      },
+      "blobs": {
+        "file": "tunisia_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/tunisia_pv_blob_leads.geojson",
+        "n": 0,
+        "size_bytes": 204,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 1
+      }
+    },
     "turkiye": {
       "file": "turkiye_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/turkiye_pv_new_leads.geojson",

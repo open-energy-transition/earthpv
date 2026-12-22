@@ -3304,6 +3304,10 @@ INTERACTIVE = [
     # as planned were left out by the owner (configs/osm_lifecycle_overrides.yaml).
     # docs/results/kosovo.md explains.
     ("results/kosovo_pv_evidence_atlas.html", "kosovo_pv_evidence_atlas.html"),
+    # Tunisia (2026-12-22, issue #58), a first iteration with its blob and large-installation
+    # reviews done and the parks judged solar mapped in OpenStreetMap: segmentation-only, on
+    # the general v28 (the localized retrain is requested). docs/results/tunisia.md explains.
+    ("results/tunisia_pv_evidence_atlas.html", "tunisia_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

@@ -2257,6 +2257,26 @@ aois:
       "0020_0015", "0021_0013", "0021_0014", "0021_0015", "0022_0013", "0022_0014", "0023_0013", "0023_0014",
       "0024_0013", "0024_0014",
     ]
+
+  # Added by scripts/new_region.py. No source_region key, so chips and compose fetch
+  # from Planetary Computer STAC rather than a local composite cache.
+  tunisia:
+    bbox: [7.51, 30.22, 11.61, 37.55]
+    division: { name: Tunisia, country: TN, subtype: country, iso3: TUN }
+    # On the global 0.1 degree lattice (snapped down from the bbox corner), so this country's
+    # cells are global cells.
+    grid_origin: [7.5, 30.2]
+    compose_window: ["2026-04-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Ariana (geoBoundaries ADM1), 3 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 15 of
+    # 101 dissolved >= 400 m2 positives (14.9%); the largest
+    # region (Nabeul, 31) is never the holdout.
+    val_tiles: [
+      "0025_0067", "0026_0067", "0026_0068",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

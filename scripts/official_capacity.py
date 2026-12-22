@@ -1117,6 +1117,43 @@ PUBLISHED: dict[str, list[dict]] = {
                  "panel (DC) or inverter (AC) capacity. No breakdown below the province is "
                  "published.",
     }],
+    # ---- Tunisia (2026-12-22; imagery Apr-Sep 2026). Read on 2026-12-22 from the document
+    # `url` names; the comments quote it. ONEM publishes national figures only, no split by
+    # governorate, so no regions are entered.
+    "tunisia": [{
+        "id": "onem",
+        "name": "ONEM",
+        "title": "Conjoncture energetique, septembre 2026 (pp. 34, 37, 38)",
+        "publisher": "Observatoire National de l'Energie et des Mines (Ministry of Industry, "
+                     "Mines and Energy)",
+        "kind": "statistics",
+        "url": "https://www.energiemines.gov.tn/fileadmin/docs-u1/"
+               "Conjoncture_%C3%A9nerg%C3%A9tique__septembre_2026.pdf",
+        "as_of": "2026-09-30",
+        # The bulletin gives no PV total; `mw` is the sum of its rows in service at the end of
+        # September 2026. p. 34: "environ 543 MW de toitures photovoltaiques ont ete installee
+        # a fin septembre 2026 dans le secteur residentiel et 150 MW sur la moyenne et la haute
+        # tension dans les secteurs industriel, tertiaire et agrigulture" [sic]; p. 38 repeats
+        # them (AUTOPRODUCTION, Basse tension "Environ 543 MW installes", MT/HT "Mise en
+        # service des projets d'une puissance totale de 150 MW"). p. 37, CONCESSION: "Projet
+        # Kairouan de 100MW: Mise en service en decembre 2025", "Projet de Sidi Bouzid de 50 MW
+        # Mise en service en avril 2026", "Projet de Tozeur 50 MW: Mise en service en avril
+        # 2026" = 200 MW. p. 38, AUTORISATION: programme 2017-2020 "Mise en service de 18
+        # projets: 04 projets de 10 MW chacun. 14 Projets de 1MW chacun" = 54 MW; 5th call
+        # "Mise en service de 05 projets: 04 projets de 2 MW chacun. 01 projet de 1 MW" = 9 MW;
+        # STEG: "Centrale photovoltaique Tozeur 1 de 10MW" (Apr 2022) and "Tozeur 2 de 10MW"
+        # (Jun 2022) = 20 MW. 543 + 150 + 200 + 54 + 9 + 20 = 976. Units "MW" as printed, AC
+        # or DC not stated (the Kairouan plant is 120 MWp per its developer, so the 100 MW is
+        # likely AC). Downloaded and read 2026-12-22.
+        "mw": 976.0,
+        "scope": "All solar PV in service at the end of September 2026, the last day of the "
+                 "imagery window, from the energy ministry's monthly bulletin, summed here from "
+                 "its rows (the bulletin prints no total): about 543 MW of low-voltage "
+                 "residential rooftops, 150 MW of medium- and high-voltage self-generation, "
+                 "200 MW of concession plants, 63 MW under the authorization regime and the "
+                 "utility's 20 MW. Given in MW, without saying whether panel (DC) or inverter "
+                 "(AC) capacity.",
+    }],
 }
 
 IRENA_URL = ("https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/"
