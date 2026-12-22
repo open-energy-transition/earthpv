@@ -1,7 +1,7 @@
 # Written by scripts/official_capacity.py; do not edit by hand.
 note: 'Figures each evidence atlas draws beside its own in ''Against other figures''. None is ground truth
   for the atlas: `scope` says what each counts.'
-retrieved: '2026-11-25'
+retrieved: '2026-12-22'
 aois:
   albania:
   - id: ere
@@ -1347,6 +1347,20 @@ aois:
       Winkler: 250.0
     regions_scope: 'Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
       are outside these figures. Not drawn here: Yoakum County (300 MW), where no cell was imaged.'
+  tunisia:
+  - id: onem
+    name: ONEM
+    title: Conjoncture energetique, septembre 2026 (pp. 34, 37, 38)
+    publisher: Observatoire National de l'Energie et des Mines (Ministry of Industry, Mines and Energy)
+    kind: statistics
+    url: https://www.energiemines.gov.tn/fileadmin/docs-u1/Conjoncture_%C3%A9nerg%C3%A9tique__septembre_2026.pdf
+    as_of: '2026-09-30'
+    mw: 976.0
+    scope: 'All solar PV in service at the end of September 2026, the last day of the imagery window,
+      from the energy ministry''s monthly bulletin, summed here from its rows (the bulletin prints no
+      total): about 543 MW of low-voltage residential rooftops, 150 MW of medium- and high-voltage self-generation,
+      200 MW of concession plants, 63 MW under the authorization regime and the utility''s 20 MW. Given
+      in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   turkiye:
   - id: teias
     name: TEİAŞ
