@@ -162,6 +162,7 @@ def main() -> int:
         sample=dict(info, cells_file=str(work / "cells.txt"), area_km2=round(area_km2, 1),
                     labels=str(labels),
                     mapped={g: int(m.sum()) for g, m in groups.items()}),
+        prob_dirs={k: str(v) for k, v in dirs.items()},
         curve=cur.to_dict(orient="records"),
     )
     path = a.out or REPO / "results" / f"{a.aoi}_wholecell_thresholds.json"
