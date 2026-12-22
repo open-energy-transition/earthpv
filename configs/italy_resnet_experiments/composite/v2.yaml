@@ -1,0 +1,35 @@
+# Italy-only, small-cell composite ablation, v2: scene-order-safe batched SCL reads.
+# v1 outputs were quarantined because odc.stac sorted scenes before scores were assigned.
+aoi: italy
+version: v2
+experimental_root: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/italy_resnet_experiments
+production_composites: /home/tobi/earthpv_composites/italy
+window: ["2026-05-01", "2026-09-30"]
+grid_origin: [6.6, 35.4]
+cell_deg: 0.1
+max_scenes: 12
+max_cloud: 30
+resampling: nearest
+provider: earth-search
+
+# A changes only scene ranking; B changes only reduction of the same selected items.
+# SCL cloudiness is 1 - (SCL 4/5/6/7 pixels / all cell pixels), so cloud, shadow,
+# snow and missing SCL are all unusable. Strict cloud classes are recorded separately.
+scl_cloud_classes: [1, 3, 8, 9, 10]
+
+# Per band and pixel: bright-only robust outliers are removed; clean enough stacks use
+# the inlier mean. Low-n or too-few-inlier stacks fall back to the ordinary median.
+# Dark observations are never rejected by the outlier mask.
+adaptive:
+  min_observations: 4
+  min_inliers: 3
+  min_inlier_fraction: 0.5
+  robust_z: 3.5
+  mad_scale: 1.4826
+  min_delta_dn: 50.0
+
+variants:
+  tile-median: {ranking: tile, reducer: median}
+  scl-median: {ranking: scl, reducer: median}
+  tile-adaptive: {ranking: tile, reducer: adaptive}
+  scl-adaptive: {ranking: scl, reducer: adaptive}

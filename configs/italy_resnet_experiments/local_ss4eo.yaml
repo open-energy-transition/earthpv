@@ -1,0 +1,44 @@
+# Italy controlled ResNet experiment: current localized recipe from SSL4EO-S12.
+# Pair with ft28.yaml: identical corpus, seed, architecture, loss and snapshots.
+# Experimental outputs only; this does not replace Italy's published v34 model.
+data:
+  index_path: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/italy_resnet_experiments/chips/combined_v28_italy/index.parquet
+  batch_size: 8
+  num_workers: 4
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    backbone: ssl4eos12_resnet50_sentinel2_all_moco
+    backbone_pretrained: true
+    backbone_model_bands: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+                           NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    backbone_out_indices: [0, 1, 2, 3, 4]
+    necks: []
+    decoder: UNetDecoder
+    decoder_channels: [256, 128, 64, 32, 32]
+    num_classes: 2
+    rescale: true
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 1.0e-4
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 60
+  accumulate_grad_batches: 2
+
+# Set for a reproducible paired comparison; the older localized configs were unseeded.
+seed: 1
+checkpoint_dir: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/italy_resnet_experiments/models/local_ss4eo
+patience: 8
+monitor: val/mIoU
+monitor_mode: max
+snapshots: {keep_last: 12}
+resume: true

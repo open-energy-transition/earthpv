@@ -1,0 +1,56 @@
+# Italy experimental native-10 m ResNet refinement: released-v28 initialization + replay.
+# Pair with ft28.yaml: identical corpus, seed, loss, schedule, EMA, jitter and snapshots.
+# The new stem and refinement layers start fresh; every pre-existing v28 weight must load.
+data:
+  index_path: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/italy_resnet_experiments/chips/combined_v28_italy/index.parquet
+  batch_size: 8
+  num_workers: 4
+  jitter: {p: 0.5, gain: 0.07, offset: 0.01}
+
+task:
+  model_factory: EncoderDecoderFactory
+  model_args:
+    backbone: earthpv_resnet50_fullres
+    backbone_pretrained: true
+    backbone_model_bands: [BLUE, GREEN, RED, RED_EDGE_1, RED_EDGE_2, RED_EDGE_3,
+                           NIR_BROAD, NIR_NARROW, SWIR_1, SWIR_2]
+    backbone_out_indices: [0, 1, 2, 3, 4]
+    necks: []
+    decoder: EarthpvResNetFullResUNetDecoder
+    decoder_channels: [256, 128, 64, 32, 32]
+    num_classes: 2
+    rescale: true
+  loss: tversky
+  tversky_args: {alpha: 0.3, beta: 0.7, gamma: 1.0}
+  class_weights: [0.25, 0.75]
+  ignore_index: -1
+  lr: 3.0e-5
+  optimizer: AdamW
+  optimizer_hparams:
+    weight_decay: 0.05
+  scheduler: SequentialLR
+  scheduler_hparams:
+    interval: step
+    schedulers:
+      LinearLR: {start_factor: 0.1, end_factor: 1.0, total_iters: 300}
+      CosineAnnealingLR: {T_max: 14490, eta_min: 1.0e-6}
+    milestones: [300]
+  freeze_backbone: false
+  plot_on_val: false
+
+trainer:
+  max_epochs: 6
+  accumulate_grad_batches: 2
+
+seed: 1
+early_stopping: false
+ema: {decay: 0.999}
+init_from: data/models/release/earthpv_segmentation_v28.ckpt
+init_from_allowed_missing_prefixes:
+  - "model.encoder.stem_full."
+  - "model.decoder.refine."
+snapshots: {keep_last: 12}
+checkpoint_dir: /run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/italy_resnet_experiments/models/fullres_ft28
+resume: true
+monitor: val/mIoU
+monitor_mode: max
