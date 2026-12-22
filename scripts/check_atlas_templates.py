@@ -132,7 +132,25 @@ PUBLISHED = {
     "finland_pv_evidence_atlas.html": ("finland", "Finland"),
     "norway_pv_evidence_atlas.html": ("norway", "Norway"),
     "ireland_pv_evidence_atlas.html": ("ireland", "Ireland"),
+    "romania_pv_evidence_atlas.html": ("romania", "Romania"),
+    "serbia_pv_evidence_atlas.html": ("serbia", "Serbia"),
+    "bosnia_herzegovina_pv_evidence_atlas.html": ("bosnia_herzegovina", "Bosnia and Herzegovina"),
+    "north_macedonia_pv_evidence_atlas.html": ("north_macedonia", "North Macedonia"),
+    "japan_pv_evidence_atlas.html": ("japan", "Japan"),
+    "florida_pv_evidence_atlas.html": ("florida", "Florida"),
+    "oregon_pv_evidence_atlas.html": ("oregon", "Oregon"),
+    "washington_pv_evidence_atlas.html": ("washington", "Washington"),
+    "canada_pv_evidence_atlas.html": ("canada", "Canada"),
+    "shandong_pv_evidence_atlas.html": ("shandong", "Shandong"),
+    "jiangsu_pv_evidence_atlas.html": ("jiangsu", "Jiangsu"),
+    "albania_pv_evidence_atlas.html": ("albania", "Albania"),
+    "montenegro_pv_evidence_atlas.html": ("montenegro", "Montenegro"),
+    "moldova_pv_evidence_atlas.html": ("moldova", "Moldova"),
+    "kosovo_pv_evidence_atlas.html": ("kosovo", "Kosovo"),
 }
+# Not listed, on purpose: europe_pv_evidence_atlas.html (EuropePV, scripts/europepv_page.py;
+# build_atlas_pages.REGIONS) joins the country atlases, so it names each of them by design.
+# The checks of every published page below (the Capacity switch, title links) still hold it.
 
 
 def _visible_text(html: str) -> str:

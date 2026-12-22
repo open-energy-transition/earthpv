@@ -3,7 +3,7 @@
 # Switzerland, national, a member of the europe regional atlas (configs/combined/europe.yaml),
 # set up 2026-11-25 by scripts/regional_atlas.py. No calibration quadrats, so the builder's
 # default no-ground-truth text stands for the segmentation. Since 2026-12-02 the rooftop half
-# below 400 m2 is roof area priced against the BFE plant register per commune
+# below 400 m2 is roofband, roof area priced against the BFE plant register per commune
 # (`small_rooftop`; configs/external/pv_registers.yaml, scripts/sub400_band.py, fit in
 # results/sub400_band/switzerland_fit.json). The segmentation is
 # a ResNet-50 localized on Switzerland's own OpenStreetMap labels and ships only if it beats v28 on
@@ -46,7 +46,8 @@ small_rooftop:
 confidence:
   caveats:
     - >-
-      <b>Rooftops below 400 m&sup2; are estimated from roof area, not detected.</b> No area of
+      <b>Rooftops below 400 m&sup2; are estimated by roofband, from roof area, not
+      detected.</b> No area of
       Switzerland has been checked panel by panel against the imagery, so no rooftop
       classifier is calibrated here, and the segmentation model only outlines arrays of
       roughly 400 m&sup2; and up. Below that, the roof area of buildings of 200-400 m&sup2; is

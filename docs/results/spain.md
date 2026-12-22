@@ -14,8 +14,8 @@ Balearics; the Canaries are on it too, a pan to the south-west, and in every fig
 
 | | |
 | --- | --- |
-| Verified | **39,379.3 MWp** (90% 28,162 to 55,883) |
-| Best estimate | **41,776.7 MWp** (90% 37,232 to 56,235) |
+| Verified | **39,193.6 MWp** (90% 28,034 to 55,615) |
+| Best estimate | **41,591.0 MWp** (90% 37,096 to 56,003) |
 | Generation at Best | 65.0 TWh a year (90% 57.9 to 87.5), at a PVGIS yield of 1,556 kWh/kWp |
 | Grid | 5,712 imaged cells of 0.1&deg;, of the 5,752 that cover the country; 17 regions (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, May to September 2026; median scene 2 August, middle half 7 July to 2 September |
@@ -63,6 +63,17 @@ even here than the map suggests.
 holding mapped solar. On the owner's decision Spain images every cell with at least one building
 (5,712 cells rather than about 1,900), because the unmapped parks of a ground-mount country sit
 on thinly built land.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 1 park as planned (about 2 MWp had it been built) and 9 parks as under
+construction (418 MWp of outline, 63 MWp of it showing panels on Sentinel-2) in Spain. The
+first build counted every one mapped with a solar source tag as built. Since 17 December 2026 a
+planned or disused park is left out and one under construction counts only for the share of its
+outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 39,379.3 to 39,193.6 MWp and Best from
+41,776.7 to 41,591.0 MWp. The map draws the planned parks with a dotted outline and the parks
+under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -172,8 +183,8 @@ them yet.
 The model's own estimate is **13,741.6 MWp** (`est_mwp_rc`), 13,674.7 of it ground. Without a
 recall reference it equals the precision-weighted `est_mwp_cal`.
 
-**Verified is the hand-mapped layer at the two constants, plus the thermal plants.** 19,428
-reference features after dissolving, 4,083 of them 400 m&sup2; and up: 36,795.8 MWp of ground,
+**Verified is the hand-mapped layer at the two constants, plus the thermal plants.** 19,423
+reference features after dissolving, 4,079 of them 400 m&sup2; and up: 36,610.1 MWp of ground,
 200.5 of rooftop and 2,383.0 of solar thermal. 7,505 of them are matched by a candidate. Best is
 floored at Verified in 964 cells.
 
@@ -182,9 +193,9 @@ floored at Verified in 964 cells.
 | Extremadura | 10,919.5 | 11,086.7 | 1,009.9 |
 | Castilla-La Mancha | 8,114.2 | 8,487.4 | 315.2 |
 | Andalucía | 7,677.1 | 8,056.3 | 960.0 |
-| Castilla y León | 4,169.7 | 4,945.0 | 0 |
-| Aragón | 4,296.4 | 4,430.8 | 0 |
-| Región de Murcia | 1,960.3 | 2,000.4 | 30.0 |
+| Castilla y León | 4,160.5 | 4,935.9 | 0 |
+| Aragón | 4,267.2 | 4,401.6 | 0 |
+| Región de Murcia | 1,815.4 | 1,855.5 | 30.0 |
 | Comunidad Foral de Navarra | 586.3 | 616.7 | 0 |
 | Cataluña | 369.4 | 490.8 | 18.1 |
 | Comunitat Valenciana | 343.6 | 445.3 | 49.8 |
@@ -192,7 +203,7 @@ floored at Verified in 964 cells.
 | Illes Balears | 253.6 | 269.9 | 0 |
 | Comunidad de Madrid | 137.9 | 195.3 | 0 |
 | Canarias | 128.2 | 134.0 | 0 |
-| Galicia | 15.8 | 69.9 | 0 |
+| Galicia | 13.6 | 67.6 | 0 |
 | Principado de Asturias | 12.4 | 48.1 | 0 |
 | País Vasco | 19.2 | 33.9 | 0 |
 | Cantabria | 4.0 | 13.6 | 0 |

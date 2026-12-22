@@ -68,8 +68,9 @@ in the province figures, and they have:
 
 A tagged plant is its nameplate and carries no error of its own. Plants priced from site area
 share one lognormal draw with the measured spread (log-SD 0.41), which, like the kWp
-constants, is the same draw in every country. A page whose country was never checked says so
-(`totals.csp_status.checked: false`) rather than showing zero.
+constants, is the same draw in every country. A country never checked for solar thermal
+plants carries `totals.csp_status.checked: false`; its page shows no solar thermal figure and
+does not report the check.
 
 Best and Verified are otherwise photovoltaic module capacity in MWp; the CSP plants add
 their electric rating in MW, and the page says so wherever it shows them.

@@ -16,9 +16,9 @@ Interactive: [United Kingdom under Countries](../atlas-united-kingdom.md).
 
 | | |
 | --- | --- |
-| Verified | **14,680.7 MWp** (90% 10,484 to 20,932) |
-| Best estimate | **21,228.7 MWp** (90% 17,460 to 27,009) |
-| Generation | 23.1 TWh/yr from Best (90% 19.0 to 29.4), 1,088 kWh/kWp |
+| Verified | **13,313.4 MWp** (90% 9,542 to 18,955) |
+| Best estimate | **20,055.5 MWp** (90% 16,283 to 25,668) |
+| Generation | 21.8 TWh/yr from Best (90% 17.7 to 27.9), 1,088 kWh/kWp |
 | Grid | 3,007 imaged cells of 0.1&deg;, of the 3,688 that cover the country; 4 nations (geoBoundaries ADM1; the Isle of Man and the Channel Islands are outside) |
 | Imagery | Sentinel-2 L2A, March to October 2026 (a per-city check of clear days found April to September too cloudy for Manchester, Newcastle, Cardiff and Inverness), median scene 24 June 2026 |
 | Model | `v49r_resnet50_united_kingdom` epoch 19 at threshold 0.98, a localized ResNet-50 |
@@ -30,10 +30,10 @@ Interactive: [United Kingdom under Countries](../atlas-united-kingdom.md).
     the 400 m&sup2; segmentation floor, rooftop capacity is roof area priced against DESNZ's
     domestic PV per constituency: it puts the household fleet where the roofs are, at the
     level the register sets in each nation, and cannot see one street's uptake from the next.
-    Best is 7,804.8 MWp rooftop and 13,466.1 MWp ground. DESNZ counts **23,402.1 MW** of solar PV at the end
+    Best is 7,762.6 MWp rooftop and 12,292.9 MWp ground. DESNZ counts **23,402.1 MW** of solar PV at the end
     of September 2026 across about 2.16 million installations ([Solar photovoltaics
     deployment](https://www.gov.uk/government/statistics/solar-photovoltaics-deployment)), so
-    Best is about 91% of it; small systems on schools, farms and businesses are in that figure
+    Best is about 86% of it; small systems on schools, farms and businesses are in that figure
     and not in Best. Panels imported from China from January 2017 to August 2026 come to
     **16,314 MW** ([Ember](https://ember-energy.org/data/china-solar-exports-data/)), but the
     page does not call that a ceiling: about half of the United Kingdom's fleet was built before
@@ -41,6 +41,17 @@ Interactive: [United Kingdom under Countries](../atlas-united-kingdom.md).
     from China since 2017.
 
 None of these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 22 parks as planned (about 1,056 MWp had they been built), 2 parks as
+disused and 41 parks as under construction (1,338 MWp of outline, 640 MWp of it showing panels
+on Sentinel-2) in the United Kingdom. The first build counted every one mapped with a solar
+source tag as built. Since 17 December 2026 a planned or disused park is left out and one under
+construction counts only for the share of its outline the model lights up ([Planned and
+under-construction parks](../methods/osm-lifecycle.md)): Verified went from 14,680.7 to
+13,313.4 MWp and Best from 21,228.7 to 20,055.5 MWp. The map draws the planned parks with a
+dotted outline and the parks under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -203,20 +214,20 @@ measured better than one for the country, and has priced the page since 3 Decemb
 
 ## What the page holds
 
-- **Verified** is 577,096 OpenStreetMap features, 4,123 of them 400 m&sup2; and up holding
-  14,122.2 MWp. Best adds 6,548.0 MWp, almost all of it the household roofs above; the
-  per-cell floor (Verified plus whatever a person judged solar) lifts Best in 169 cells.
-- **Hand-mapped rooftops**: 572,973 OpenStreetMap features below 400 m&sup2; hold 558.5 MWp,
+- **Verified** is 577,030 OpenStreetMap features, 4,098 of them 400 m&sup2; and up holding
+  12,754.9 MWp. Best adds 6,742.1 MWp, almost all of it the household roofs above; the
+  per-cell floor (Verified plus whatever a person judged solar) lifts Best in 161 cells.
+- **Hand-mapped rooftops**: 572,932 OpenStreetMap features below 400 m&sup2; hold 558.4 MWp,
   the work of the United Kingdom's rooftop mapping.
-- By nation, England 17,847.4, Wales 1,417.0, Scotland 821.0 and Northern Ireland 345.3 MWp,
-  against DESNZ's 20,111.2, 1,836.1, 939.3 and 424.8 MW: 89%, 77%, 87% and 81%. At one
+- By nation, England 16,720.2, Wales 1,415.1, Scotland 780.7 and Northern Ireland 345.3 MWp,
+  against DESNZ's 20,111.2, 1,836.1, 939.3 and 424.8 MW: 83%, 77%, 83% and 81%. At one
   constant for the whole country (until 3 December) they were 88%, 74%, 97% and 117%:
   Northern Ireland read above its register because the single constant priced its roofs at
   twice its registered domestic PV (`results/sub400_band/united_kingdom_municipal.csv`).
 - **Solar thermal**: the scan found no concentrated solar power plant tagged with an
   electric output, so the page counts no CSP.
-- **Mapping leads**: 6,360 leads and 73 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 6,360 leads and 73 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

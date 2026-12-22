@@ -1,0 +1,31 @@
+{
+  "aoi": "netherlands",
+  "register": "Statistics Netherlands' count of solar installations up to 15 kWp by municipality",
+  "vintage": "2026-06-30",
+  "resolution": "municipality",
+  "band_m2": [
+    50.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/NLD_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "kwp_per_m2": 0.02898,
+  "kwp_per_m2_ci90": [
+    0.028033,
+    0.030043
+  ],
+  "n_municipalities": 342,
+  "band_km2": 445.337,
+  "truth_mw": 12905.9,
+  "loo_median_ape": 0.1782,
+  "loo_p25_p75_ape": [
+    0.091,
+    0.3259
+  ],
+  "loo_weighted_ape": 0.2319,
+  "spearman": 0.8985,
+  "geography": "measured per municipality"
+}

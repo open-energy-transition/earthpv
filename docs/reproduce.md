@@ -417,19 +417,19 @@ the [experiments register](experiments.md) are optional extras, not alternative 
         --out docs/assets/interactive/pakistan_evidence_atlas.html
     ```
 
-    **`--downloads-manifest`/`--data-release-url` write a collapsed
-    "Download the underlying data" section at the very bottom of the page** -- capacity
-    parquets, calibration boundaries, the pose survey, raw detections, and the model
-    checkpoint, hosted as assets on a dated GitHub Release rather than in `data/` itself
-    (which is gitignored). `--downloads-manifest` is a JSON file of `{file, label, note,
-    size_bytes}` dicts (see `configs/pakistan_atlas_downloads.json` for the Pakistan
-    manifest); `--data-release-url` is the release's asset base URL, joined with each
-    entry's `file` to build its link. Both are a frozen, point-in-time snapshot -- the
-    manifest is not regenerated automatically when the pipeline reruns, so a fresh data
-    drop needs a new GitHub Release plus an updated manifest and `--data-release-url`.
-    Omitting either flag omits the section entirely. The section also always shows a
-    short Overpass query for the current, live state of OSM-mapped PV, since the raw
-    detections in the release will go stale as mappers keep editing.
+    **`--downloads-manifest`/`--data-release-url` list the page's release files in its
+    Data section, after the capacity per cell and the lead cards, under the folded
+    "Download the underlying data" disclosure** -- capacity parquets, calibration
+    boundaries, the pose survey, raw detections, and the model checkpoint, hosted as assets
+    on a dated GitHub Release rather than in `data/` itself (which is gitignored).
+    `--downloads-manifest` is a JSON file of `{file, label, note, size_bytes}` dicts (see
+    `configs/pakistan_atlas_downloads.json` for the Pakistan manifest); `--data-release-url`
+    is the release's asset base URL, joined with each entry's `file` to build its link. Both
+    are a frozen, point-in-time snapshot -- the manifest is not regenerated automatically
+    when the pipeline reruns, so a fresh data drop needs a new GitHub Release plus an updated
+    manifest and `--data-release-url`. Omitting either flag omits the list. The same
+    disclosure holds an Overpass query for the current, live state of OSM-mapped PV, since
+    the raw detections in the release will go stale as mappers keep editing.
 
     **`--imagery-date-range` is a free-text label, not a derived value** -- composites
     for this AOI mix cells `earthpv compose` fetched directly with cells reused from a
@@ -1021,16 +1021,18 @@ whether calibration areas exist and how many, the random-cell validation result,
 figure is a floor rather than an estimate. A segmentation-only atlas that says so plainly is
 more useful than a confident number with no evidence under it.
 
-### Running this with Claude or another coding agent
+### Running this with OpenCode or another coding agent
 
 Most of this pipeline is long-running, resumable and heavily documented, which suits an
-agent well. `CLAUDE.md` in the repository root is the brief: it is the current state of the
-pipeline, its invariants and the mistakes already made, and an agent that has read it will
-avoid most of them.
+agent well. EarthPV recommends [OpenCode](https://opencode.ai/) with **Mistral 5 Nano**
+(`mistral/mistral-5-nano`) for this work. `CLAUDE.md` in the repository root is the brief: it
+is the current state of the pipeline, its invariants and the mistakes already made, and an
+agent that has read it will avoid most of them. For the remote-host, tmux, monitoring and
+sshfs setup, see [Agentic development environment](development-environment.md).
 
 ```bash
 # from the repository root, after forking
-claude
+opencode
 ```
 
 Then give it the country and let it work from the runbook, for example:

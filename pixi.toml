@@ -166,6 +166,7 @@ docs-build = "mkdocs build --strict"
 [feature.ml.tasks]
 train = "python -m earthpv.cli train"
 infer = "python -m earthpv.cli infer"
+training-dashboard = "python scripts/build_training_runs_dashboard.py"
 # Which device infer, train and evaluate will use; exits 0 on a machine with no card.
 gpu-check = "python scripts/gpu_check.py"
 

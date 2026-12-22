@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 44
+n_atlases: 59
 search:
   exclude: true
 ---
@@ -10,11 +10,14 @@ search:
 
 <div class="atlas-links" markdown>
 
+- [Albania](atlas-albania.md){ data-iso="ALB" }
 - [Australia](atlas-australia.md){ data-iso="AUS" }
 - [Austria](atlas-austria.md){ data-iso="AUT" }
 - [Belgium](atlas-belgium.md){ data-iso="BEL" }
+- [Bosnia and Herzegovina](atlas-bosnia-herzegovina.md){ data-iso="BIH" }
 - [Bulgaria](atlas-bulgaria.md){ data-iso="BGR" }
 - [California](atlas-california.md){ data-iso="USA" }
+- [Canada](atlas-canada.md){ data-iso="CAN" }
 - [Chile](atlas-chile.md){ data-iso="CHL" }
 - [Croatia](atlas-croatia.md){ data-iso="HRV" }
 - [Czechia](atlas-czechia.md){ data-iso="CZE" }
@@ -22,6 +25,7 @@ search:
 - [Egypt](atlas-egypt.md){ data-iso="EGY" }
 - [Estonia](atlas-estonia.md){ data-iso="EST" }
 - [Finland](atlas-finland.md){ data-iso="FIN" }
+- [Florida](atlas-florida.md){ data-iso="USA" }
 - [France](atlas-france.md){ data-iso="FRA" }
 - [Germany](atlas-germany.md){ data-iso="DEU" }
 - [Greece](atlas-greece.md){ data-iso="GRC" }
@@ -30,18 +34,28 @@ search:
 - [Indonesia](atlas-indonesia.md){ data-iso="IDN" }
 - [Ireland](atlas-ireland.md){ data-iso="IRL" }
 - [Italy](atlas-italy.md){ data-iso="ITA" }
+- [Japan](atlas-japan.md){ data-iso="JPN" }
+- [Jiangsu](atlas-jiangsu.md){ data-iso="CHN" }
+- [Kosovo](atlas-kosovo.md){ data-iso="" }
 - [Latvia](atlas-latvia.md){ data-iso="LVA" }
 - [Lithuania](atlas-lithuania.md){ data-iso="LTU" }
 - [Luxembourg](atlas-luxembourg.md){ data-iso="LUX" }
 - [Mexico](atlas-mexico.md){ data-iso="MEX" }
+- [Moldova](atlas-moldova.md){ data-iso="MDA" }
+- [Montenegro](atlas-montenegro.md){ data-iso="MNE" }
 - [Morocco](atlas-morocco.md){ data-iso="MAR" }
 - [Namibia](atlas-namibia.md){ data-iso="NAM" }
 - [Netherlands](atlas-netherlands.md){ data-iso="NLD" }
 - [Nigeria](atlas-nigeria.md){ data-iso="NGA" }
+- [North Macedonia](atlas-north-macedonia.md){ data-iso="MKD" }
 - [Norway](atlas-norway.md){ data-iso="NOR" }
+- [Oregon](atlas-oregon.md){ data-iso="USA" }
 - [Pakistan](atlas.md){ data-iso="PAK" }
 - [Poland](atlas-poland.md){ data-iso="POL" }
 - [Portugal](atlas-portugal.md){ data-iso="PRT" }
+- [Romania](atlas-romania.md){ data-iso="ROU" }
+- [Serbia](atlas-serbia.md){ data-iso="SRB" }
+- [Shandong](atlas-shandong.md){ data-iso="CHN" }
 - [Slovakia](atlas-slovakia.md){ data-iso="SVK" }
 - [Slovenia](atlas-slovenia.md){ data-iso="SVN" }
 - [South Africa](atlas-south-africa.md){ data-iso="ZAF" }
@@ -52,6 +66,7 @@ search:
 - [Turkey](atlas-turkiye.md){ data-iso="TUR" }
 - [United Kingdom](atlas-united-kingdom.md){ data-iso="GBR" }
 - [Vietnam](atlas-vietnam.md){ data-iso="VNM" }
+- [Washington](atlas-washington.md){ data-iso="USA" }
 - [Yemen](atlas-yemen.md){ data-iso="YEM" }
 - [Zambia](atlas-zambia.md){ data-iso="ZMB" }
 

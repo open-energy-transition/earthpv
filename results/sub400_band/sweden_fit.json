@@ -1,0 +1,31 @@
+{
+  "aoi": "sweden",
+  "register": "the Swedish Energy Agency's survey of grid-connected PV by kommun",
+  "vintage": "2024-12-31",
+  "resolution": "municipality",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/run/media/tobi/b20cbdca-5a92-4cc0-a21d-48d30839b238/earthpv/vida/SWE_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "kwp_per_m2": 0.015652,
+  "kwp_per_m2_ci90": [
+    0.014977,
+    0.016399
+  ],
+  "n_municipalities": 290,
+  "band_km2": 178.269,
+  "truth_mw": 2790.4,
+  "loo_median_ape": 0.3068,
+  "loo_p25_p75_ape": [
+    0.1435,
+    0.5801
+  ],
+  "loo_weighted_ape": 0.3371,
+  "spearman": 0.8294,
+  "geography": "measured per municipality"
+}

@@ -1,20 +1,26 @@
-# Map the leads with JOSM
+# Map the leads in JOSM
 
-Every country's atlas on the [Countries](../atlas.md) tab links its **confirmed mapping
-leads**, `<country>_pv_confirmed_leads.geojson`, largest first: places where the segmentation
-model outlined a solar array in Sentinel-2 imagery more than 100 m from every solar
-installation in OpenStreetMap, and a person has since judged the outline solar on the
-country's [review pages](review.md). They are installations of 1 ha (10,000 m<sup>2</sup>)
-and up: factory and warehouse roofs, ground-mounted parks.
+Every country's atlas on the [Countries](../atlas.md) tab ends with its **mapping leads**:
+places where the segmentation model outlined a solar array in Sentinel-2 imagery more than
+100 m from every solar installation in OpenStreetMap. A country has up to three files:
 
-**Every outline in it is a real installation**: someone has already judged it solar on the
-imagery the model saw, so all that is left is to trace it. A country has a confirmed file
-once its review pages have been judged; until then its atlas offers no leads. The model's
-other outlines are not handed to mappers: drawn from 10 m pixels and unchecked, many of them
-are bright roofs, fields or shadows, so they go to the reviews first. One exception, by the
-maintainers' decision: Bulgaria's atlas also links its unchecked leads, in a card that says
-so. Check each of those on recent imagery before you map it, and expect many to be false. The large ones, from
-1 ha to 10 ha, are reviewed in JOSM much as below, from a review layer instead of this file
+- `<country>_pv_confirmed_leads.geojson`, where there is one: outlines a person has already
+  judged solar on the country's [review pages](review.md), largest first. **Every outline in
+  it is a real installation**, so all that is left is to trace it. Start here.
+- `<country>_pv_new_leads.geojson`: every other lead up to 10 ha, most promising first. These
+  are **unchecked**: drawn from 10 m pixels, many are bright roofs, greenhouses, fields or
+  shadows. Check each one on recent high-resolution imagery before you map anything, and
+  expect many to be false.
+- `<country>_pv_blob_leads.geojson`: unchecked outlines above 10 ha, largest first, as often
+  a sheet of false alarms as a solar park the map lacks. Map the park, never the outline.
+
+Sweden's atlas has the confirmed file only, as points: the model run behind it is not on
+the machine that makes these files. The [Europe atlas](../atlas-europe.md) joins the files
+of all its countries into one, `europe_pv_leads.geojson`: `lead_kind` says which file each
+lead comes from (`confirmed`, `lead` or `blob`), and `country` and `country_rank` place it
+in its country's own file. France's leads are a release of their own, audited
+against IGN aerial imagery. The large leads, from 1 ha to 10 ha, can also be reviewed in JOSM
+from a review layer
 ([Check large installations](review.md#the-large-installation-review-review-in-josm-while-mapping)).
 
 Mapping them does two things. The next time the country's atlas is rebuilt, each
@@ -25,17 +31,23 @@ from exactly the landscape the model has to work in. Mapped leads become labels,
 make a better model, and the better model finds the next leads
 ([how it works](../how-it-works.md#workflow)).
 
+The [Bulgaria atlas](../atlas-bulgaria.md) is used below as a worked example. Its screenshots are
+reused from ly0n's [Bulgaria walkthrough](https://community.openstreetmap.org/t/mapping-solar-pv-in-bulgaria-with-earthpv/150915).
+For another country, use the lead file linked by its own atlas; the layer, Todo list and
+verification steps are the same.
+
 Unlike a [calibration area](calibration-areas.md#the-one-rule-map-everything-inside-the-line), leads
 come with no completeness rule: map as many as you like and stop when you want.
 
-**How far to go.** Every confirmed lead is real, so a confirmed file is worth finishing.
-Tell us how far you got (the `candidate_id` of the last lead you mapped) in an
+**How far to go.** Every confirmed lead is real, so a confirmed file is worth finishing. In
+the unchecked lead file, work from the top: the real installations sit mostly in its first
+third. Tell us how far you got (the `candidate_id` of the last lead you mapped) in an
 [issue](https://github.com/open-energy-transition/earthpv/issues), so it can be recorded.
 
-This guide combines three JOSM plugins the way Open Energy Transition's
-[MapYourGrid](https://mapyourgrid.org/strategies/) uses them for its hint layers:
-**OpenData** to read lead lists, the **Todo list** to step through them one at a time, and
-**continuous download** to have the OpenStreetMap data ready wherever you land.
+This guide uses the **Todo list** to step through leads one at a time and **continuous download**
+to have the OpenStreetMap data ready wherever you land, following the way Open Energy Transition's
+[MapYourGrid](https://mapyourgrid.org/strategies/) uses its hint layers. **OpenData** is optional
+for reading a lead list after it has been cut down to another format.
 
 !!! warning "Leads, not data"
     A confirmed lead is a real installation, but its outline is drawn from 10 m pixels,
@@ -45,14 +57,20 @@ This guide combines three JOSM plugins the way Open Energy Transition's
 
 ## 1. Get the lead file
 
+For Bulgaria, the card shows `bulgaria_pv_all_new_leads.geojson`; use the current file and
+date rather than relying on the screenshot's counts.
+
+![Bulgaria atlas download card showing the GeoJSON mapping-lead file](../assets/figures/contribute-leads-bulgaria-atlas.png)
+
 1. Open the country's atlas from the [Countries](../atlas.md) tab and scroll to **Download
    the raw data and new OpenStreetMap hints behind this atlas**. The card *Mapping leads:
-   solar installations a person has checked that OpenStreetMap does not have yet* links
-   `<country>_pv_confirmed_leads.geojson`. A country without the card has no confirmed
-   leads yet.
+   solar arrays the model found that OpenStreetMap does not have yet* links the confirmed
+   file first, where there is one, then the lead file and the very large outlines. Its date,
+   screening notes and file links are visible on the card.
 2. Note the date on the card. Leads are checked against OpenStreetMap as of that day, so an
    installation mapped since can still be in the file; continuous download (step 5) shows
    you when it is.
+
 3. The file is sorted largest first. JOSM shows each lead's properties as tags:
 
 | property | what it tells you |
@@ -85,21 +103,23 @@ high-resolution capture shows only there. Map the park's outline or its panel bl
 the high-resolution imagery, never the model's outline. If the high-resolution imagery is
 older than the park, say so in an issue instead of mapping it.
 
-Some files are long: India's holds about 1,400 confirmed leads. Work one region at a time
+Some files are long: India's lead file holds about 62,000 leads. Work one region at a time
 (step 3).
 
 ### A few leads in iD
 
-For a handful of leads, the confirmed file of a small country for instance, the browser
+For a handful of leads, a small country's confirmed file for instance, the browser
 editor is enough. Download the file, open [iD](id.md) over the country, and drag the
 `.geojson` onto the map (or load it under *Map Data*, *Custom Map Data*). The leads draw as
 an overlay iD never uploads; click one to read its properties. Zoom to each in turn and map
 it as in step 6 below. iD has no to-do list, so for a long file use JOSM.
 
-## 2. Set up JOSM and the three plugins
+## 2. Set up JOSM and the plugins
 
 Set JOSM up as in [Map with JOSM](josm.md#1-set-up-josm-once): install it and log in. Remote
-Control is not needed for leads. Then:
+Control is not needed for leads. The GeoJSON workflow needs **Todo list** and
+**continuous download**; **OpenData** is optional for lists cut down to CSV or another format.
+Then:
 
 1. **Install the plugins.** *Edit &rarr; Preferences* (`F12`) &rarr; **Plugins**: search for
    each of these, tick it, press OK and restart JOSM.
@@ -123,8 +143,8 @@ Control is not needed for leads. Then:
 <div class="shot-needed" markdown>
 **Screenshot needed** · save as `docs/assets/figures/contribute-leads-plugins.png`
 
-**Show:** JOSM's Preferences dialog on the Plugins tab, filtered so that *opendata*, *todo*
-and *continuosDownload* are listed, all three ticked.
+**Show:** JOSM's Preferences dialog on the Plugins tab, with *todo* and *continuosDownload*
+ticked, and *opendata* ticked when a cut-down list needs it.
 </div>
 
 ## 3. Open the leads as a hint layer
@@ -135,6 +155,12 @@ and *continuosDownload* are listed, all three ticked.
    **Discourage upload**. JOSM then asks before it would upload that layer. It cannot block
    a GeoJSON layer outright, so treat the leads layer as read-only: never draw, move or tag
    anything in it, and undo (`Ctrl+Z`) anything that lands there by accident.
+
+For polygon lead files, select only the ways with *Search* (`Ctrl+F`) and `type:way`. Use
+`inview type:way` to select only the leads in the current view. Point-based files need the
+appropriate object type instead.
+
+![JOSM search dialog selecting only way geometries from the Bulgaria lead layer](../assets/figures/contribute-leads-bulgaria-search.jpeg)
 
 **A long file: cut out your region.** To work one district at a time, either:
 
@@ -176,13 +202,10 @@ JOSM puts downloaded data into whichever data layer is active, and the leads lay
 layer too. OpenStreetMap data downloaded into the leads layer, and then uploaded from it, is
 how a lead ends up in OpenStreetMap. Keep the OpenStreetMap layer active from here on.
 
-<div class="shot-needed" markdown>
-**Screenshot needed** · save as `docs/assets/figures/contribute-leads-todo.png`
+In the Bulgaria example, the lead outlines stay in their own layer while OSM data is edited in
+*Data Layer 1*; the Todo list tracks the work.
 
-**Show:** JOSM over Esri World Imagery with a lead's outline on a large roof, the *Todo list*
-panel listing leads with the first one selected, and the *Layers* panel showing the leads
-layer and *Data Layer 1*, the data layer highlighted as active.
-</div>
+![JOSM Bulgaria example with separate lead and OSM data layers and the Todo list](../assets/figures/contribute-leads-bulgaria-josm.jpeg)
 
 ## 5. Turn on continuous download
 
@@ -198,16 +221,19 @@ For each lead, which the Todo list zooms to:
 1. **Look before you map.** Switch between imagery layers as in
    [Map with JOSM, step 3](josm.md#3-check-the-imagery-and-add-more-layers): Esri World
    Imagery, Esri World Imagery (Clarity), Bing, Mapbox Satellite and any national layer. One
-   layer may predate an installation that another shows.
-2. **Find the panels.** Every lead has already been judged solar, so the question is only
-   where the panels are; if no layer shows them, the installation is newer than the
-   imagery: leave it and say so in an issue.
+   layer may predate an installation that another shows. In the Bulgaria example, Sentinel-2's
+   median date was 12 August 2026, while ESRI, Mapbox and Bing may be older; if the installation
+   cannot be verified in recent high-resolution imagery, leave it and say so in an issue.
+2. **Find the panels.** Confirmed leads have already been judged solar; unchecked leads have
+   not. Check every lead before mapping it. If no layer shows the panels, the installation may
+   be newer than the imagery: leave it and say so in an issue.
     - **Already in OpenStreetMap**, mapped after the file was made: nothing to do.
     - **Not solar after all**: map nothing, and say so in an issue, naming its
       `candidate_id`. Do not change anything else to "explain" it.
     - **Solar on a roof**: trace the panels, not the roof, as in
-      [Map with JOSM, step 4](josm.md#4-map-every-panel): `power=generator` with
-      `location=roof`, one way per contiguous group of panels.
+      [Map with JOSM, step 4](josm.md#4-map-every-panel): one way per contiguous group of
+      panels, with `power=generator`, `generator:source=solar`,
+      `generator:method=photovoltaic` and `location=roof`. Do not make rooftop PV a plant.
     - **A ground-mounted park or plant**: draw the site, along the fence or the edge of the
       panel field, and tag it as a plant:
 
@@ -221,10 +247,19 @@ For each lead, which the Todo list zooms to:
         Add `name` and `operator` only from a source you may use. If you have time, trace the
         panel blocks inside as `power=generator` ways too (the step 4 tags without
         `location=roof`); the plant outline alone is already useful.
+    - **A park still being built** (cleared ground, piles, or rows on part of the site): draw
+      the site the same way, but write `construction:power=plant` where a finished park has
+      `power=plant`, and keep the other three tags. Once it is finished, change the tag back
+      to `power=plant`. A park that exists only on paper shows nothing on the imagery: leave
+      it out, or map it as `proposed:power=plant` only from a source you may use. The atlas
+      draws both on its map, counts a park under construction only where Sentinel-2 shows
+      panels, and never counts a planned one
+      ([Planned and under-construction parks](../methods/osm-lifecycle.md)).
     - **Smaller panels around the lead**: map them as well. The leads are about the large
       installations, but every installation counts.
 3. **Trace from the imagery, never from the lead.** The outline is a coarse sketch from
-   10 m pixels; the installation is in the photograph.
+   10 m pixels; the installation is in the photograph. Integrate with existing buildings and
+   other OSM features rather than adding overlapping duplicates.
 4. **Mark** it done in the Todo list (`]`, or your own key from step 2): JOSM moves to the
    next lead and zooms to it. **Pass** (`[`) leaves a lead in the list to come back to.
 
@@ -252,7 +287,7 @@ As in [Map with JOSM, step 6](josm.md#6-validate-and-upload), with three differe
 
 - **The atlas.** The next time the country's atlas is built, your installations are in its
   hand-mapped layer and in *Verified*, and the leads they answer drop out of the next
-  confirmed file, since they are now within 100 m of OpenStreetMap solar. A very large
+  lead files, since they are now within 100 m of OpenStreetMap solar. A very large
   outline you map is counted from your outline, never from the model's.
 - **The model.** The next time the country's model is trained, they are training labels.
   Arrays below 400 m<sup>2</sup> are left out of the model's training, because it cannot

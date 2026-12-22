@@ -12,8 +12,8 @@ Interactive: [Poland PV evidence atlas](../atlas-poland.md).
 
 | | |
 | --- | --- |
-| Verified | **6,604.1 MWp** (90% 4,618 to 9,528) |
-| Best estimate | **9,110.2 MWp** (90% 7,248 to 12,083) |
+| Verified | **6,531.3 MWp** (90% 4,567 to 9,423) |
+| Best estimate | **9,085.4 MWp** (90% 7,223 to 12,058) |
 | Grid | 3,948 cells of 0.1&deg;, 16 voivodeships (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, May to September 2026 |
 | Model | `v15_combined_poland` epoch 27, localized (beat `v5_combined_france` on the holdout; see below) |
@@ -43,6 +43,17 @@ Interactive: [Poland PV evidence atlas](../atlas-poland.md).
     2017 to August 2026 ([Ember](https://ember-energy.org/data/china-solar-exports-data/)),
     are not a ceiling here: the installed fleet already exceeded them in early 2025, because
     much of Poland's Chinese supply arrives through other EU countries.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 1 park as planned (about 73 MWp had it been built) and 6 parks as under
+construction (11 MWp of outline, 8 MWp of it showing panels on Sentinel-2) in Poland. The first
+build counted every one mapped with a solar source tag as built. Since 17 December 2026 a
+planned or disused park is left out and one under construction counts only for the share of its
+outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 6,604.1 to 6,531.3 MWp and Best from
+9,110.2 to 9,085.4 MWp. The map draws the planned park with a dotted outline and the parks
+under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -130,8 +141,8 @@ before the 113 judged parks, nearly all of it ground and about half of it (2.2 G
 unweighted, its own outlines below the cap are 385 MWp (`est_mwp_det`).
 
 **Verified is the hand-mapped layer at the two constants.** 44,551 reference features after
-dissolving (14,613 ground, 21,920 rooftop, 8,018 unclassified): 6,522.8 MWp of ground and
-81.5 of rooftop. Best is floored at Verified in 1,174 cells.
+dissolving (14,613 ground, 21,920 rooftop, 8,018 unclassified): 6,449.8 MWp of ground and
+81.5 of rooftop. Best is floored at Verified in 1,173 cells.
 
 | Voivodeship | Verified (MWp) | Best (MWp) |
 | --- | ---: | ---: |
@@ -142,14 +153,14 @@ dissolving (14,613 ground, 21,920 rooftop, 8,018 unclassified): 6,522.8 MWp of g
 | Lower Silesian | 464.2 | 736.5 |
 | Masovian | 377.6 | 611.8 |
 | Warmian-Masurian | 394.1 | 530.1 |
-| Lublin | 474.0 | 526.3 |
-| Kuyavian-Pomeranian | 342.4 | 430.6 |
+| Lublin | 401.4 | 501.8 |
+| Kuyavian-Pomeranian | 342.2 | 430.4 |
 | Lodz | 210.2 | 390.3 |
 | Podlaskie | 309.2 | 366.4 |
-| Subcarpathian | 274.3 | 329.3 |
+| Subcarpathian | 274.2 | 329.2 |
 | Swietokrzyskie | 174.8 | 257.9 |
 | Opole | 162.9 | 256.4 |
-| Lesser Poland | 111.3 | 191.7 |
+| Lesser Poland | 111.2 | 191.6 |
 | Silesian | 124.6 | 180.2 |
 
 ## Operational notes

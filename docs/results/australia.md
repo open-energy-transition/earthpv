@@ -20,22 +20,24 @@ Interactive: [Australia under Countries](../atlas-australia.md).
 
 | | |
 | --- | --- |
-| Verified | **17,965.3 MWp** (90% 12,657 to 25,773) |
-| Best estimate | **43,561.1 MWp** (90% 39,041 to 49,432) |
-| Generation | 70.8 TWh/yr from Best (90% 63.4 to 80.3), 1,625 kWh/kWp |
+| Verified | **17,848.4 MWp** (90% 12,575 to 25,604) |
+| Best estimate | **43,444.2 MWp** (90% 38,944 to 49,337) |
+| Generation | 70.6 TWh/yr from Best (90% 63.3 to 80.2), 1,625 kWh/kWp |
 | Grid | 1,985 imaged cells of 0.1&deg;, of the 69,746 that cover the country; 9 regions (geoBoundaries ADM1, "Other Territories" included) |
 | Imagery | Sentinel-2 L2A, September 2025 to March 2026, median scene 16 December 2025 |
 | Model | `v62r_resnet50_australia` epoch 18, localized, at threshold 0.3 |
 | Below 400 m&sup2; | Roof area priced against the Clean Energy Regulator, one constant per state: 25,798.2 MWp on the map |
 
-Best is 17,634.9 MWp ground-mounted and 26,296.4 MWp rooftop, by the page's size chart, which
-re-bins the same total to within 1%.
+Best is 17,117.4 MWp ground-mounted and 26,326.8 MWp rooftop, by the page's size chart, which
+re-bins the same total. (Until 17 December the chart's ground-mounted bins summed to 370 MWp more
+than Best's ground share; the rebuild under the rule below carried the builder's fix onto the
+page.)
 
 Two outside figures give context:
 
 - **IRENA** puts Australia's solar PV at **41,065 MW** at the end of 2025, from an official
   source ([Renewable Capacity Statistics 2026](https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/IRENA_DAT_RE_Capacity_Statistics_2026.pdf)).
-  That is about 94% of Best.
+  That is about 95% of Best.
 - **Panels imported from China** from January 2017 to March 2026 come to **46,928 MW**
   ([Ember](https://ember-energy.org/data/china-solar-exports-data/)).
 
@@ -154,7 +156,8 @@ them carry no estimate on the map. That leaves **25,798.2 MWp** on the page, in 
 On the rerun's inputs Best rises from 18,411.2 MWp to 43,561.1 MWp, by 25,149.9 MWp. The rise
 is smaller than the half because, where the per-cell floor at Verified had already lifted Best
 above the model's own figure, the estimate first fills that gap: floored cells fall from 345 to
-177.
+177. By state, as built then (the parks not yet built, [below](#parks-not-yet-built-2026-12-17),
+have since taken 22.2 MWp from New South Wales's Best and 94.6 MWp from Victoria's):
 
 | State | Verified, MWp | Half below 400 m&sup2;, MWp | Best without it, MWp | Best, MWp |
 | --- | ---: | ---: | ---: | ---: |
@@ -173,10 +176,26 @@ the United Kingdom, the register fit's own interval is not wired into the atlas 
 constant, that interval is 3% to 4% either side in the large states and up to 15% in the
 Northern Territory; postal area by postal area, the error is far larger.
 
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 2 parks as planned (about 113 MWp had they been built), 6 parks as disused
+and 9 parks as under construction (1,570 MWp of outline, 603 MWp of it showing panels on
+Sentinel-2) in Australia. The first build counted every one mapped with a solar source tag as
+built. Since 17 December 2026 a planned or disused park is left out and one under construction
+counts only for the share of its outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 17,965.3 to 17,848.4 MWp and Best from
+43,561.1 to 43,444.2 MWp. The map draws the planned parks with a dotted outline and the parks
+under construction with a dashed one.
+
+One park is tagged as built but named as proposed: "Halls Creek Proposed Solar Farm"
+([way 1354130166](https://www.openstreetmap.org/way/1354130166), 1.0 km&sup2;, about 50 MWp at
+the land constant), where the model sees no panels. A name is not a tag, so it still counts,
+until a person checks it and the map or `configs/osm_lifecycle_overrides.yaml` says otherwise.
+
 ## What the page holds
 
-- **Verified** is 78,602 OpenStreetMap features (pulled 26 November 2026): 1,518 of
-  400 m&sup2; and up hold 17,469.6 MWp, and 77,082 smaller ones, mostly rooftop arrays mappers
+- **Verified** is 78,608 OpenStreetMap features (pulled 26 November 2026): 1,515 of
+  400 m&sup2; and up hold 17,352.7 MWp, and 77,091 smaller ones, mostly rooftop arrays mappers
   have traced, hold 495.7 MWp. The mapped park outlines are priced at the land constant (0.05
   kWp per m&sup2; of site), which capacity-tagged parks elsewhere read at 0.043 to 0.047, so
   they may read a little high.
@@ -184,9 +203,9 @@ Northern Territory; postal area by postal area, the error is far larger.
   plant (1.1 MW, tagged) and an unnamed mirror field near Port Augusta (3.8 MW from its area).
   `solar_thermal_plants.py --pbf` read the Geofabrik extract, and no mapped PV feature turned
   out to be thermal.
-- **Mapping leads**: 10,014 leads and 745 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file (14,760 model outlines and 78,602 OSM features)
-  is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 10,014 leads and 745 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file (14,760 model outlines and 78,608 OSM
+  features) is in release `pv-polygons-2026-11-11`.
 - **Quality**: the register half earns Silver on calibration, but the page shows Bronze until
   enough of its large leads have been checked.
 

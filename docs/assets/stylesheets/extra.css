@@ -604,7 +604,7 @@
 .atlas-switch {
   display: flex;
   gap: 0.4rem;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   padding: 0.45rem 0.2rem 0.55rem;
   font-size: 0.76rem;
@@ -617,6 +617,50 @@
   font-size: 0.78rem;
   font-weight: 600;
   margin-right: 0.15rem;
+}
+
+.md-typeset .atlas-switch .atlas-switch__select {
+  flex: 0 1 20rem;
+  width: 20rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.35rem 2rem 0.35rem 0.65rem;
+  border: 1px solid var(--pv-accent);
+  border-radius: 999px;
+  background: var(--pv-panel-2);
+  color: var(--pv-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.atlas-switch__select:focus-visible,
+.atlas-campaign__countries:focus-visible {
+  outline: 2px solid var(--pv-accent);
+  outline-offset: 2px;
+}
+
+.atlas-switch__select option,
+.atlas-campaign__countries option {
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+}
+
+/* Only make the fallback a layout participant when scripting is unavailable. An unscoped
+   display: contents overrides the browser's noscript { display: none } rule when scripting
+   is enabled, exposing the fallback's literal HTML as text below the dropdown. */
+@media (scripting: none) {
+  .atlas-switch noscript,
+  .atlas-campaign noscript {
+    display: contents;
+  }
+}
+
+.atlas-switch__fallback {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
 }
 
 /* `.md-typeset a` colours links site-wide, so these need equal specificity to win. */
@@ -688,6 +732,8 @@
 .atlas-switch__tier--gold { --tier-colour: var(--pv-tier-gold); }
 .atlas-switch__tier--silver { --tier-colour: var(--pv-tier-silver); }
 .atlas-switch__tier--bronze { --tier-colour: var(--pv-tier-bronze); }
+/* Regions (EuropePV): an atlas of several countries, no level of its own. */
+.atlas-switch .atlas-switch__tier--region::before { display: none; }
 
 /* "What the levels mean": the link to docs/atlas-quality-levels.md, set apart from the
    countries as plain text rather than another pill. */
@@ -744,6 +790,284 @@
 
 .md-typeset .atlas-tier-alert a.atlas-tier-cta:hover {
   filter: brightness(1.08);
+}
+
+/* A region's banner, the #tracethesun mapping campaign (scripts/build_atlas_pages.py
+   `region_campaign`): one combined EarthPV total and a missing-capacity segment inside a
+   simple rounded meter, then the lead text beside its country picker. The combined segment uses
+   the theme's previous golden accent with black text. There is no internal OpenStreetMap divider;
+   the missing segment stays solid white with black text. */
+.atlas-campaign {
+  --tier-colour: var(--pv-accent);
+  --seg-done-ink: #fff;
+  --meter-best: var(--pv-accent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+[data-md-color-scheme="slate"] .atlas-campaign {
+  --seg-done-ink: var(--pv-page);
+}
+
+.md-typeset .atlas-campaign p,
+.md-typeset .atlas-campaign p + p {
+  flex: none;
+}
+
+.atlas-campaign__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__lede {
+  font-size: 0.86rem;
+}
+
+.atlas-campaign__lede strong {
+  margin-right: 0.3rem;
+  letter-spacing: 0.01em;
+}
+
+.atlas-campaign__cta {
+  justify-self: end;
+  text-align: center;
+}
+
+/* The accent is light in dark mode: the button's text takes the page's dark ink there. */
+.md-typeset .atlas-campaign a.atlas-tier-cta {
+  color: var(--seg-done-ink);
+}
+
+.atlas-campaign__meter,
+.atlas-campaign__leadpicker {
+  min-width: 0;
+}
+
+.atlas-campaign__leads b {
+  color: var(--pv-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.atlas-campaign__track {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 3.4rem;
+  margin: 0.75rem 0 0.55rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--pv-ink-2) 48%, transparent);
+  border-radius: 999px;
+  background: var(--pv-panel-2);
+}
+
+.atlas-campaign__best,
+.atlas-campaign__missing {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.atlas-campaign__best {
+  background: var(--meter-best);
+}
+
+.atlas-campaign__missing {
+  border-left: 2px solid rgba(0, 0, 0, 0.35);
+  background: #fff;
+}
+
+.atlas-campaign__level {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  padding: 0 0.5rem;
+  overflow: hidden;
+  color: #000;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: none;
+}
+
+.atlas-campaign__level-name,
+.atlas-campaign__level-value {
+  display: block;
+  max-width: 100%;
+}
+
+.atlas-campaign__level-name {
+  white-space: nowrap;
+}
+
+.atlas-campaign__level-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.atlas-campaign__best .atlas-campaign__level-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.atlas-campaign__missing .atlas-campaign__level {
+  color: #000;
+}
+
+.atlas-campaign__leadpicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
+  align-items: center;
+  gap: 0.55rem 1.25rem;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__leads {
+  margin: 0;
+}
+
+.atlas-campaign__picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__picker label {
+  color: var(--pv-ink-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.md-typeset .atlas-campaign select.atlas-campaign__countries {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0.4rem 2rem 0.4rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--tier-colour) 55%, transparent);
+  border-radius: 999px;
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.md-typeset .atlas-campaign select.atlas-campaign__countries:hover {
+  border-color: var(--tier-colour);
+  background: color-mix(in srgb, var(--tier-colour) 12%, var(--pv-panel));
+}
+
+/* One link per country, most leads first: its name, then how many leads wait there. */
+.md-typeset .atlas-campaign ul.atlas-campaign__countries {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .atlas-campaign ul.atlas-campaign__countries li {
+  margin: 0;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__countries a {
+  display: inline-block;
+  padding: 0.08rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--tier-colour) 55%, transparent);
+  border-radius: 999px;
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.atlas-campaign__countries a b {
+  margin-left: 0.15rem;
+  color: var(--pv-ink-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .atlas-campaign .atlas-campaign__countries a:hover,
+.md-typeset .atlas-campaign .atlas-campaign__countries a:focus-visible {
+  border-color: var(--tier-colour);
+  background: color-mix(in srgb, var(--tier-colour) 22%, var(--pv-panel));
+}
+
+@media screen and (max-width: 60em) {
+  .atlas-campaign__leadpicker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atlas-campaign__level {
+    padding: 0 0.25rem;
+    font-size: 0.66rem;
+  }
+}
+
+@media screen and (max-width: 44em) {
+  .atlas-campaign__head,
+  .atlas-campaign__picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atlas-campaign__track {
+    height: 4.4rem;
+  }
+
+  .atlas-campaign__level {
+    gap: 0.15rem;
+    padding: 0.1rem;
+    font-size: 0.65rem;
+    line-height: 1.15;
+  }
+
+  .atlas-campaign__level-name,
+  .atlas-campaign__level-value {
+    white-space: normal;
+  }
+
+  .atlas-campaign__level-name {
+    overflow-wrap: break-word;
+  }
+
+  .atlas-campaign__cta {
+    justify-self: stretch;
+  }
+
+  .md-typeset .atlas-campaign .atlas-campaign__cta a {
+    border-radius: 8px;
+  }
+
+  .atlas-campaign__picker {
+    gap: 0.3rem;
+  }
 }
 
 /* `display: flex` above would otherwise beat the `hidden` attribute of a closed banner. */

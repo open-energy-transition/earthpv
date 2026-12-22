@@ -3257,6 +3257,53 @@ INTERACTIVE = [
     # localized ResNet-50 (v67r, v72r). docs/results/norway.md and ireland.md explain.
     ("results/norway_pv_evidence_atlas.html", "norway_pv_evidence_atlas.html"),
     ("results/ireland_pv_evidence_atlas.html", "ireland_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Romania (2026-12-12), a first iteration published before its blob and
+    # large-installation reviews: segmentation-only, on its localized ResNet-50 (v59r).
+    # docs/results/romania.md explains.
+    ("results/romania_pv_evidence_atlas.html", "romania_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Serbia, Bosnia and Herzegovina and North Macedonia (2026-12-16),
+    # first iterations published before their blob and large-installation reviews:
+    # segmentation-only, all three on the general v28 (Serbia's and Bosnia's localized
+    # ResNet-50s lost on the holdout, North Macedonia's failed the whole-cell guard).
+    # docs/results/serbia.md, bosnia-herzegovina.md and north-macedonia.md explain.
+    ("results/serbia_pv_evidence_atlas.html", "serbia_pv_evidence_atlas.html"),
+    ("results/bosnia_herzegovina_pv_evidence_atlas.html",
+     "bosnia_herzegovina_pv_evidence_atlas.html"),
+    ("results/north_macedonia_pv_evidence_atlas.html", "north_macedonia_pv_evidence_atlas.html"),
+    # Japan (2026-12-12), a first iteration published before its blob and large-installation
+    # reviews: segmentation-only, on its localized ResNet-50 (v68r). docs/results/japan.md
+    # explains.
+    ("results/japan_pv_evidence_atlas.html", "japan_pv_evidence_atlas.html"),
+    # Florida (2026-12-13), the third US state run as an AOI, a first iteration published
+    # before its blob and large-installation reviews: segmentation-only, on its localized
+    # ResNet-50 (v81r). docs/results/florida.md explains.
+    ("results/florida_pv_evidence_atlas.html", "florida_pv_evidence_atlas.html"),
+    # Oregon and Washington (2026-12-16), first iterations published before their blob and
+    # large-installation reviews: segmentation-only, both on Oregon's localized ResNet-50
+    # (v82r; Washington's labels were too few to train on). docs/results/ explains.
+    ("results/oregon_pv_evidence_atlas.html", "oregon_pv_evidence_atlas.html"),
+    ("results/washington_pv_evidence_atlas.html", "washington_pv_evidence_atlas.html"),
+    # Canada and Shandong (2026-12-16), first iterations published before their blob and
+    # large-installation reviews: segmentation-only, each on its localized ResNet-50 (v84r,
+    # v71r). Shandong is a Chinese province run as an AOI. docs/results/ explains.
+    ("results/canada_pv_evidence_atlas.html", "canada_pv_evidence_atlas.html"),
+    ("results/shandong_pv_evidence_atlas.html", "shandong_pv_evidence_atlas.html"),
+    # Jiangsu (2026-12-17), the second Chinese province, a first iteration published before
+    # its blob and large-installation reviews: segmentation-only, on its localized ResNet-50
+    # (v70r). docs/results/jiangsu.md explains.
+    ("results/jiangsu_pv_evidence_atlas.html", "jiangsu_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Albania, Montenegro and Moldova (2026-12-17), first iterations
+    # published before their blob and large-installation reviews: segmentation-only, all
+    # three on the general v28, since OpenStreetMap mapped too little solar in any of them to
+    # train a localized model and test it on a held-out region. docs/results/albania.md,
+    # montenegro.md and moldova.md explain.
+    ("results/albania_pv_evidence_atlas.html", "albania_pv_evidence_atlas.html"),
+    ("results/montenegro_pv_evidence_atlas.html", "montenegro_pv_evidence_atlas.html"),
+    ("results/moldova_pv_evidence_atlas.html", "moldova_pv_evidence_atlas.html"),
+    # Kosovo (2026-12-17), the same way, published once two OSM parks whose names mark them
+    # as planned were left out by the owner (configs/osm_lifecycle_overrides.yaml).
+    # docs/results/kosovo.md explains.
+    ("results/kosovo_pv_evidence_atlas.html", "kosovo_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

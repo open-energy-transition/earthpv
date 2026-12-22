@@ -40,7 +40,9 @@ The quality checklist quotes the register fit's leave-one-out error from
 `results/sub400_band/<aoi>_fit.json` when its constant is the config's. The page gets it as
 `__SMALL_ROOF_JSON__` (`atlas.small_rooftop_json`) and the charts, method text, map layers, KPI
 tile, footer, CSVs and `_composition_note` name the method from it, so a roof-area estimate is
-never called roofclf. No page names the segmentation model (TerraMind or ResNet-50 checkpoints;
+never called roofclf. **Its name on every surface is roofband (owner, 2026-12-16)**: "Roofband
+priced against <register>", CSV method `roofband`; the config key stays `roof_area`
+(`scripts/patch_atlas_roofband.py` moved Germany, Switzerland and the United Kingdom). No page names the segmentation model (TerraMind or ResNet-50 checkpoints;
 the page data records neither).
 `_confidence_html` gates every claim on the thing that makes it true and derives its counts;
 `_composition_note` derives "which method supplies most of Best" from the page's own components.
@@ -65,6 +67,16 @@ Page rules worth knowing before touching the template:
   column, which holds capacity with no per-installation size: farm ground PV, Germany's per-cell
   rooftop half, `totals.size_unbinned_*_mwp`). The hero total carries a scope chip, ">400 m²
   only" or "rooftops >400 m² only", from the same statuses.
+- **Farm ground PV below 400 m² is named only where it is relevant (owner, 2026-12-17)**: where
+  its detector ran (`HAS_GROUND`), where the page carries farm calibration areas
+  (`calibBoxes[].farm`: Pakistan, Egypt, India, Yemen) or where `configs/atlas/<aoi>.yaml` sets
+  `farm_ground_relevant: true` (read into `totals.small_ground_status.relevant` at the next
+  build). The template's `GROUND_RELEVANT`/`GROUND_NM` gate the "not measured" tile, the size
+  chart's sentence, notes and fade, the map help and the groundclf link, and
+  `quality.checklist(farm_areas=...)` reads it the same way (a page with rooftops measured and
+  farm ground not relevant has its below-400 check done). Elsewhere no surface mentions it,
+  the Europe atlas included. Carried onto the published pages by
+  `patch_atlas_hunks.py --context 0` (pages lag the template in neighbouring lines).
 - **Colour means method**: OSM teal, segmentation blue, roofclf amber, farm ground PV green;
   hatching means ground-mount. Farm calibration areas (`_farm_calib_`) are green diamonds,
   building areas ink diamonds.
@@ -101,6 +113,17 @@ Page rules worth knowing before touching the template:
   address bar (replaceState, so Back still leaves the page) and scrolls a site page opened at
   one. The markup, CSS and script are written by `scripts/patch_atlas_anchors.py`, which made
   the template's copy too; `check_atlas_templates.py` fails a published atlas without them.
+- **One Data section, no "Read more" line (owner, 2026-12-17)**: everything a reader can
+  download sits in `#downloads`: the capacity per cell first, across its width
+  (`atlas.download_section_html(card=True)`: the CSV built in the browser and the GeoParquet,
+  inside the `earthpv:cellcsv` markers), then the lead, outline and ground cards with their
+  notes and links visible. A page's release files (`T.downloads`) and the Overpass query sit
+  under the closed **Download the underlying data** disclosure (owner, 2026-12-20); the
+  mapping-lead details are not collapsed. There is no separate "Capacity data" section. The
+  line linking the methods pages under Background is gone and its space left empty.
+  `scripts/patch_atlas_data_section.py` made the one-section change on the template and the
+  pages; `patch_atlas_hunks.py --context 1` carried the 2026-12-20 disclosure change to all
+  60 published pages. The older templates (pv_atlas, the growth atlas) keep the section form.
 - **Quality checklist** (`earthpv.quality`, `__QUALITY_HTML__`, section `#quality` below the
   panel orientation, above the background notes; owner, 2026-11-19): 16 checks in five stages (detection, map ground truth, checked by
   people, below 400 m², independent), each done / with flags / under way / not yet / n/a and
@@ -139,7 +162,8 @@ Page rules worth knowing before touching the template:
   the map, carried as `csp_mwp` and `totals.csp_*`. Capacity is `plant:output:electricity`, else
   site x `CSP_MW_PER_KM2` 27.2 (also for a tag > 3x that density on >= 0.5 km², e.g. a whole
   complex's rating on one plant). A PV outline at least half inside a plant is dropped as mirror
-  field. A country without a table reads `csp_status.checked: false`.
+  field. A country without a table reads `csp_status.checked: false`, which no page reports
+  (owner, 2026-12-17: a solar thermal check status is not relevant anywhere).
 - **Downloads**: every figure as PNG/SVG/CSV, re-rendered at 960 px, never serialised from
   screen; plus the release files below. **Every export carries the page's quality level
   (owner, 2026-11-19)**: `<country>_pv_atlas_<level>_<what>.<ext>` (`exportName`), the
@@ -164,7 +188,8 @@ config has changed since. **It recomputes the quality checklist from the tree it
 clean worktree the records under `data/` and untracked `results/` are missing and checks fall
 to "Not yet", so link `data`, copy the records, or put each page's published `#quality` section
 back for a template-only change. Single-purpose patchers (`scripts/patch_atlas_*.py`: leads, polygons, sizes, references,
-generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads, anchors) change one section of a published page
+generation, coverage, view, pose, potential, drop_sppi, ground_pv, unchecked_leads, anchors,
+all_leads, data_section) change one section of a published page
 without a rebuild. **Re-templating a page that predates the title links** (built before
 2026-12-11, patched since): its old template is that revision plus the anchors, so write the
 revision's template to a file, run `patch_atlas_anchors.py` on it and pass the file as

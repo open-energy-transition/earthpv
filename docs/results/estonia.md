@@ -75,8 +75,8 @@ not read these):
   (67.4) lead; no official figure is published by county.
 - **Solar thermal**: the scan found one solar thermal plant without an electric output and
   no concentrated solar power plant, so the page counts no CSP.
-- **Mapping leads**: 1,043 leads and 26 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 1,043 leads and 26 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

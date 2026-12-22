@@ -154,11 +154,14 @@ nav:
       - Bronze:
           - Germany: atlas-germany.md
           - France: atlas-france.md
+          - Albania: atlas-albania.md
           - Australia: atlas-australia.md
           - Austria: atlas-austria.md
           - Belgium: atlas-belgium.md
+          - Bosnia and Herzegovina: atlas-bosnia-herzegovina.md
           - Bulgaria: atlas-bulgaria.md
           - California: atlas-california.md
+          - Canada: atlas-canada.md
           - Chile: atlas-chile.md
           - Croatia: atlas-croatia.md
           - Czechia: atlas-czechia.md
@@ -166,23 +169,34 @@ nav:
           - Egypt: atlas-egypt.md
           - Estonia: atlas-estonia.md
           - Finland: atlas-finland.md
+          - Florida: atlas-florida.md
           - Greece: atlas-greece.md
           - Hungary: atlas-hungary.md
           - India: atlas-india.md
           - Indonesia: atlas-indonesia.md
           - Ireland: atlas-ireland.md
           - Italy: atlas-italy.md
+          - Japan: atlas-japan.md
+          - Jiangsu: atlas-jiangsu.md
+          - Kosovo: atlas-kosovo.md
           - Latvia: atlas-latvia.md
           - Lithuania: atlas-lithuania.md
           - Luxembourg: atlas-luxembourg.md
           - Mexico: atlas-mexico.md
+          - Moldova: atlas-moldova.md
+          - Montenegro: atlas-montenegro.md
           - Morocco: atlas-morocco.md
           - Namibia: atlas-namibia.md
           - Netherlands: atlas-netherlands.md
           - Nigeria: atlas-nigeria.md
+          - North Macedonia: atlas-north-macedonia.md
           - Norway: atlas-norway.md
+          - Oregon: atlas-oregon.md
           - Poland: atlas-poland.md
           - Portugal: atlas-portugal.md
+          - Romania: atlas-romania.md
+          - Serbia: atlas-serbia.md
+          - Shandong: atlas-shandong.md
           - Slovakia: atlas-slovakia.md
           - Slovenia: atlas-slovenia.md
           - South Africa: atlas-south-africa.md
@@ -193,8 +207,11 @@ nav:
           - Turkey: atlas-turkiye.md
           - United Kingdom: atlas-united-kingdom.md
           - Vietnam: atlas-vietnam.md
+          - Washington: atlas-washington.md
           - Yemen: atlas-yemen.md
           - Zambia: atlas-zambia.md
+      - Regions:
+          - Europe: atlas-europe.md
       - Quality levels: atlas-quality-levels.md
   # How the community adds the OpenStreetMap ground truth the atlases are calibrated on,
   # right after the atlases whose Silver/Bronze notes link here. contribute/index.md keeps
@@ -206,7 +223,7 @@ nav:
   - Contribute:
       - contribute/index.md
       - Check large installations: contribute/review.md
-      - Map the leads: contribute/leads.md
+      - Map the leads in JOSM: contribute/leads.md
       - Map a calibration area: contribute/calibration-areas.md
       - Map with iD: contribute/id.md
       - Map with JOSM: contribute/josm.md
@@ -228,8 +245,10 @@ nav:
       - Segmentation & the building map: methods/segmentation.md
       - Rooftop classifier (roofclf): methods/roofclf.md
       - How roofclf sees panels: methods/roofclf-physics.md
+      - Roofband (rooftops below 400 m² from a register): methods/roofband.md
       - Farm ground PV (groundclf): methods/groundclf.md
       - Solar thermal power plants: methods/solar-thermal.md
+      - Planned and under-construction parks: methods/osm-lifecycle.md
       - PVscope: methods/pvscope.md
       - Calibration: methods/calibration.md
       - Validation against MaStR: methods/mastr-validation.md
@@ -242,7 +261,9 @@ nav:
       - Validity and limitations: methods/validity.md
   - Setup:
       - Pretrained model: pretrained-model.md
+      - Training runs: training-runs.md
       - Tutorial: tutorial.md
+      - Agentic development environment: development-environment.md
       - Setup New Country: reproduce.md
   # History last: what was tried, and what is still undecided. Every page under
   # Experiments carries a status banner, because several describe a pipeline that has

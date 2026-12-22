@@ -1,8 +1,10 @@
 # CLAUDE.md
 
-This file guides Claude Code (claude.ai/code) in this repository. It records the **current**
-pipeline: its rules, its gotchas and its published results. What was tried, rejected or
-superseded lives in `docs/experiments.md` (the dated experiment register); open items in
+This file guides coding agents, including OpenCode, in this repository. The recommended
+agentic setup is OpenCode with Mistral 5 Nano (`mistral/mistral-5-nano`); see
+`docs/development-environment.md` for the SSH, tmux, monitoring and sshfs environment. It
+records the **current** pipeline: its rules, its gotchas and its published results. What was
+tried, rejected or superseded lives in `docs/experiments.md` (the dated experiment register); open items in
 `docs/open-questions.md`; method write-ups in `docs/methods/` and `docs/issues/`; per-country
 write-ups in `docs/results/<country>.md`. Check those before re-deriving something. Pre-change
 outputs are kept beside the canonical paths with `_PRE_<change>_<date>` suffixes or under
@@ -118,9 +120,9 @@ Page mechanics: `.claude/rules/review-pages.md` and `docs/contribute/review.md`.
   out of capacity until it is mapped or a person judges it solar on the Sentinel-2 page.
   **Large installation review (owner, 2026-11-10)**: leads from 10,000 m² up to the cap,
   reviewed in JOSM, where the map is the verdict. Verdicts of both pages become mapping leads
-  through the `leads` release; **only the confirmed file reaches mappers (owner, 2026-11-19)**,
-  except where the owner names a country in `configs/atlas_unchecked_leads.json` (Bulgaria,
-  2026-12-11: unchecked leads on a release of their own, a card marked unchecked).
+  through the `leads` release. **Every atlas ends with its lead files (owner, 2026-12-11)**:
+  the confirmed file first, then the model's unchecked lead and blob files, all on the release
+  and linked (this reverses 2026-11-19, when only the confirmed file reached mappers).
   `pixi run flywheel-status` reads the verdicts into a call per country.
 - **Mapped PV outside the calibration areas validates sensitivity only**: it is positive-only
   and selected, so never read fill per PV roof, the coverage ratio or the level from it.
@@ -191,7 +193,10 @@ An AOI is only fully usable where its `source_region` has composites. `germany` 
 - **Compare checkpoints on installation recall at matched pixel precision, never on one
   val/mIoU or one fixed threshold** (`scripts/compare_backbones.py`,
   `evaluate(extra_thresholds=...)`). **Chip-level holdouts cannot measure large false sheets**;
-  `scripts/sheet_scan.py` compares whole cells.
+  `scripts/sheet_scan.py` compares whole cells, and `scripts/wholecell_guard.py` puts that in
+  every country run after the ship rule (2026-12-10): over 150 random cells holding no training
+  chip, the shipped model may draw at most 1.5x the other's unmapped objects + 1 per 1,000 km²,
+  or the other ships.
 - **Inference deliberately keeps PyTorch's default SDPA kernel** (training on the 1060 uses the
   math kernel): the kernels agree only to rounding, so switching would break byte-for-byte
   reproduction of published rasters.
@@ -232,6 +237,14 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   reproduce.
 - **OSM reference polygons are dissolved before use** (`labels.dissolve_overlapping`), or a
   plant with a nested generator, or a duplicate mapping pass, double-counts.
+- **OSM solar parks tagged planned or disused are not counted; one under construction counts
+  at the share of its outline the model lights up (owner, 2026-12-17).** The label pull reads no
+  lifecycle tag, so `earthpv.osm_lifecycle` does: `scripts/osm_lifecycle.py all` before
+  `export`, applied by `prepare_national_osm_solar.py`, `export` and `chips`. Every atlas map
+  draws both kinds (`docs/assets/labels/osm_lifecycle/<aoi>.geojson`, fetched at run time),
+  except the Europe atlas, which draws neither (owner, 2026-12-17). A
+  park only NAMED or dated as not built is listed for a person, never dropped on its name;
+  decisions go into `configs/osm_lifecycle_overrides.yaml` (`docs/methods/osm-lifecycle.md`).
 - **The merge cap**: candidates over `postprocess.MAX_CANDIDATE_M2` (100k m²) are out of
   capacity; a model outline above it (a blob) counts only once a person has judged it or it is
   mapped (owner, 2026-11-01).
@@ -258,7 +271,10 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   every country; everything country-specific lives in `configs/atlas/<aoi>.yaml`, never in the
   builder. `scripts/check_atlas_templates.py` fails CI if a published atlas names another
   country in its visible text or links another country's page.
-- **Unmeasured is "not measured", never 0 (owner)**, on every surface of every page.
+- **Unmeasured is "not measured", never 0 (owner)**, on every surface of every page. **Only
+  what is relevant is named (owner, 2026-12-17)**: farm ground PV below 400 m² only where its
+  detector ran, farm calibration areas are mapped (Pakistan, Egypt, India) or the config sets
+  `farm_ground_relevant`; whether a country was checked for solar thermal plants, nowhere.
 - **The import ceiling (Ember) is context, never a judge of an estimate.**
 - **Published pages are changed, not rebuilt**: `scripts/retemplate_atlas.py` moves them onto
   a new template (after a template commit pass the revision the pages were last built from, not
@@ -326,11 +342,11 @@ The queue, `scripts/run_country_compute.sh` and per-country rerun notes are in t
   sets `snapshots: {keep_last: 12}`** (a slim checkpoint per epoch, EMA weights where the run has
   EMA) is picked by `scripts/pick_checkpoint_by_recall.py`: installation recall at the
   val/mIoU pick's precision, chosen on half the val chips and confirmed on the other, a
-  false-alarm guard, and the best+last weight average as a candidate. The `pick`/`decide`
-  markers then hold the checkpoint AND its threshold (line 2; absent means 0.3), which
-  postprocess, the ground screen and density take. `PICK_BY_RECALL=0` opts out. The shipped
-  threshold is the matched one, which for an averaged candidate can be ~0.97 and loses arrays
-  over whole cells; not yet changed.
+  false-alarm guard, and the best+last weight average as a candidate. It ships at 0.3 where
+  the chosen candidate's chip false alarms pass the guard there, else at the matched threshold
+  (2026-12-10). The `pick`/`decide`/`wholecell` markers then hold the checkpoint AND its
+  threshold (line 2; absent means 0.3), which postprocess, the ground screen and density take.
+  `PICK_BY_RECALL=0` opts out.
 - **`scripts/merge_chip_index.py` writes `data/chips/combined/index.parquet` unless `--out` is
   given**, which is an existing corpus: pass `--out` or back it up first.
 - **`roofclf.discover_quadrats` globs `*_calib_*_boundary.geojson`.** A quadrat stem without

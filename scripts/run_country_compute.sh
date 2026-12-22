@@ -427,6 +427,17 @@ step postprocess  $PY -m earthpv.cli postprocess --aoi $AOI --threshold $THR --b
 # queue (scripts/drop_solar_thermal.py); drop the model candidates lying mostly inside those
 # polygons too, before anything reads candidates.parquet. A no-op where nothing was dropped.
 step thermal      $PY scripts/drop_solar_thermal.py --aoi $AOI --candidates
+# Solar parks OpenStreetMap tags as planned, under construction or disused (owner, 2026-12-17;
+# earthpv.osm_lifecycle): pulled from Overpass with backoff, screened at this run's own rasters
+# and threshold, and the parks tagged as built but named or dated otherwise listed for a person
+# (results/${AOI}_osm_lifecycle/review.csv). From the run's Geofabrik extract where it has one
+# (CSP_ARGS, as the thermal filter), Overpass otherwise. Before export, so a planned park holds back no lead,
+# and before calibrate and osm_solar, which leave planned ones out and credit one under
+# construction at the share with panels. Fatal: without it the page would count planned parks.
+_lc_pbf=${CSP_ARGS:-}; _lc_pbf=${_lc_pbf#--pbf }; LC_ARGS=""
+[ -n "${CSP_ARGS:-}" ] && [ -f "$_lc_pbf" ] && LC_ARGS="--pbf $_lc_pbf"
+step lifecycle    $PY scripts/osm_lifecycle.py all --aoi $AOI $LC_ARGS \
+                     --prob-dir data/predictions/$AOI/prob --threshold $THR
 step export       $PY -m earthpv.cli export --aoi $AOI --exclude-mapped --min-distance-m 100
 # Model outlines above the 100,000 m2 merge cap with no mapped solar nearby: queue every one,
 # largest first, and write its on-disk review package, three Sentinel-2 composite panels each
@@ -496,6 +507,10 @@ step polygons     bash -c "{ $PY scripts/release_polygons.py --aoi $AOI --upload
                      && $PY scripts/patch_atlas_polygons.py results/${AOI}_pv_evidence_atlas.html \
                           --old-template src/earthpv/templates/pv_evidence_atlas.html \
                      || echo 'POLYGONS MISSING: polygon release failed (non-fatal); re-run scripts/release_polygons.py --aoi $AOI --upload and scripts/patch_atlas_polygons.py'"
+# The page's layer of planned and under-construction parks, which it fetches at run time:
+# docs/assets/labels/osm_lifecycle/${AOI}.geojson, committed with the page. Never fatal.
+step lifecycle_page bash -c "$PY scripts/osm_lifecycle.py publish --aoi $AOI \
+                     || echo 'LIFECYCLE LAYER MISSING: re-run scripts/osm_lifecycle.py publish --aoi $AOI'"
 touch "$QMARK/${AOI}_atlas_done"
 # SKIP_DIAGNOSTIC=1 (the 2026-10-10 queue): stop at the deliverable. The losing checkpoint's
 # whole-country run below holds the GPU for hours that the next country's training needs;

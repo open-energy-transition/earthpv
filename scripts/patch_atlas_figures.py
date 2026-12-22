@@ -19,6 +19,13 @@ pricing as published, NEW with the change. This then:
 4. refuses any change to the other data blocks (`pv-layers`, `pv-smallroof`), which come
    from configuration, not from pricing.
 
+`--accept-drift totals.KEY` (repeatable) lets the published page differ from CONTROL in that
+one totals key, or with a bare KEY in that top-level data key, for a builder fix made after the
+page was built that the rebuild cannot help carrying (2026-12-17: 77b1c05's size-chart totals
+on the United Kingdom's and Australia's pages, which now sum to Best, and Australia's size bins,
+whose ground MWp summed to 370 MWp more than Best's ground share). Each such difference is printed, and NEW's value goes onto the
+page with the rest of NEW's block; name the fix in the commit.
+
 The `_capacity_by_cell.parquet` beside a page is replaced with NEW's when the published one
 equals CONTROL's in every column.
 
@@ -51,7 +58,8 @@ def _skeleton(line: str) -> str:
     return re.sub(r"[0-9][0-9,.]*", "#", line.strip())
 
 
-def patch_page(published: str, control: str, new: str) -> tuple[str, list[str]]:
+def patch_page(published: str, control: str, new: str,
+               accept: tuple[str, ...] = ()) -> tuple[str, list[str]]:
     notes = []
     P, C, N = _blocks(published), _blocks(control), _blocks(new)
     for k in ("pv-layers", "pv-smallroof"):
@@ -60,6 +68,15 @@ def patch_page(published: str, control: str, new: str) -> tuple[str, list[str]]:
     pd_, cd = json.loads(P["pv"][0]), json.loads(C["pv"][0])
     for d in (pd_, cd):
         d.get("totals", {}).pop("generated_at", None)
+    for key in accept:
+        if key.startswith("totals."):
+            k = key.removeprefix("totals.")
+            a, b = pd_.get("totals", {}).pop(k, None), cd.get("totals", {}).pop(k, None)
+        else:
+            a, b = pd_.pop(key, None), cd.pop(key, None)
+        if a != b:
+            notes.append(f"accepted drift {key}: published {json.dumps(a)[:100]} -> "
+                         f"control {json.dumps(b)[:100]}")
     if pd_ != cd:
         bad = [k for k in set(pd_) | set(cd) if pd_.get(k) != cd.get(k)]
         raise SystemExit(f"the published data block differs from the control in {sorted(bad)}: "
@@ -109,9 +126,14 @@ def main() -> int:
     ap.add_argument("--control", type=Path, required=True)
     ap.add_argument("--new", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=None, help="default: overwrite --published")
+    ap.add_argument("--accept-drift", action="append", default=[], metavar="[totals.]KEY",
+                    help="a totals (or top-level data) key the published page may differ from "
+                         "the control in "
+                         "(a builder fix since it was built); repeatable")
     a = ap.parse_args()
     out_path = a.out or a.published
-    text, notes = patch_page(a.published.read_text(), a.control.read_text(), a.new.read_text())
+    text, notes = patch_page(a.published.read_text(), a.control.read_text(), a.new.read_text(),
+                             tuple(a.accept_drift))
     out_path.write_text(text)
     for n in notes:
         print(" ", n)

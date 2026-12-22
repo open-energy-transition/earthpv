@@ -1,0 +1,85 @@
+# Washington's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Washington, a state run as an AOI of its own (`division.subtype: region`), like California, Texas
+# and Florida: its regions are its counties, and its hand-mapped solar is clipped to the
+# state's own outline. A member of the north_america regional atlas
+# (configs/combined/north_america.yaml), set up 2026-12-11 by scripts/regional_atlas.py on the
+# owner's own compose. No calibration quadrats, no record-level register used, so the
+# builder's default no-ground-truth text stands. Washington's own labels are too few to train on, so the
+# page runs on Oregon's localized ResNet-50, chosen over v28 on every Washington chip
+# (results/washington_checkpoint_decision.json). Numbers belong in
+# docs/results/washington.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-16 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Washington
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Seattle", -122.33, 47.604]
+  - ["Spokane", -117.424, 47.657]
+  - ["Tacoma", -122.442, 47.256]
+  - ["Vancouver", -122.674, 45.631]
+  - ["Bellevue", -122.192, 47.614]
+  - ["Kent", -122.227, 47.383]
+  - ["Everett", -122.213, 47.979]
+  - ["Renton", -122.203, 47.48]
+  - ["Federal Way", -122.339, 47.313]
+  - ["Yakima", -120.511, 46.602]
+  - ["Bellingham", -122.479, 48.754]
+  - ["Kennewick", -119.12, 46.209]
+  - ["Pasco", -119.092, 46.231]
+  - ["Richland", -119.275, 46.28]
+  - ["Olympia", -122.895, 47.045]
+  - ["Bremerton", -122.625, 47.565]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Washington's solar parks, not its rooftops.</b> No area of Washington has
+      been mapped panel by panel, so there is nothing to calibrate a per-building rooftop
+      classifier against here. Everything on the map is either hand-mapped in OpenStreetMap
+      or an array the segmentation model outlined directly, which in practice means
+      installations of roughly 400 m&sup2; and up. The household and business systems the
+      U.S. Energy Information Administration (EIA) counts as small-scale, about two thirds of
+      Washington's solar capacity, are below that size and almost all missing from Best.
+    - >-
+      <b>Panel capacity, not inverter capacity.</b> This page counts panels (MWp, DC). EIA's
+      figures further down count inverter capacity (AC), and Washington's PV plants carry
+      roughly 30% more panel than inverter capacity where EIA reports both, so read Best
+      against EIA's figures with that in mind.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap
+      mappers have outlined many of Washington's solar parks as whole sites. A site's capacity
+      is its area times a fixed density of panels per square metre of site, measured on parks
+      elsewhere, so a single park can read high or low, and the range around Best is wide for
+      that reason.
+    - >-
+      <b>The model was trained next door.</b> OpenStreetMap holds too few large installations
+      in Washington to train or test a model on Washington alone, so this page uses the model
+      trained on Oregon's labels. Scored on every mapped Washington installation, which
+      neither model had seen, it found far more of them than the general model at the same
+      precision.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above
+      100,000 m&sup2; counts only when it is mapped or a person has judged it solar. Washington
+      has about forty of them waiting. Some may be real parks nobody has mapped yet; none has been
+      checked, so they are missing from Best, and some will turn out not to be solar.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A
+      park built on empty land that nobody has mapped yet falls outside both rules and is not
+      on this page. Cells that were not imaged are hatched on the map.
+    - >-
+      <b>Regions are counties, and border cells are kept whole.</b> Washington is run as a
+      state, so the regions on this page are its counties. A map cell that straddles the
+      border with Oregon, Idaho or Canada is counted in full, so a few panels outside Washington are in this
+      page's total.
+    - >-
+      <b>The plausibility check cannot vouch for the county figures here.</b> It compares
+      each county's ground-mounted capacity with its rooftop capacity, and many counties are
+      flagged. That is expected where rooftop systems are mostly too small for the model to
+      see, since the comparison then has little to divide by. It also means the check says
+      little either way about false detections on open ground.

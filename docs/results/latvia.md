@@ -78,8 +78,8 @@ not read these):
   ([Bankwatch](https://bankwatch.org/blog/first-large-scale-solar-district-heating-plant-in-the-baltics-opens-in-latvia)),
   so those 1.8 MW should not be in Best. Its 1,724 collector rows, drawn with the
   photovoltaic preset, are rightly kept out of the PV count.
-- **Mapping leads**: 524 leads and 43 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 524 leads and 43 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

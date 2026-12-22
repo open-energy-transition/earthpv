@@ -42,6 +42,7 @@ levels follow (`quality_page`); the switcher links it.
 from __future__ import annotations
 
 import argparse
+import html as htmlmod
 import json
 import re
 import sys
@@ -66,11 +67,15 @@ ATLASES = [
      "Pakistan PV evidence atlas: best estimate by 0.1-degree cell"),
     ("atlas-germany", "Germany", "germany_pv_evidence_atlas.html", None),
     ("atlas-france", "France", "france_pv_evidence_atlas.html", None),
+    ("atlas-albania", "Albania", "albania_pv_evidence_atlas.html", None),
     ("atlas-australia", "Australia", "australia_pv_evidence_atlas.html", None),
     ("atlas-austria", "Austria", "austria_pv_evidence_atlas.html", None),
     ("atlas-belgium", "Belgium", "belgium_pv_evidence_atlas.html", None),
+    ("atlas-bosnia-herzegovina", "Bosnia and Herzegovina",
+     "bosnia_herzegovina_pv_evidence_atlas.html", None),
     ("atlas-bulgaria", "Bulgaria", "bulgaria_pv_evidence_atlas.html", None),
     ("atlas-california", "California", "california_pv_evidence_atlas.html", None),
+    ("atlas-canada", "Canada", "canada_pv_evidence_atlas.html", None),
     ("atlas-chile", "Chile", "chile_pv_evidence_atlas.html", None),
     ("atlas-croatia", "Croatia", "croatia_pv_evidence_atlas.html", None),
     ("atlas-czechia", "Czechia", "czechia_pv_evidence_atlas.html", None),
@@ -78,23 +83,34 @@ ATLASES = [
     ("atlas-egypt", "Egypt", "egypt_pv_evidence_atlas.html", None),
     ("atlas-estonia", "Estonia", "estonia_pv_evidence_atlas.html", None),
     ("atlas-finland", "Finland", "finland_pv_evidence_atlas.html", None),
+    ("atlas-florida", "Florida", "florida_pv_evidence_atlas.html", None),
     ("atlas-greece", "Greece", "greece_pv_evidence_atlas.html", None),
     ("atlas-hungary", "Hungary", "hungary_pv_evidence_atlas.html", None),
     ("atlas-india", "India", "india_pv_evidence_atlas.html", None),
     ("atlas-indonesia", "Indonesia", "indonesia_pv_evidence_atlas.html", None),
     ("atlas-ireland", "Ireland", "ireland_pv_evidence_atlas.html", None),
     ("atlas-italy", "Italy", "italy_pv_evidence_atlas.html", None),
+    ("atlas-japan", "Japan", "japan_pv_evidence_atlas.html", None),
+    ("atlas-jiangsu", "Jiangsu", "jiangsu_pv_evidence_atlas.html", None),
+    ("atlas-kosovo", "Kosovo", "kosovo_pv_evidence_atlas.html", None),
     ("atlas-latvia", "Latvia", "latvia_pv_evidence_atlas.html", None),
     ("atlas-lithuania", "Lithuania", "lithuania_pv_evidence_atlas.html", None),
     ("atlas-luxembourg", "Luxembourg", "luxembourg_pv_evidence_atlas.html", None),
     ("atlas-mexico", "Mexico", "mexico_pv_evidence_atlas.html", None),
+    ("atlas-moldova", "Moldova", "moldova_pv_evidence_atlas.html", None),
+    ("atlas-montenegro", "Montenegro", "montenegro_pv_evidence_atlas.html", None),
     ("atlas-morocco", "Morocco", "morocco_pv_evidence_atlas.html", None),
     ("atlas-namibia", "Namibia", "namibia_pv_evidence_atlas.html", None),
     ("atlas-netherlands", "Netherlands", "netherlands_pv_evidence_atlas.html", None),
     ("atlas-nigeria", "Nigeria", "nigeria_pv_evidence_atlas.html", None),
+    ("atlas-north-macedonia", "North Macedonia", "north_macedonia_pv_evidence_atlas.html", None),
     ("atlas-norway", "Norway", "norway_pv_evidence_atlas.html", None),
+    ("atlas-oregon", "Oregon", "oregon_pv_evidence_atlas.html", None),
     ("atlas-poland", "Poland", "poland_pv_evidence_atlas.html", None),
     ("atlas-portugal", "Portugal", "portugal_pv_evidence_atlas.html", None),
+    ("atlas-romania", "Romania", "romania_pv_evidence_atlas.html", None),
+    ("atlas-serbia", "Serbia", "serbia_pv_evidence_atlas.html", None),
+    ("atlas-shandong", "Shandong", "shandong_pv_evidence_atlas.html", None),
     ("atlas-slovakia", "Slovakia", "slovakia_pv_evidence_atlas.html", None),
     ("atlas-slovenia", "Slovenia", "slovenia_pv_evidence_atlas.html", None),
     ("atlas-south-africa", "South Africa", "south_africa_pv_evidence_atlas.html", None),
@@ -105,9 +121,19 @@ ATLASES = [
     ("atlas-turkiye", "Turkey", "turkiye_pv_evidence_atlas.html", None),
     ("atlas-united-kingdom", "United Kingdom", "united_kingdom_pv_evidence_atlas.html", None),
     ("atlas-vietnam", "Vietnam", "vietnam_pv_evidence_atlas.html", None),
+    ("atlas-washington", "Washington", "washington_pv_evidence_atlas.html", None),
     ("atlas-yemen", "Yemen", "yemen_pv_evidence_atlas.html", None),
     ("atlas-zambia", "Zambia", "zambia_pv_evidence_atlas.html", None),
 ]
+
+# Atlases joining several countries' atlases (EuropePV: scripts/europepv_page.py), listed
+# apart under "Regions". Never in ATLASES: the landing globe sums the Best of every ATLASES
+# row, and a region's Best is its members' Best again.
+REGIONS = [
+    ("atlas-europe", "Europe", "europe_pv_evidence_atlas.html",
+     "Europe's PV atlas: verified and best estimate by 0.1-degree cell, country atlases joined"),
+]
+REGIONS_DESC = "Several countries' atlases joined on one map, each country as on its own atlas"
 
 
 def tier_of(html: str) -> str:
@@ -132,11 +158,16 @@ def aoi_of(html: str) -> str:
     return re.sub(r"(_pv)?_evidence_atlas\.html$", "", html)
 
 
-def totals_of(html: str) -> dict:
-    """The page's own `totals` block."""
+def data_of(html: str) -> dict:
+    """The page's whole data block (`totals`, `provinces`, ...)."""
     text = (DOCS / "assets" / "interactive" / html).read_text()
     m = re.search(r'<script id="pv" type="application/json">(.*?)</script>', text, re.S)
-    return json.loads(m.group(1)).get("totals", {}) if m else {}
+    return json.loads(m.group(1)) if m else {}
+
+
+def totals_of(html: str) -> dict:
+    """The page's own `totals` block."""
+    return data_of(html).get("totals", {})
 
 
 # The banner on a Silver or Bronze page: two short sentences saying what is not yet
@@ -206,24 +237,171 @@ CTA = {
              'large installations &rarr;</a>',
 }
 
+# A region's banner is the #tracethesun mapping campaign (owner, 2026-12-17). Its continuous
+# bar has two segments (owner, 2026-12-20): the atlas's current Best (EarthPV), including solar
+# PV mapped in OpenStreetMap, and the missing capacity up to the upper end of Best's 90% range.
+# The combined segment shows only the EarthPV total, without an internal OpenStreetMap divider.
+# Members with leads to check follow, most first, linked to their own atlas's lead files.
+CAMPAIGN = "#tracethesun"
+CAMPAIGN_CTA = (f'<a class="atlas-tier-cta" href="../contribute/leads/">Join {CAMPAIGN}: '
+                'read the JOSM guide, then check leads in OpenStreetMap &rarr;</a>')
+
+
+def _gw(mw: float) -> str:
+    return f"{mw / 1000:,.1f}&nbsp;GW"
+
+
+def region_campaign(html: str) -> str:
+    """A region's banner (REGIONS): a combined EarthPV segment and a missing-capacity segment,
+    plus the countries with leads to check, read from the page's own totals and provinces."""
+    data = data_of(html)
+    T = data["totals"]
+    members = T["europe"]["countries"]
+    by_country = T.get("leads", {}).get("by_country")
+    if not by_country:
+        raise SystemExit(f"{html}: the campaign banner needs totals.leads.by_country "
+                         "(scripts/europepv_leads.py --from-file <the released lead file> "
+                         "--relink-page <page>)")
+    verified = {p["name"]: p["mwp_verified"] for p in data["provinces"]}
+    stem_of = {aoi_of(r[2]): r[0] for r in ATLASES}
+    lost = [c["name"] for c in members
+            if c["name"] not in verified or c["aoi"] not in stem_of or c["iso"] not in by_country]
+    if lost:
+        raise SystemExit(f"{html}: no Verified, atlas page or lead counts for {lost}")
+
+    best_of = {p["name"]: p["mwp_best"] for p in data["provinces"]}
+    mapped = sum(verified[c["name"]] for c in members)
+    best = sum(best_of[c["name"]] for c in members)
+    upper = float(T["mwp_best_ci"][1])
+    missing = upper - best
+    if not mapped <= best <= upper:
+        raise SystemExit(f"{html}: campaign stages are out of order: {mapped:.1f}, "
+                         f"{best:.1f}, {upper:.1f} MWp")
+    share, bshare = 100 * mapped / upper, 100 * best / upper
+    missing_share = 100 * missing / upper
+    best_width = round(bshare, 3)
+    missing_width = round(100.0 - best_width, 3)
+    tip = (
+        f"EarthPV total: {best / 1000:,.1f} GW, the current Best. It includes OpenStreetMap "
+        f"Verified ({mapped / 1000:,.1f} GW), from each mapped installation's area, and "
+        "cell-allocated rooftop PV below 400 m² where measured. Gross level-only register "
+        f"totals remain separate. Missing: {missing / 1000:,.1f} GW ({missing_share:.0f}%) "
+        "between current Best and the upper end of Best's 90% range. The full bar is "
+        f"{upper / 1000:,.3f} GW (100%), that upper 90% Best estimate.")
+    meter = (
+        '  <div class="atlas-campaign__meter">\n'
+        f'    <div class="atlas-campaign__track" role="img" aria-label="EarthPV total: '
+        f'{best / 1000:,.1f} GW ({bshare:.0f}%), including OpenStreetMap: '
+        f'{mapped / 1000:,.1f} GW ({share:.0f}%); missing gap: {missing / 1000:,.1f} GW '
+        f'({missing_share:.0f}%); full bar: upper 90% Best estimate '
+        f'{upper / 1000:,.3f} GW (100%)" title="{htmlmod.escape(tip)}">'
+        f'<span class="atlas-campaign__best" style="width: {best_width:.3f}%">'
+        '<span class="atlas-campaign__level">'
+        f'<span class="atlas-campaign__level-value">{_gw(best)} ({bshare:.0f}%)</span>'
+        '</span></span>'
+        f'<span class="atlas-campaign__missing" style="width: {missing_width:.3f}%">'
+        '<span class="atlas-campaign__level">'
+        '<span class="atlas-campaign__level-name">Missing</span>'
+        f'<span class="atlas-campaign__level-value">{_gw(missing)}</span>'
+        '</span></span>'
+        "</div>\n"
+        "  </div>\n")
+
+    # The countries with leads to check, most first.
+    def link(c: dict) -> str:
+        return f"../{stem_of[c['aoi']]}/#downloads"
+
+    rows = []
+    for c in members:
+        k = by_country[c["iso"]]
+        n_check = k.get("lead", 0) + k.get("blob", 0)
+        if not n_check:
+            continue
+        what = [f"{k['lead']:,} leads"] if k.get("lead") else []
+        if k.get("blob"):
+            what.append(f"{k['blob']:,} outlines above 100,000 m²")
+        t = f"{c['name']}: {' and '.join(what)} to check"
+        if k.get("osm_as_of"):
+            t += f", against OpenStreetMap as of {k['osm_as_of']}"
+        t += "."
+        if k.get("confirmed"):
+            t += f" {k['confirmed']:,} more judged solar, ready to trace."
+        t += (f" Mapped so far: {verified[c['name']] / 1000:,.1f} GW, EarthPV "
+              f"{best_of[c['name']] / 1000:,.1f} GW.")
+        t += " Opens its atlas at its lead files."
+        rows.append((-n_check, c["name"], n_check, c, t))
+    rows.sort(key=lambda r: r[:2])
+    n_check = sum(r[2] for r in rows)
+    options = "".join(
+        f'        <option value="{link(c)}" title="{htmlmod.escape(t)}">'
+        f'{htmlmod.escape(c["name"])} &mdash; {n:,}</option>\n'
+        for _, _, n, c, t in rows)
+    chips = "".join(
+        f'<li><a href="{link(c)}" title="{htmlmod.escape(t)}">{c["name"]} <b>{n:,}</b></a></li>'
+        for _, _, n, c, t in rows)
+    leads = (
+        '  <div class="atlas-campaign__leadpicker">\n'
+        f'    <p class="atlas-campaign__leads"><b>{n_check:,} mapping leads</b> wait to be '
+        f"checked in {len(rows)} countries, most first. Open a country's leads, check each on "
+        "recent imagery, and map the real ones: every one moves the bar.</p>\n"
+        '    <div class="atlas-campaign__picker">\n'
+        '      <label for="atlas-campaign-country">Choose a country</label>\n'
+        '      <select id="atlas-campaign-country" class="atlas-campaign__countries" '
+        'data-atlas-navigate>\n'
+        f'        <option value="">Most leads first ({len(rows)})</option>\n'
+        f'{options}'
+        '      </select>\n'
+        f'      <noscript><ul class="atlas-campaign__countries">{chips}</ul></noscript>\n'
+        '    </div>\n'
+        '  </div>\n')
+
+    return (
+        '<div class="atlas-tier-alert atlas-campaign" role="note">\n'
+        '  <div class="atlas-campaign__head">\n'
+        f'    <p class="atlas-campaign__lede"><strong>{CAMPAIGN}</strong> Help map Europe\'s '
+        "solar PV in OpenStreetMap.</p>\n"
+        f'    <p class="atlas-campaign__cta">{CAMPAIGN_CTA}</p>\n'
+        '  </div>\n'
+        + meter + leads
+        + '  <button class="atlas-tier-close" type="button" aria-label="Close this notice" '
+        'title="Close" hidden>&times;</button>\n</div>')
+
+
 def _href(stem: str) -> str:
     return f"../{stem}/"
 
 
 def switcher(current: str) -> str:
-    lines = ['<nav class="atlas-switch" aria-label="Choose a country atlas">',
-             '  <span class="atlas-switch__label">Countries</span>']
+    groups = []
     for tier, (label, desc) in TIERS.items():
         rows = [r for r in ATLASES if tier_of(r[2]) == tier]
-        if not rows:      # a level no country shows (Silver from 2026-10-31): no empty label
-            continue
-        lines.append(f'  <span class="atlas-switch__tier atlas-switch__tier--{tier}" '
-                     f'title="{desc}">{label}</span>')
-        for stem, country, html, *_ in rows:
+        if rows:
+            groups.append((label, desc, rows, tier))
+    groups.append(("Regions", REGIONS_DESC, REGIONS, "region"))
+    lines = ['<nav class="atlas-switch" aria-label="Choose a country atlas">',
+             '  <label class="atlas-switch__label" for="atlas-country-select">'
+             'Country atlas</label>',
+             '  <select id="atlas-country-select" class="atlas-switch__select" '
+             'data-atlas-navigate>']
+    for label, desc, rows, _ in groups:
+        lines.append(f'    <optgroup label="{htmlmod.escape(label)}" '
+                     f'title="{htmlmod.escape(desc)}">')
+        for stem, country, *_ in rows:
+            selected = ' selected aria-current="page"' if stem == current else ""
+            lines.append(f'      <option value="{_href(stem)}"{selected}>'
+                         f'{htmlmod.escape(country)}</option>')
+        lines.append("    </optgroup>")
+    lines.append("  </select>")
+    lines.append('  <noscript><div class="atlas-switch__fallback">')
+    for label, desc, rows, tier in groups:
+        lines.append(f'    <span class="atlas-switch__tier atlas-switch__tier--{tier}" '
+                     f'title="{htmlmod.escape(desc)}">{htmlmod.escape(label)}</span>')
+        for stem, country, *_ in rows:
             if stem == current:
-                lines.append(f'  <span aria-current="page">{country}</span>')
+                lines.append(f'    <span aria-current="page">{htmlmod.escape(country)}</span>')
             else:
-                lines.append(f'  <a href="{_href(stem)}">{country}</a>')
+                lines.append(f'    <a href="{_href(stem)}">{htmlmod.escape(country)}</a>')
+    lines.append("  </div></noscript>")
     lines.append('  <a class="atlas-switch__about" href="../atlas-quality-levels/">'
                  'What the levels mean</a>')
     lines.append("</nav>")
@@ -248,8 +426,10 @@ def page(stem: str, country: str, html: str, title: str | None) -> str:
     # `fit`: embed-theme.js sizes the frame to the whole atlas, so the page scrolls as one
     # and the switcher and tier banner scroll away above the map (owner, 2026-11-06)
     # instead of staying pinned over an atlas scrolling inside a viewport-high frame.
+    # Everything inside is raw HTML. Do not add `markdown`: md_in_html rewrites nested
+    # select and meter markup, including breaking the campaign banner's closing tags.
     parts = ["---", f'title: "EarthPV: {country}"', "hide:", "  - navigation", "  - toc",
-             "---", "", '<div class="page-full-bleed fit" markdown>', switcher(stem)]
+             "---", "", '<div class="page-full-bleed fit">', switcher(stem)]
     earned = earned_of(html)
     if earned == "gold" and tier == "silver" and not atlas.lead_rule_gaps(aoi_of(html)):
         # Gold's glint rule (atlas.glint_surveyed): not a reader's to do, so the usual link.
@@ -269,6 +449,8 @@ def page(stem: str, country: str, html: str, title: str | None) -> str:
         # Only mapping is a reader's to do; a model retrain is not.
         cta = CTA["leads" if "leads_mapped" in gaps else "calibrate"]
         parts.append(banner(tier, text, cta))
+    elif any(r[2] == html for r in REGIONS):
+        parts.append(region_campaign(html))
     elif tier in WARNING:
         parts.append(banner(tier, TIER_NOTE.get(country, WARNING[tier]), CTA["calibrate"]))
     # `allow="fullscreen"`: the atlas map has a fullscreen button, which a frame without
@@ -292,6 +474,8 @@ def nav_block() -> str:
         if rows:          # mkdocs rejects a section with no pages
             out.append(f"      - {label}:")
             out += [f"          - {country}: {stem}.md" for stem, country, *_ in rows]
+    out.append("      - Regions:")
+    out += [f"          - {name}: {stem}.md" for stem, name, *_ in REGIONS]
     out.append("      - Quality levels: atlas-quality-levels.md")
     return "\n".join(out)
 
@@ -528,10 +712,11 @@ def main() -> int:
     a = ap.parse_args()
     import os
     os.chdir(REPO)
-    for row in ATLASES:
+    for row in ATLASES + REGIONS:
         (DOCS / f"{row[0]}.md").write_text(page(*row))
     (DOCS / "atlas-quality-levels.md").write_text(quality_page())
-    print(f"wrote {len(ATLASES)} atlas pages and atlas-quality-levels.md")
+    print(f"wrote {len(ATLASES)} atlas pages, {len(REGIONS)} region pages and "
+          "atlas-quality-levels.md")
     # The Electrify Earth globe at the site root is drawn from these same atlases.
     import build_landing_page
 

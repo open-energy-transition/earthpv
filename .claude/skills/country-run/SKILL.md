@@ -36,9 +36,11 @@ scripts/country_queue_status.sh`; markers `data/country_queue_markers/`; log
 `data/vn_in_monitor.log`) pull labels, run the thermal filter and compose, then hand each country
 to `scripts/run_country_compute.sh <aoi>` (chips -> `mark_val_buffer.py` -> merge -> train ->
 `pick_best_checkpoint.py` or, with `snapshots:`, `pick_checkpoint_by_recall.py` ->
-`compare_local_vs_v5.py` -> infer -> postprocess -> thermal -> export -> blob and large review
-pages -> ground screen -> calibrate -> density -> check-density -> osm_solar -> csp -> atlas ->
-leads -> polygons, behind markers in `data/<aoi>_pipeline_markers/`).
+`compare_local_vs_v5.py` -> infer -> postprocess -> thermal -> lifecycle (OSM parks tagged
+planned, under construction or disused, `scripts/osm_lifecycle.py all`, owner 2026-12-17) ->
+export -> blob and large review pages -> ground screen -> calibrate -> density -> check-density
+-> osm_solar -> csp -> atlas -> leads -> polygons -> lifecycle_page (the map layer), behind
+markers in `data/<aoi>_pipeline_markers/`).
 - **The queue decides an atlas is finished by grepping `data/<aoi>_pipeline.log` for "ATLAS
   DONE"**, so removing `<aoi>_atlas_done` does not relaunch a finished country: re-run its steps
   as a one-off unit.

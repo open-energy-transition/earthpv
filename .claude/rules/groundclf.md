@@ -24,7 +24,8 @@ earthpv groundclf-capacity --aoi <aoi> --osm-solar <national OSM pull>
 
 - **Atlas field**: `earthpv atlas --ground-cells <ground_cells.parquet>` adds `small_ground`
   (farm ground PV < 400 m²) to Best in the detector's domain only, in green; without it the page
-  says "not measured". Run `groundclf-capacity` with the SAME `--osm-solar` file the atlas
+  says "not measured" where farm areas are mapped or `farm_ground_relevant` is set, and names
+  farm ground PV nowhere otherwise (owner, 2026-12-17). Run `groundclf-capacity` with the SAME `--osm-solar` file the atlas
   counts, and `--roofclf-buildings` where a roofclf half exists (a blob within 20 m of a priced
   building is its yard array).
 - **A calibration domain per region** (`groundclf.domain_cells`): a cell is priced with a

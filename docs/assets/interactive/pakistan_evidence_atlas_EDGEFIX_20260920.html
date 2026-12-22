@@ -307,10 +307,11 @@
   .dl-main { min-width: 0; }
   .dl-name { font-weight: 640; font-size: 13.5px; }
   .dl-note { font-size: 12px; color: var(--ink-2); margin-top: 4px; line-height: 1.5; }
-  .dl-link { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  .dl-link a { color: var(--accent); font-family: var(--font-mono); font-size: 12px;
-    font-weight: 650; text-decoration: none; white-space: nowrap; }
-  .dl-link a:hover { text-decoration: underline; }
+  .dl-link { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .dl-link a:not(.dl-btn) { display: inline-block; font: inherit; font-size: 13px; font-weight: 640;
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; color: #12100d;
+    background: var(--accent); border: 1px solid var(--accent); text-decoration: none;
+    white-space: nowrap; }
   .dl-size { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
   .dl-query-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em;
     text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }

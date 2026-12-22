@@ -14,27 +14,37 @@ Interactive: [Austria under Countries](../atlas-austria.md).
 
 | | |
 | --- | --- |
-| Verified | **750.7 MWp** (90% 538 to 1,069) |
-| Best estimate | **938.2 MWp** (90% 798 to 1,190) |
-| Generation | 1.13 TWh/yr from Best (90% 0.96 to 1.44), 1,208 kWh/kWp |
+| Verified | **687.8 MWp** (90% 495 to 978) |
+| Best estimate | **878.5 MWp** (90% 742 to 1,125) |
+| Generation | 1.06 TWh/yr from Best (90% 0.89 to 1.36), 1,206 kWh/kWp |
 | Grid | 843 imaged cells of 0.1&deg;, of the 1,036 that cover the country; 9 states (geoBoundaries ADM1) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 4 August 2026 |
 | Model | `v50r_resnet50_austria` epoch 12 at threshold 0.3, a localized ResNet-50 |
 
 !!! warning "A map of the parks and the largest roofs"
     Austria has **no calibration quadrats**, so there is no `roofclf` half and no instrument
-    below the 400 m&sup2; segmentation floor. Best is 69.6 MWp rooftop and 868.6 MWp ground.
+    below the 400 m&sup2; segmentation floor. Best is 69.6 MWp rooftop and 809.0 MWp ground.
     Most of Austria's capacity sits on the roofs of homes, farms and businesses, below the
     segmentation floor. E-Control counts **10,885.1 MW** of grid-connected solar PV at the end
     of September 2026, household rooftops included, defined as the maximum possible feed-in
     power ([Elektrizitaetsstatistik](https://www.e-control.at/statistik/e-statistik/data)), so
-    Best is about 9% of it. Panels imported from China from January 2017 to August 2026 come to
+    Best is about 8% of it. Panels imported from China from January 2017 to August 2026 come to
     **1,069 MW** ([Ember](https://ember-energy.org/data/china-solar-exports-data/)), but the
     page does not call that a ceiling: much of Austria's Chinese supply arrives through other EU
     countries: its fleet in September 2026 was ten times the panels it imported directly from
     China since 2017.
 
 None of these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 4 parks as under construction (157 MWp of outline, 94 MWp of it showing
+panels on Sentinel-2) in Austria. The first build counted every one mapped with a solar source
+tag as built. Since 17 December 2026 a planned or disused park is left out and one under
+construction counts only for the share of its outline the model lights up ([Planned and
+under-construction parks](../methods/osm-lifecycle.md)): Verified went from 750.7 to 687.8 MWp
+and Best from 938.2 to 878.5 MWp. The map draws the parks under construction with a dashed
+outline.
 
 ## Localizing the detector
 
@@ -66,16 +76,16 @@ not read these):
 
 ## What the page holds
 
-- **Verified** is 5,437 OpenStreetMap features, 687 of them 400 m&sup2; and up holding 730.3
-  MWp. Best adds 187.5 MWp; the per-cell floor (Verified plus whatever a person judged
-  solar) lifts Best in 168 cells.
-- By state, Burgenland (257.8 MWp), Lower Austria (200.4) and Styria (192.5) hold 69% of
-  Best, then Upper Austria (92.7) and Vienna (44.9). E-Control publishes no figures by
+- **Verified** is 5,434 OpenStreetMap features, 685 of them 400 m&sup2; and up holding 667.3
+  MWp. Best adds 190.7 MWp; the per-cell floor (Verified plus whatever a person judged
+  solar) lifts Best in 167 cells.
+- By state, Burgenland (211.7 MWp), Lower Austria (200.4) and Styria (183.0) hold 68% of
+  Best, then Upper Austria (88.6) and Vienna (44.9). E-Control publishes no figures by
   state.
 - **Solar thermal**: the scan found no concentrated solar power plant tagged with an
   electric output, so the page counts no CSP.
-- **Mapping leads**: 4,576 leads and 31 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 4,576 leads and 31 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

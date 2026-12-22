@@ -3,6 +3,20 @@ note: 'Figures each evidence atlas draws beside its own in ''Against other figur
   for the atlas: `scope` says what each counts.'
 retrieved: '2026-11-25'
 aois:
+  albania:
+  - id: ere
+    name: ERE
+    title: Raporti Vjetor 2025 (annual report on the energy sector and ERE's activity)
+    publisher: Enti Rregullator i Energjise (the energy regulator)
+    kind: statistics
+    url: https://www.ere.gov.al/images/files/2026/07/14/RAPORTI_VJETOR_2025.pdf
+    as_of: '2025-12-31'
+    mw: 631.1
+    scope: 'Licensed solar plants in production at the end of 2025 from the energy regulator''s annual
+      report, about 52 plants: 410 MW on the transmission grid and 216 MW on the distribution grid, plus
+      a 5 MW floating plant. The 3,551 self-producers (households and businesses producing for their own
+      use) are counted without a capacity and are not in it. Nine months before the imagery window ends.
+      Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   australia:
   - id: irena
     name: IRENA
@@ -43,6 +57,20 @@ aois:
       Vlaams Gewest: 8713.8
       Wallonne Gewest: 3083.1
       Brussels Hoofdstedelijk: 331.4
+  bosnia_herzegovina:
+  - id: nosbih-derk
+    name: NOS BiH / DERK
+    title: Indikativni plan razvoja proizvodnje 2027-2036, section 3
+    publisher: Nezavisni operator sistema u BiH (system operator), published by DERK (the state electricity
+      regulator)
+    kind: statistics
+    url: https://www.derk.ba/DocumentsPDFs/Indikativni-plan-razvoja-proizvodnje-2027-2036.pdf
+    as_of: '2025-12-31'
+    mw: 914.4
+    scope: 'Solar plants at the end of 2025 from the system operator''s generation plan: 306 MW on the
+      transmission grid and 609 MW of small plants on the distribution grid. The regulator estimates about
+      50 MW more producing for its own use that is not recorded. Nine months before the imagery window
+      ends. Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   bulgaria:
   - id: eso
     name: ESO
@@ -128,6 +156,34 @@ aois:
       Yolo: 28.8
     regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
       are outside these figures.
+  canada:
+  - id: statcan
+    name: Statistics Canada
+    title: 'Table 25-10-0022-01: installed plants, annual generating capacity by type of electricity generation,
+      2025'
+    publisher: Statistics Canada
+    kind: statistics
+    url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510002201
+    as_of: '2025-12-31'
+    mw: 5728.5
+    scope: All solar capacity in Canada at the end of 2025 from the annual survey of generating stations,
+      by province; since 2024 it includes systems below 100 kW. Nine months before the imagery window
+      ends. Not stated as panel (DC) or inverter (AC) capacity; for 2024 it matches Natural Resources
+      Canada's inverter (AC) figure, which puts the panels about 40% higher.
+    regions:
+      Alberta: 2348.4
+      British Columbia: 54.9
+      Manitoba: 40.1
+      New Brunswick: 29.0
+      Newfoundland and Labrador: 1.2
+      Northwest Territories: 5.6
+      Nova Scotia: 135.9
+      Nunavut: 0.3
+      Ontario: 2886.5
+      Prince Edward Island: 84.5
+      Quebec: 16.4
+      Saskatchewan: 110.8
+      Yukon: 14.8
   chile:
   - id: irena
     name: IRENA
@@ -252,6 +308,88 @@ aois:
     scope: Solar parks of 1 MW and over only, at the end of June 2026, three months before the imagery
       window ends, from the renewable energy industry association's own survey, not an official figure.
       Rated power of the installed panels (DC). Smaller plants and household rooftops are not in it.
+  florida:
+  - id: eia_epm
+    name: EIA
+    title: 'Electric Power Monthly, table 6.2.B: net summer capacity using primarily renewable energy
+      sources, by state, August 2026'
+    publisher: U.S. Energy Information Administration
+    kind: statistics
+    url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b
+    as_of: '2026-08-31'
+    mw: 16712.5
+    scope: 'All solar PV in Florida at the end of August 2026, four months after the imagery window ends:
+      13.3 GW of utility-scale plants (net summer capacity, an inverter (AC) rating) and EIA''s estimate
+      of 3.4 GW of small-scale systems below 1 MW, household rooftops included.'
+  - id: eia860m
+    name: EIA-860M
+    title: Preliminary Monthly Electric Generator Inventory, September 2026
+    publisher: U.S. Energy Information Administration
+    kind: register
+    url: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    as_of: '2026-09-30'
+    mw: 13494.2
+    scope: Every operating utility-scale solar PV generator in Florida (1 MW and up) at the end of September
+      2026, the last month of the imagery window, at nameplate inverter (AC) capacity; systems below 1
+      MW are not in it. Where EIA reports it, the panel (DC) capacity of the same plants is about 36%
+      higher.
+    regions:
+      Alachua: 154.2
+      Baker: 298.0
+      Bay: 299.2
+      Brevard: 457.0
+      Broward: 1.1
+      Calhoun: 521.5
+      Charlotte: 223.5
+      Citrus: 74.9
+      Clay: 223.5
+      Collier: 223.5
+      Columbia: 373.3
+      DeSoto: 621.0
+      Duval: 38.1
+      Escambia: 348.0
+      Gadsden: 153.0
+      Gilchrist: 224.3
+      Hamilton: 149.8
+      Hardee: 149.8
+      Hendry: 670.5
+      Hernando: 74.9
+      Highlands: 119.9
+      Hillsborough: 742.9
+      Indian River: 372.5
+      Jackson: 223.5
+      Jefferson: 74.9
+      Lake: 4.0
+      Leon: 62.0
+      Levy: 224.4
+      Madison: 224.3
+      Manatee: 745.4
+      Martin: 298.0
+      Miami-Dade: 225.7
+      Nassau: 149.0
+      Okaloosa: 179.0
+      Okeechobee: 521.5
+      Orange: 147.3
+      Osceola: 227.3
+      Palm Beach: 298.0
+      Pasco: 124.6
+      Pinellas: 2.7
+      Polk: 579.7
+      Putnam: 521.9
+      Santa Rosa: 189.0
+      Seminole: 1.5
+      St. Johns: 74.5
+      St. Lucie: 894.0
+      Sumter: 149.8
+      Suwannee: 233.1
+      Taylor: 5.1
+      Union: 74.5
+      Volusia: 150.6
+      Wakulla: 2.0
+      Walton: 298.0
+      Washington: 74.5
+    regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
+      are outside these figures.
   france:
   - id: odre
     name: ODRE register
@@ -459,6 +597,98 @@ aois:
       Centro: 8326.0
       Sud: 9115.0
       Isole: 5783.0
+  japan:
+  - id: meti-fit
+    name: METI
+    title: 'FIT/FIP information disclosure: certified and introduced capacity by prefecture (table A),
+      end of June 2026'
+    publisher: Agency for Natural Resources and Energy (METI)
+    kind: register
+    url: https://www.fit-portal.go.jp/PublicInfoSummary
+    as_of: '2026-06-30'
+    mw: 78385.5
+    scope: 'Solar capacity in operation under the feed-in tariff and feed-in premium schemes at the end
+      of June 2026, the newest table published before the imagery window ends in November: new certifications
+      plus the installations migrated from the pre-2012 surplus-purchase scheme, by prefecture. 17,869
+      MW is in systems below 10 kW, almost all household rooftops, and 60,517 MW in systems of 10 kW or
+      more. METI counts the lesser of panel and inverter output, so for overpanelled plants it is close
+      to inverter (AC) capacity. PV built outside the schemes (self-consumption, corporate power-purchase
+      agreements) is not in it.'
+    regions:
+      Aichi Prefecture: 3466.0
+      Akita: 336.3
+      Aomori: 1007.3
+      Chiba: 3676.2
+      Ehime Prefecture: 1028.7
+      Fukui Prefecture: 294.9
+      Fukuoka Prefecture: 2746.1
+      Fukushima: 3729.4
+      Gifu Prefecture: 1785.1
+      Gunma: 2919.5
+      Hiroshima: 1945.3
+      Hokkaido: 2403.6
+      Hyogo Prefecture: 3256.6
+      Ibaraki: 4845.0
+      Ishikawa Prefecture: 694.2
+      Iwate: 1232.2
+      Kagawa Prefecture: 998.0
+      Kagoshima Prefecture: 2641.4
+      Kanagawa: 1102.2
+      Kochi Prefecture: 543.6
+      Kumamoto: 2118.6
+      Kyoto Prefecture: 715.4
+      Mie Prefecture: 3056.6
+      Miyagi: 2611.3
+      Miyazaki Prefecture: 1768.8
+      Nagano: 1945.6
+      Nagasaki Prefecture: 1062.8
+      Nara Prefecture: 696.0
+      Niigata: 535.1
+      Oita: 1644.5
+      Okayama Prefecture: 2563.9
+      Okinawa Prefecture: 463.5
+      Osaka Prefecture: 1361.1
+      Saga Prefecture: 774.9
+      Saitama: 2232.3
+      Shiga: 1090.8
+      Shimane: 430.6
+      Shizuoka: 2726.7
+      Tochigi: 3385.1
+      Tokushima Prefecture: 879.8
+      Tokyo: 1046.6
+      Tottori Prefecture: 458.7
+      Toyama: 371.8
+      Wakayama Prefecture: 904.2
+      Yamagata: 387.0
+      Yamaguchi: 1692.7
+      Yamanashi: 809.5
+  jiangsu:
+  - id: nea
+    name: NEA
+    title: Photovoltaic construction in the first three quarters of 2026, by province
+    publisher: National Energy Administration of China
+    kind: statistics
+    url: https://www.nea.gov.cn/20261116/f5a85af49499420598ce8e0adfdbba9f/c.html
+    as_of: '2026-09-30'
+    mw: 102477.0
+    scope: 'Grid-connected solar capacity in Jiangsu at the end of September 2026, two months before the
+      imagery window ends: 31.5 GW of centralized plants and 71.0 GW of distributed systems, 25.1 GW of
+      them on households. Not stated as panel (DC) or inverter (AC) capacity. No breakdown below the province
+      is published.'
+  kosovo:
+  - id: ero
+    name: ERO
+    title: Raporti vjetor 2025, Tab. 6.5
+    publisher: Zyra e Rregullatorit per Energji (Energy Regulatory Office)
+    kind: statistics
+    url: https://ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf
+    as_of: '2025-12-31'
+    mw: 35.5
+    scope: 'The 14 licensed solar plants at the end of 2025 in the energy regulator''s annual report,
+      14 MW from before 2025 and 21.5 MW that entered commercial operation that year, summed from its
+      table of generating units. Prosumers (households and businesses producing for their own use) are
+      not in it: 11 MW of them were authorized in 2025 alone. Nine months before the imagery window ends.
+      Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   latvia:
   - id: csp
     name: CSP
@@ -508,6 +738,58 @@ aois:
     mw: 12912.0
     scope: National on- and off-grid solar PV at the end of 2025, from an unofficial source (industry
       or press). The country's own national figures are not on this page yet.
+  moldova:
+  - id: anre
+    name: ANRE
+    title: Raport privind activitatea ANRE in anul 2025
+    publisher: Agentia Nationala pentru Reglementare in Energetica (the energy regulator)
+    kind: statistics
+    url: https://anre.md/storage/upload/administration/reports/1645/Raportul%20de%20activitate%202025..pdf
+    as_of: '2025-12-31'
+    mw: 719.2
+    scope: Solar at the end of 2025 from the energy regulator's annual report, prosumers included (115
+      MW under net metering and 85 MW under net billing). It does not say whether the left bank of the
+      Dniester, which the page covers, is included; its tables leave out the left bank's power plant,
+      so probably not. Nine months before the imagery window ends. Given in MW, without saying whether
+      panel (DC) or inverter (AC) capacity.
+  - id: cned
+    name: CNED
+    title: Installed capacities
+    publisher: Centrul National pentru Energie Durabila (the state centre for sustainable energy, under
+      the Ministry of Energy)
+    kind: statistics
+    url: https://cned.gov.md/en/content/installed-capacities
+    as_of: '2026-06-30'
+    mw: 793.4
+    scope: Photovoltaic installations at the end of June 2026, inside the imagery window, from the state
+      centre for sustainable energy, prosumers included (220 MW). Like the regulator, it does not say
+      whether the left bank of the Dniester is included. Given in MW, without saying whether panel (DC)
+      or inverter (AC) capacity.
+  montenegro:
+  - id: regagen
+    name: REGAGEN
+    title: Izvjestaj o stanju energetskog sektora Crne Gore za 2025. godinu
+    publisher: Regulatorna agencija za energetiku i regulisane komunalne djelatnosti (the energy regulator)
+    kind: statistics
+    url: https://regagen.co.me/wp-content/uploads/2026/07/2026.07.27_Izvjestaj-energetika-2025.pdf
+    as_of: '2025-12-31'
+    mw: 66.1
+    scope: 'Solar at the end of 2025 from the energy regulator''s report on the sector: 32 MW of plants
+      and 34 MW of prosumers (households and businesses producing for their own use) on its register.
+      Nine months before the imagery window ends. Given in MW, without saying whether panel (DC) or inverter
+      (AC) capacity.'
+  - id: ministry-balance
+    name: Ministry of Energy
+    title: Izvjestaj o realizaciji energetskog bilansa za 2025. godinu
+    publisher: Ministarstvo energetike i rudarstva (Ministry of Energy and Mining)
+    kind: statistics
+    url: https://wapi.gov.me/download/ec51a16e-be1f-43bc-a8a9-970a75512ed7?version=1.0
+    as_of: '2025-12-31'
+    mw: 110.0
+    scope: 'Solar at the end of 2025 from the ministry''s report on the energy balance, given as about
+      110 MW: about 80 MW of prosumer panels installed under the utility''s programmes and nearly 30 MW
+      of commercial plants. Its prosumer figure is more than twice the regulator''s. Nine months before
+      the imagery window ends. Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
   morocco:
   - id: irena
     name: IRENA
@@ -566,6 +848,19 @@ aois:
     mw: 285.0
     scope: National on- and off-grid solar PV at the end of 2025, IRENA's own estimate. No national register
       or statistic was found for this country.
+  north_macedonia:
+  - id: erc
+    name: ERC
+    title: Godisen izvestaj za raboteneto na RKE vo 2025 godina
+    publisher: Regulatorna komisija za energetika i vodni uslugi (the energy regulator)
+    kind: statistics
+    url: https://www.erc.org.mk/odluki/32026.04.28%20-%20RKE%20GI%202025.pdf
+    as_of: '2025-12-31'
+    mw: 962.6
+    scope: Solar plants at the end of 2025 from the energy regulator's annual report, 1,458 of them. The
+      regulator counts 33 MW of prosumers (households and businesses producing for their own use) separately.
+      Nine months before the imagery window ends. Given in MW, without saying whether panel (DC) or inverter
+      (AC) capacity.
   norway:
   - id: ssb
     name: SSB
@@ -579,6 +874,57 @@ aois:
     scope: Solar PV at the end of 2025 from the statistics office's electricity statistics, as the nominal
       rating of installed machines. It does not say whether household systems or off-grid cabin systems
       are in it. Nine months before the imagery window ends.
+  oregon:
+  - id: eia_epm
+    name: EIA
+    title: 'Electric Power Monthly, table 6.2.B: net summer capacity using primarily renewable energy
+      sources, by state, August 2026'
+    publisher: U.S. Energy Information Administration
+    kind: statistics
+    url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b
+    as_of: '2026-08-31'
+    mw: 2063.8
+    scope: 'All solar PV in Oregon at the end of August 2026, a month before the imagery window ends:
+      1.5 GW of utility-scale plants (net summer capacity, an inverter (AC) rating) and EIA''s estimate
+      of 0.6 GW of small-scale systems below 1 MW, household rooftops included.'
+  - id: eia860m
+    name: EIA-860M
+    title: Preliminary Monthly Electric Generator Inventory, September 2026
+    publisher: U.S. Energy Information Administration
+    kind: register
+    url: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    as_of: '2026-09-30'
+    mw: 1462.2
+    scope: Every operating utility-scale solar PV generator in Oregon (1 MW and up) at the end of September
+      2026, the last month of the imagery window, at nameplate inverter (AC) capacity; systems below 1
+      MW are not in it. Where EIA reports it, the panel (DC) capacity of the same plants is about 31%
+      higher.
+    regions:
+      Baker: 17.8
+      Benton: 1.2
+      Clackamas: 89.3
+      Crook: 210.3
+      Deschutes: 39.7
+      Gilliam: 162.0
+      Harney: 39.9
+      Jackson: 23.6
+      Jefferson: 22.9
+      Josephine: 5.3
+      Klamath: 137.8
+      Lake: 121.6
+      Linn: 5.0
+      Malheur: 61.5
+      Marion: 56.7
+      Morrow: 170.0
+      Multnomah: 2.4
+      Polk: 25.6
+      Sherman: 10.0
+      Umatilla: 11.0
+      Wasco: 211.7
+      Washington: 5.2
+      Yamhill: 31.7
+    regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
+      are outside these figures.
   pakistan:
   - id: transitionzero
     name: TransitionZero
@@ -658,6 +1004,109 @@ aois:
       the energy directorate''s monthly renewables bulletin (provisional): power plants, 2.6 GW of self-consumption
       units, small production units and micro and mini generation. Given in MW, without saying whether
       panel (DC) or inverter (AC) capacity.'
+  romania:
+  - id: transelectrica-anre
+    name: Transelectrica + ANRE
+    title: Situatia capacitatii instalate la nivelul SEN (01.10.2026); situatie prosumatori septembrie
+      2026
+    publisher: Transelectrica (transmission operator) and ANRE (energy regulator)
+    kind: statistics
+    url: https://www.transelectrica.ro/documents/10179/45094/7productie23.xls/4ed0d546-a1b7-4bde-a25f-656057902e3d
+    as_of: '2026-09-30'
+    mw: 9003.6
+    scope: 'Licensed solar plants on 1 October 2026 (4.6 GW, transmission operator) plus prosumers on
+      30 September 2026 (4.4 GW, energy regulator), household rooftops included: the end of the imagery
+      window. Given in MW, without saying whether panel (DC) or inverter (AC) capacity.'
+  - id: anre-prosumers
+    name: ANRE prosumers
+    title: Situatie prosumatori, septembrie 2026
+    publisher: Autoritatea Nationala de Reglementare in domeniul Energiei
+    kind: register
+    url: https://anre.ro/wp-content/uploads/2026/11/situatie-prosumatori_septembrie_2026.pdf
+    as_of: '2026-09-30'
+    mw: 4389.7
+    scope: Prosumers only (households and businesses producing for their own use, nearly all of it solar),
+      by county, at the end of the imagery window. Licensed solar plants are not in these figures.
+    regions:
+      Alba: 87.47
+      Arad: 149.21
+      Arges: 149.93
+      Bacau: 87.0
+      Bihor: 179.63
+      Bistrita-Nasaud: 80.67
+      Botosani: 62.61
+      Braila: 58.4
+      Brasov: 103.27
+      Bucuresti: 138.38
+      Buzau: 97.79
+      Calarasi: 71.63
+      Caras-Severin: 44.11
+      Cluj: 154.74
+      Constanta: 142.67
+      Covasna: 40.89
+      Dambovita: 102.62
+      Dolj: 170.93
+      Galati: 72.47
+      Giurgiu: 65.09
+      Gorj: 78.11
+      Harghita: 92.98
+      Hunedoara: 71.82
+      Ialomita: 54.04
+      Iasi: 144.22
+      Ilfov: 310.32
+      Maramures: 89.75
+      Mehedinti: 59.83
+      Mures: 136.02
+      Neamt: 89.98
+      Olt: 112.75
+      Prahova: 135.45
+      Salaj: 57.15
+      Satu Mare: 99.95
+      Sibiu: 100.9
+      Suceava: 146.03
+      Teleorman: 68.44
+      Timis: 209.8
+      Tulcea: 42.3
+      Valcea: 95.39
+      Vaslui: 56.15
+      Vrancea: 78.79
+  serbia:
+  - id: aers
+    name: AERS
+    title: Izvestaj o radu Agencije za energetiku Republike Srbije za 2025. godinu, Tabela 3-1
+    publisher: Agencija za energetiku Republike Srbije (Energy Agency, the regulator)
+    kind: statistics
+    url: https://www.aers.rs/media/Files/Izvestaji/Godisnji/Izvestaj%20Agencije%202025.pdf
+    as_of: '2025-12-31'
+    mw: 195.0
+    scope: Solar plants at the end of 2025 from the energy regulator's annual report. Prosumers (households
+      and businesses producing for their own use) are not in it. Nine months before the imagery window
+      ends. Given in MW, without saying whether panel (DC) or inverter (AC) capacity.
+  - id: eds-prosumers
+    name: EDS prosumers
+    title: Registar kupaca - proizvodjaca (domacinstva; ostali kupci - proizvodjaci; stambene zajednice)
+    publisher: Elektrodistribucija Srbije (distribution operator)
+    kind: register
+    url: https://elektrodistribucija.rs/pdf/OSTALI_KP.pdf
+    as_of: '2026-12-15'
+    mw: 182.5
+    scope: Prosumers only (households, businesses and public bodies producing for their own use, nearly
+      all of it solar on roofs) in the distribution operator's registers on 15 December 2026, two and
+      a half months after the imagery window ends. Installed capacity, without saying panel (DC) or inverter
+      (AC).
+  shandong:
+  - id: nea
+    name: NEA
+    title: Photovoltaic construction in the first three quarters of 2026, by province
+    publisher: National Energy Administration of China
+    kind: statistics
+    url: https://www.nea.gov.cn/20261116/f5a85af49499420598ce8e0adfdbba9f/c.html
+    as_of: '2026-09-30'
+    mw: 97701.0
+    scope: 'Grid-connected solar capacity in Shandong at the end of September 2026, two months before
+      the imagery window ends: 35.5 GW of centralized plants and 62.3 GW of distributed systems, 29.7
+      GW of them on households. Not stated as panel (DC) or inverter (AC) capacity. No breakdown below
+      the province is published.'
   slovakia:
   - id: irena
     name: IRENA
@@ -937,6 +1386,40 @@ aois:
     mw: 19252.0
     scope: National on- and off-grid solar PV at the end of 2025, from an unofficial source (industry
       or press). No national register or statistic was found for this country.
+  washington:
+  - id: eia_epm
+    name: EIA
+    title: 'Electric Power Monthly, table 6.2.B: net summer capacity using primarily renewable energy
+      sources, by state, August 2026'
+    publisher: U.S. Energy Information Administration
+    kind: statistics
+    url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_6_02_b
+    as_of: '2026-08-31'
+    mw: 966.3
+    scope: 'All solar PV in Washington at the end of August 2026, a month before the imagery window ends:
+      0.3 GW of utility-scale plants (net summer capacity, an inverter (AC) rating) and EIA''s estimate
+      of 0.6 GW of small-scale systems below 1 MW, household rooftops included.'
+  - id: eia860m
+    name: EIA-860M
+    title: Preliminary Monthly Electric Generator Inventory, September 2026
+    publisher: U.S. Energy Information Administration
+    kind: register
+    url: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    as_of: '2026-09-30'
+    mw: 348.4
+    scope: Every operating utility-scale solar PV generator in Washington (1 MW and up) at the end of
+      September 2026, the last month of the imagery window, at nameplate inverter (AC) capacity; systems
+      below 1 MW are not in it. Where EIA reports it, the panel (DC) capacity of the same plants is about
+      30% higher.
+    regions:
+      Adams: 19.2
+      Benton: 3.2
+      Kittitas: 15.5
+      Klickitat: 150.0
+      Snohomish: 0.5
+      Yakima: 160.0
+    regions_scope: Utility-scale plants of 1 MW and up only, in the counties that have one; rooftop systems
+      are outside these figures.
   yemen:
   - id: irena
     name: IRENA

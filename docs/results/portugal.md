@@ -14,9 +14,9 @@ Azores and Madeira are on it too, a pan to the west, and in every figure.
 
 | | |
 | --- | --- |
-| Verified | **5,830.5 MWp** (90% 4,094 to 8,383) |
-| Best estimate | **6,193.6 MWp** (90% 5,342 to 8,490) |
-| Generation | 9.9 TWh/yr from Best (90% 8.5 to 13.6), 1,600 kWh/kWp |
+| Verified | **5,209.3 MWp** (90% 3,662 to 7,483) |
+| Best estimate | **5,580.5 MWp** (90% 4,812 to 7,676) |
+| Generation | 8.9 TWh/yr from Best (90% 7.7 to 12.3), 1,603 kWh/kWp |
 | Grid | 948 imaged cells of 0.1&deg;, of the 1,042 that cover the country; 20 regions (18 districts and the two autonomous regions, geoBoundaries) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 6 August |
 | Model | `v30_combined_portugal` epoch 19, localized (see below) |
@@ -58,13 +58,24 @@ the national figure only. Three regions coincide one to one:
 | Algarve (the district of Faro) | 685.0 | 692.9 | 725 |
 | Região Autónoma da Madeira | 26.6 | 28.0 | 31 |
 | Região Autónoma dos Açores | 9.7 | 11.4 | 11 |
-| **Portugal** | **5,830.5** | **6,193.6** | **7,396** |
+| **Portugal** | **5,209.3** | **5,580.5** | **7,396** |
 
-Best's ground-mounted part, 5,978.0 MWp, is above DGEG's conventional plants and small
+Best's ground-mounted part, 5,364.9 MWp, is above DGEG's conventional plants and small
 production units together (4,585 MW). Two things bear on that and neither has been measured in
 Portugal: mapped parks convert at the land constant (0.05 kWp per m&sup2; of site), and
 licensed capacity in MW may be the inverter rating, below the panels'. None of these figures is
 ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 32 parks as planned (about 2,359 MWp had they been built) and 21 parks as
+under construction (1,283 MWp of outline, 116 MWp of it showing panels on Sentinel-2) in
+Portugal. The first build counted every one mapped with a solar source tag as built. Since 17
+December 2026 a planned or disused park is left out and one under construction counts only for
+the share of its outline the model lights up ([Planned and under-construction
+parks](../methods/osm-lifecycle.md)): Verified went from 5,830.5 to 5,209.3 MWp and Best from
+6,193.6 to 5,580.5 MWp. The map draws the planned parks with a dotted outline and the parks
+under construction with a dashed one.
 
 ## Localizing the detector
 
@@ -91,12 +102,12 @@ what the sensor resolves, so the rooftop denominator is small. Several districts
 single-cell concentration (one cell holds 65% of Lisbon's total, 65% of Bragança's and 56% of
 Viseu's). Whether the
 model's unmapped ground outlines are themselves right has **not been checked by eye in
-Portugal**; Best adds 363.1 MWp over Verified.
+Portugal**; Best adds 371.2 MWp over Verified.
 
 ## What is counted
 
-- **OpenStreetMap:** 8,156 reference features inside the border after the solar thermal
-  filter, 1,315 of them 400 m&sup2; and up. Verified is all mapped capacity.
+- **OpenStreetMap:** 8,125 reference features inside the border after the solar thermal
+  filter, 1,290 of them 400 m&sup2; and up. Verified is all mapped capacity.
 - **Model:** 2,100 candidates. 150 outlines above the 100,000 m&sup2; merge cap (31.4% of
   candidate area, the largest 2.92 km&sup2;) are excluded from capacity until judged; 110 of
   them wait on the solar farm review, none judged yet. 150 OSM-verified oversize parks

@@ -1,0 +1,31 @@
+{
+  "aoi": "belgium",
+  "register": "Fluvius's list of decentralised production installations (Flanders)",
+  "vintage": "2026-11-30",
+  "resolution": "municipality",
+  "band_m2": [
+    200.0,
+    400.0
+  ],
+  "footprints": "/home/tobi/earthpv_data/BEL_vida_osmfill.parquet",
+  "register_rows_without_polygon": {
+    "n": 0,
+    "mw": 0.0
+  },
+  "kwp_per_m2": 0.039139,
+  "kwp_per_m2_ci90": [
+    0.03802,
+    0.040169
+  ],
+  "n_municipalities": 285,
+  "band_km2": 139.568,
+  "truth_mw": 5462.6,
+  "loo_median_ape": 0.1283,
+  "loo_p25_p75_ape": [
+    0.063,
+    0.2231
+  ],
+  "loo_weighted_ape": 0.1508,
+  "spearman": 0.9436,
+  "geography": "measured per municipality"
+}

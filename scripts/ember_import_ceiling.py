@@ -39,7 +39,8 @@ URL = ("https://files.ember-energy.org/public-downloads/customs/outputs/"
        "mart_solar_exports_full_release_monthly.csv")
 
 # AOI -> Ember's area name, where they differ from the AOI's division name.
-EMBER_AREA = {"vietnam": "Viet Nam", "germany": "Germany", "turkiye": "Türkiye"}
+EMBER_AREA = {"vietnam": "Viet Nam", "germany": "Germany", "turkiye": "Türkiye",
+              "bosnia_herzegovina": "Bosnia Herzegovina"}
 # Imagery window end for AOIs whose configs/aoi.yaml has no compose_window: Pakistan's
 # published atlas states "Oct 2025 - Jun 2026"; Germany's carries no date at all.
 CUTOFF_OVERRIDE = {"pakistan": "2026-06"}
@@ -86,6 +87,11 @@ NOT_A_CEILING = {
     "austria": "much of Austria's Chinese supply arrives through other EU countries: its fleet "
                "in September 2026 was ten times the panels it imported directly from China "
                "since 2017",
+    # 4.0 GW to 2026-08 against 9.0 GW (Transelectrica + ANRE, 30 September 2026); about
+    # 1.4 GW stood at the end of 2016 (RPIA, via pv magazine, 2017-03-08).
+    "romania": "much of Romania's Chinese supply arrives through other EU countries: its fleet "
+               "in September 2026 was more than twice the panels it imported directly from "
+               "China since 2017",
     # 0.80 GW against 9.5 GW (BFE, end of 2025).
     "switzerland": "Switzerland buys most of its panels through EU countries: its fleet at the "
                    "end of 2025 was about twelve times the panels it imported directly from "
@@ -145,6 +151,37 @@ NOT_A_CEILING = {
     "lithuania": "Lithuania's fleet in August 2026 already exceeded all the panels it imported "
                  "directly from China since 2017, so part of its supply arrives through other "
                  "EU countries",
+    # Japan (2026-12-04). Ember panels 2017-01..2026-08: 62.8 GW (5.9-7.0 GW a year). METI's
+    # FIT/FIP table A (data/registers/japan/): 40.3 GW in operation at 2017-06-30 (the oldest
+    # table on the portal), 78.4 GW at 2026-06-30, both the lesser of panel and inverter
+    # output. Imports exceed what was added since mid-2017 (38.0 GW), so they bound the
+    # post-2017 fleet, but not the whole fleet the atlas counts.
+    # 0.54 GW to 2025-12 (0.56 GW to 2026-08) against 0.91 GW of plants at the end of 2025
+    # (NOS BiH); 14 MW stood at the end of 2016 (DERK). UN Comtrade has China as the origin of
+    # 92% of the panels Bosnia and Herzegovina reported importing in 2022-2025, by value.
+    "bosnia_herzegovina": "much of Bosnia and Herzegovina's Chinese supply arrives through "
+                          "other countries: its fleet at the end of 2025 was more than one and "
+                          "a half times the panels it imported directly from China since 2017",
+    # 0.25 GW to 2025-12 (0.26 GW to 2026-07) against 0.96 GW of plants at the end of 2025
+    # (ERC); 17 MW stood at the end of 2016 (IRENA). UN Comtrade has China as the origin of
+    # 96-98% of the panels North Macedonia reported importing in 2023-2025, by value.
+    "north_macedonia": "most of North Macedonia's Chinese supply arrives through other "
+                       "countries: its fleet at the end of 2025 was nearly four times the "
+                       "panels it imported directly from China since 2017",
+    # 0.16 GW to 2025-12 (0.18 GW to 2026-08) against 0.72 GW of solar at the end of 2025,
+    # prosumers included (ANRE); a few MW stood before 2017.
+    "moldova": "most of Moldova's Chinese supply arrives through other countries: its "
+               "fleet at the end of 2025 was more than four times the panels it "
+               "imported directly from China since 2017",
+    # 1.8 GWp to 2026-08 against 5.7 GW at the end of 2025 (Statistics Canada); 2.26 GW AC
+    # stood at the end of 2016 (NRCan). UN Comtrade has Viet Nam 32.9%, Malaysia 30.6%,
+    # Indonesia 11.7% and China 10.6% of Canada's panel imports in 2025 by value (Viet Nam
+    # 68.2%, China 8.0% in 2024); duties on Chinese modules ran 2021-03-25 to 2026-09-17.
+    "canada": "most of Canada's panels come from Southeast Asia, Chinese modules carried "
+              "duties from 2021 to 2026, and over 40% of its fleet was built before 2017",
+    "japan": "about half of Japan's fleet was built before 2017: over 40 GW was already in "
+             "operation under the feed-in tariff by mid-2017, against 62.8 GW of panels "
+             "imported directly from China since 2017",
 }
 
 

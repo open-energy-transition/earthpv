@@ -566,6 +566,71 @@
        solar is white whatever the wash beneath it. */
     var LOG_LOW = -2, LOG_HIGH = Math.log(RED_MW) / Math.LN10;
 
+    /* The radius of a large cell's own mark, face on, in CSS pixels: its area proportional
+       to MWp, within limits so that the least still shows and the greatest stays a dot. */
+    function markR(mw) {
+      return Math.max(0.5, Math.min(2.6, 0.055 * Math.sqrt(mw))) * S;
+    }
+
+    /* The legend's colour bar is the raster's own: the theme's ramp over the same log scale,
+       a tick a decade, and below it the marks of the largest cells drawn as the globe draws
+       them face on, so it follows the theme and the globe's size. */
+    var SCALE_DOTS = [100, 500, 2000];
+    var scaleBox = el('scale');
+
+    function scaleLabel(mw) {
+      if (mw >= 1000) return mw / 1000 + ' GW';
+      return mw >= 1 ? mw + ' MW' : Math.round(mw * 1000) + ' kW';
+    }
+
+    function dotDisc(c, x, y, r) {
+      c.moveTo(x + r, y);
+      c.arc(x, y, r, 0, TAU);
+    }
+
+    function drawScale() {
+      if (!scaleBox) return;
+      var ticks = el('scale-ticks'), dots = el('scale-dots');
+      el('scale-bar').style.background = 'linear-gradient(90deg, ' + T.ramp.map(function (s) {
+        return 'rgb(' + s[1] + ',' + s[2] + ',' + s[3] + ') ' + +(s[0] * 100).toFixed(2) + '%';
+      }).join(', ') + ')';
+      if (!ticks.firstChild) {
+        for (var k = Math.ceil(LOG_LOW - 1e-9); k <= LOG_HIGH + 1e-9; k++) {
+          var tick = document.createElement('span');
+          tick.className = 'scale__tick';
+          tick.style.left = +((k - LOG_LOW) / (LOG_HIGH - LOG_LOW) * 100).toFixed(3) + '%';
+          tick.textContent = scaleLabel(Math.pow(10, k));
+          ticks.appendChild(tick);
+        }
+        SCALE_DOTS.forEach(function (mw) {
+          var item = document.createElement('span'), c = document.createElement('canvas');
+          item.className = 'scale__dot';
+          c.setAttribute('aria-hidden', 'true');
+          item.appendChild(c);
+          item.appendChild(document.createTextNode(scaleLabel(mw)));
+          dots.appendChild(item);
+        });
+      }
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      Array.prototype.forEach.call(dots.querySelectorAll('canvas'), function (c, i) {
+        var box = c.clientWidth || 16, r = markR(SCALE_DOTS[i]), g = c.getContext('2d');
+        c.width = c.height = Math.round(box * dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, box, box);
+        if (T.halo) {
+          g.beginPath();
+          dotDisc(g, box / 2, box / 2, r * 2.8);
+          g.fillStyle = rgba(T.halo);
+          g.fill();
+        }
+        g.beginPath();
+        dotDisc(g, box / 2, box / 2, r);
+        g.fillStyle = rgba(T.mark);
+        g.fill();
+      });
+      scaleBox.hidden = false;
+    }
+
     function rasterSetup() {
       var margin = 2;
       rSize = Math.ceil(2 * (R + margin) * DPR);
@@ -669,7 +734,7 @@
         var mw = pvMW[i], px = cx + R * Y, py = cy - R * Z;
         deposit(rMW, px * DPR - rLeft - 0.5, py * DPR - rTop - 0.5, mw * share * X);
         if (mw >= RED_MW) {
-          var r = Math.max(0.5, Math.min(2.6, 0.055 * Math.sqrt(mw))) * S * (0.4 + 0.6 * X);
+          var r = markR(mw) * (0.4 + 0.6 * X);
           red.moveTo(px + r, py);
           red.arc(px, py, r, 0, TAU);
           if (halo) {
@@ -1295,6 +1360,7 @@
       cy = H / 2 + (narrow ? 34 : 12);
       projection.translate([cx, cy]).scale(R);
       rasterSetup();
+      drawScale();
       brushSetup();
       buildSlices();
       drawUnder();

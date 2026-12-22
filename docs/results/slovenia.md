@@ -73,8 +73,8 @@ not read these):
 - By region, Eastern Slovenia 76.9 MWp and Western Slovenia 62.1.
 - **Solar thermal**: the scan found no concentrated solar power plant tagged with an
   electric output, so the page counts no CSP.
-- **Mapping leads**: 1,722 leads and 1 blob, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 1,722 leads and 1 blob, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

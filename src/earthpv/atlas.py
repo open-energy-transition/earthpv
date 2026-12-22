@@ -260,7 +260,7 @@ def leads_release(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
         return None
     return {k: e[k] for k in ("url", "file", "n", "size_bytes", "osm_as_of", "min_distance_m",
                               "made", "note", "steep", "lowconf", "water", "blobs", "confirmed",
-                              "judged_not_pv") if k in e}
+                              "judged_not_pv", "from_review") if k in e}
 
 
 def leads_checked(aoi: str, path: Path = LEADS_MANIFEST) -> dict:
@@ -409,22 +409,17 @@ def lead_rule_sub(aoi: str, earned: str) -> str:
 
 
 def leads_for_page(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
-    """`totals.leads`: what the page says about the country's mapping leads.
-
-    Only the confirmed file, outlines a person judged solar on the review pages, is offered
-    to mappers (owner, 2026-11-19): the page links it and nothing else. The lead and blob
-    files (`leads_release`) are unchecked model outlines, so the page keeps only their counts
-    and date, for the quality checklist, and never their links. Plus whether every lead has
-    been checked (`leads_checked`). A country the owner has named gets its unchecked leads
-    linked in a card of their own (`unchecked_leads_release`), never through this key."""
+    """`totals.leads`: the country's mapping-lead files, every one linked (owner,
+    2026-12-11): the confirmed file (outlines a person judged solar on the review pages)
+    first, then the model's unchecked lead and blob files with the screens applied to them
+    (`leads_release`), so every atlas ends with the files a mapper works from. From
+    2026-11-19 to 2026-12-11 only the confirmed file was linked. Plus whether every lead has
+    been checked (`leads_checked`). A country whose run is not on this machine (Sweden) has
+    a confirmed file only, from its solar farm review (`from_review`)."""
     release = leads_release(aoi, path)
     if not release:
         return None
-    page = {k: release[k] for k in ("n", "osm_as_of", "min_distance_m", "made",
-                                    "confirmed", "judged_not_pv") if k in release}
-    if release.get("blobs"):
-        page["blobs"] = {k: release["blobs"][k] for k in ("n", "min_area_m2")
-                         if k in release["blobs"]}
+    page = dict(release)
     c = leads_checked(aoi, path)
     page["checked"] = ({k: c[k] for k in ("by", "date", "note") if c[k]} | {"all": True}
                        if c["checked"] else {"all": False})
@@ -437,7 +432,9 @@ def unchecked_leads_release(aoi: str, path: Path = UNCHECKED_LEADS_MANIFEST) -> 
     An exception to the confirmed-only rule (owner, 2026-11-19) that the owner decides per
     country in `configs/atlas_unchecked_leads.json`: Bulgaria (2026-12-11), whose leads no
     person had reviewed. Every lead more than `min_distance_m` from OpenStreetMap's solar,
-    the blob file's `oversize` outlines included. None for every other AOI."""
+    the blob file's `oversize` outlines included. None for every other AOI. Since every
+    atlas links its lead and blob files again (owner, 2026-12-11), the page shows this card
+    only where `totals.leads` links no lead file of its own."""
     if not path.exists():
         return None
     e = (json.loads(path.read_text()).get("aois") or {}).get(aoi)
@@ -684,17 +681,36 @@ def write_cell_geoparquet(cells: list, cell_cols: list, out_html: Path) -> Path 
     return dst
 
 
-def download_section_html(aoi: str, parquet_name: str = "") -> str:
+def download_section_html(aoi: str, parquet_name: str = "", card: bool = False) -> str:
     """A Downloads section that hands the reader the exact per-cell table the map draws.
 
     Built in the browser from the data already embedded in the page, rather than from a
     file the page links to. That means it is always the numbers on screen, it needs no
     hosting, no release and no build step, and it cannot go stale relative to the map. The
     grid cell is 0.1 degree and `lon0`/`lat0` are its south-west corner.
+
+    With `card`, the evidence atlas's form: one card at the top of its single Data section
+    (owner, 2026-12-17, which joined the atlas's data sections into one), not a section of
+    its own. The older templates (pv_atlas, the growth atlas) keep the section.
     """
     slug = re.sub(r"[^a-z0-9]+", "_", aoi.lower()).strip("_") or "atlas"
-    return f'''<!-- earthpv:cellcsv:start -->
-<section class="sec" id="cellCsvSection">
+    if card:
+        body = f'''<div class="dl-item dl-cell" id="cellCsvSection">
+  <div class="dl-main">
+    <div class="dl-name">Capacity per 0.1&deg; cell, the numbers on the map</div>
+    <div class="dl-note">One row per 0.1&deg; cell, exactly the figures this page draws: the
+      CSV is written in your browser from them, and the GeoParquet carries each cell's polygon
+      in EPSG:4326, so it opens directly in QGIS or GeoPandas. <code>lon0</code>/<code>lat0</code>
+      are the south-west corner of the cell.</div>
+  </div>
+  <div class="dl-link">
+    <button id="dlCells" type="button" class="dl-btn">Download CSV</button>
+    <a id="dlParquet" class="dl-btn dl-btn--alt" href="{parquet_name}" download>Download GeoParquet</a>
+    <span id="dlNote" class="dl-size"></span>
+  </div>
+</div>'''
+    else:
+        body = f'''<section class="sec" id="cellCsvSection">
   <div class="sec-head"><div class="sec-label">Capacity data</div></div>
   <div class="card" style="padding:18px 20px;">
     <p style="margin:0 0 10px;font-size:13.5px;">
@@ -708,7 +724,9 @@ def download_section_html(aoi: str, parquet_name: str = "") -> str:
     <a id="dlParquet" class="dl-btn dl-btn--alt" href="{parquet_name}" download>Download GeoParquet</a>
     <span id="dlNote" style="font-size:11.5px;color:var(--muted);margin-left:10px;"></span>
   </div>
-</section>
+</section>'''
+    return f'''<!-- earthpv:cellcsv:start -->
+{body}
 <style>
 .dl-btn {{ font: inherit; font-size: 13px; font-weight: 640; padding: 9px 16px;
   border-radius: 8px; cursor: pointer; color: #12100d;
@@ -953,8 +971,19 @@ def _load_calib_boxes(aoi: str, labels_dir: Path = Path("data/labels")) -> list[
     return out
 
 
-def _rings(geom, tolerance: float = 0.03) -> list:
-    """Exterior rings of a (Multi)Polygon, simplified and rounded for embedding."""
+def _rings(geom, tolerance: float = 0.03, min_part_km2: float | None = None) -> list:
+    """Exterior rings of a (Multi)Polygon, simplified and rounded for embedding.
+
+    `min_part_km2` (an atlas config's `region_min_part_km2`) leaves out the parts smaller
+    than that, geodesic, keeping at least the largest: drawing only.
+    """
+    if min_part_km2 and geom.geom_type == "MultiPolygon":
+        from shapely.geometry import MultiPolygon
+
+        from earthpv.labels import geodesic_area_m2
+        parts = sorted(geom.geoms, key=geodesic_area_m2, reverse=True)
+        kept = [g for g in parts if geodesic_area_m2(g) >= min_part_km2 * 1e6] or parts[:1]
+        geom = MultiPolygon(kept)
     simple = geom.simplify(tolerance, preserve_topology=True)
     polys = getattr(simple, "geoms", [simple])
     return [
@@ -1801,6 +1830,38 @@ def _osm_traced_ground(osm: pd.DataFrame) -> np.ndarray:
     return osm["panel_traced"].fillna(False).to_numpy(bool) & (osm["placement"] != "rooftop").to_numpy()
 
 
+def _osm_lifecycle_summary(aoi: str, osm_solar_path: Path, labels_dir: Path) -> dict:
+    """What the OSM file did with parks OpenStreetMap tags as not built
+    (`prepare_national_osm_solar.py`, `earthpv.osm_lifecycle`): planned and disused ones
+    left out (their outlines' capacity at the land constant, had they been built), and
+    under-construction ones counted at the share of the outline with panels. `applied`
+    False for a file built before the rule (no `lifecycle` column); `pulled` False for an
+    AOI whose OSM was never searched for them. The map draws the parks from
+    docs/assets/labels/osm_lifecycle/<aoi>.geojson, not from here."""
+    import pyarrow.parquet as pq
+
+    from earthpv import osm_lifecycle as lc
+
+    if "lifecycle" not in pq.read_schema(osm_solar_path).names:
+        return {"applied": False}
+    g = lc.load(aoi, labels_dir)
+    if g is None:
+        return {"applied": True, "pulled": False}
+    nat = pd.read_parquet(osm_solar_path, columns=["lifecycle", "area_m2"])
+    poly = g[g.geometry.geom_type.isin(("Polygon", "MultiPolygon"))]
+    mwp = lambda a: round(float(a) * lc.KWP_PER_M2_LAND / 1e3, 1)  # noqa: E731
+    out = {"applied": True, "pulled": True,
+           "osm_as_of": str(g["osm_as_of"].iloc[0])[:10] if len(g) else None}
+    for st in ("planned", "disused"):
+        s = poly[poly["status"] == st]
+        out[st] = {"n": int(len(s)), "mwp_if_built": mwp(s["area_m2"].sum())}
+    c = poly[poly["status"] == "construction"]
+    out["construction"] = {
+        "n": int(len(c)), "mwp_outline": mwp(c["area_m2"].sum()),
+        "mwp_counted": mwp(nat.loc[nat["lifecycle"] == "construction", "area_m2"].sum())}
+    return out
+
+
 def _apply_screen_credit(osm: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Credit a ground outline above the 5 km2 cap at the share `prepare_national_osm_solar.py`
     measured for it (`screen_credit`), after this page's own dissolve.
@@ -2238,7 +2299,8 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
 
     # (name, MWp, plural). No model name for the segmentation: published atlases run a
     # TerraMind or a ResNet-50 checkpoint, and the page records neither. Where the config
-    # says the rooftop half below 400 m2 is roof area priced against a register (Germany),
+    # says the rooftop half below 400 m2 is roofband, roof area priced against a register
+    # (Germany),
     # it is not called roofclf: no classifier is involved.
     # roofclf's size floor (`roof_floor_m2`, one per density band, from `sub400-capacity`):
     # roofs under it are not measured, so the estimate does not cover rooftops of every size.
@@ -2247,7 +2309,7 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
              f"rooftops of {max(floors):,.0f} m&sup2; and up" if len(set(floors)) == 1 else
              "rooftops of every size but the smallest")
     small_roof = (
-        f"roof area priced against {cfg.small_rooftop_register} (rooftop PV below "
+        f"roofband (roof area priced against {cfg.small_rooftop_register}; rooftop PV below "
         "400 m&sup2;, no classifier)" if cfg.small_rooftop_method == "roof_area" else
         f"roofclf's building-by-building estimate ({sizes}, in cells inside "
         "its calibrated density range)")
@@ -3194,6 +3256,7 @@ def build_evidence_atlas(
         )
         joined = gpd.sjoin(pts2, reg_regions[["region_id", "geometry"]], predicate="within", how="left")
         by_region = joined.groupby("region_id")[keep].sum()
+        min_part_km2 = atlas_config.load(aoi).region_min_part_km2
         for r in reg_regions.itertuples():
             row = by_region.reindex([r.region_id]).fillna(0.0).iloc[0]
             provinces.append({
@@ -3206,7 +3269,7 @@ def build_evidence_atlas(
                 "small_ground": round(float(row["small_ground"]), 1),
                 "csp_mwp": round(float(row["csp_mwp"]), 1),
                 "nb": int(r.n_pv_buildings),
-                "rings": _rings(r.geometry),
+                "rings": _rings(r.geometry, min_part_km2=min_part_km2),
             })
         provinces.sort(key=lambda p: -p["mwp_best"])
         processed = grid[grid["model_covered"].astype(bool)] if "model_covered" in grid else grid
@@ -3265,6 +3328,10 @@ def build_evidence_atlas(
     )
     if ground_status["measured"]:
         ground_status["interval"] = uncertainty["small_ground_interval"]
+    elif atlas_config.load(aoi).farm_ground_relevant:
+        # Small farm arrays matter here and are not measured yet: the page says so. Without
+        # it the page names farm ground PV nowhere (owner, 2026-12-17).
+        ground_status["relevant"] = True
     log.info(
         "Evidence atlas: Verified %.1f MWp (90%% %.0f-%.0f), Best %.1f MWp (90%% %.0f-%.0f)",
         total_verified, *uncertainty["mwp_verified_ci"], total_best, *uncertainty["mwp_best_ci"],
@@ -3321,10 +3388,16 @@ def build_evidence_atlas(
             "small_ground_status": ground_status,
             # Solar thermal power plants (CSP) from OpenStreetMap, at their electric rating, inside
             # osm_mwp, Verified and Best (2026-11-07). `csp_status.checked` False: the country's
-            # OSM was never checked for them, and the page says so instead of showing 0.
+            # OSM was never checked for them; no page reports that (owner, 2026-12-17).
             "csp_mwp": round(float(grid.csp_mwp.sum()), 1),
             "csp_n": int(in_grid_osm["csp"].astype(bool).sum()),
             "csp_status": csp_status,
+            # Parks OSM tags as not built (earthpv.osm_lifecycle, owner 2026-12-17): what the
+            # OSM file left out or credited in part. Absent for a file built before the rule,
+            # so a page built from one equals a page published before it, key for key
+            # (scripts/patch_atlas_figures.py needs that of its control).
+            **({"osm_lifecycle": lcs} if (lcs := _osm_lifecycle_summary(
+                aoi, osm_solar_path, labels_dir)).get("applied") else {}),
             # Rooftop PV below 400 m2 exists only where a roofclf half ran; without one
             # small_central above is 0.0 by construction, and the page says "not measured".
             # `size_floor_m2` (one per density band, split at `size_floor_density_breaks`
@@ -3469,11 +3542,13 @@ def build_evidence_atlas(
         "__PAGE_TITLE__": atlas_name(title),
         "__H1__": atlas_name(title),
         "__HEADER_LOGO__": header_logo_html(),
-        "__DOWNLOAD_SECTION__": download_section_html(aoi, _pq_name),
+        "__DOWNLOAD_SECTION__": download_section_html(aoi, _pq_name, card=True),
         "__VALIDATION_BADGE__": badge,
         # What has been checked and what is open (`earthpv.quality`); the patch scripts
         # recompute it whenever they touch the page.
-        "__QUALITY_HTML__": quality.checklist_html(aoi, data["totals"], badge, density_dir),
+        "__QUALITY_HTML__": quality.checklist_html(
+            aoi, data["totals"], badge, density_dir,
+            farm_areas=any(b.get("farm") for b in data.get("calibBoxes") or [])),
         "__AOI_TITLE__": title,
         # The page fetches docs/assets/labels/calibration_areas/<aoi>.geojson by this key
         # (scripts/publish_calibration_areas.py), so editor links work without a rebuild.

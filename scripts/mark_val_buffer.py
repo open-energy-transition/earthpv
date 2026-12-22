@@ -45,8 +45,12 @@ def main() -> int:
         return 0
     path = REPO / "data" / "chips" / (a.chips or a.aoi) / "index.parquet"
     backup = path.with_name("index_prebuffer.parquet")
-    if not backup.exists():
-        pd.read_parquet(path).to_parquet(backup)
+    # The backup keeps a re-run idempotent, but a re-cut index (chips re-run after a holdout
+    # change, so it has no buffer rows yet) must replace it: Jiangsu's 2026-12-16 re-cut was
+    # overwritten by the 12-14 backup's old holdout three times.
+    current = pd.read_parquet(path)
+    if not backup.exists() or not (current.split == "buffer").any():
+        current.to_parquet(backup)
     idx = pd.read_parquet(backup)
 
     def ixy(name: str) -> tuple[int, int]:

@@ -1,0 +1,90 @@
+# Canada's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Canada, national, a member of the north_america regional atlas (configs/combined/north_america.yaml),
+# set up 2026-12-11 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Canada's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/canada_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/canada.md; nothing here quotes a figure a rebuild could change.
+#
+# Published 2026-12-16 as a first iteration: the blob and large-installation reviews are
+# still open; the caveats below say what that leaves out.
+
+title: Canada
+
+# The map opens on the south, from the Yukon to Newfoundland: 95% of the imaged cells lie
+# below 53.5 degrees N, and in Web Mercator the Arctic islands would shrink them to a strip.
+# The north stays on the map and in every total, a pan away.
+map_view: [-139.5, 41.6, -52.6, 61.0]
+# geoBoundaries draws about 176,000 islets (14.6 MB of outline): parts below 1 km2 are
+# left out of the drawing only, as atlas_config describes.
+region_min_part_km2: 1
+
+# The largest places by OSM `population` (place=city), from Overpass on 2026-12-16 since no
+# Geofabrik extract of Canada was downloaded; a place within 50 km of a larger one already
+# listed is skipped, so the labels spread across the country instead of crowding Toronto.
+cities:
+  - ["Toronto", -79.384, 43.653]
+  - ["Montreal", -73.57, 45.503]
+  - ["Calgary", -114.058, 51.046]
+  - ["Edmonton", -113.491, 53.546]
+  - ["Ottawa", -75.69, 45.421]
+  - ["Winnipeg", -97.138, 49.896]
+  - ["Vancouver", -123.114, 49.261]
+  - ["Hamilton", -79.873, 43.256]
+  - ["Quebec City", -71.208, 46.814]
+  - ["London", -81.25, 42.984]
+  - ["Halifax", -63.586, 44.649]
+  - ["Saskatoon", -106.661, 52.132]
+  - ["Kitchener", -80.493, 43.451]
+  - ["Windsor", -83.037, 42.317]
+  - ["Regina", -104.616, 50.448]
+  - ["Barrie", -79.69, 44.389]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Canada's solar parks and largest roofs, not its household rooftops.</b>
+      No area of Canada has been mapped panel by panel, so there is nothing to calibrate a
+      per-building rooftop classifier against here. Everything on the map is either hand-mapped
+      in OpenStreetMap or an array the segmentation model outlined directly, which in practice
+      means installations of roughly 400 m&sup2; and up. About a third of Canada's solar
+      capacity is distributed systems, many of them on roofs below that size, and those mappers
+      have not drawn are missing from Best.
+    - >-
+      <b>Panel capacity, not inverter capacity.</b> This page counts panels (MWp, DC). The
+      national statistics further down are close to inverter capacity (AC), and Canada's fleet
+      carries roughly 40% more panel than inverter capacity in the national PV report, which
+      gives both, so read Best against them with that in mind.
+    - >-
+      <b>Most of this page is mapped park outlines, priced by area.</b> OpenStreetMap mappers
+      have outlined most of Canada's solar parks, nearly all in Ontario and Alberta. A site's
+      capacity is its area times a fixed density of panels per square metre of site, measured on
+      parks elsewhere, so a single park can read high or low, and the range around Best is wide
+      for that reason.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. Canada has 64 of
+      them waiting, more than half of them in Manitoba, which has little solar, as well as about
+      400 large model outlines below that size. None has been checked, so they are missing from
+      Best, and much of what the model outlined in places with little solar will turn out not to
+      be solar.
+    - >-
+      <b>The model still misses installations.</b> On held-out Alberta, a model trained on
+      Canada's own OpenStreetMap labels found nearly all the mapped outlines of 500 m&sup2; and
+      up, as many as the general model, and drew them more exactly, so the local model draws the
+      outlines here. The mapped installations count anyway; the unmapped ones it misses are
+      missing from Best.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A park
+      built on empty land that nobody has mapped yet falls outside both rules and is not on this
+      page. Cells that were not imaged are hatched on the map. In Canada that leaves nearly
+      every cell unimaged, the north and the forests among them, but the imaged cells hold most
+      Canadians.
+    - >-
+      <b>The plausibility check cannot vouch for every province here.</b> It compares each
+      province's ground-mounted capacity with its rooftop capacity, and several provinces with
+      large parks are flagged. That is expected where rooftop systems are mostly too small for
+      the model to see, since the comparison then has little to divide by. It also means the
+      check says little either way about false detections on open ground.

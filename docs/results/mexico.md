@@ -70,8 +70,8 @@ separate the two models by much. The general model reaches this precision only a
   Agua Prieta solar field. Overpass refused the area scan during the run;
   `solar_thermal_plants.py --pbf` read the Geofabrik extract instead, and no mapped PV feature
   turned out to be thermal.
-- **Mapping leads**: 7,674 leads and 662 blobs, none confirmed yet, so the page links no lead
-  file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 7,674 leads and 662 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 

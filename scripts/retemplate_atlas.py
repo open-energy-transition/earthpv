@@ -77,9 +77,11 @@ def quality_html(aoi: str, values: dict) -> str:
     """`__QUALITY_HTML__` for a page, from its recovered data block and badge."""
     from earthpv import quality
 
-    totals = json.loads(values["__PV_DATA_JSON__"]).get("totals", {})
-    return quality.checklist_html(aoi, totals, values.get("__VALIDATION_BADGE__", ""),
-                                  page_density_dir(aoi))
+    data = json.loads(values["__PV_DATA_JSON__"])
+    return quality.checklist_html(aoi, data.get("totals", {}),
+                                  values.get("__VALIDATION_BADGE__", ""), page_density_dir(aoi),
+                                  farm_areas=any(b.get("farm") for b in
+                                                 data.get("calibBoxes") or []))
 
 
 def read_old_template(spec: str) -> str:

@@ -1,0 +1,247 @@
+# Official and published solar PV capacity references for the EuropePV atlas.
+# Compiled 2026-12-17 from primary sources (each entry gives its url and, where one exists, download_url).
+# Figures are as published: GW were converted to MW by x1000 only; nothing estimated or filled.
+# Atlas countries (31): AT BA BE BG CH CZ DE DK EE ES FI FR GB GR HR HU IE IT LT LU LV MK NL NO PL PT RO RS SE SI SK
+# EU-27 = AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK (the atlas lacks CY and MT).
+# 'current' is AC, DC or unstated as the source states it; where a source says its basis varies
+# by country, that is 'unstated' with the detail in current_note.
+# "NO" (Norway) is quoted so YAML 1.1 loaders do not read it as false.
+
+totals:
+  - id: spe_eu27_2025
+    name: "SolarPower Europe, EU-27"
+    title: "EU Solar Market Outlook 2025-2030"
+    publisher: SolarPower Europe
+    published: "2025-12-11"
+    kind: estimate
+    as_of: "2025-12-31"
+    mw: 406000
+    current: DC
+    current_note: "SolarPower Europe states capacity in DC unless otherwise stated; EU average 1 GWac = 1.25 GWdc. The release also states the EU met its 2025 milestone of 320 GWac (400 GWdc)."
+    scope: "EU-27 (all 27 member states, including Cyprus and Malta), cumulative grid-connected PV at the end of 2025, estimated in December 2025 before the year closed. 65.1 GW added in 2025."
+    countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]
+    url: "https://www.solarpowereurope.org/press-releases/new-report-eu-hits-2025-solar-target-but-market-contraction-puts-2030-goal-at-risk"
+    report_url: "https://www.solarpowereurope.org/insights/outlooks/eu-solar-market-outlook-2025-2030"
+    licence: "None stated (report free to download after a form; (c) SolarPower Europe)"
+    note: "Superseded in part by the December 2026 edition (spe_eu27_2026e), which revises 2025 additions from 65.1 GW to 69.1 GW but states no end-2025 cumulative in its public summary; the end-2025 fleet in that edition is therefore higher than 406 GW by an unstated amount."
+
+  - id: spe_eu27_2026e
+    name: "SolarPower Europe, EU-27 (end-2026, expected)"
+    title: "EU Solar Market Outlook 2026-2030"
+    publisher: SolarPower Europe
+    published: "2026-12-15"
+    kind: estimate
+    as_of: "2026-12-31"
+    mw: 480000
+    current: DC
+    current_note: "Installed capacity is always expressed in DC unless otherwise stated; EU average AC to DC ratio assumed 1.25, other ratios used for some member states."
+    scope: "EU-27, cumulative grid-connected PV expected at the end of 2026 (Medium Scenario; 69.2 GW expected in 2026 after 69.1 GW in 2025). A forecast for a year not yet closed."
+    countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]
+    url: "https://www.solarpowereurope.org/insights/outlooks/eu-solar-market-outlook-2026-2030"
+    licence: "None stated (report free to download after a form; (c) SolarPower Europe)"
+
+  - id: ember_eu27_2025
+    name: "Ember, EU-27"
+    title: "Yearly electricity data (global long-format release, last updated 2026-12-01)"
+    publisher: Ember
+    kind: statistics
+    as_of: "2025-12-31"
+    mw: 366390.0
+    current: unstated
+    current_note: "Ember: 'Solar PV capacity can be reported as either AC or DC. IRENA requests countries to report AC, but responses are inconsistent and figures are in DC for many countries.' Ember takes non-fossil capacity from IRENA."
+    scope: "EU aggregate (27 member states incl. Cyprus and Malta) of Ember's 'Solar' capacity, which is solar PV plus concentrated solar power (Spain ~2.3 GW CSP). Equals the sum of the 27 country rows to within rounding (366.41 GW); those rows match IRENA Renewable Capacity Statistics 2026 (March 2026) PV + solar thermal for those rows."
+    countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]
+    url: "https://ember-energy.org/data/yearly-electricity-data/"
+    download_url: "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    licence: "CC BY 4.0"
+
+  - id: ember_europe_2025
+    name: "Ember, Europe"
+    title: "Yearly electricity data (global long-format release, last updated 2026-12-01)"
+    publisher: Ember
+    kind: statistics
+    as_of: "2025-12-31"
+    mw: 435610.0
+    current: unstated
+    current_note: "As ember_eu27_2025 (IRENA-sourced, AC or DC by country)."
+    scope: "Ember region 'Europe', 'Solar' (PV + CSP). The CSV tags 41 areas as Europe, including Turkiye, Russia, Belarus, Moldova, Albania, Montenegro, Kosovo, Iceland, Cyprus and Malta. The aggregate exceeds the sum of their published capacities (429.23 GW) by 6.38 GW, which matches IRENA's 2025 figures for Ukraine (5.5 GW), Albania, Iceland and Kosovo, whose Ember capacity rows are blank: Ukraine is evidently in the aggregate."
+    countries: [AL, AT, BA, BE, BG, BY, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IS, IT, LT, LU, LV, MD, ME, MK, MT, NL, "NO", PL, PT, RO, RS, RU, SE, SI, SK, TR, XK, UA]
+    url: "https://ember-energy.org/data/yearly-electricity-data/"
+    licence: "CC BY 4.0"
+
+  - id: eurostat_eu27_2024
+    name: "Eurostat, EU-27"
+    title: "Electricity production capacities for renewables and wastes (nrg_inf_epcrw), siec RA420 Solar photovoltaic, plant_tec CAP_NET_ELC"
+    publisher: Eurostat
+    kind: statistics
+    as_of: "2024-12-31"
+    mw: 307101.445
+    current: unstated
+    current_note: "Net maximum electrical capacity. The headline series mixes bases: most member states' CAP_NET_ELC equals their AC value, while Austria and Finland report only DC and Poland reports AC = DC. Eurostat publishes no AC or DC split for the EU aggregate."
+    scope: "EU27_2020 aggregate (27 member states incl. Cyprus and Malta), end of 2024, the latest year in the dataset (updated 2026-10-09). Equals the sum of the 27 country rows (307101.445 MW)."
+    countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]
+    url: "https://ec.europa.eu/eurostat/databrowser/view/nrg_inf_epcrw/default/table"
+    api_url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_inf_epcrw?format=JSON&lang=EN&siec=RA420&unit=MW&sinceTimePeriod=2022"
+    licence: "Eurostat copyright notice: free re-use with acknowledgement of the source (Commission Decision 2011/833/EU; EU-owned content under CC BY 4.0)"
+
+  - id: irena_eu_2025
+    name: "IRENA, European Union"
+    title: "Renewable Capacity Statistics 2026, Solar photovoltaic table"
+    publisher: IRENA
+    published: "2026-03"
+    kind: statistics
+    as_of: "2025-12-31"
+    mw: 364740
+    current: unstated
+    current_note: "IRENA reports 'maximum net generating capacity' and does not state AC or DC; per Ember, IRENA asks for AC but many countries report DC."
+    scope: "IRENA 'European Union' aggregate, solar PV only (CSP separate), end-2025. It exceeds the sum of the 27 member-state rows (364083 MW) by 657 MW, which equals IRENA's separate rows for Reunion, Guadeloupe, Martinique, French Guiana, Mayotte and St Martin: the aggregate includes the French outermost regions, while IRENA's France row does not."
+    countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]
+    url: "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/IRENA_DAT_RE_Capacity_Statistics_2026.pdf"
+    licence: "(c) IRENA 2026: may be freely used, shared, copied, reproduced, printed and/or stored, provided it is attributed to IRENA with the copyright notation"
+
+  - id: irena_europe_2025
+    name: "IRENA, Europe region"
+    title: "Renewable Capacity Statistics 2026, Solar photovoltaic table"
+    publisher: IRENA
+    published: "2026-03"
+    kind: statistics
+    as_of: "2025-12-31"
+    mw: 405417
+    current: unstated
+    current_note: "As irena_eu_2025."
+    scope: "IRENA region 'Europe', solar PV only, end-2025. Includes Ukraine (5,500 MW), Belarus, Moldova, Albania, Montenegro, Kosovo, Iceland, Cyprus, Malta and the microstates; EXCLUDES Turkiye and Russia (IRENA puts them in 'Eurasia') and the French outermost regions."
+    countries: [AL, AD, AT, BY, BE, BA, BG, HR, CY, CZ, DK, EE, FO, FI, FR, DE, GI, GR, VA, HU, IS, IE, IT, XK, LV, LI, LT, LU, MT, MD, MC, ME, NL, MK, "NO", PL, PT, RO, SM, RS, SK, SI, ES, SE, CH, GB, UA]
+    url: "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/IRENA_DAT_RE_Capacity_Statistics_2026.pdf"
+    licence: "(c) IRENA 2026: free use with attribution and the copyright notation"
+    note: "IRENASTAT's later revision (Renewable Energy Statistics 2026, table updated 2026-09-28) gives Europe 'Solar energy' (PV + CSP) 408,868.45 MW for 2025; its region table has no PV-only or EU row."
+
+  - id: pvps_europe_2025
+    name: "IEA PVPS, Europe"
+    title: "Snapshot of Global PV Markets 2026 (Report IEA-PVPS T1-49:2026)"
+    publisher: IEA PVPS (Task 1)
+    published: "2026-04"
+    kind: estimate
+    as_of: "2025-12-31"
+    mw: 475100
+    current: DC
+    current_note: "'figures refer to the nominal installed power of PV systems, expressed in W or Wp on the module DC side'; AC reports were converted to DC. Data are preliminary and include IEA PVPS 'uncertainty' volumes."
+    scope: "Europe region as counted in IEA statistics, cumulative PV at end-2025 (76.3 GW added in 2025). The Snapshot says Turkiye is counted within Europe; it gives no full country list."
+    countries: []   # not listed by the source; includes TR per the report
+    url: "https://iea-pvps.org/wp-content/uploads/2026/04/Snapshot-of-Global-PV-Markets-2026.pdf"
+    doi: "10.69766/WXLW1389"
+    licence: "May be freely used, copied and redistributed with appropriate credit (suggested citation), except some licensed images"
+
+  - id: pvps_eu27_2025
+    name: "IEA PVPS, EU-27"
+    title: "Snapshot of Global PV Markets 2026 (Report IEA-PVPS T1-49:2026)"
+    publisher: IEA PVPS (Task 1)
+    published: "2026-04"
+    kind: estimate
+    as_of: "2025-12-31"
+    mw: 406000
+    current: DC
+    current_note: "As pvps_europe_2025."
+    scope: "European Union, 27 member states ('The EU groups 27 European countries'), cumulative PV at end-2025 (65.7 GW added in 2025). The same 406.0 GW as SolarPower Europe's December 2025 estimate."
+    countries: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK]
+    url: "https://iea-pvps.org/wp-content/uploads/2026/04/Snapshot-of-Global-PV-Markets-2026.pdf"
+    licence: "May be freely used, copied and redistributed with appropriate credit"
+
+per_country:
+  - id: ember_2025
+    name: "Ember yearly data"
+    title: "Yearly electricity data, global long-format CSV (Capacity (GW), Electricity source = Solar), last updated 2026-12-01"
+    publisher: Ember
+    kind: statistics
+    as_of: "2025-12-31"
+    current: unstated
+    current_note: "Ember takes solar capacity from IRENA and warns it is AC for some countries and DC for others."
+    url: "https://ember-energy.org/data/yearly-electricity-data/"
+    download_url: "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv"
+    licence: "CC BY 4.0"
+    scope: "'Solar' = solar PV + concentrated solar power. For 2025 every atlas country equals IRENA Renewable Capacity Statistics 2026 (March 2026) PV + solar thermal, rounded to 0.01 GW, so this is not independent of irena_rcs2026 (Spain's 47.21 GW includes ~2.3 GW CSP). All 31 atlas countries present."
+    mw: {AT: 10300.0, BA: 670.0, BE: 10400.0, BG: 5910.0, CH: 9110.0, CZ: 4540.0, DE: 106270.0, DK: 5050.0,
+        EE: 980.0, ES: 47210.0, FI: 1570.0, FR: 31230.0, GB: 21660.0, GR: 11080.0, HR: 1320.0, HU: 8180.0,
+        IE: 2490.0, IT: 41190.0, LT: 3300.0, LU: 770.0, LV: 920.0, MK: 1060.0, NL: 25880.0, "NO": 900.0,
+        PL: 25420.0, PT: 6950.0, RO: 6240.0, RS: 430.0, SE: 5500.0, SI: 1570.0, SK: 1030.0}
+
+  - id: eurostat_2024
+    name: "Eurostat nrg_inf_epcrw"
+    title: "Electricity production capacities for renewables and wastes (nrg_inf_epcrw), siec RA420 Solar photovoltaic, unit MW"
+    publisher: Eurostat
+    kind: statistics
+    as_of: "2024-12-31"
+    current: unstated
+    current_note: "mw is the headline CAP_NET_ELC (net maximum electrical capacity). Per country it equals the reported AC value except where only DC is reported (AT, FI) or AC = DC (PL); see current_by_country. mw_ac and mw_dc hold CAP_NET_ELC_AC and CAP_NET_ELC_DC where reported (Eurostat writes 0 where a basis is not reported; zeros are left out here)."
+    url: "https://ec.europa.eu/eurostat/databrowser/view/nrg_inf_epcrw/default/table"
+    api_url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_inf_epcrw?format=JSON&lang=EN&siec=RA420&unit=MW&sinceTimePeriod=2022"
+    licence: "Eurostat copyright notice: free re-use with acknowledgement of the source (Commission Decision 2011/833/EU; EU-owned content under CC BY 4.0)"
+    scope: "Latest year 2024 (dataset updated 2026-10-09; no 2025 values yet). 29 of the 31 atlas countries, including the non-EU NO, BA, MK and RS. Absent: CH, GB (GB is listed with no values; CH is not in the dataset). Greece is EL in Eurostat (GR here)."
+    current_by_country: {AT: "DC (no AC value reported)", BA: "AC", BE: "AC", BG: "AC", CZ: "AC", DE: "AC", DK: "AC", EE: "AC",
+        ES: "AC", FI: "DC (no AC value reported)", FR: "AC", GR: "AC", HR: "AC", HU: "AC", IE: "AC", IT: "AC",
+        LT: "AC", LU: "AC", LV: "AC", MK: "AC", NL: "AC", "NO": "AC", PL: "AC=DC (both reported, equal)", PT: "AC",
+        RO: "AC", RS: "AC", SE: "AC", SI: "AC", SK: "AC"}
+    mw: {AT: 8895.074, BA: 607.64, BE: 9642.4, BG: 4559.877, CZ: 3984.21, DE: 91204.0, DK: 3945.0, EE: 877.21,
+        ES: 35822.872, FI: 1247.0, FR: 25299.19, GR: 8826.922, HR: 901.8, HU: 7166.0, IE: 1323.401, IT: 35437.148,
+        LT: 2404.0, LU: 547.867, LV: 660.406, MK: 869.315, NL: 24771.661, "NO": 767.104, PL: 21721.208, PT: 5639.38,
+        RO: 4257.414, RS: 181.386, SE: 4829.0, SI: 1421.1, SK: 728.0}
+    mw_ac: {BA: 607.64, BE: 9642.4, BG: 4559.877, CZ: 3984.21, DE: 91204.0, DK: 3945.0, EE: 877.21, ES: 35822.872,
+        FR: 25299.19, GR: 8826.922, HR: 901.8, HU: 7166.0, IE: 1323.401, IT: 35437.148, LT: 2404.0, LU: 547.867,
+        LV: 660.406, MK: 869.315, NL: 24771.661, "NO": 767.104, PL: 21721.208, PT: 5639.38, RO: 4257.414, RS: 181.386,
+        SE: 4829.0, SI: 1421.1, SK: 728.0}
+    mw_dc: {AT: 8895.074, BE: 11565.7, BG: 4577.041, CZ: 4023.608, DE: 102063.0, FI: 1247.0, FR: 29759.191, GR: 9441.225,
+        HU: 8228.0, IE: 1698.709, IT: 37002.139, LT: 2408.0, NL: 27979.732, "NO": 811.0, PL: 21721.208, SE: 5832.794,
+        SI: 1499.26}
+
+  - id: irenastat_2025
+    name: "IRENASTAT (2026 H2 revision)"
+    title: "IRENASTAT, Electricity statistics by Country/area, Technology, Data Type, Grid connection and Year (Country_ELECSTAT_2026_H2): Solar photovoltaic, Electrical Installed Capacity (MW), Grid connection = All"
+    publisher: IRENA
+    kind: statistics
+    as_of: "2025-12-31"
+    current: unstated
+    current_note: "IRENA states 'maximum net generating capacity ... installed and connected at the end of the calendar year' and does not state AC or DC."
+    url: "https://pxweb.irena.org/pxweb/en/IRENASTAT/IRENASTAT__Power%20Capacity%20and%20Generation/Country_ELECSTAT_2026_H2_PX.px/"
+    api_url: "https://pxweb.irena.org/api/v1/en/IRENASTAT/Power%20Capacity%20and%20Generation/Country_ELECSTAT_2026_H2_PX.px"
+    licence: "(c) IRENA 2026: free use with attribution to IRENA and the copyright notation"
+    source_citation: "IRENA (2026), Renewable Energy Statistics 2026, International Renewable Energy Agency (IRENA), Abu Dhabi."
+    scope: "Latest IRENA revision (table updated 2026-09-28), on-grid + off-grid PV, solar PV only (CSP separate). All 31 atlas countries present. Off-grid PV included in mw: AT 8.7 MW, ES 36.8 MW, FR 373.41 MW, IE 165.27 MW, LT 171 MW, NO 18.79 MW, PT 171.21 MW, RS 114.56 MW, SE 19 MW. IRENA lists French outermost regions as separate rows, so FR is metropolitan France. Revised from the March 2026 report for DE, CH, BA, FR and GB (see irena_rcs2026)."
+    mw: {AT: 10303.77, BA: 914.39, BE: 10397.5, BG: 5909.88, CH: 8794.69, CZ: 4540.81, DE: 107192, DK: 5046,
+        EE: 984.21, ES: 44902.67, FI: 1565.83, FR: 31442.6, GB: 21736.02, GR: 11076.92, HR: 1318.8, HU: 8177,
+        IE: 2493.67, IT: 41183.15, LT: 3295, LU: 773.87, LV: 922.41, MK: 1058.32, NL: 25878, "NO": 902.9,
+        PL: 25421.21, PT: 6948.59, RO: 6237.41, RS: 430.95, SE: 5500, SI: 1568.3, SK: 1028}
+
+  - id: irena_rcs2026
+    name: "IRENA Renewable Capacity Statistics 2026"
+    title: "Renewable Capacity Statistics 2026, Solar photovoltaic table (MW, rounded to 1 MW)"
+    publisher: IRENA
+    published: "2026-03"
+    kind: statistics
+    as_of: "2025-12-31"
+    current: unstated
+    current_note: "Maximum net generating capacity; AC or DC not stated by IRENA."
+    url: "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/IRENA_DAT_RE_Capacity_Statistics_2026.pdf"
+    licence: "(c) IRENA 2026: free use with attribution to IRENA and the copyright notation"
+    scope: "The printed March 2026 edition, which is the vintage Ember's 2025 figures use. All 31 atlas countries present. source_flag is IRENA's own: o = official source, u = unofficial (industry association, news), e = IRENA estimate."
+    source_flag: {AT: "u", BA: "o", BE: "u", BG: "u", CH: "u", CZ: "u", DE: "u", DK: "o",
+        EE: "u", ES: "u", FI: "u", FR: "u", GB: "o", GR: "u", HR: "u", HU: "u",
+        IE: "u", IT: "o", LT: "u", LU: "u", LV: "u", MK: "u", NL: "o", "NO": "u",
+        PL: "u", PT: "u", RO: "u", RS: "u", SE: "u", SI: "u", SK: "u"}
+    mw: {AT: 10304, BA: 668, BE: 10398, BG: 5910, CH: 9114, CZ: 4541, DE: 106272, DK: 5046,
+        EE: 984, ES: 44903, FI: 1566, FR: 31226, GB: 21662, GR: 11077, HR: 1319, HU: 8177,
+        IE: 2494, IT: 41183, LT: 3295, LU: 774, LV: 922, MK: 1058, NL: 25878, "NO": 903,
+        PL: 25421, PT: 6949, RO: 6237, RS: 431, SE: 5500, SI: 1568, SK: 1028}
+
+  - id: pvps_2025
+    name: "IEA PVPS Snapshot 2026"
+    title: "Snapshot of Global PV Markets 2026, Table 6-2 Cumulative capacity - selected countries (GW)"
+    publisher: IEA PVPS (Task 1)
+    published: "2026-04"
+    kind: estimate
+    as_of: "2025-12-31"
+    current: DC
+    current_note: "Module DC side; AC reports converted to DC by IEA PVPS. Preliminary; values above 10 GW rounded to whole GW, below to 0.1 GW; includes PVPS 'uncertainty' volumes."
+    url: "https://iea-pvps.org/wp-content/uploads/2026/04/Snapshot-of-Global-PV-Markets-2026.pdf"
+    licence: "May be freely used, copied and redistributed with appropriate credit"
+    scope: "Only IEA PVPS member countries plus Lithuania (listed among non-members): 15 of the 31 atlas countries. Table 1 of the same report gives more precise values for DE 117.3, ES 59.0 and IT 43.5 GW."
+    mw: {AT: 10000.0, BE: 13000.0, CH: 9700.0, DE: 117000.0, DK: 6700.0, ES: 59000.0, FI: 1600.0, FR: 37000.0,
+        GB: 20000.0, IT: 44000.0, LT: 3100.0, NL: 29000.0, "NO": 1100.0, PT: 6500.0, SE: 5700.0}

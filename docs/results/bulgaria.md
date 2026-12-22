@@ -13,16 +13,16 @@ Interactive: [Bulgaria under Countries](../atlas-bulgaria.md).
 
 | | |
 | --- | --- |
-| Verified | **2,661.2 MWp** (90% 1,859 to 3,842) |
-| Best estimate | **2,928.3 MWp** (90% 2,458 to 4,040) |
-| Generation | 4.13 TWh/yr from Best (90% 3.47 to 5.70), 1,410 kWh/kWp |
+| Verified | **2,655.9 MWp** (90% 1,855 to 3,835) |
+| Best estimate | **2,923.1 MWp** (90% 2,453 to 4,034) |
+| Generation | 4.12 TWh/yr from Best (90% 3.46 to 5.69), 1,410 kWh/kWp |
 | Grid | 1,051 imaged cells of 0.1&deg;, of the 1,246 that cover the country; 28 provinces (oblasti, geoBoundaries ADM1) |
 | Imagery | Sentinel-2 L2A, May to September 2026, median scene 12 August 2026 |
 | Model | `v58r_resnet50_bulgaria`, the average of epochs 24 and 32, at threshold 0.8, a localized ResNet-50 |
 
 !!! warning "A map of the parks and the largest roofs"
     Bulgaria has **no calibration quadrats**, so there is no `roofclf` half and no instrument
-    below the 400 m&sup2; segmentation floor. Best is 30.1 MWp rooftop and 2,898.2 MWp ground.
+    below the 400 m&sup2; segmentation floor. Best is 30.1 MWp rooftop and 2,893.0 MWp ground.
     1,051 of the 1,246 cells that cover Bulgaria hold 1,000 buildings or a mapped installation
     and were imaged. The transmission operator ESO counts **6,104 MW** of solar PV at the end of
     2025 in its statistical yearbook, without saying whether that is panel or inverter capacity
@@ -35,6 +35,16 @@ Interactive: [Bulgaria under Countries](../atlas-bulgaria.md).
     was nearly twice the panels it imported directly from China since 2017.
 
 None of these figures is ground truth for this map.
+
+## Parks not yet built (2026-12-17)
+
+OpenStreetMap tags 12 parks as under construction (23 MWp of outline, 18 MWp of it showing
+panels on Sentinel-2) in Bulgaria. The first build counted every one mapped with a solar source
+tag as built. Since 17 December 2026 a planned or disused park is left out and one under
+construction counts only for the share of its outline the model lights up ([Planned and
+under-construction parks](../methods/osm-lifecycle.md)): Verified went from 2,661.2 to 2,655.9
+MWp and Best from 2,928.3 to 2,923.1 MWp. The map draws the parks under construction with a
+dashed outline.
 
 ## Localizing the detector
 
@@ -65,17 +75,16 @@ not read these):
 
 ## What the page holds
 
-- **Verified** is 2,929 OpenStreetMap features, 925 of them 400 m&sup2; and up holding
-  2,644.1 MWp. Best adds 267.1 MWp; the per-cell floor (Verified plus whatever a person
+- **Verified** is 2,929 OpenStreetMap features, 924 of them 400 m&sup2; and up holding
+  2,638.8 MWp. Best adds 267.2 MWp; the per-cell floor (Verified plus whatever a person
   judged solar) lifts Best in 309 cells.
-- By province, Pazardzhik (383.4 MWp), Stara Zagora (310.4), Haskovo (270.1), Sliven (237.2)
+- By province, Pazardzhik (383.4 MWp), Stara Zagora (310.4), Haskovo (269.5), Sliven (237.2)
   and Burgas (192.0) lead; no official figure is published by province.
 - **Solar thermal**: the scan found no solar thermal plant, so the page counts no CSP.
-- **Mapping leads**: 5,178 leads and 70 blobs, none confirmed yet. By the owner's decision of
-  2026-12-11 the page links them unchecked, in one GeoJSON with the blobs marked `oversize`
-  (`bulgaria_pv_all_new_leads.geojson`, release `bulgaria-pv-new-leads-2026-12-09`), in a card
-  that says no person has checked them; every other atlas links only confirmed leads
-  (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 5,178 leads and 70 blobs, none confirmed yet. The page links the lead and
+  blob files, unchecked, as every atlas does since 2026-12-11 (owner); the same leads in one
+  GeoJSON, the blobs marked `oversize`, stay on release `bulgaria-pv-new-leads-2026-12-09`. The
+  polygons file is in release `pv-polygons-2026-11-11`.
 - **Two cells inferred on the CPU**: the first run stopped when the disk filled during
   inference and left two cells' probability rasters empty (0035_0009 and 0035_0010). They
   were inferred again on the CPU with the same checkpoint, at full precision where the other

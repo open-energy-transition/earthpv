@@ -351,6 +351,11 @@ def build_chips(
 
         rows_m = row_cluster_m(aoi)
         labels = _overpass_labels(overpass_path, row_cluster_m=rows_m)
+        # Parks OSM tags as planned, under construction or disused: ignore, not PV
+        # (earthpv.osm_lifecycle, owner 2026-12-17; a no-op for an AOI never pulled).
+        from earthpv.osm_lifecycle import ignore_not_built
+
+        labels = ignore_not_built(labels, aoi, Path(labels_dir))
         log.info("Using Overpass labels from %s%s", overpass_path,
                  f" (rows within {rows_m:g} m grouped: {labels.installation.nunique():,} "
                  f"installations of {len(labels):,} features)" if rows_m else "")
@@ -701,7 +706,9 @@ def build_hard_negative_chips(
     else:
         comp_idx = CompositeIndex(Path(settings.raw["local_root"]) / source_region)
     if overpass_path.exists():
-        labels = _overpass_labels(overpass_path)
+        from earthpv.osm_lifecycle import ignore_not_built
+
+        labels = ignore_not_built(_overpass_labels(overpass_path), aoi, Path(labels_dir))
     else:
         labels = load_solar_labels(Path(settings.raw["local_root"]) / source_region)
 

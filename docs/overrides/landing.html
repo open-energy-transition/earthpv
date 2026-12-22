@@ -134,7 +134,11 @@
   </main>
 
   <section class="title">
-    <h1><span>Electrify Earth</span></h1>
+    <aside class="atlas-banner" aria-label="Europe Wide Atlas">
+      <span><strong>Europe Wide Atlas</strong> Our new atlas for Europe is taking shape.</span>
+      <a href="{{ 'atlas-europe/' | url }}">Explore the European Atlas &rarr;</a>
+    </aside>
+    <h1>EarthPV</h1>
     <svg class="rule" viewBox="0 0 600 8" preserveAspectRatio="none" aria-hidden="true">
       <path d="M2 4.6C60 3.2 120 3.4 190 3.7 280 4.1 350 2.9 430 3.3 500 3.7 560 3.5 598 4.2 556 5.2 470 5 400 4.9 300 4.8 210 5.5 130 5.2 80 5 30 5.2 2 4.6Z"/>
     </svg>
@@ -144,8 +148,15 @@
 
   <aside class="legend" aria-label="How to read the globe">
     <p class="legend__row"><i class="key key--ink"></i>Processed with EarthPV</p>
-    <p class="legend__row"><i class="key key--ramp"></i><span>Solar found: <span class="for-light">deeper red is more</span><span class="for-dark">brighter is more</span></span></p>
     <p class="legend__row"><i class="key key--pencil"></i>Not processed yet: click to start it</p>
+    <!-- The colour bar of the solar raster. landing.js draws it from the raster's own ramp and
+         log scale and the large cells' dots at the size the globe gives them, and unhides it. -->
+    <div class="scale" id="scale" hidden>
+      <p class="scale__head">Solar found per 0.1&deg; cell (about 10&nbsp;km)</p>
+      <div class="scale__bar" id="scale-bar"></div>
+      <div class="scale__ticks" id="scale-ticks"></div>
+      <p class="scale__dots" id="scale-dots"><span class="scale__dots-lead">100&nbsp;MW and more: a dot, its area by capacity</span></p>
+    </div>
     <p class="legend__note">The total sums {{ page.meta.n_atlases }} country estimates. Most count only arrays
       above about 400&nbsp;m&sup2;, so read it as how far the mapping has come, not as a census.</p>
   </aside>

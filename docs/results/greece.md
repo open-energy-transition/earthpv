@@ -73,8 +73,8 @@ not read these):
 - **Solar thermal**: the chain's scan of the Geofabrik extract failed (GDAL could not read a
   node); run again on 2 December 2026 it found three solar thermal elements and no
   concentrated solar power plant with an electric output, so the page counts no CSP.
-- **Mapping leads**: 10,283 leads and 156 blobs, none confirmed yet, so the page links no
-  lead file (owner, 2026-11-19). The polygons file is in release `pv-polygons-2026-11-11`.
+- **Mapping leads**: 10,283 leads and 156 blobs, none confirmed yet; the page links both files,
+  unchecked (owner, 2026-12-11). The polygons file is in release `pv-polygons-2026-11-11`.
 
 ## Open
 
