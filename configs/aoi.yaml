@@ -2269,7 +2269,13 @@ aois:
     compose_window: ["2026-04-01", "2026-09-30"]
     cell_selection: duckdb
     # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
-    val_tiles: []
+    # Val holdout = Ariana (geoBoundaries ADM1), 3 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 15 of
+    # 101 dissolved >= 400 m2 positives (14.9%); the largest
+    # region (Nabeul, 31) is never the holdout.
+    val_tiles: [
+      "0025_0067", "0026_0067", "0026_0068",
+    ]
 
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
