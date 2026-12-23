@@ -366,13 +366,21 @@ def fill_elements(row: dict, area: dict, elements: list[dict],
 
 def fill_local(row: dict, area: dict, token: str, args, campaign: dict[int, str]) -> None:
     west, south, east, north = area["bbox"]
-    payload = osmcha_get({"in_bbox": f"{west},{south},{east},{north}",
-                          "area_lt": LOCAL_AREA_RATIO, "date__gte": args.osmcha_since,
-                          "page": 1, "page_size": OSMCHA_PAGE_SIZE}, token)
-    features = payload["features"]
+    features, page = [], 1
+    while True:
+        payload = osmcha_get({"in_bbox": f"{west},{south},{east},{north}",
+                              "area_lt": LOCAL_AREA_RATIO, "date__gte": args.osmcha_since,
+                              "page": page, "page_size": OSMCHA_PAGE_SIZE}, token)
+        features += payload["features"]
+        if not payload.get("next"):
+            break
+        time.sleep(OSMCHA_PAUSE_S)
+        page += 1
     row["local_changesets"] = payload["count"]
+    # An upload made between two requests moves a changeset onto the next page as well.
     row["local_calibration_changesets"] = sum(
-        campaign.get(int(feature["id"])) == "calibration" for feature in features)
+        campaign.get(cid) == "calibration"
+        for cid in {int(feature["id"]) for feature in features})
     if features:
         row["newest_local_changeset_date"] = max(
             feature["properties"]["date"] for feature in features)[:10]
