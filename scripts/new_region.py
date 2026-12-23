@@ -291,9 +291,9 @@ Nothing below needs pre-downloaded data. Every stage is resumable; relaunch the
 same command after an interruption and it continues.
 
   1. Labels, from live OpenStreetMap
-     pixi run earthpv overpass-labels --bbox {bbox} --iso3 {iso3} --name {aoi}
-     For a whole country, query province by province with --place instead; a
-     single country-wide Overpass call usually times out.
+{labels}
+     pixi run python scripts/drop_solar_thermal.py --aoi {aoi}
+     The second command removes solar water heaters and mirror fields.
 
   2. Imagery, only over building-populated cells        (network-bound, hours)
      pixi run -e ml earthpv compose --aoi {aoi} --min-buildings 1000 --workers 6
@@ -331,6 +331,16 @@ Full guide: https://open-energy-transition.github.io/earthpv/reproduce/#scale-to
 """
 
 
+# Large Overpass queries often time out. Denser regions may need finer tiles.
+LABEL_TILE_DEG = 2.5
+LABELS_TILED = """\
+     pixi run python scripts/overpass_labels_chunked.py --tiles {cols}x{rows} \\
+       --bbox={bbox} --iso3 {iso3} --name {aoi}
+     Rerun the same command to resume. If tiles keep timing out, increase the
+     grid size with --tiles."""
+LABELS_WHOLE = "     pixi run earthpv overpass-labels --bbox {bbox} --iso3 {iso3} --name {aoi}"
+
+
 def cmd_plan(args) -> int:
     from earthpv.buildings import _iso3_for
     from earthpv.config import Settings
@@ -348,7 +358,12 @@ def cmd_plan(args) -> int:
               "lookups will fail later.\n")
     from fetch_model import RELEASE  # scripts/ is on sys.path when run as a script
 
-    print(PLAN.format(aoi=args.aoi, bbox=bbox, iso3=iso3, repo=REPO,
+    west, south, east, north = cfg["bbox"]
+    cols, rows = (max(1, math.ceil(side / LABEL_TILE_DEG))
+                  for side in (east - west, north - south))
+    labels = (LABELS_WHOLE if cols * rows == 1 else LABELS_TILED).format(
+        aoi=args.aoi, bbox=bbox, iso3=iso3, cols=cols, rows=rows)
+    print(PLAN.format(aoi=args.aoi, labels=labels, iso3=iso3, repo=REPO,
                       checkpoint=f"data/models/release/{RELEASE['file']}",
                       rule="=" * (len(args.aoi) + 14)))
     return 0
