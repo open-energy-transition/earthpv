@@ -449,7 +449,8 @@ def populated_cells(
     clipped to the AOI polygon (not just its bbox) so neighbouring provinces' cities
     in the shared building set don't leak in. An AOI's `ring_cells: k` then adds every
     cell within k cells of that selection (`_add_ring_cells`), for ground-mount far from
-    any building.
+    any building, and `roi_features: <vector file>` every cell its features touch
+    (`_add_feature_cells`), such as transmission lines.
 
     `use_vida=True` forces VIDA Open Buildings for cell selection even when the AOI has
     a `source_region` - the local rooftopsenti building set is Overture-only, filtered
@@ -466,6 +467,7 @@ def populated_cells(
             "(geoBoundaries unreachable and no cache?); refusing to fall back to the raw bbox"
         )
     bbox = tuple(boundary.total_bounds) if boundary is not None else tuple(cfg["bbox"])
+    region = bbox
     minx, miny = bbox[0], bbox[1]
     # Optional grid anchor: snap the cell grid so it is congruent (mod CELL_DEG) with
     # another AOI's grid, letting already-composited cells be reused by renaming
@@ -529,7 +531,62 @@ def populated_cells(
     ring = int(cfg.get("ring_cells", 0))
     if ring > 0:
         cells = _add_ring_cells(cells, ring, counts, minx, miny, boundary)
+    if cfg.get("roi_features"):
+        cells = _add_feature_cells(cells, Path(cfg["roi_features"]), counts, bbox, boundary,
+                                   region=region)
     return cells
+
+
+def _add_feature_cells(
+    cells: pd.DataFrame, path: Path, counts: pd.DataFrame, bbox: tuple,
+    boundary: gpd.GeoDataFrame | None, *, region: tuple | None = None,
+) -> pd.DataFrame:
+    """Every cell a feature of `path` touches inside the AOI, e.g. a transmission line.
+
+    `roi_features` (AOI config) names a vector file with a projection; every layer counts, since
+    an OpenStreetMap extract keeps nodes and ways in different ones. A large park
+    can be far from any building. Append feature cells last to preserve the existing order.
+    """
+    import shapely
+
+    if not path.exists():
+        raise FileNotFoundError(f"roi_features: no such file {path}")
+    layers = [gpd.read_parquet(path)] if path.suffix == ".parquet" else [
+        gpd.read_file(path, layer=name)  # not a table without geometry, such as QGIS's styles
+        for name in gpd.list_layers(path).dropna(subset=["geometry_type"]).name]
+    geoms = pd.concat([g.geometry.to_crs("EPSG:4326") for g in layers if len(g)] or
+                      [gpd.GeoSeries(crs="EPSG:4326")])
+    # In parts: a network dissolved into one feature would defeat the index below.
+    geoms = shapely.get_parts(
+        shapely.make_valid(geoms[geoms.notna() & ~geoms.is_empty].to_numpy()))
+    minx, miny, maxx, maxy = bbox
+    if len(geoms):
+        # Cut at the border: a cell astride it is searched for what stands on this side only.
+        land = boundary.geometry.union_all() if boundary is not None else shapely.box(*(region or bbox))
+        shapely.prepare(land)
+        geoms = geoms[shapely.intersects(land, geoms)]
+        cut = ~shapely.contains_properly(land, geoms)
+        geoms[cut] = shapely.intersection(geoms[cut], land)
+    gx, gy = np.meshgrid(np.arange(np.ceil(round((maxx - minx) / CELL_DEG, 6)), dtype=int),
+                         np.arange(np.ceil(round((maxy - miny) / CELL_DEG, 6)), dtype=int))
+    gx, gy = gx.ravel(), gy.ravel()
+    x0, y0 = minx + gx * CELL_DEG, miny + gy * CELL_DEG
+    hit = shapely.STRtree(geoms).query(
+        shapely.box(x0, y0, x0 + CELL_DEG, y0 + CELL_DEG), predicate="intersects")[0]
+    if not len(hit):
+        log.warning("roi_features %s: its features touch no cell of this AOI (wrong area, or "
+                    "latitude and longitude swapped?)", path)
+    have = set(zip(cells.ix, cells.iy))
+    new = pd.DataFrame([(gx[i], gy[i]) for i in np.unique(hit) if (gx[i], gy[i]) not in have],
+                       columns=["ix", "iy"], dtype=int)
+    new = new.merge(counts, on=["ix", "iy"], how="left").fillna({"n": 0})
+    new["n"] = new.n.astype(int)
+    new = new.sort_values("n", ascending=False, kind="stable")
+    new["lon0"] = minx + new.ix * CELL_DEG
+    new["lat0"] = miny + new.iy * CELL_DEG
+    log.info("roi_features %s adds %d cells (%d with no buildings)", path, len(new),
+             int((new.n == 0).sum()))
+    return pd.concat([cells, new[cells.columns]], ignore_index=True)
 
 
 def _add_ring_cells(

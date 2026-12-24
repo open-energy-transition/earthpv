@@ -666,6 +666,18 @@ specific to the development machine and not something a new region needs.
     grid is off it (`EARTHPV_ALLOW_OFF_LATTICE=1` overrides). Never change it after the
     first compose: it would rename every cell.
 
+!!! tip "Parks far from any building"
+    `compose` images the cells that hold at least `--min-buildings` buildings (1,000 by
+    default), plus every cell with solar already mapped in OpenStreetMap. A large park in open
+    country may be in neither. Two optional keys in the area's block widen the search:
+    `ring_cells: 2` adds every cell within two cells of that selection, and
+    `roi_features: data/labels/surat_thani_power_lines.gpkg` adds every cell the file's
+    features touch, for example OpenStreetMap's `power=line` ways, since large parks connect to
+    the grid. Supply a local vector file with a defined coordinate system. All spatial layers
+    are read. The search keeps existing cells first and appends new cells only once.
+    More selected cells mean more imagery to download. The ring does not expand around
+    cells added by the vector file.
+
 ### Step 2: get the runbook
 
 ```bash
