@@ -46,6 +46,12 @@ OVERPASS_ENDPOINTS = [
     "https://overpass.openstreetmap.ru/api/interpreter",
 ]
 
+# Only try overpass.ch ahead of the public mirrors when a key file is configured.
+# See the Labels section in docs/reproduce.md.
+OVERPASS_CH_ENDPOINT = "https://api.overpass.ch/v1/interpreter"
+_KEY_FILE_VAR = "EARTHPV_OVERPASS_CH_KEY_FILE"
+OVERPASS_CH_KEY_FILE = Path(os.environ.get(_KEY_FILE_VAR, "~/.config/earthpv/overpass_ch_key"))
+
 # `generator:source=solar` covers single installations (rooftop or ground-mount);
 # `plant:source=solar` covers solar-farm perimeters. Mirrors overture.fetch_solar's
 # two source tags exactly so downstream classification is identical either way.
@@ -123,12 +129,47 @@ def _check_fresh(url: str, data: dict) -> None:
                             f"limit {MAX_AGE_H:.0f} h)")
 
 
+def _overpass_ch_key() -> str | None:
+    """The overpass.ch key, or None without a usable key file. Its value is never logged, not
+    even where someone set the variable to the key itself instead of a file holding it."""
+    path, named = OVERPASS_CH_KEY_FILE, _KEY_FILE_VAR in os.environ
+    shown = f"the file {_KEY_FILE_VAR} names" if named else path
+    try:
+        path = path.expanduser()
+        if not path.is_file():
+            if named:
+                log.warning("Not using overpass.ch: %s does not exist", shown)
+            return None
+        shared = os.name == "posix" and path.stat().st_mode & 0o077
+        key = path.read_text().strip()
+    except (OSError, ValueError, RuntimeError) as e:  # no access, not text, no home directory
+        log.warning("Not using overpass.ch: cannot read %s (%s)", shown, type(e).__name__)
+        return None
+    if shared:
+        log.warning("Not using overpass.ch: %s is readable by other accounts (chmod 600)", shown)
+        return None
+    if not key or any(ch.isspace() for ch in key):
+        log.warning("Not using overpass.ch: %s does not hold a single API key", shown)
+        return None
+    return key
+
+
+def _endpoints() -> list[tuple[str, dict]]:
+    """(url, headers) in the order to try. The key goes in a header, never in the URL, which
+    the warnings below and `requests`' own errors quote."""
+    mirrors = [(url, _HEADERS) for url in OVERPASS_ENDPOINTS]
+    key = _overpass_ch_key()
+    if key is None:
+        return mirrors
+    return [(OVERPASS_CH_ENDPOINT, {**_HEADERS, "Authorization": f"Bearer {key}"}), *mirrors]
+
+
 def _run_query(query: str, timeout: int) -> dict:
     last_err = None
-    for url in OVERPASS_ENDPOINTS:
+    for url, headers in _endpoints():
         try:
             resp = requests.post(
-                url, data={"data": query}, headers=_HEADERS,
+                url, data={"data": query}, headers=headers,
                 # (connect, read): a mirror that does not accept the connection in 30 s is
                 # down, and waiting the full read budget for it cost 5.5 min per query.
                 timeout=(30, timeout + 30),
@@ -140,10 +181,16 @@ def _run_query(query: str, timeout: int) -> dict:
                 # Not raise_for_status-able: the HTTP call succeeded. Fail over to the next
                 # mirror instead of returning a truncated element list as if it were whole.
                 raise OverpassTruncated(f"{url} returned a partial result: {remark}")
+            if not isinstance(data.get("elements"), list):  # a gateway's own error can come as HTTP 200
+                raise OverpassTruncated(f"{url} returned no elements list")
             _check_fresh(url, data)
             return data
         except Exception as e:  # noqa: BLE001 - try the next mirror
-            log.warning("Overpass endpoint %s failed: %s", url, e)
+            if url == OVERPASS_CH_ENDPOINT:
+                # An authenticated service can echo request details in an error.
+                log.warning("Overpass endpoint %s failed: %s", url, type(e).__name__)
+            else:
+                log.warning("Overpass endpoint %s failed: %s", url, e)
             last_err = e
     raise RuntimeError(f"All Overpass endpoints failed: {last_err}")
 
