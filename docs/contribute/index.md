@@ -93,8 +93,8 @@ false alarms can be studied). Then:
    added, outlines judged not solar drop out.
 3. **Mappers get what you confirm.** When the lead files are next made, every outline judged
    solar that OpenStreetMap still lacks moves to the country's **confirmed-lead file**, the
-   only lead file the atlas offers mappers, and every one judged not solar is dropped for
-   good.
+   first lead file the atlas offers mappers, ahead of the unchecked ones, and every one judged
+   not solar is dropped for good.
 
 A verdict takes a few seconds and is the quickest way to make an atlas right where it matters
 most, at its largest installations. How often a large outline is solar differs by country
