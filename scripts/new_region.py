@@ -177,7 +177,13 @@ def check_imagery(bbox, window: str, timeout: int) -> int | None:
 def estimate_cost(bbox) -> None:
     """Rough compose budget. The real number needs a VIDA scan; this is the ceiling."""
     minx, miny, maxx, maxy = bbox
-    total = math.ceil((maxx - minx) / 0.1) * math.ceil((maxy - miny) / 0.1)
+    from earthpv.global_grid import index_of
+
+    # Count from the snapped origin. Reflect the upper corner to round it up
+    # using the same tolerance as the lower corner on the global lattice.
+    west, south = index_of(minx, miny)
+    east, north = index_of(-maxx, -maxy)
+    total = max(1, int(-east - west)) * max(1, int(-north - south))
     line(OK, "Grid size", f"{total:,} cells of 0.1 degree over {bbox_area_km2(bbox):,.0f} km2")
     print("        Only building-populated cells are composited. In Pakistan that was")
     print("        about 4,470 of 62,000. At one to two minutes per cell, budget")
