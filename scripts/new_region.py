@@ -49,12 +49,14 @@ UA = {"User-Agent": "earthpv-new-region/1.0 (research tool; contact via repo iss
 
 
 def parse_bbox(text: str) -> tuple[float, float, float, float]:
-    parts = [float(x) for x in text.replace(" ", "").split(",")]
+    parts = [float(x) for x in text.split(",")]
     if len(parts) != 4:
         raise argparse.ArgumentTypeError("bbox must be minlon,minlat,maxlon,maxlat")
     minx, miny, maxx, maxy = parts
     if not (minx < maxx and miny < maxy):
         raise argparse.ArgumentTypeError("bbox must be minlon,minlat,maxlon,maxlat with min < max")
+    if not (-180 <= minx < maxx <= 180 and -90 <= miny < maxy <= 90):
+        raise argparse.ArgumentTypeError("bbox longitude must be in [-180, 180], latitude in [-90, 90]")
     return minx, miny, maxx, maxy
 
 
