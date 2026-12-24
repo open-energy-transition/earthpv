@@ -56,6 +56,17 @@ def main() -> None:
 
     cells = pd.read_parquet(args.layout / "europepv_cutout_by_country.parquet")
     inside = (cells["kx"] >= 0) & (cells["kx"] < nx) & (cells["ky"] >= 0) & (cells["ky"] < ny)
+    # A weather file may stop short of the configured grid. What the layout holds on the cells
+    # it lacks would vanish here, unlike the islands beyond the grid, which are left out.
+    gnx = round((grid["x"][1] - grid["x"][0]) / grid["dx"]) + 1
+    gny = round((grid["y"][1] - grid["y"][0]) / grid["dy"]) + 1
+    lost = cells[~inside & cells["kx"].between(0, gnx - 1) & cells["ky"].between(0, gny - 1)]
+    lost = lost.groupby("country")[list(ROWS.values())].sum().sum(axis=1)
+    missing_mw = lost.sum()
+    if missing_mw > 0:
+        raise SystemExit(f"{grid['weather'][args.year]} covers {nx} x {ny} of the grid's "
+                         f"{gnx} x {gny} cells and would drop {missing_mw:,.6g} MW of the "
+                         f"layout ({', '.join(lost.index[lost > 0])}).")
     cells = cells[inside]
     rows, r, c, v = [], [], [], []
     for country in sorted(cells["country"].unique()):
