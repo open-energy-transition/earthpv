@@ -201,7 +201,7 @@ answer different questions:
 
 - **`base_rate`** (the column this table is sorted by) -- the fraction of *buildings*
   inside the quadrat that carry PV (`pv_area / roof_area >= 5%`). This is the number
-  `roofclf`'s calibration work (see [Capacity density](density.md#below-the-detection-floor-the-sub-400-m2-instruments))
+  `roofclf`'s calibration work (see [Capacity density](density.md#below-the-detection-floor-change-the-unit-of-prediction))
   found does **not** transfer at a flat rate across quadrats -- Quetta (3.0%) and Lahore
   (25.4%) are an 8x spread, and a classifier's raw predicted rate does not reliably tell
   you which regime a new area is in. It is also a property of the specific boundary drawn,
@@ -239,7 +239,7 @@ predictor invites treating the two modes as two regimes to calibrate separately.
 gap means the underlying variable is continuous, so the correlation -- not the
 cluster label -- is the part to rely on. And that correlation is mostly **installation
 size** rather than spacing as such: see
-[Capacity density](density.md#below-the-detection-floor-the-sub-400-m2-instruments)
+[Capacity density](density.md#below-the-detection-floor-change-the-unit-of-prediction)
 for the partial correlations that separate the two, and for why `base_rate`'s even
 stronger relationship with predicted-versus-true *rate* is arithmetic rather than
 landscape.
