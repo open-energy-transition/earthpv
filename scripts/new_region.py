@@ -257,8 +257,8 @@ def cmd_add(args) -> int:
     block = TEMPLATE.format(
         comment=comment, gx=gx, gy=gy,
         aoi=args.aoi, minx=minx, miny=miny, maxx=maxx, maxy=maxy,
-        division=args.division or args.aoi.replace("_", " ").title(),
-        iso2=iso2, subtype=args.subtype, iso3=iso3,
+        division=json.dumps(args.division or args.aoi.replace("_", " ").title(), ensure_ascii=False),
+        iso2=json.dumps(iso2), subtype=args.subtype, iso3=json.dumps(iso3),
     )
 
     # The `aois:` mapping is followed by a top-level `seasons:` block; insert before it
@@ -268,13 +268,17 @@ def cmd_add(args) -> int:
         print(f"Could not find the `seasons:` block in {CONFIG}; append by hand:\n{block}")
         return 1
     head, tail = text.split(marker, 1)
-    CONFIG.write_text(head.rstrip("\n") + "\n" + block + marker + tail)
-
-    # Re-parse so a malformed insert fails here rather than three stages later.
-    reparsed = yaml.safe_load(CONFIG.read_text())
-    if args.aoi not in (reparsed.get("aois") or {}):
-        print("Insert produced invalid YAML. Restore with `git checkout configs/aoi.yaml`.")
+    updated = head.rstrip("\n") + "\n" + block + marker + tail
+    # Check the insertion before changing the user's configuration.
+    try:
+        reparsed = yaml.safe_load(updated)
+    except yaml.YAMLError as exc:
+        print(f"Invalid region configuration: {exc}")
         return 1
+    if args.aoi not in (reparsed.get("aois") or {}):
+        print("Use a plain string key under aois. Configuration unchanged.")
+        return 1
+    CONFIG.write_text(updated)
     print(f"Added '{args.aoi}' to {CONFIG.relative_to(REPO)}:\n{block}")
     print(f"Next: pixi run python scripts/new_region.py plan --aoi {args.aoi}")
     return 0
