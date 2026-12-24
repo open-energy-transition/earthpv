@@ -122,10 +122,10 @@ def iso_time(timestamp: float) -> str:
 def read_lightning_run(directory: Path) -> dict[str, Any] | None:
     from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
-    event_files = sorted(directory.glob("events.out.tfevents.*"))
-    if not event_files:
+    if not any(directory.glob("events.out.tfevents.*")):
         return None
-    accumulator = EventAccumulator(str(event_files[0]), size_guidance={"scalars": 0})
+    # The directory, not its first file: a logger that reopens a run starts another one.
+    accumulator = EventAccumulator(str(directory), size_guidance={"scalars": 0})
     accumulator.Reload()
     tags = set(accumulator.Tags().get("scalars", []))
 
