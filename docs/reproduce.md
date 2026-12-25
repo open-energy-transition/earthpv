@@ -104,6 +104,20 @@ the [experiments register](experiments.md) are optional extras, not alternative 
 
     Country-scale Overpass fetches need per-province chunking or they time out.
 
+    The public Overpass servers are tried in turn. When all of them are busy,
+    [overpass.ch](https://overpass.ch/) can be tried first with an account and API
+    key. Check the [service terms](https://overpass.ch/legal/terms) and query limits before
+    using it. Save the key outside the repository, and the
+    label pull and the stages that share its client use it. A query it cannot answer still
+    goes to the public servers.
+
+    ```bash
+    mkdir -p ~/.config/earthpv
+    (umask 077; cat > ~/.config/earthpv/overpass_ch_key)   # paste the key, Enter, Ctrl-D
+    ```
+
+    `EARTHPV_OVERPASS_CH_KEY_FILE` names another file. Delete the file to stop using it.
+
 === "2. Chips"
 
     Sentinel-2 composite windows with PV masks burned in: the training set.
