@@ -63,7 +63,10 @@ composites **building-populated cells** (prioritized by density) plus label cell
 rooftopsenti COG layout (`<cell>/composite_0.tif`) so `CompositeIndex`/`infer` read it
 unchanged. It is **resumable** and **network-bound**; it honours an AOI's `compose_window` when
 `--window` is not passed. AOI keys: `ring_cells: N` adds every cell within N cells of the
-selection (appended, so resumed runs are unchanged); `cell_selection: duckdb` aggregates
+selection (appended, so resumed runs are unchanged); `roi_features: <vector file>` adds every
+cell its features touch inside the border, last of all, for parks along transmission lines far
+from any building (`_add_feature_cells`; opt-in, no published country uses it);
+`cell_selection: duckdb` aggregates
 per-cell VIDA counts in DuckDB (cached in `data/cells_cache/`) for very large countries;
 `grid_origin` pins the cell naming.
 
