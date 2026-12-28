@@ -3324,6 +3324,9 @@ INTERACTIVE = [
     # embedded by docs/pipeline-diagram.md. Tracked in results/ (a .gitignore exception) so
     # the docs workflow copies it on a bare checkout.
     ("results/earthpv_pipeline_diagram.html", "earthpv_pipeline_diagram.html"),
+    # Argentina (2026-12-28), contributed: segmentation-only on the general v28.
+    # docs/results/argentina.md explains.
+    ("results/argentina_pv_evidence_atlas.html", "argentina_pv_evidence_atlas.html"),
 ]
 
 

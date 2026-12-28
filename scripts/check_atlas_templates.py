@@ -148,6 +148,7 @@ PUBLISHED = {
     "moldova_pv_evidence_atlas.html": ("moldova", "Moldova"),
     "kosovo_pv_evidence_atlas.html": ("kosovo", "Kosovo"),
     "tunisia_pv_evidence_atlas.html": ("tunisia", "Tunisia"),
+    "argentina_pv_evidence_atlas.html": ("argentina", "Argentina"),
     "singapore_pv_evidence_atlas.html": ("singapore", "Singapore"),
     "malaysia_pv_evidence_atlas.html": ("malaysia", "Malaysia"),
 }

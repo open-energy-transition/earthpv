@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 62
+n_atlases: 63
 search:
   exclude: true
 ---
@@ -11,6 +11,7 @@ search:
 <div class="atlas-links" markdown>
 
 - [Albania](atlas-albania.md){ data-iso="ALB" }
+- [Argentina](atlas-argentina.md){ data-iso="ARG" }
 - [Australia](atlas-australia.md){ data-iso="AUS" }
 - [Austria](atlas-austria.md){ data-iso="AUT" }
 - [Belgium](atlas-belgium.md){ data-iso="BEL" }

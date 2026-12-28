@@ -68,6 +68,7 @@ ATLASES = [
     ("atlas-germany", "Germany", "germany_pv_evidence_atlas.html", None),
     ("atlas-france", "France", "france_pv_evidence_atlas.html", None),
     ("atlas-albania", "Albania", "albania_pv_evidence_atlas.html", None),
+    ("atlas-argentina", "Argentina", "argentina_pv_evidence_atlas.html", None),
     ("atlas-australia", "Australia", "australia_pv_evidence_atlas.html", None),
     ("atlas-austria", "Austria", "austria_pv_evidence_atlas.html", None),
     ("atlas-belgium", "Belgium", "belgium_pv_evidence_atlas.html", None),

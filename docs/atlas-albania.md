@@ -16,6 +16,7 @@ hide:
       <option value="../atlas-germany/">Germany</option>
       <option value="../atlas-france/">France</option>
       <option value="../atlas-albania/" selected aria-current="page">Albania</option>
+      <option value="../atlas-argentina/">Argentina</option>
       <option value="../atlas-australia/">Australia</option>
       <option value="../atlas-austria/">Austria</option>
       <option value="../atlas-belgium/">Belgium</option>
@@ -86,6 +87,7 @@ hide:
     <a href="../atlas-germany/">Germany</a>
     <a href="../atlas-france/">France</a>
     <span aria-current="page">Albania</span>
+    <a href="../atlas-argentina/">Argentina</a>
     <a href="../atlas-australia/">Australia</a>
     <a href="../atlas-austria/">Austria</a>
     <a href="../atlas-belgium/">Belgium</a>
