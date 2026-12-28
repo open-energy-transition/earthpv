@@ -149,6 +149,8 @@ PUBLISHED = {
     "kosovo_pv_evidence_atlas.html": ("kosovo", "Kosovo"),
     "tunisia_pv_evidence_atlas.html": ("tunisia", "Tunisia"),
     "argentina_pv_evidence_atlas.html": ("argentina", "Argentina"),
+    "singapore_pv_evidence_atlas.html": ("singapore", "Singapore"),
+    "malaysia_pv_evidence_atlas.html": ("malaysia", "Malaysia"),
 }
 # Not listed, on purpose: europe_pv_evidence_atlas.html (EuropePV, scripts/europepv_page.py;
 # build_atlas_pages.REGIONS) joins the country atlases, so it names each of them by design.

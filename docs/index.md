@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 61
+n_atlases: 63
 search:
   exclude: true
 ---
@@ -41,6 +41,7 @@ search:
 - [Latvia](atlas-latvia.md){ data-iso="LVA" }
 - [Lithuania](atlas-lithuania.md){ data-iso="LTU" }
 - [Luxembourg](atlas-luxembourg.md){ data-iso="LUX" }
+- [Malaysia](atlas-malaysia.md){ data-iso="MYS" }
 - [Mexico](atlas-mexico.md){ data-iso="MEX" }
 - [Moldova](atlas-moldova.md){ data-iso="MDA" }
 - [Montenegro](atlas-montenegro.md){ data-iso="MNE" }
@@ -57,6 +58,7 @@ search:
 - [Romania](atlas-romania.md){ data-iso="ROU" }
 - [Serbia](atlas-serbia.md){ data-iso="SRB" }
 - [Shandong](atlas-shandong.md){ data-iso="CHN" }
+- [Singapore](atlas-singapore.md){ data-iso="SGP" }
 - [Slovakia](atlas-slovakia.md){ data-iso="SVK" }
 - [Slovenia](atlas-slovenia.md){ data-iso="SVN" }
 - [South Africa](atlas-south-africa.md){ data-iso="ZAF" }

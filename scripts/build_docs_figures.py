@@ -3308,6 +3308,13 @@ INTERACTIVE = [
     # reviews done and the parks judged solar mapped in OpenStreetMap: segmentation-only, on
     # the general v28 (the localized retrain is requested). docs/results/tunisia.md explains.
     ("results/tunisia_pv_evidence_atlas.html", "tunisia_pv_evidence_atlas.html"),
+    # Singapore and Malaysia (2026-12-24/27, the seasia campaign, configs/combined/seasia.yaml):
+    # first-iteration Bronze atlases, localized ResNet-50 shipped after the wholecell guard
+    # overrode the chip-holdout decision (v28 won the chips, drew too many false objects on
+    # whole cells). No calibration quadrats, no register: segmentation-only. docs/results/
+    # singapore.md and malaysia.md explain.
+    ("results/singapore_pv_evidence_atlas.html", "singapore_pv_evidence_atlas.html"),
+    ("results/malaysia_pv_evidence_atlas.html", "malaysia_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

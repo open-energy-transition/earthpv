@@ -44,6 +44,7 @@ hide:
       <option value="../atlas-latvia/">Latvia</option>
       <option value="../atlas-lithuania/">Lithuania</option>
       <option value="../atlas-luxembourg/">Luxembourg</option>
+      <option value="../atlas-malaysia/">Malaysia</option>
       <option value="../atlas-mexico/">Mexico</option>
       <option value="../atlas-moldova/">Moldova</option>
       <option value="../atlas-montenegro/">Montenegro</option>
@@ -59,6 +60,7 @@ hide:
       <option value="../atlas-romania/">Romania</option>
       <option value="../atlas-serbia/">Serbia</option>
       <option value="../atlas-shandong/">Shandong</option>
+      <option value="../atlas-singapore/">Singapore</option>
       <option value="../atlas-slovakia/">Slovakia</option>
       <option value="../atlas-slovenia/" selected aria-current="page">Slovenia</option>
       <option value="../atlas-south-africa/">South Africa</option>
@@ -113,6 +115,7 @@ hide:
     <a href="../atlas-latvia/">Latvia</a>
     <a href="../atlas-lithuania/">Lithuania</a>
     <a href="../atlas-luxembourg/">Luxembourg</a>
+    <a href="../atlas-malaysia/">Malaysia</a>
     <a href="../atlas-mexico/">Mexico</a>
     <a href="../atlas-moldova/">Moldova</a>
     <a href="../atlas-montenegro/">Montenegro</a>
@@ -128,6 +131,7 @@ hide:
     <a href="../atlas-romania/">Romania</a>
     <a href="../atlas-serbia/">Serbia</a>
     <a href="../atlas-shandong/">Shandong</a>
+    <a href="../atlas-singapore/">Singapore</a>
     <a href="../atlas-slovakia/">Slovakia</a>
     <span aria-current="page">Slovenia</span>
     <a href="../atlas-south-africa/">South Africa</a>

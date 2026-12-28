@@ -720,6 +720,30 @@
         "osm_solar": "data/labels/luxembourg_national_osm_solar.parquet"
       }
     },
+    "malaysia": {
+      "file": "malaysia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/malaysia_pv_polygons.parquet",
+      "size_bytes": 544042,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-27",
+      "n_model": 2642,
+      "n_model_leads": 2499,
+      "n_model_reviewed": 0,
+      "n_osm": 491,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-17",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 3282,
+        "n_outside": 640,
+        "pred": "data/predictions/malaysia",
+        "raw_osm": [
+          "data/labels/malaysia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-17",
+        "osm_solar": "data/labels/malaysia_national_osm_solar.parquet"
+      }
+    },
     "mexico": {
       "file": "mexico_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/mexico_pv_polygons.parquet",
@@ -1102,6 +1126,30 @@
         ],
         "raw_osm_as_of": "2026-12-03",
         "osm_solar": "data/labels/shandong_national_osm_solar.parquet"
+      }
+    },
+    "singapore": {
+      "file": "singapore_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/singapore_pv_polygons.parquet",
+      "size_bytes": 169292,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-24",
+      "n_model": 693,
+      "n_model_leads": 607,
+      "n_model_reviewed": 0,
+      "n_osm": 294,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-04",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 838,
+        "n_outside": 145,
+        "pred": "data/predictions/singapore",
+        "raw_osm": [
+          "data/labels/singapore_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-04",
+        "osm_solar": "data/labels/singapore_national_osm_solar.parquet"
       }
     },
     "slovakia": {

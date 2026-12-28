@@ -1,0 +1,30 @@
+# Malaysia's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Malaysia, national, a member of the seasia regional atlas (configs/combined/seasia.yaml),
+# set up 2026-12-22 by scripts/regional_atlas.py. No calibration quadrats and no record-level
+# register used yet, so the builder's default no-ground-truth text stands. The segmentation is
+# a ResNet-50 localized on Malaysia's own OpenStreetMap labels and ships only if it beats v28 on
+# a held-out region (results/malaysia_checkpoint_decision.json records which one did). Numbers
+# belong in docs/results/malaysia.md; nothing here quotes a figure a rebuild could change.
+
+title: Malaysia
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Kuala Lumpur", 101.694, 3.152]
+  - ["Kajang", 101.79, 2.995]
+  - ["Subang Jaya", 101.582, 3.051]
+  - ["Klang", 101.445, 3.045]
+  - ["Johor Bahru", 103.765, 1.458]
+  - ["Shah Alam", 101.519, 3.074]
+  - ["George Town", 100.329, 5.414]
+  - ["Petaling Jaya", 101.645, 3.099]
+  - ["Selayang", 101.654, 3.254]
+  - ["Ipoh", 101.09, 4.599]
+  - ["Seremban", 101.94, 2.723]
+  - ["Iskandar Puteri", 103.614, 1.452]
+  - ["Kuantan", 103.322, 3.797]
+  - ["Sungai Petani", 100.487, 5.644]
+  - ["Ampang Jaya", 101.754, 3.128]
+  - ["Kota Kinabalu", 116.073, 5.978]
