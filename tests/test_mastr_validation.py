@@ -1,6 +1,6 @@
 """Self-tests for the MaStR validation harness (`earthpv.mastr_validation`).
 
-They feed `validate_density_against_mastr` a synthetic grid built FROM the register so the
+They feed `validate_density_against_mastr` a synthetic grid built from register-shaped counts so the
 correct answers are known in advance: a grid carrying exactly MaStR's own capacity must
 come back with slope 1.0, and one carrying half of it with slope 0.5. This pins the
 arithmetic (units, the kW->MWp conversion, the origin-forced OLS, and the area-weighted
@@ -17,6 +17,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from shapely.geometry import box
 
 from earthpv.mastr_validation import (
     MIN_NATIONAL_COVERAGE,
@@ -25,8 +26,6 @@ from earthpv.mastr_validation import (
     small_pv_share_dispersion,
     validate_density_against_mastr,
 )
-
-CALIB = Path("data/calibration")
 
 
 def _synthetic_counts(n: int = 40) -> pd.DataFrame:
@@ -60,11 +59,22 @@ def test_dispersion_reports_zero_spread_when_the_share_is_constant() -> None:
     assert got["sd"] < 1e-9
 
 
+def _register(tmp: Path) -> tuple[gpd.GeoDataFrame, pd.DataFrame, Path]:
+    """Make adjacent municipalities and their counts without a local MaStR or VG250 export."""
+    counts = _synthetic_counts(16)
+    bounds = [box(8 + i / 10, 51, 8 + (i + 1) / 10, 51.1) for i in range(len(counts))]
+    gem = gpd.GeoDataFrame({"ags": counts.ags}, geometry=bounds, crs="EPSG:4326")
+    path = tmp / "municipalities.parquet"
+    gem.to_parquet(path)
+    # The grid covers just the first half. Keep the full register for both coverage denominators.
+    return gem.iloc[:8], counts, path
+
+
 def _write_grid(tmp: Path, gem: gpd.GeoDataFrame, counts: pd.DataFrame, factor: float) -> Path:
     """A density grid carrying `factor` x truth, one cell per municipality.
 
     Each cell's polygon IS its municipality's polygon, so the area-weighted apportionment
-    assigns it wholly to that municipality (a vg250 neighbour shares only a zero-area
+    assigns it wholly to that municipality (a neighbour shares only a zero-area
     boundary line, which the harness drops) and the expected slope stays exact.
     """
     pts = gem.geometry.representative_point()
@@ -87,34 +97,28 @@ def test_harness_recovers_slope_one_and_one_half(tmp_path: Path) -> None:
     """Feeding the register back through the harness must return slope 1.0; feeding half
     of it must return 0.5. This is what pins the arithmetic (units, the origin-forced OLS,
     the kW->MWp conversion) rather than merely running it."""
-    gem = gpd.read_parquet(CALIB / "vg250_gem.parquet").head(200).reset_index(drop=True)
-    counts = pd.read_parquet(CALIB / "mastr_rooftop_counts.parquet")
-    counts = counts[counts.ags.isin(gem.ags)].reset_index(drop=True)
+    gem, counts, path = _register(tmp_path)
 
     for factor, expected in ((1.0, 1.0), (0.5, 0.5)):
         d = _write_grid(tmp_path / f"f{factor}", gem, counts, factor)
-        got = validate_density_against_mastr(d, counts, CALIB / "vg250_gem.parquet")
+        got = validate_density_against_mastr(d, counts, path)
         r = got["results"]["est_mwp_rc_roof"]
         assert abs(r["slope_ols_origin"] - expected) < 1e-6, r
         assert abs(r["median_ratio"] - expected) < 1e-6, r
         assert abs(r["spearman_rho"] - 1.0) < 1e-9, r
-        # The above-floor block scores the same prediction against a smaller denominator,
-        # so its slope must sit at or above the all-capacity one.
+        # The synthetic register puts 60% below the floor, leaving 40% in this block.
         ra = got["results_above_floor"]["est_mwp_rc_roof"]
-        assert ra["n"] > 0 and ra["slope_ols_origin"] >= r["slope_ols_origin"], ra
-        # 200 of ~11k municipalities is far below the national-coverage bar, so the harness
-        # must refuse to call this a national accuracy statement.
-        assert got["coverage_frac"] < MIN_NATIONAL_COVERAGE
-        assert 0.0 < got["coverage_capacity_frac"] <= 1.0, got["coverage_capacity_frac"]
+        assert ra["n"] == len(gem) and abs(ra["slope_ols_origin"] - expected / 0.4) < 1e-6, ra
+        assert got["coverage_frac"] == 0.5 < MIN_NATIONAL_COVERAGE
+        share = counts.loc[counts.ags.isin(gem.ags), "kw_rooftop"].sum() / counts.kw_rooftop.sum()
+        assert got["coverage_capacity_frac"] == round(share, 4)
         assert got["verdict"].startswith("PARTIAL COVERAGE"), got["verdict"]
 
 
 def test_missing_estimator_columns_are_reported_not_silently_dropped(tmp_path: Path) -> None:
-    gem = gpd.read_parquet(CALIB / "vg250_gem.parquet").head(50).reset_index(drop=True)
-    counts = pd.read_parquet(CALIB / "mastr_rooftop_counts.parquet")
-    counts = counts[counts.ags.isin(gem.ags)].reset_index(drop=True)
+    gem, counts, path = _register(tmp_path)
     d = _write_grid(tmp_path / "m", gem, counts, 1.0)
-    got = validate_density_against_mastr(d, counts, CALIB / "vg250_gem.parquet")
+    got = validate_density_against_mastr(d, counts, path)
     assert "est_mwp_exp" in got["estimators_missing_from_grid"]
     assert "est_mwp_rc_roof" not in got["estimators_missing_from_grid"]
 
