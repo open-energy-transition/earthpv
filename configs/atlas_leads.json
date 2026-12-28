@@ -1035,6 +1035,39 @@
         "min_area_m2": 100000.0
       }
     },
+    "malaysia": {
+      "file": "malaysia_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/malaysia_pv_new_leads.geojson",
+      "n": 2279,
+      "size_bytes": 2234072,
+      "osm_as_of": "2026-12-17",
+      "min_distance_m": 100,
+      "made": "2026-12-27",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 9,
+        "review": 8,
+        "no_dem": 2
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 150
+      },
+      "blobs": {
+        "file": "malaysia_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/malaysia_pv_blob_leads.geojson",
+        "n": 61,
+        "size_bytes": 404184,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "mexico": {
       "file": "mexico_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/mexico_pv_new_leads.geojson",
@@ -1636,6 +1669,39 @@
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/shandong_pv_blob_leads.geojson",
         "n": 372,
         "size_bytes": 2152000,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "singapore": {
+      "file": "singapore_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/singapore_pv_new_leads.geojson",
+      "n": 600,
+      "size_bytes": 619499,
+      "osm_as_of": "2026-12-04",
+      "min_distance_m": 100,
+      "made": "2026-12-24",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 0,
+        "no_dem": 3
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 4
+      },
+      "blobs": {
+        "file": "singapore_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/singapore_pv_blob_leads.geojson",
+        "n": 3,
+        "size_bytes": 12650,
         "min_area_m2": 100000.0
       },
       "judged_not_pv": {
