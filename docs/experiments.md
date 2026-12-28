@@ -70,7 +70,7 @@ repository; nothing was deleted on failure.
 | [The localized ResNet on Texas](results/texas.md#the-localized-resnet-v39r-2026-11-20) | <span class="outcome works">shipped</span> | v39r against the TerraMind v39 on the held-out Bexar County at 0.3: pixel precision 0.929 against 0.906, 329 against 302 of 368 mapped arrays of 400 m<sup>2</sup> and up; against v5 at precision 0.93, 320 against 298 of 355. Checked on the state's mapped parks as California's was: 726 against 777 km<sup>2</sup> of the 814 above 3 km<sup>2</sup>, a small loss. Shipped 2026-11-20 with the verdicts carried over by overlap: Best 52,249.8 to 51,488.0 MWp, Verified unchanged. |
 | [A size hybrid of ResNet and TerraMind (California)](results/california.md#a-size-hybrid-2026-11-20) | <span class="outcome mixed">partial</span> | The ResNet's probability everywhere, the higher of the two inside the TerraMind's outlines of 0.3 km<sup>2</sup> and up (`scripts/build_hybrid_prob.py`). Holdout identical to the ResNet's (1,134 against 854 of 1,692), large mapped parks mostly recovered (383 of the TerraMind's 437 km<sup>2</sup>), Best level with the TerraMind page (32,220.9 against 32,198.9 MWp); about 900 more likely real unmapped arrays, at 443 outlines to judge again. Documented as an option, not shipped; it suits only where the TerraMind's large outlines are mostly real (California 40 of 52 judged, Texas 44 of 524). |
 | [Quadrat candidates from a mapped-solar heatmap](https://github.com/open-energy-transition/earthpv/blob/main/scripts/heatmap_quadrat_candidates.py) | <span class="outcome mixed">partial</span> | OpenInfraMap's solar heatmap, rebuilt from the OSM pull per 1.5 km box and per 1,000 VIDA buildings, ranks boxes where a quadrat may already be close to complete. Against Germany's register (count completeness per municipality): 71% of 38 candidates sit in municipalities at least 30% complete, against 10% of all mapped boxes, and 21% against 3% at 50%; mapped density ranks completeness far more than adoption (rho 0.94 against 0.14, partly by construction, since both share the mapped count). A candidate generator, not a certificate: four in five picks sit in municipalities under 50% complete, and every one still needs the imagery sweep. In Pakistan only 404 of 263,442 boxes hold any mapped small PV, and four of the six picks are existing quadrats. |
-| [roofclf on French residential PV](results/france.md#earthpv-against-france-the-sub-400-m2-instrument-does-not-transfer) | <span class="outcome negative">rejected</span> | 0.627 AUC within size band against Pakistan's ~0.834. A 20 m<sup>2</sup> array is a fifth of a Sentinel-2 pixel. |
+| [roofclf on French residential PV](results/france.md#the-sub-400-m2-instrument-still-does-not-transfer) | <span class="outcome negative">rejected</span> | 0.627 AUC within size band against Pakistan's ~0.834. A 20 m<sup>2</sup> array is a fifth of a Sentinel-2 pixel. |
 | [13x the roofclf labels, from OpenPVMapper](results/france.md#was-it-just-too-few-labels-no) | <span class="outcome negative">rejected</span> | 16,435 positives against 1,231 moves AUC by -0.005. The model scores 0.683 even on its own label source. |
 | [Authoritative footprints instead of VIDA](#authoritative-footprints-the-french-cadastre-against-vida-2026-09-12) | <span class="outcome mixed">partial</span> | VIDA misses 58% of French buildings. Fixing that is worth +0.027 AUC, which is 14% of the gap to Pakistan. |
 | [OSM buildings added one by one to VIDA](#building-layers-repairing-vida-in-europe-dating-it-in-pakistan-2026-11-22) | <span class="outcome mixed">partial</span> | Rooftop-tagged OSM area on a footprint 75% to 90% (Belgium), 80% to 89% (Netherlands); Best +1.9% and +1.6%. Not in a published atlas yet. |
@@ -1953,7 +1953,7 @@ heterogeneity.
 **Conclusion: the spectral domain is exhausted for this sensor.** The remaining term in the
 budget is fill fraction, which no amount of processing changes -- it is set by pixel size
 against array size, and it is the same quantity that
-[makes France fail and Pakistan work](results/france.md#earthpv-against-france-the-sub-400-m2-instrument-does-not-transfer).
+[makes France fail and Pakistan work](results/france.md#the-sub-400-m2-instrument-still-does-not-transfer).
 Kept as `roofclf.add_neighbour_features` for anyone who wants to re-measure. Panels are
 strongly polarising, which would be a nearly background-free channel, but no free satellite
 measures it.
@@ -2637,7 +2637,7 @@ order 1,000 to 3,000 DN.
 
 The likeliest reason it fails is the same sensor ceiling that
 [the 400 m² floor](#the-detection-floor-measured-against-sub-metre-truth-2026-09-12) and
-[the French transfer result](results/france.md#earthpv-against-france-the-sub-400-m2-instrument-does-not-transfer)
+[the French transfer result](results/france.md#the-sub-400-m2-instrument-still-does-not-transfer)
 keep returning: a sub-400 m² array is a minority of a 100 m² pixel, so whatever anisotropy
 it has is diluted by a roof that does not share it, in every statistic equally. Twelve
 dry-season scenes also give little specular opportunity, which is the ceiling

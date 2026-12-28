@@ -50,7 +50,7 @@ register: roof-to-roof variation is twenty to forty times the sensor's noise
 and most footprints resolve to a single pixel
 ([most footprints are one pixel](../experiments.md#most-footprints-are-one-pixel-2026-09-20)).
 Arrays a fifth of a pixel across, the norm in France, are where this
-[stops working altogether](../results/france.md#earthpv-against-france-the-sub-400-m2-instrument-does-not-transfer).
+[stops working altogether](../results/france.md#the-sub-400-m2-instrument-still-does-not-transfer).
 
 ## Limits
 
