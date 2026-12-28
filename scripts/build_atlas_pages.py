@@ -655,7 +655,7 @@ def quality_page() -> str:
             "[solar farm review](contribute/review.md#the-solar-farm-review-judge-on-sentinel-2),"
             " three Sentinel-2 pictures of the imagery the model saw, which also shows a park "
             "built after any high-resolution capture. One judged not solar is dropped from the "
-            "lead files; one judged solar moves to the country's confirmed-lead file, the only "
+            "lead files; one judged solar moves to the country's confirmed-lead file, the first "
             "lead file mappers are offered, and is mapped from there: map the panels or the "
             "park's outline, never the blob. What 10 m pixels cannot settle is left unsure, or "
             "mapped.", "",

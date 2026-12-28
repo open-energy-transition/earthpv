@@ -222,7 +222,8 @@ downloads, and one judged not solar there leaves the lead files. Maintainers pub
   nothing.
 - **Mapped.** Once someone maps it in OpenStreetMap, the map counts it and any verdict rests.
   The country's next model learns from it.
-- **Unsure, or skipped.** It stays unconfirmed, so no mapper is sent to it, and comes back.
+- **Unsure, or skipped.** It stays in the unchecked lead or very-large-outline file, an unsure
+  one marked `unsure` in its `review_verdict` column, and comes back.
 - **A new model run.** A new run numbers its outlines afresh, so a review belongs to the run it
   was drawn from; the next run starts a new one.
 - **Not solar, on record.** Nothing in OpenStreetMap records a false alarm, so the review

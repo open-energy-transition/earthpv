@@ -2,9 +2,9 @@
 """Set the mapping-lead download of a published evidence atlas without rebuilding it.
 
 `earthpv atlas` embeds `totals.leads` (`atlas.leads_for_page`, from the manifest
-scripts/release_leads.py writes). The Downloads section links only the country's confirmed
-file, the leads a person judged solar; the model's unchecked lead and blob files are counted
-on the page, never linked (owner, 2026-11-19). A page built before 2026-10-28 has no such key.
+scripts/release_leads.py writes). The Downloads section links the country's confirmed file
+first, the leads a person judged solar, then the model's unchecked lead and blob files (owner,
+2026-12-11). A page built before 2026-10-28 has no such key.
 
 This recovers the page's placeholder values exactly as `retemplate_atlas.py` does, sets
 `totals.leads` from the manifest where the builder puts it (after `import_ceiling`), with
