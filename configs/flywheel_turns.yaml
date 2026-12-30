@@ -1,0 +1,210 @@
+# How often the mapping wheel has turned, per atlas (`earthpv.turns`, drawn in every evidence
+# atlas's badge and at the head of its quality section).
+#
+# A TURN is a retrain or refit of a detector on IMPROVED UNDERLYING DATA (owner, 2026-12-30):
+# more or newer mapped solar, leads or verdicts fed back, hard negatives, or more calibration
+# areas. Several runs on the same data are one turn. It counts whether or not the atlas used
+# the result (`used: false` where it did not). The first training on a country's map, or the
+# first fit of an estimator, sets the wheel up and is not a turn (training on a country's map
+# AFTER its atlas already ran a general model is one); neither is a change of
+# architecture, recipe, method or imagery on the same data.
+#
+# Add an entry in the same change that publishes (or records) such a retrain. Count only what
+# a record shows; an atlas with no entry reads 0.
+#
+#   <aoi>:
+#     turns:
+#       - lane: outlines            # outlines | rooftops_small | farm_small
+#         sizes: [very_large, large, mid]   # outlines only: the sizes retrained
+#         date: "YYYY-MM-DD"
+#         model: <run name>         # for the record, never shown on a page
+#         data: <what improved>     # SHOWN on the page
+#         used: false               # only where the atlas does not run the result
+#         what: <the evidence>      # for the record, never shown on a page
+#     model_status: localized | general | pooled | neighbour | untrained   # where no decision file says
+#     quality:                      # shown on the page; only for what no other file records
+#       outlines: <sentence>
+#       rooftops_small: <sentence>
+#       farm_small: <sentence>
+#
+# Lane sizes: very_large above 100,000 m2, large 10,000 m2 to that cap, mid 400 to 10,000 m2.
+# Page text (`data`, `quality`) may not name another country or a model architecture.
+
+pakistan:
+  model_status: localized
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-08-14"
+      model: v4_combined_all
+      data: broader national training imagery and labels
+      used: false
+      what: >-
+        configs/terramind_pv_v4_all.yaml: 2,438 country-wide chips (built 07-18) added; the atlas stayed on v3.
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-10-26"
+      model: v16_combined_pakistan
+      data: a fresh OpenStreetMap pull holding mapped leads
+      what: >-
+        v16 trained on the 2026-10-25 pull holding 434 leads of the 07-16 file (configs/atlas/pakistan.yaml).
+    - lane: rooftops_small
+      date: "2026-08-05"
+      data: redrawn and added calibration areas
+      what: >-
+        data/roofclf_20260805_newquadrats, after Boxes 1 and 3 were replaced.
+    - lane: rooftops_small
+      date: "2026-08-10"
+      data: 19 calibration areas
+      what: >-
+        docs/issues/pakistan-calibration-boxes.md, Box 13: re-fit on all 19 quadrats.
+    - lane: rooftops_small
+      date: "2026-08-17"
+      data: 27 calibration areas
+      what: >-
+        Same log, Box 18: median fold AUC 0.8735 at 27 quadrats before the 30-quadrat refit.
+    - lane: rooftops_small
+      date: "2026-08-20"
+      data: 30 calibration areas
+      what: >-
+        Same log, Box 18: re-fit on 30 quadrats.
+    - lane: rooftops_small
+      date: "2026-11-07"
+      data: 41 calibration areas
+      what: >-
+        Same log, Box 24, and docs/experiments.md.
+  quality:
+    outlines: >-
+      No comparison with a general model on a held-out region is on record.
+    rooftops_small: >-
+      Ranks roofs with a median AUC of 0.85 over 41 calibration areas, each left out in turn.
+
+india:
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-09-28"
+      model: v10_combined_india
+      data: national mapped solar in place of one state's
+      used: false
+      what: >-
+        configs/terramind_pv_v10_india.yaml and results/india_checkpoint_decision.json: v5 kept.
+
+yemen:
+  turns:
+    - lane: farm_small
+      date: "2026-10-24"
+      data: seven farm calibration areas in place of one
+      what: >-
+        docs/results/yemen.md, Farm ground PV: recalibrated the same day on seven farm areas.
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-11-02"
+      model: v25_combined_yemen
+      data: the arrays mapped from the first model's leads
+      what: >-
+        docs/results/yemen.md: v25 trained on the pull holding 827 features mapped from v13's leads.
+  quality:
+    outlines: >-
+      Against every mapped array of 400 m&sup2; and up, at equal pixel precision with the
+      model before it, it finds 15% (13% before): small arrays beside fields stay out of
+      reach.
+    farm_small: >-
+      Finds 60% of the arrays in one region's farm areas and 6 to 50% in the other areas, so
+      each region is priced with its own ratio.
+
+nigeria:
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-11-19"
+      model: v45r_resnet50_nigeria
+      data: a newer pull holding mapped leads
+      what: >-
+        docs/results/nigeria.md: the 2026-11-14 pull holds 14 outlines judged solar and mapped since.
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-12-30"
+      model: v95r_resnet50_nigeria
+      data: a newer pull with 205 more mapped features
+      what: >-
+        docs/results/nigeria.md on origin/main (5c089f1): the 29 December pull, 1,892 against 1,687.
+  quality:
+    outlines: >-
+      In a region held out from training it finds 100 of 117 mapped installations of
+      500 m&sup2; and up, against 87 for the model before it, at lower pixel precision (0.71
+      against 0.80).
+
+australia:
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-11-27"
+      model: v62r_resnet50_australia
+      data: installations mapped from the first run's leads
+      what: >-
+        configs/terramind_pv_v62r_resnet50_australia.yaml and docs/results/australia.md.
+
+indonesia:
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-11-26"
+      model: v61r_resnet50_indonesia_ft28
+      data: newer labels and land-cover hard negatives
+      what: >-
+        configs/terramind_pv_v61r_resnet50_indonesia_ft28.yaml (v60r shares the data).
+
+egypt:
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-10-30"
+      model: v20_combined_egypt_hardneg
+      data: swimming pools and water treatment basins as hard negatives
+      used: false
+      what: >-
+        data/models/v20_combined_egypt_hardneg; not shipped, docs/open-questions.md 19.
+
+texas:
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-11-20"
+      model: v47_texas_verdictneg
+      data: review verdicts as training negatives
+      used: false
+      what: >-
+        data/models/v47_texas_verdictneg (experiment; the atlas runs v39r).
+
+germany:
+  model_status: pooled
+  quality:
+    rooftops_small: >-
+      Declared validated against the national register (MaStR) by the owner on 13 November
+      2026.
+
+france:
+  model_status: localized
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-09-12"
+      model: v5_combined_france
+      data: "France's own mapped solar, after a first atlas on a general model"
+      what: >-
+        docs/results/france.md, "What retraining actually changed": 18,577 French chips added;
+        the atlas had run zero-shot (France is the case of a published general-model atlas).
+  quality:
+    outlines: >-
+      Against the national register, its rank correlation across communes is 0.45, against
+      0.29 for the general model before it.
+
+zambia:
+  model_status: general
+
+washington:
+  model_status: neighbour
+
+argentina:
+  model_status: untrained

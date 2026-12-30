@@ -22,6 +22,17 @@ open with a closable banner (`WARNING`, `TIER_NOTE` or `LEADS_WARNING`, plus `CT
 - A judgement tier goes in `configs/atlas/<aoi>.yaml` (`validation: {score, note}`, which beats
   `derive_validation_score` and is read by all three atlas builders and
   `apply_validation_badges.py`), with a country note in `build_atlas_pages.TIER_NOTE`.
+- **Wheel turns are a key figure beside the tier (owner, 2026-12-30)**: the badge and the head of
+  `#quality` count them, with a table by size class and detector and the models' quality
+  (`earthpv.turns`, records in `configs/flywheel_turns.yaml`). **A turn is every retrain or
+  refit on improved underlying data** (more or newer mapping, leads, verdicts, hard negatives,
+  calibration areas), used on the atlas or not (`used: false`); runs on the same data are one; a
+  first training or fit is none (a retrain on a country's map after its atlas ran a general
+  model is one), nor is a change of architecture, method or imagery. The badge
+  draws them as a wheel with a dot per turn. **Such a retrain or refit adds its
+  ledger entry in the same change**, then `python scripts/patch_atlas_turns.py` (also after a
+  review sitting). Tier rules are unaffected by the count. No model or architecture names and no
+  other country in the ledger's page text.
 - **Gold and Silver also need the leads mapped in OSM to localize the model (owner)**: a
   verdict on at least `atlas.LEAD_SHARE_MIN` (a third) of a lead file's leads of 1 ha and up
   (`atlas.LEAD_RULE_MIN_M2`) and of its blobs, i.e. of the two review pages' outlines (owner,

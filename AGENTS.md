@@ -271,6 +271,9 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   every country; everything country-specific lives in `configs/atlas/<aoi>.yaml`, never in the
   builder. `scripts/check_atlas_templates.py` fails CI if a published atlas names another
   country in its visible text or links another country's page.
+- **Every atlas counts its mapping-wheel turns (owner, 2026-12-30)**: every retrain or refit on
+  improved underlying data, used or not, adds an entry to `configs/flywheel_turns.yaml` when published
+  (`earthpv.turns`; rules in `.claude/rules/quality-tiers.md`). A new atlas needs none.
 - **Unmeasured is "not measured", never 0 (owner)**, on every surface of every page. **Only
   what is relevant is named (owner, 2026-12-17)**: farm ground PV below 400 m² only where its
   detector ran, farm calibration areas are mapped (Pakistan, Egypt, India) or the config sets

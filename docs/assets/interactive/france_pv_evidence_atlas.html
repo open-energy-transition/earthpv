@@ -997,7 +997,7 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
 @media (max-width: 900px) {
   .vscore { position: static; margin-top: 12px; max-width: none; }
 }
-</style><a class="vscore vscore--bronze" href="https://open-energy-transition.github.io/earthpv/contribute/" target="_blank" rel="noopener" data-earned="silver"><span class="vscore-mark" aria-hidden="true"></span><span class="vscore-text"><span class="vscore-label">EarthPV Calibration</span><span class="vscore-tier">Bronze</span><span class="vscore-sub">Silver otherwise.<br>Needs more leads mapped in<br>OpenStreetMap to localize the model.</span><span class="vscore-cta">Add local training data &rarr;</span></span></a>
+</style><a class="vscore vscore--bronze" href="https://open-energy-transition.github.io/earthpv/contribute/" target="_blank" rel="noopener" data-earned="silver"><span class="vscore-mark" aria-hidden="true"></span><span class="vscore-text"><span class="vscore-label">EarthPV Calibration</span><span class="vscore-tier">Bronze</span><span class="vscore-sub">Silver otherwise.<br>Needs more leads mapped in<br>OpenStreetMap to localize the model.</span><!--wheel--><span class="vscore-turns" title="Outline model: 1 turn" style="display:flex;align-items:center;gap:9px;margin-top:8px;padding-top:7px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);color:var(--ink,inherit)"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="flex:none"><path d="M29.2 6.9A16 16 0 1 1 20 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18.5 0L26 4L18.5 8Z" fill="currentColor"/><text x="20" y="25.5" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">1</text></svg><span style="display:block;text-align:left;font-size:12.5px;font-weight:600;line-height:1.3"><span style="display:block">mapping wheel turn</span><span style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--large,#1c6fa8);background:var(--large,#1c6fa8)"></span></span></span></span><!--/wheel--><span class="vscore-cta">Add local training data &rarr;</span></span></a>
   </header>
 
   <section class="sec" id="capacity">
@@ -1381,6 +1381,27 @@ a.vscore:hover .vscore-cta { text-decoration: underline; }
       </div>
     </div>
     <div class="qa">
+<!-- earthpv:wheel -->
+<style>
+.wheel{margin:0 0 28px}
+.wheel-key{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:0 0 14px}
+.wheel-n{font-family:var(--font-serif);font-size:44px;font-weight:600;line-height:1;color:var(--ink)}
+.wheel-say{flex:1 1 320px;font-size:16.5px;line-height:1.6;color:var(--ink-2)}
+.wheel table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+.wheel th,.wheel td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-top:1px solid color-mix(in srgb,var(--muted) 30%,transparent);color:var(--ink-2)}
+.wheel th{font-weight:600;color:var(--ink)}
+.wheel-h{font-family:var(--font-serif);font-size:18px;font-weight:600;color:var(--ink);margin:20px 0 6px}
+.wheel p{margin:0 0 10px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+</style>
+<div class="wheel" id="wheel">
+<div class="wheel-key"><span class="wheel-n">1 turn</span><span class="wheel-say"><b>The mapping wheel has turned once here</b>, last on 12 September 2026: each turn is a detector trained again on better data. Checked on the current run: 29 of 29 very large outlines.</span></div>
+<div class="wheel-h">The models behind this atlas</div>
+<p>Array outline model, 400 m&sup2; and up. Localized: trained on the solar mapped here. Against the national register, its rank correlation across communes is 0.45, against 0.29 for the general model before it.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Size</th><th>Detected by</th><th>Turns</th><th>Quality on record</th></tr></thead>
+<tbody><tr><th scope="row">Above 10 ha</th><td>Outline model, localized</td><td>1</td><td>29 of 29 outlines checked by people.</td></tr><tr><th scope="row">1 to 10 ha</th><td>Outline model, localized</td><td>1</td><td>0 of 831 outlines checked by people.</td></tr><tr><th scope="row">400 m&sup2; to 1 ha</th><td>Outline model, localized</td><td>1</td><td>No separate score on record.</td></tr><tr><th scope="row">Rooftops below 400 m&sup2;</th><td>None yet</td><td>not measured</td><td>Not measured.</td></tr></tbody></table></div>
+<div class="wheel-h">The turns so far</div><div style="overflow-x:auto"><table><tbody><tr><td>12 September 2026</td><th scope="row"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--large,#1c6fa8)"></span>Outline model</th><td>Trained again on France's own mapped solar, after a first atlas on a general model.</td></tr></tbody></table></div>
+</div>
+<!-- /earthpv:wheel -->
     <p class="qa-sum"><b>This atlas shows Bronze.</b> 9 of 16 checks done, 2 under way. Silver still needs: a third of the large leads checked and model retrained on the checked leads.</p>
 <div class="qa-grid">
 <div class="qa-stage"><div class="qa-h">Detection from space</div><ul class="qa-list">

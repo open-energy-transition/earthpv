@@ -17,7 +17,8 @@ checkpoint decision (`results/<aoi>_checkpoint_decision.json`), the plausibility
 coverage (`results/glint_coverage/<aoi>.json`, scripts/glint_coverage.py). Where no file
 holds the answer (how the five countries run before the held-out rule got their model), the
 country's config says it under `quality: {<check>: {status, note}}`, which replaces the
-derived row. Because verdicts and declarations change without a rebuild,
+derived row. The section opens with the mapping wheel's turn count and the state of the models
+(`earthpv.turns`). Because verdicts and declarations change without a rebuild,
 scripts/patch_atlas_leads.py and scripts/retemplate_atlas.py recompute the checklist every
 time they touch a page.
 
@@ -34,7 +35,7 @@ import json
 import re
 from pathlib import Path
 
-from earthpv import atlas_config
+from earthpv import atlas_config, turns
 
 TIERS = ("bronze", "silver", "gold")
 TIER_NAME = {"bronze": "Bronze", "silver": "Silver", "gold": "Gold"}
@@ -238,6 +239,26 @@ def _roofclf_log(aoi: str) -> tuple[int, int] | None:
     return len(rows), sum(1 for r in rows if (r.get("n_real") or "").strip())
 
 
+def register_fit(aoi: str, rooftop: bool) -> dict:
+    """The register fit behind a roof-area half (scripts/sub400_band.py fit), only when it is
+    the fit the page prices with: its constant must be the config's (Germany's page keeps
+    0.03493 from another building list while its newer VIDA refit reads 0.03208)."""
+    acfg = atlas_config.load(aoi)
+    band_fit = Path("results") / "sub400_band" / f"{aoi}_fit.json"
+    band = (json.loads(band_fit.read_text()) if rooftop and band_fit.exists()
+            and acfg.small_rooftop_method == "roof_area" else {})
+    page_k = acfg.small_rooftop_kwp_per_m2
+    if isinstance(page_k, dict):
+        # One constant per region: every region's constant must be the fit's.
+        fit_k = band.get("kwp_per_m2_by") or {}
+        if set(fit_k) != set(page_k) or any(abs(float(fit_k[r]) - float(page_k[r])) > 5e-6
+                                            for r in page_k):
+            return {}
+    elif band and abs(float(band.get("kwp_per_m2") or 0.0) - float(page_k or 0.0)) > 5e-6:
+        return {}
+    return band
+
+
 def checklist(aoi: str, totals: dict, shown: str, earned: str,
               density_dir: Path | None = None, farm_areas: bool = False) -> list[dict]:
     """The checks for one page: dicts of id, stage, label, tier, status, detail (HTML).
@@ -376,22 +397,8 @@ def checklist(aoi: str, totals: dict, shown: str, earned: str,
             "Not measured: nothing below 400 m&sup2; is estimated yet. Calibration areas "
             "mapped panel by panel, or a register, are what would price it."))
 
-    # The register fit behind a roof-area half (scripts/sub400_band.py fit), only when it is
-    # the fit the page prices with: its constant must be the config's (Germany's page keeps
-    # 0.03493 from another building list while its newer VIDA refit reads 0.03208).
     acfg = atlas_config.load(aoi)
-    band_fit = Path("results") / "sub400_band" / f"{aoi}_fit.json"
-    band = (json.loads(band_fit.read_text()) if rooftop and band_fit.exists()
-            and acfg.small_rooftop_method == "roof_area" else {})
-    page_k = acfg.small_rooftop_kwp_per_m2
-    if isinstance(page_k, dict):
-        # One constant per region: every region's constant must be the fit's.
-        fit_k = band.get("kwp_per_m2_by") or {}
-        if set(fit_k) != set(page_k) or any(abs(float(fit_k[r]) - float(page_k[r])) > 5e-6
-                                            for r in page_k):
-            band = {}
-    elif band and abs(float(band.get("kwp_per_m2") or 0.0) - float(page_k or 0.0)) > 5e-6:
-        band = {}
+    band = register_fit(aoi, rooftop)
     if earned == "gold":
         rows["small_holds"] = ("done", "Judged to hold up, by the owner.")
     elif band.get("loo_median_ape") is not None:
@@ -524,7 +531,9 @@ def checklist_html(aoi: str, totals: dict, badge_html: str,
     earned = (m.group(2) or m.group(1)) if m else shown
     items = checklist(aoi, totals, shown, earned, density_dir, farm_areas)
     today = today or dt.date.today().isoformat()
-    parts = [f'<p class="qa-sum">{summary(items, shown)}</p>', '<div class="qa-grid">']
+    rooftop = bool(((totals or {}).get("small_rooftop_status") or {}).get("measured"))
+    parts = [turns.section_html(aoi, totals, farm_areas, register_fit(aoi, rooftop)),
+             f'<p class="qa-sum">{summary(items, shown)}</p>', '<div class="qa-grid">']
     for stage, title in STAGES:
         rows = [c for c in items if c["stage"] == stage]
         parts.append(f'<div class="qa-stage"><div class="qa-h">{title}</div><ul class="qa-list">')

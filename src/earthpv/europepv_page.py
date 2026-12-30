@@ -1037,7 +1037,7 @@ def _references(refs: dict, names: dict, national: dict) -> tuple[list[dict], li
 def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yaml"),
           weather_year: str = "2024", references: Path = REFERENCES,
           data_release_url: str | None = None) -> Path:
-    from earthpv import atlas, combine
+    from earthpv import atlas, combine, turns
 
     cfg = yaml.safe_load(config.read_text())
     summary = json.loads((layout / "summary.json").read_text())
@@ -1481,7 +1481,8 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
             f"<td>{_month(img[iso]) if img[iso] else '–'}</td>"
             f"<td>{best_cell}</td></tr>")
     quality_html = (
-        f'<p class="qa-sum">Europe\'s level is its countries\': <b>all {n_c} are Bronze</b>. '
+        turns.overview_html({status[i]["aoi"]: names[i] for i in status})
+        + f'<p class="qa-sum">Europe\'s level is its countries\': <b>all {n_c} are Bronze</b>. '
         "A country rises when its model is retrained on the mapping its leads prompted and its "
         "smaller installations are checked by people; each country's atlas lists its own 16 "
         "checks. Below, what differs between them.</p>"
@@ -1632,8 +1633,10 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     text = apply_patches(text, europe_patches(eu))
     text = province_word_patches(text)
     iso_re = "|".join(sorted(order))
+    members = {status[i]["aoi"]: names[i] for i in status}
+    n_turned = sum(bool(turns.count(a)) for a in members)
     badge = atlas.validation_badge_html(
-        "bronze", sub=f"All {n_c} countries are Bronze: first estimates, not yet checked "
+        "bronze", wheel=turns.badge_overview_html(n_turned, len(members)), sub=f"All {n_c} countries are Bronze: first estimates, not yet checked "
                       "against enough mapped ground truth")
     fills = {
         "__PV_DATA_JSON__": json.dumps(data, separators=(",", ":"), allow_nan=False).replace("</", "<\\/"),

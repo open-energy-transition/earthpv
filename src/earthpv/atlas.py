@@ -46,7 +46,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from earthpv import atlas_config
+from earthpv import atlas_config, turns
 from earthpv import potential as potential_mod
 
 log = logging.getLogger(__name__)
@@ -831,7 +831,8 @@ def header_logo_html() -> str:
             '<div class="brandmark" role="img" aria-label="EarthPV"></div>')
 
 
-def validation_badge_html(score: str, sub: str | None = None, earned: str | None = None) -> str:
+def validation_badge_html(score: str, sub: str | None = None, earned: str | None = None,
+                          wheel: str | None = None) -> str:
     """The corner stamp: style, logo and markup in one self-contained block.
 
     Silver and Bronze carry a link to the contribution guide, because for those two the
@@ -859,7 +860,8 @@ def validation_badge_html(score: str, sub: str | None = None, earned: str | None
             f'<span class="vscore-text">'
             f'<span class="vscore-label">EarthPV Calibration</span>'
             f'<span class="vscore-tier">{name}</span>'
-            f'<span class="vscore-sub">{sub or _VSCORE_SUB[key]}</span>{cta}'
+            f'<span class="vscore-sub">{sub or _VSCORE_SUB[key]}</span>'
+            f'{wheel or ""}{cta}'
             f'</span></{tag}>')
 
 
@@ -894,7 +896,7 @@ def resolve_validation_badge(aoi: str, derived: str, override: str | None = None
         sub = lead_rule_sub(aoi, earned)
     else:
         sub = cfg.validation_note if cfg.validation_score and score == cfg.validation_score else None
-    return validation_badge_html(score, sub, earned)
+    return validation_badge_html(score, sub, earned, wheel=turns.badge_html(aoi))
 
 
 def aoi_has_sub400(aoi: str) -> bool:

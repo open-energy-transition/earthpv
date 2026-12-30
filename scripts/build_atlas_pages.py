@@ -624,6 +624,26 @@ def quality_page() -> str:
            "it. It is read from the country's records (review verdicts, declarations, the "
            "checks the pipeline ran) and refreshed whenever the page is patched, so it can be "
            "ahead of the badge: a step done but not yet recorded shows as under way.", ""]
+    out += ["## Turns of the mapping wheel", "",
+            "Beside its level, every atlas counts how often the mapping wheel has turned there, "
+            "drawn as a wheel inside the badge with one dot per turn: blue for the outline "
+            "model, amber for the rooftop estimate, green for farm ground, hollow where the "
+            "atlas does not use that run. **A turn is a detector trained again on better "
+            "data**: more or newer mapped solar, leads or review verdicts fed back, examples "
+            "of false alarms, or more calibration areas. Several runs on the same data count "
+            "once. The first training on a country's map, or the first fit of an estimate, "
+            "sets the wheel up and counts as no turn; training on a country's map after its "
+            "atlas already ran a general model does count. A change of model design, method or "
+            "imagery on the same data does not.", "",
+            "The same section of each atlas lists the turns by size of installation and type "
+            "of detector (outline model, rooftop estimate, farm ground detector), with what is "
+            "on record about how well each one does: its score on a region held out from "
+            "training, the share of its outlines people judged solar, or its error against a "
+            "register or calibration areas left out in turn. Where nothing is measured it says "
+            "so.", "",
+            "A turn and a level are not the same. A turn counts however much was checked; "
+            "Silver asks that one turn of the outline model rested on a third of the large "
+            "leads, as below. So an atlas can show a turn and still be Bronze.", ""]
     heads = {"bronze": "Bronze: every published atlas",
              "silver": "Silver: Bronze, plus local ground truth and leads mapped to "
                        "localize the model",

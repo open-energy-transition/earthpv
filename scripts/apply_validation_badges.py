@@ -19,6 +19,7 @@ from pathlib import Path
 import json
 
 from earthpv import atlas_config
+from earthpv import turns  # noqa: E402
 from earthpv.atlas import (CELL_COLS_EVIDENCE, CELL_COLS_GROWTH,
                            CELL_COLS_GROWTH_EVIDENCE, derive_validation_score,
                            download_section_html,
@@ -179,7 +180,8 @@ def stamp(path: Path, score: str, aoi: str = "atlas",
     shown = shown_validation_score(aoi, score)
     if shown != score:
         sub = lead_rule_sub(aoi, score)
-    badge = validation_badge_html(shown, sub, score)
+    badge = validation_badge_html(shown, sub, score,
+                                  wheel=turns.badge_html(aoi))
     note = "re-stamped" if before != html and "vscore" in before else "stamped"
     html = EXTRAP_KEY.sub("", html, count=1)
     html = add_downloads(html, aoi, path)
