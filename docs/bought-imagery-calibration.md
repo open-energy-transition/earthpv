@@ -70,15 +70,17 @@ Only where the OpenStreetMap way cannot give a usable result:
 
 ## Nigeria's calibration areas
 
-Nigeria's ten candidate areas, as published on the [Nigeria atlas](atlas-nigeria.md) in
-mapping order, cover 28 km² and hold about 9,500 buildings. Esri already passes the 12-month
+The ten candidate areas drawn for Nigeria, listed in the mapping order they had on the
+[Nigeria atlas](atlas-nigeria.md) before 30 December, cover 28 km² and hold about 9,500
+buildings. Two partly mapped squares added that day now come first there; they are not priced
+here. Esri already passes the 12-month
 gate on all ten, but the capture over eight of them predates the compose window (2025-11-01 to
 2026-03-15) by 5.6 to 11.8 months. Buildings are VIDA footprints inside the box; the Esri date is
 the oldest of centre and corners.
 
 | # | area | state | box | buildings | Esri capture | before the window opens |
 |---:|---|---|---|---:|---|---:|
-| 1 | Ikeja (start here) | Lagos | 1 km | 1,231 | 2025-05-15 | 5.6 months |
+| 1 | Ikeja | Lagos | 1 km | 1,231 | 2025-05-15 | 5.6 months |
 | 2 | Ikorodu | Lagos | 1 km | 711 | 2024-11-30 | 11.0 months |
 | 3 | Ado Odo/Ota | Ogun | 1 km | 2,291 | 2025-04-29 | 6.1 months |
 | 4 | Ojo | Lagos | 1 km | 979 | 2024-11-06 | 11.8 months |

@@ -204,10 +204,22 @@ mode is precision, not recall: 495 of 513 judged large leads were not solar.
 ## What Nigeria needs next
 
 **One exhaustively mapped calibration quadrat** is worth more than diffuse national mapping,
-because it is the only thing that unlocks a `roofclf` half and a real coverage ratio. Ten
-candidate boxes pass the imagery gate; none is mapped yet. A list of installations is not a
-calibration area: the coverage ratio needs a bounded area where the *absence* of PV is known.
-Check imagery date before drawing the box, not after mapping it. See the
+because it is the only thing that unlocks a `roofclf` half and a real coverage ratio. A list of
+installations is not a calibration area: the coverage ratio needs a bounded area where the
+*absence* of PV is known.
+
+**Mappers, start with two squares where the work has already begun** (added 30 December): 1 km
+squares in the Abuja Municipal Area Council and in Eti Osa, Lagos. OpenStreetMap already holds
+more than 70 and more than 40 solar installations in them, among about 1,300 and 1,700
+buildings. Check every roof, with and without panels, and map every installation. They are
+numbers 1 and 2 in the mapping order on the [atlas](../atlas-nigeria.md), and the first carries
+the star.
+
+They were picked for the solar already mapped, so they are not a random sample: they give the
+rooftop classifier examples, and whether they may set a capacity level is still to be decided.
+The eight candidate boxes drawn at random remain the unbiased route. On 29 December none of
+those, nor either of the two earlier start-here boxes, had any solar mapped. Check the imagery
+date before drawing a box, not after mapping it. See the
 [quadrat protocol](../calibration-mapping-protocol.md).
 
 **Hard negatives**, from the 495 large leads judged not solar and from leads a mapper

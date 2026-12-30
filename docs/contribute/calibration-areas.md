@@ -65,6 +65,8 @@ Every Bronze country has ten candidate areas, each with Esri imagery recent enou
 country's satellite data: eight drawn at random across its building-density range rather than
 picked by hand, and two start-here boxes in its densest districts with the most large roofs
 ([how they were chosen](../calibration-mapping-protocol.md#automated-quadrat-selection)).
+Nigeria has two more, ahead of the rest: squares in Abuja and Lagos where mappers have already
+traced dozens of rooftop arrays, picked for that reason rather than at random. Start there.
 Pakistan has eleven: five aimed at the sparse end of its calibration and six hand-placed
 gap boxes. Yemen, calibrated as Silver since its
 farm areas, has town boxes where panels show on rooftops, for its rooftop classifier (Yafi'
@@ -79,7 +81,7 @@ holds.
 | [Egypt](../atlas-egypt.md) | Bronze | 10 | 150 to 1,085 | Qalyub, Qalyubia |
 | [India](../atlas-india.md) | Bronze | 9 | 78 to 2,946 | Surat, Gujarat |
 | [Morocco](../atlas-morocco.md) | Bronze | 10 | 36 to 954 | Tangier-Assilah |
-| [Nigeria](../atlas-nigeria.md) | Bronze | 10 | 39 to 2,291 | Ikeja, Lagos |
+| [Nigeria](../atlas-nigeria.md) | Bronze | 12 | 39 to 2,291 | Abuja Municipal Area Council |
 | [South Africa](../atlas-south-africa.md) | Bronze | 10 | 34 to 2,360 | Ekurhuleni, Gauteng |
 | [Vietnam](../atlas-vietnam.md) | Bronze | 10 | 106 to 4,196 | Binh Chanh, Ho Chi Minh City |
 | [Zambia](../atlas-zambia.md) | Bronze | 10 | 12 to 1,084 | Lusaka |

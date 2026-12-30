@@ -4,3 +4,10 @@
 # the model choice from results/nigeria_checkpoint_decision.json, as for other countries.
 
 quality: {}
+
+# Where to map first (2026-12-30): two 1 km squares, hand-picked because mappers had already
+# traced dozens of rooftop arrays in them, so not a random sample. The sampled candidates stay the
+# unbiased route, and whether these may set a capacity level is the owner's decision.
+mapping_order:
+  - {stem: abuja_mapped_calib_1km, why: "Mappers have already traced more than 70 solar installations in this square, so finishing it is the quickest route to Nigeria's first calibration area. Check every roof, with and without panels, and map every installation. It was picked for the solar already there, so it is not a random sample. Esri imagery here dates from 20 December 2025."}
+  - {stem: eti_osa_mapped_calib_1km, why: "Mappers have already traced more than 40 solar installations in this square. Check every roof, with and without panels, and map every installation. It was picked for the solar already there, so it is not a random sample. Esri imagery here dates from 30 April 2025."}
