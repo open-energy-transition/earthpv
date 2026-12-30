@@ -150,6 +150,10 @@ PUBLISHED = {
     "tunisia_pv_evidence_atlas.html": ("tunisia", "Tunisia"),
     "argentina_pv_evidence_atlas.html": ("argentina", "Argentina"),
     "singapore_pv_evidence_atlas.html": ("singapore", "Singapore"),
+    "myanmar_pv_evidence_atlas.html": ("myanmar", "Myanmar"),
+    "laos_pv_evidence_atlas.html": ("laos", "Laos"),
+    "cambodia_pv_evidence_atlas.html": ("cambodia", "Cambodia"),
+    "brunei_pv_evidence_atlas.html": ("brunei", "Brunei"),
     "malaysia_pv_evidence_atlas.html": ("malaysia", "Malaysia"),
 }
 # Not listed, on purpose: europe_pv_evidence_atlas.html (EuropePV, scripts/europepv_page.py;

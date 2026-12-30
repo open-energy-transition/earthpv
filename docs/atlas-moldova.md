@@ -21,8 +21,10 @@ hide:
       <option value="../atlas-austria/">Austria</option>
       <option value="../atlas-belgium/">Belgium</option>
       <option value="../atlas-bosnia-herzegovina/">Bosnia and Herzegovina</option>
+      <option value="../atlas-brunei/">Brunei</option>
       <option value="../atlas-bulgaria/">Bulgaria</option>
       <option value="../atlas-california/">California</option>
+      <option value="../atlas-cambodia/">Cambodia</option>
       <option value="../atlas-canada/">Canada</option>
       <option value="../atlas-chile/">Chile</option>
       <option value="../atlas-croatia/">Croatia</option>
@@ -41,6 +43,7 @@ hide:
       <option value="../atlas-japan/">Japan</option>
       <option value="../atlas-jiangsu/">Jiangsu</option>
       <option value="../atlas-kosovo/">Kosovo</option>
+      <option value="../atlas-laos/">Laos</option>
       <option value="../atlas-latvia/">Latvia</option>
       <option value="../atlas-lithuania/">Lithuania</option>
       <option value="../atlas-luxembourg/">Luxembourg</option>
@@ -49,6 +52,7 @@ hide:
       <option value="../atlas-moldova/" selected aria-current="page">Moldova</option>
       <option value="../atlas-montenegro/">Montenegro</option>
       <option value="../atlas-morocco/">Morocco</option>
+      <option value="../atlas-myanmar/">Myanmar</option>
       <option value="../atlas-namibia/">Namibia</option>
       <option value="../atlas-netherlands/">Netherlands</option>
       <option value="../atlas-nigeria/">Nigeria</option>
@@ -92,8 +96,10 @@ hide:
     <a href="../atlas-austria/">Austria</a>
     <a href="../atlas-belgium/">Belgium</a>
     <a href="../atlas-bosnia-herzegovina/">Bosnia and Herzegovina</a>
+    <a href="../atlas-brunei/">Brunei</a>
     <a href="../atlas-bulgaria/">Bulgaria</a>
     <a href="../atlas-california/">California</a>
+    <a href="../atlas-cambodia/">Cambodia</a>
     <a href="../atlas-canada/">Canada</a>
     <a href="../atlas-chile/">Chile</a>
     <a href="../atlas-croatia/">Croatia</a>
@@ -112,6 +118,7 @@ hide:
     <a href="../atlas-japan/">Japan</a>
     <a href="../atlas-jiangsu/">Jiangsu</a>
     <a href="../atlas-kosovo/">Kosovo</a>
+    <a href="../atlas-laos/">Laos</a>
     <a href="../atlas-latvia/">Latvia</a>
     <a href="../atlas-lithuania/">Lithuania</a>
     <a href="../atlas-luxembourg/">Luxembourg</a>
@@ -120,6 +127,7 @@ hide:
     <span aria-current="page">Moldova</span>
     <a href="../atlas-montenegro/">Montenegro</a>
     <a href="../atlas-morocco/">Morocco</a>
+    <a href="../atlas-myanmar/">Myanmar</a>
     <a href="../atlas-namibia/">Namibia</a>
     <a href="../atlas-netherlands/">Netherlands</a>
     <a href="../atlas-nigeria/">Nigeria</a>

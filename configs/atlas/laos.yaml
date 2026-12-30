@@ -1,0 +1,61 @@
+# Laos's evidence atlas content (src/earthpv/atlas_config.py for the schema).
+#
+# Laos, national, a member of the seasia regional atlas. No calibration quadrats and no
+# register used. OpenStreetMap maps too little solar here to hold a region out, so the page runs on the
+# general model at 0.3 (results/laos_checkpoint_decision.json). Numbers belong in
+# docs/results/laos.md. Published 2026-12-30 as a first iteration, reviews open.
+
+title: Laos
+
+# The largest places in the Geofabrik extract (place=city, then town, by
+# population), written by scripts/regional_atlas.py prep.
+cities:
+  - ["Vientiane", 102.613, 17.964]
+  - ["Pakse", 105.804, 15.12]
+  - ["Savannakhet", 104.766, 16.57]
+  - ["Thakhek", 104.806, 17.395]
+  - ["Luang Prabang", 102.136, 19.889]
+  - ["Attapeu", 106.828, 14.812]
+  - ["Pakxan", 103.659, 18.392]
+  - ["Muang Xay", 101.985, 20.693]
+  - ["Luang Namtha", 101.408, 21.007]
+  - ["Phongsali", 102.106, 21.683]
+  - ["Xekong", 106.722, 15.348]
+  - ["Phonsavan", 103.207, 19.452]
+  - ["Houayxay", 100.412, 20.279]
+  - ["Sayaboury", 101.706, 19.265]
+  - ["Vang Vieng", 102.448, 18.919]
+  - ["Anouvong", 103.092, 18.898]
+
+confidence:
+  caveats:
+    - >-
+      <b>This page maps Laos's solar parks, not its rooftops.</b> No area of Laos has been
+      mapped panel by panel, so there is nothing to calibrate a per-building rooftop classifier
+      against here. Everything on the map is either hand-mapped in OpenStreetMap or an array the
+      segmentation model outlined directly, which in practice means installations of roughly 400
+      m&sup2; and up.
+    - >-
+      <b>This page runs on the general model, untested here.</b> No region of Laos holds
+      enough mapped solar to hold out from training and test a local model on, so the released
+      general model draws the outlines and nobody has measured how many installations it misses.
+    - >-
+      <b>Very little of Laos's solar is mapped.</b> OpenStreetMap holds only a handful of
+      installations, so Best rests on them and on a small share of the model's unmapped outlines.
+      Most of the outlined area is in very large outlines that nobody has checked.
+    - >-
+      <b>Very large model outlines count only once checked.</b> A model outline above 100,000
+      m&sup2; counts only when it is mapped or a person has judged it solar. None of this
+      country's has been judged yet.
+    - >-
+      <b>Imagery covers where people live, plus every mapped solar site.</b> Map cells were
+      imaged if they hold at least 1,000 buildings or any hand-mapped solar installation. A park
+      built on empty land that nobody has mapped yet falls outside both rules. Cells that were
+      not imaged are hatched on the map.
+
+quality:
+  model:
+    status: todo
+    note: >-
+      Not yet: OpenStreetMap holds too little mapped solar here to train a model on it and test
+      that model on a region held out from training, so this page runs on the general model.

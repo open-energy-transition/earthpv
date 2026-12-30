@@ -3,6 +3,20 @@ note: Median acquisition date of the Sentinel-2 scenes behind each evidence atla
   from the STAC catalogue for a random sample of cells (scripts/imagery_median_date.py). p25/p75 bound
   the middle half.
 aois:
+  albania:
+    median: '2026-07-26'
+    p25: '2026-06-24'
+    p75: '2026-08-25'
+    first: '2026-05-03'
+    last: '2026-09-29'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 217
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 4101
+    made: '2026-12-17'
   argentina:
     median: '2026-01-06'
     p25: '2025-12-07'
@@ -74,6 +88,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 3780
     made: '2026-12-14'
+  brunei:
+    median: '2026-05-17'
+    p25: '2026-04-12'
+    p75: '2026-08-02'
+    first: '2026-03-08'
+    last: '2026-09-19'
+    windows:
+    - 2026-03-01:2026-09-30
+    n_cells: 24
+    n_cells_sampled: 24
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 612
+    made: '2026-12-30'
   bulgaria:
     median: '2026-08-12'
     p25: '2026-07-26'
@@ -102,6 +130,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1374
     made: '2026-11-14'
+  cambodia:
+    median: '2026-02-08'
+    p25: '2025-12-30'
+    p75: '2026-03-28'
+    first: '2025-11-05'
+    last: '2026-04-29'
+    windows:
+    - 2025-11-01:2026-04-30
+    n_cells: 949
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3654
+    made: '2026-12-30'
   canada:
     median: '2026-07-22'
     p25: '2026-06-19'
@@ -368,48 +410,6 @@ aois:
     n_cells_failed: 0
     n_scene_days: 3305
     made: '2026-12-17'
-  montenegro:
-    median: '2026-08-05'
-    p25: '2026-07-09'
-    p75: '2026-08-31'
-    first: '2026-05-03'
-    last: '2026-09-30'
-    windows:
-    - 2026-05-01:2026-09-30
-    n_cells: 81
-    n_cells_sampled: 81
-    n_cells_no_scene: 0
-    n_cells_failed: 0
-    n_scene_days: 2428
-    made: '2026-12-17'
-  albania:
-    median: '2026-07-26'
-    p25: '2026-06-24'
-    p75: '2026-08-25'
-    first: '2026-05-03'
-    last: '2026-09-29'
-    windows:
-    - 2026-05-01:2026-09-30
-    n_cells: 217
-    n_cells_sampled: 120
-    n_cells_no_scene: 0
-    n_cells_failed: 0
-    n_scene_days: 4101
-    made: '2026-12-17'
-  moldova:
-    median: '2026-07-28'
-    p25: '2026-06-20'
-    p75: '2026-08-17'
-    first: '2026-05-04'
-    last: '2026-09-29'
-    windows:
-    - 2026-05-01:2026-09-30
-    n_cells: 415
-    n_cells_sampled: 120
-    n_cells_no_scene: 0
-    n_cells_failed: 0
-    n_scene_days: 3558
-    made: '2026-12-17'
   kosovo:
     median: '2026-07-29'
     p25: '2026-06-24'
@@ -424,6 +424,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 3573
     made: '2026-12-17'
+  laos:
+    median: '2026-01-29'
+    p25: '2025-12-23'
+    p75: '2026-03-23'
+    first: '2025-11-05'
+    last: '2026-04-29'
+    windows:
+    - 2025-11-01:2026-04-30
+    n_cells: 991
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3556
+    made: '2026-12-30'
   latvia:
     median: '2026-06-29'
     p25: '2026-05-30'
@@ -480,6 +494,34 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1362
     made: '2026-11-20'
+  moldova:
+    median: '2026-07-28'
+    p25: '2026-06-20'
+    p75: '2026-08-17'
+    first: '2026-05-04'
+    last: '2026-09-29'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 415
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3558
+    made: '2026-12-17'
+  montenegro:
+    median: '2026-08-05'
+    p25: '2026-07-09'
+    p75: '2026-08-31'
+    first: '2026-05-03'
+    last: '2026-09-30'
+    windows:
+    - 2026-05-01:2026-09-30
+    n_cells: 81
+    n_cells_sampled: 81
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 2428
+    made: '2026-12-17'
   morocco:
     median: '2026-07-26'
     p25: '2026-06-26'
@@ -494,6 +536,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1372
     made: '2026-10-29'
+  myanmar:
+    median: '2026-01-26'
+    p25: '2025-12-17'
+    p75: '2026-03-12'
+    first: '2025-11-02'
+    last: '2026-04-29'
+    windows:
+    - 2025-11-01:2026-04-30
+    n_cells: 2022
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 3798
+    made: '2026-12-30'
   namibia:
     median: '2026-07-19'
     p25: '2026-06-12'
@@ -719,6 +775,20 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1300
     made: '2026-11-08'
+  sweden:
+    median: '2026-07-04'
+    p25: '2026-05-19'
+    p75: '2026-07-21'
+    first: '2026-05-01'
+    last: '2026-08-28'
+    windows:
+    - 2026-05-01:2026-08-31
+    n_cells: 1910
+    n_cells_sampled: 120
+    n_cells_no_scene: 0
+    n_cells_failed: 0
+    n_scene_days: 1123
+    made: '2026-11-15'
   switzerland:
     median: '2026-08-11'
     p25: '2026-07-04'
@@ -747,20 +817,6 @@ aois:
     n_cells_failed: 0
     n_scene_days: 1352
     made: '2026-11-13'
-  sweden:
-    median: '2026-07-04'
-    p25: '2026-05-19'
-    p75: '2026-07-21'
-    first: '2026-05-01'
-    last: '2026-08-28'
-    windows:
-    - 2026-05-01:2026-08-31
-    n_cells: 1910
-    n_cells_sampled: 120
-    n_cells_no_scene: 0
-    n_cells_failed: 0
-    n_scene_days: 1123
-    made: '2026-11-15'
   tunisia:
     median: '2026-07-18'
     p25: '2026-06-18'

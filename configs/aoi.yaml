@@ -2292,6 +2292,81 @@ aois:
     # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
     val_tiles: []
 
+  # 2026-12-22 (seasia regional atlas, scripts/regional_atlas.py setup): Brunei, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v87r_resnet50_brunei). bbox from
+  # geoBoundaries BRN ADM1; labels from the Geofabrik extract (asia/malaysia-singapore-brunei).
+  brunei:
+    bbox: [114.0, 4.0, 115.4, 5.1]
+    division: { name: Brunei, country: BN, subtype: country, iso3: BRN }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [114.0, 4.0]
+    compose_window: ["2026-03-01", "2026-09-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    val_tiles: []
+
+  # 2026-12-22 (seasia regional atlas, scripts/regional_atlas.py setup): Cambodia, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v89r_resnet50_cambodia). bbox from
+  # geoBoundaries KHM ADM1; labels from the Geofabrik extract (asia/cambodia).
+  cambodia:
+    bbox: [102.3, 9.9, 107.7, 14.7]
+    division: { name: Cambodia, country: KH, subtype: country, iso3: KHM }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [102.3, 9.9]
+    compose_window: ["2025-11-01", "2026-04-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    val_tiles: []
+
+  # 2026-12-22 (seasia regional atlas, scripts/regional_atlas.py setup): Laos, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v90r_resnet50_laos). bbox from
+  # geoBoundaries LAO ADM1; labels from the Geofabrik extract (asia/laos).
+  laos:
+    bbox: [100.0, 13.9, 107.7, 22.6]
+    division: { name: Laos, country: LA, subtype: country, iso3: LAO }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [100.0, 13.9]
+    compose_window: ["2025-11-01", "2026-04-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    val_tiles: []
+
+  # 2026-12-22 (seasia regional atlas, scripts/regional_atlas.py setup): Myanmar, national, on
+  # the localized-ResNet chain (run_country_compute.sh's generic case, v92r_resnet50_myanmar). bbox from
+  # geoBoundaries MMR ADM1; labels from the Geofabrik extract (asia/myanmar).
+  myanmar:
+    bbox: [92.1, 9.6, 101.2, 28.6]
+    division: { name: Myanmar, country: MM, subtype: country, iso3: MMR }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [92.1, 9.6]
+    compose_window: ["2025-11-01", "2026-04-30"]
+    cell_selection: duckdb
+    # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
+    # Val holdout = Yangon (geoBoundaries ADM1), 73 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 7 of
+    # 48 dissolved >= 400 m2 positives (14.6%); the largest
+    # region (Mandalay, 18) is never the holdout.
+    val_tiles: [
+      "0035_0077", "0036_0077", "0036_0078", "0037_0070", "0037_0074", "0037_0075", "0037_0076", "0037_0077",
+      "0037_0078", "0037_0079", "0038_0068", "0038_0069", "0038_0070", "0038_0071", "0038_0072", "0038_0073",
+      "0038_0074", "0038_0075", "0038_0076", "0038_0077", "0038_0078", "0038_0079", "0038_0080", "0039_0068",
+      "0039_0069", "0039_0070", "0039_0071", "0039_0072", "0039_0073", "0039_0074", "0039_0075", "0039_0076",
+      "0039_0077", "0040_0067", "0040_0068", "0040_0069", "0040_0070", "0040_0071", "0040_0072", "0040_0073",
+      "0040_0074", "0040_0075", "0040_0076", "0040_0077", "0041_0068", "0041_0071", "0041_0072", "0041_0073",
+      "0041_0074", "0041_0075", "0041_0076", "0041_0077", "0042_0069", "0042_0070", "0042_0071", "0042_0072",
+      "0042_0073", "0042_0074", "0042_0075", "0043_0069", "0043_0070", "0043_0071", "0043_0072", "0043_0073",
+      "0044_0069", "0044_0070", "0044_0071", "0044_0072", "0044_0073", "0045_0070", "0045_0071", "0045_0072",
+      "0046_0072",
+    ]
+
 seasons:
   spring: ["2025-03-01", "2025-05-31"]
   summer: ["2025-06-01", "2025-08-31"]

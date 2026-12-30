@@ -296,6 +296,52 @@
         "size_bytes": 2256029
       }
     },
+    "brunei": {
+      "file": "brunei_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/brunei_pv_new_leads.geojson",
+      "n": 52,
+      "size_bytes": 47785,
+      "osm_as_of": "2023-08-17",
+      "min_distance_m": 100,
+      "made": "2026-12-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 0,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 1
+      },
+      "blobs": {
+        "file": "brunei_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/brunei_pv_blob_leads.geojson",
+        "n": 2,
+        "size_bytes": 9028,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      },
+      "since_last": {
+        "file": "brunei_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/brunei_pv_since_last_leads.geojson",
+        "n": 54,
+        "size_bytes": 59697,
+        "previous": null
+      },
+      "all": {
+        "file": "brunei_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/brunei_pv_all_leads.geojson",
+        "n": 54,
+        "size_bytes": 59690
+      }
+    },
     "bulgaria": {
       "file": "bulgaria_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bulgaria_pv_new_leads.geojson",
@@ -396,6 +442,52 @@
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/california_pv_all_leads.geojson",
         "n": 3113,
         "size_bytes": 3752069
+      }
+    },
+    "cambodia": {
+      "file": "cambodia_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/cambodia_pv_new_leads.geojson",
+      "n": 1710,
+      "size_bytes": 1512594,
+      "osm_as_of": "2026-12-21",
+      "min_distance_m": 100,
+      "made": "2026-12-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 4,
+        "review": 3,
+        "no_dem": 2
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 451
+      },
+      "blobs": {
+        "file": "cambodia_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/cambodia_pv_blob_leads.geojson",
+        "n": 8,
+        "size_bytes": 46549,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      },
+      "since_last": {
+        "file": "cambodia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/cambodia_pv_since_last_leads.geojson",
+        "n": 1718,
+        "size_bytes": 1656873,
+        "previous": null
+      },
+      "all": {
+        "file": "cambodia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/cambodia_pv_all_leads.geojson",
+        "n": 1718,
+        "size_bytes": 1656866
       }
     },
     "canada": {
@@ -1334,6 +1426,52 @@
         "size_bytes": 474077
       }
     },
+    "laos": {
+      "file": "laos_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/laos_pv_new_leads.geojson",
+      "n": 757,
+      "size_bytes": 792997,
+      "osm_as_of": "2026-04-10",
+      "min_distance_m": 100,
+      "made": "2026-12-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 70,
+        "review": 60,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 245
+      },
+      "blobs": {
+        "file": "laos_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/laos_pv_blob_leads.geojson",
+        "n": 31,
+        "size_bytes": 390165,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      },
+      "since_last": {
+        "file": "laos_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/laos_pv_since_last_leads.geojson",
+        "n": 788,
+        "size_bytes": 1227886,
+        "previous": null
+      },
+      "all": {
+        "file": "laos_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/laos_pv_all_leads.geojson",
+        "n": 788,
+        "size_bytes": 1227879
+      }
+    },
     "latvia": {
       "file": "latvia_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/latvia_pv_new_leads.geojson",
@@ -1706,6 +1844,52 @@
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/morocco_pv_all_leads.geojson",
         "n": 306,
         "size_bytes": 428051
+      }
+    },
+    "myanmar": {
+      "file": "myanmar_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/myanmar_pv_new_leads.geojson",
+      "n": 1330,
+      "size_bytes": 1268315,
+      "osm_as_of": "2026-11-30",
+      "min_distance_m": 100,
+      "made": "2026-12-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 47,
+        "review": 24,
+        "no_dem": 2
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 805
+      },
+      "blobs": {
+        "file": "myanmar_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/myanmar_pv_blob_leads.geojson",
+        "n": 43,
+        "size_bytes": 1035425,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      },
+      "since_last": {
+        "file": "myanmar_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/myanmar_pv_since_last_leads.geojson",
+        "n": 1373,
+        "size_bytes": 2381806,
+        "previous": null
+      },
+      "all": {
+        "file": "myanmar_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/myanmar_pv_all_leads.geojson",
+        "n": 1373,
+        "size_bytes": 2381799
       }
     },
     "namibia": {

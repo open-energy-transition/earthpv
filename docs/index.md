@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 63
+n_atlases: 67
 search:
   exclude: true
 ---
@@ -16,8 +16,10 @@ search:
 - [Austria](atlas-austria.md){ data-iso="AUT" }
 - [Belgium](atlas-belgium.md){ data-iso="BEL" }
 - [Bosnia and Herzegovina](atlas-bosnia-herzegovina.md){ data-iso="BIH" }
+- [Brunei](atlas-brunei.md){ data-iso="BRN" }
 - [Bulgaria](atlas-bulgaria.md){ data-iso="BGR" }
 - [California](atlas-california.md){ data-iso="USA" }
+- [Cambodia](atlas-cambodia.md){ data-iso="KHM" }
 - [Canada](atlas-canada.md){ data-iso="CAN" }
 - [Chile](atlas-chile.md){ data-iso="CHL" }
 - [Croatia](atlas-croatia.md){ data-iso="HRV" }
@@ -38,6 +40,7 @@ search:
 - [Japan](atlas-japan.md){ data-iso="JPN" }
 - [Jiangsu](atlas-jiangsu.md){ data-iso="CHN" }
 - [Kosovo](atlas-kosovo.md){ data-iso="" }
+- [Laos](atlas-laos.md){ data-iso="LAO" }
 - [Latvia](atlas-latvia.md){ data-iso="LVA" }
 - [Lithuania](atlas-lithuania.md){ data-iso="LTU" }
 - [Luxembourg](atlas-luxembourg.md){ data-iso="LUX" }
@@ -46,6 +49,7 @@ search:
 - [Moldova](atlas-moldova.md){ data-iso="MDA" }
 - [Montenegro](atlas-montenegro.md){ data-iso="MNE" }
 - [Morocco](atlas-morocco.md){ data-iso="MAR" }
+- [Myanmar](atlas-myanmar.md){ data-iso="MMR" }
 - [Namibia](atlas-namibia.md){ data-iso="NAM" }
 - [Netherlands](atlas-netherlands.md){ data-iso="NLD" }
 - [Nigeria](atlas-nigeria.md){ data-iso="NGA" }

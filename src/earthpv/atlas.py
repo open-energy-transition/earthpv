@@ -988,10 +988,13 @@ def _rings(geom, tolerance: float = 0.03, min_part_km2: float | None = None) -> 
         kept = [g for g in parts if geodesic_area_m2(g) >= min_part_km2 * 1e6] or parts[:1]
         geom = MultiPolygon(kept)
     simple = geom.simplify(tolerance, preserve_topology=True)
-    polys = getattr(simple, "geoms", [simple])
+    # A region geometry may be a collection with stray lines or points (Myanmar): only
+    # polygons have a ring to draw. Two rounds of get_parts reach a nested MultiPolygon.
+    from shapely import get_parts
+
     return [
         [[round(x, 3), round(y, 3)] for x, y in p.exterior.coords]
-        for p in polys if not p.is_empty
+        for p in get_parts(get_parts(simple)) if p.geom_type == "Polygon" and not p.is_empty
     ]
 
 

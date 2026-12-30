@@ -3315,6 +3315,14 @@ INTERACTIVE = [
     # singapore.md and malaysia.md explain.
     ("results/singapore_pv_evidence_atlas.html", "singapore_pv_evidence_atlas.html"),
     ("results/malaysia_pv_evidence_atlas.html", "malaysia_pv_evidence_atlas.html"),
+    # Brunei (2026-12-30, seasia campaign), first iteration. docs/results/brunei.md explains.
+    ("results/brunei_pv_evidence_atlas.html", "brunei_pv_evidence_atlas.html"),
+    # Cambodia (2026-12-30, seasia campaign), first iteration. docs/results/cambodia.md explains.
+    ("results/cambodia_pv_evidence_atlas.html", "cambodia_pv_evidence_atlas.html"),
+    # Laos (2026-12-30, seasia campaign), first iteration. docs/results/laos.md explains.
+    ("results/laos_pv_evidence_atlas.html", "laos_pv_evidence_atlas.html"),
+    # Myanmar (2026-12-30, seasia campaign), first iteration. docs/results/myanmar.md explains.
+    ("results/myanmar_pv_evidence_atlas.html", "myanmar_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;

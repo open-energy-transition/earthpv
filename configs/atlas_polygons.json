@@ -144,6 +144,30 @@
         "osm_solar": "data/labels/bosnia_herzegovina_national_osm_solar.parquet"
       }
     },
+    "brunei": {
+      "file": "brunei_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/brunei_pv_polygons.parquet",
+      "size_bytes": 39610,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-30",
+      "n_model": 58,
+      "n_model_leads": 55,
+      "n_model_reviewed": 0,
+      "n_osm": 51,
+      "n_osm_csp": 0,
+      "osm_as_of": "2023-08-17",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 72,
+        "n_outside": 14,
+        "pred": "data/predictions/brunei",
+        "raw_osm": [
+          "data/labels/brunei_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2023-08-17",
+        "osm_solar": "data/labels/brunei_national_osm_solar.parquet"
+      }
+    },
     "bulgaria": {
       "file": "bulgaria_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/bulgaria_pv_polygons.parquet",
@@ -190,6 +214,30 @@
         ],
         "raw_osm_as_of": "2026-11-11",
         "osm_solar": "data/labels/california_national_osm_solar.parquet"
+      }
+    },
+    "cambodia": {
+      "file": "cambodia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/cambodia_pv_polygons.parquet",
+      "size_bytes": 307211,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-30",
+      "n_model": 2202,
+      "n_model_leads": 2173,
+      "n_model_reviewed": 0,
+      "n_osm": 34,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-21",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2348,
+        "n_outside": 146,
+        "pred": "data/predictions/cambodia",
+        "raw_osm": [
+          "data/labels/cambodia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-21",
+        "osm_solar": "data/labels/cambodia_national_osm_solar.parquet"
       }
     },
     "canada": {
@@ -672,6 +720,30 @@
         "osm_solar": "data/labels/kosovo_national_osm_solar.parquet"
       }
     },
+    "laos": {
+      "file": "laos_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/laos_pv_polygons.parquet",
+      "size_bytes": 283926,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-30",
+      "n_model": 1113,
+      "n_model_leads": 1103,
+      "n_model_reviewed": 0,
+      "n_osm": 6,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-04-10",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 1258,
+        "n_outside": 145,
+        "pred": "data/predictions/laos",
+        "raw_osm": [
+          "data/labels/laos_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-04-10",
+        "osm_solar": "data/labels/laos_national_osm_solar.parquet"
+      }
+    },
     "latvia": {
       "file": "latvia_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/latvia_pv_polygons.parquet",
@@ -862,6 +934,30 @@
         ],
         "raw_osm_as_of": "2026-09-16",
         "osm_solar": "data/labels/morocco_national_osm_solar.parquet"
+      }
+    },
+    "myanmar": {
+      "file": "myanmar_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/myanmar_pv_polygons.parquet",
+      "size_bytes": 570488,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-30",
+      "n_model": 2263,
+      "n_model_leads": 2225,
+      "n_model_reviewed": 0,
+      "n_osm": 71,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-30",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2373,
+        "n_outside": 110,
+        "pred": "data/predictions/myanmar",
+        "raw_osm": [
+          "data/labels/myanmar_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-30",
+        "osm_solar": "data/labels/myanmar_national_osm_solar.parquet"
       }
     },
     "namibia": {
