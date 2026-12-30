@@ -65,6 +65,10 @@ every member by design).
   `det_frac`.
 - **The map opens on mainland Europe up to the south of Scandinavia** (`MAP_VIEW`, north
   edge 61 deg), so the continent fills the panel.
+- **A `publish_cells_only` member (Ukraine) is in its cell capacity only** (owner,
+  2026-12-17): `europepv_page.write_installations` drops it from the released located
+  installations (the local layout keeps them), and it is in neither the Overpass download
+  query nor the live OpenStreetMap layer (`data.live_exclude_iso`). It has no leads.
 - **One European lead file**, `europe_pv_leads.geojson` on the page's data release:
   `europepv_page.europe_leads` joins every member's files as its atlas links them
   (`configs/atlas_leads.json`, from `leads_dirs` in `configs/europepv.yaml`; a size

@@ -66,7 +66,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from earthpv import atlas  # noqa: E402
+from earthpv import atlas, atlas_config  # noqa: E402
 from earthpv.export import new_lead_mask  # noqa: E402
 from earthpv.postprocess import MAX_CANDIDATE_M2  # noqa: E402
 from release_leads import (PAGES, REPO, SOURCES, _osm_as_of, _page_data,  # noqa: E402
@@ -340,6 +340,12 @@ def main() -> int:
         ap.error("--osm-solar names one country's file")
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {"aois": {}}
     for aoi in args.aoi:
+        if atlas_config.load(aoi).publish_cells_only:
+            # Owner rule (2026-12-17, Ukraine): this country publishes no outline files,
+            # only its 0.1 degree cell capacity.
+            raise SystemExit(f"{aoi}: configs/atlas/{aoi}.yaml sets publish_cells_only -- "
+                             "no outline files are published for this country "
+                             "(owner, 2026-12-17)")
         osm = ROOT / args.osm_solar if args.osm_solar else atlas_osm_solar(aoi)
         print(f"  {aoi}: OSM rows from {_rel(osm)}")
         manifest["aois"][aoi] = build(aoi, args.out, osm)

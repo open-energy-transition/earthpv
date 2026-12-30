@@ -155,6 +155,7 @@ PUBLISHED = {
     "cambodia_pv_evidence_atlas.html": ("cambodia", "Cambodia"),
     "brunei_pv_evidence_atlas.html": ("brunei", "Brunei"),
     "malaysia_pv_evidence_atlas.html": ("malaysia", "Malaysia"),
+    "ukraine_pv_evidence_atlas.html": ("ukraine", "Ukraine"),
 }
 # Not listed, on purpose: europe_pv_evidence_atlas.html (EuropePV, scripts/europepv_page.py;
 # build_atlas_pages.REGIONS) joins the country atlases, so it names each of them by design.
@@ -290,6 +291,10 @@ def check_calibration_areas(problems: list[str]) -> None:
     out = ROOT / "docs" / "assets" / "labels" / "calibration_areas"
     for path in sorted((ROOT / "configs" / "atlas").glob("*.yaml")):
         aoi = path.stem
+        if atlas_config.load(aoi, ROOT / "configs" / "atlas").publish_cells_only:
+            # Owner rule (2026-12-17, Ukraine): no calibration areas are published for a
+            # cells-only country, so no index file is expected.
+            continue
         index = out / f"{aoi}.geojson"
         if not index.exists():
             problems.append(f"{index.relative_to(ROOT)} is missing; run `pixi run calib-publish`")

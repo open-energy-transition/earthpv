@@ -77,6 +77,11 @@ silently drop the section it was meant to fill):
     map_view: [-9.3, 35.1, 4.4, 43.8]      # [west, south, east, north] the map opens on
     region_min_part_km2: 1                 # region outlines leave out islands below this
     farm_ground_relevant: true             # small farm arrays matter here, not measured yet
+    publish_cells_only: true               # publish ONLY the 0.1 degree cell capacity:
+                                           # no leads, outlines, installation locations,
+                                           # calibration areas, Propose control, pose
+                                           # survey, data release, live OSM overlay or
+                                           # Overpass query (Ukraine, owner 2026-12-17)
 
 `map_view` frames the map where it opens, sets its height, and is where the reset button
 returns. Without it the map frames the whole country with every unimaged cell. It is for a
@@ -96,6 +101,18 @@ mapped (`_farm_calib_`), or where this key is set, the last two as "not measured
 everywhere else no surface mentions it (owner, 2026-12-17). It is for a country with no farm
 area mapped yet, and reaches the page through `totals.small_ground_status.relevant`, so it
 takes effect at the next build.
+
+`publish_cells_only` is an owner's publication rule for a whole country (Ukraine,
+2026-12-17: "don't publish for this country any leads or high resolving data and locations
+of individual panels. The datasets should only provide the 0.1 x 0.1 degree cell capacity").
+The page keeps the map, the per-cell table with its CSV and GeoParquet, and the national and
+regional totals, and drops everything finer: the calibration areas and their fetched
+GeoJSON, the Propose control, the pose survey, the data-release downloads, the live
+OpenStreetMap overlay and the Overpass query, and every lead, outline and ground-PV release
+card. `atlas.build_evidence_atlas` gates those surfaces on the flag and marks the page's
+data block `publish_cells_only` so the template's script gates the map controls too;
+`scripts/release_leads.py`, `scripts/release_polygons.py` and
+`scripts/publish_calibration_areas.py` refuse the AOI outright.
 
 `start_here` names a candidate (`candidate_quadrats/<stem>_candidate.geojson`) when which
 one to map first is a judgement. `scripts/publish_calibration_areas.py` ranks it first and
@@ -181,7 +198,8 @@ NO_STAR = "none"
 
 _TOP_KEYS = {"title", "composition_page", "cities", "calibration_boxes", "confidence", "layers",
              "validation", "start_here", "mapping_order", "map_view", "quality",
-             "small_rooftop", "region_min_part_km2", "farm_ground_relevant"}
+             "small_rooftop", "region_min_part_km2", "farm_ground_relevant",
+             "publish_cells_only"}
 # How the rooftop estimate below 400 m2 is made: roofclf's scores (the default), or
 # `roof_area`, the roof area of a building-size band at a constant fitted against a register,
 # with no classifier (Germany since 2026-09-13, docs/results/germany.md).
@@ -257,6 +275,15 @@ class AtlasConfig:
     # yet, so the page says "not measured"; False: the page names farm ground PV only where
     # the detector ran or farm calibration areas are mapped.
     farm_ground_relevant: bool = False
+    # `publish_cells_only`: the owner's rule for a country whose atlas publishes ONLY the
+    # 0.1 degree cell capacity (the map, the cell CSV and GeoParquet, the national and
+    # regional totals) and nothing finer -- no mapping leads, no outlines, no location of
+    # any single installation, no calibration areas, no Propose control, no pose survey,
+    # no data release, no live OpenStreetMap overlay or Overpass query (Ukraine, owner
+    # 2026-12-17). The builder gates every one of those surfaces on this flag, and
+    # scripts/release_leads.py, release_polygons.py and publish_calibration_areas.py
+    # refuse the AOI.
+    publish_cells_only: bool = False
     # `quality`: (check, status, note) rows the quality checklist takes from the config.
     quality: tuple = ()
     # `small_rooftop`: how the rooftop estimate below 400 m2 is made. `roof_area` also names
@@ -277,6 +304,14 @@ class AtlasConfig:
 
 def _fail(aoi: str, msg: str) -> None:
     raise ValueError(f"configs/atlas/{aoi}.yaml: {msg}")
+
+
+def publishes_cells_only(aoi: str) -> bool:
+    """True when the AOI's atlas config sets `publish_cells_only` (owner, 2026-12-17,
+    Ukraine): the country publishes only its 0.1 degree cell capacity, so the release
+    surfaces -- lead files, outline files, calibration areas, the OSM lifecycle layer --
+    refuse it. Named as a function so scripts can ask without loading the whole config."""
+    return load(aoi).publish_cells_only
 
 
 def _parse_map_view(aoi: str, raw) -> tuple:
@@ -635,6 +670,8 @@ def load(aoi: str, config_dir: Path = CONFIG_DIR) -> AtlasConfig:
         region_min_part_km2=_parse_min_part(aoi, raw.get("region_min_part_km2")),
         farm_ground_relevant=_parse_flag(aoi, "farm_ground_relevant",
                                          raw.get("farm_ground_relevant")),
+        publish_cells_only=_parse_flag(aoi, "publish_cells_only",
+                                       raw.get("publish_cells_only")),
         quality=_parse_quality(aoi, raw.get("quality")),
         **_parse_small_rooftop(aoi, raw.get("small_rooftop")),
         path=path,

@@ -763,6 +763,54 @@ def download_section_html(aoi: str, parquet_name: str = "", card: bool = False) 
 '''
 
 
+# The fine-data blocks of the downloads section a `publish_cells_only` page must not carry
+# even hidden in its source (owner, 2026-12-17): the lead, unchecked-lead, outline and
+# ground-PV cards (`.dl-pair`) and the "Download the underlying data" disclosure with the
+# release-file list and the live-OSM Overpass query (`#dlDetails`). One regex spans both:
+# no `</details>` occurs between `<div class="dl-pair">` and `#dlDetails`'s own close.
+_CELLS_ONLY_STRIP = re.compile(
+    r'\s*<div class="dl-pair">.*?<details class="xdetails dl-files" id="dlDetails">.*?</details>',
+    re.S)
+# Static prose that names surfaces a cells-only page does not have.
+_CELLS_ONLY_PROSE = [
+    ("Download the raw data and new OpenStreetMap hints behind this atlas",
+     "Download the capacity per 0.1&deg; cell behind this atlas"),
+    (" The live OpenStreetMap overlay queries the public\n"
+     "        Overpass API for the area in view when you zoom in, so it shows mapping done after\n"
+     "        this page was built.", ""),
+]
+
+
+def strip_cells_only_html(html: str, aoi: str, *, strict: bool = True) -> str:
+    """Remove the fine-data blocks from a `publish_cells_only` page's HTML.
+
+    The template's script already hides every card whose data the builder did not emit;
+    this removes the blocks outright, so a cells-only page does not carry the lead cards
+    or the live-OSM Overpass query in its source at all, and rewrites the two prose
+    passages that name the missing surfaces. Shared with scripts/retemplate_atlas.py,
+    which applies the same gate when it moves such a page onto a new template (there
+    `strict=False`: an older template may predate the blocks, and there is nothing to
+    remove). The builder keeps `strict=True`, so a template edit fails loud here rather
+    than silently shipping a query on a cells-only page.
+    """
+    if not atlas_config.load(aoi).publish_cells_only:
+        return html
+    html, n = _CELLS_ONLY_STRIP.subn("", html)
+    if strict and n != 1:
+        raise ValueError(f"{aoi}: publish_cells_only page: expected exactly one fine-data "
+                         f"block in the downloads section, found {n} -- the template changed; "
+                         f"update _CELLS_ONLY_STRIP in earthpv.atlas")
+    for old, new in _CELLS_ONLY_PROSE:
+        if old not in html:
+            if strict:
+                raise ValueError(f"{aoi}: publish_cells_only page: prose passage not found -- "
+                                 f"the template changed; update _CELLS_ONLY_PROSE in "
+                                 f"earthpv.atlas: {old[:60]!r}")
+            continue
+        html = html.replace(old, new)
+    return html
+
+
 # A layer file is embedded in every copy of the page, so it is capped: past this, simplify
 # it (or serve it and give the config a `url`) rather than ship a multi-megabyte atlas.
 MAX_EMBEDDED_LAYER_BYTES = 5_000_000
@@ -2873,7 +2921,13 @@ def build_evidence_atlas(
     from earthpv import capacity_calibration as cc
     from earthpv.config import Settings
 
-    title = atlas_config.load(aoi).title
+    _cfg = atlas_config.load(aoi)
+    # `publish_cells_only` (owner, 2026-12-17, Ukraine): the page publishes the 0.1 degree
+    # cell capacity and nothing finer -- no leads, outlines or installation locations, no
+    # calibration areas, Propose control, pose survey, data release, live OSM overlay or
+    # Overpass query. Every fine-data surface below is gated on this flag.
+    _cells_only_pub = _cfg.publish_cells_only
+    title = _cfg.title
     division = (Settings.load().aois.get(aoi) or {}).get("division") or {}
     if division.get("subtype") == "region" and division.get("name"):
         # OSM's `ISO3166-1` tag is country-only; a province/state-level AOI (e.g.
@@ -2891,6 +2945,9 @@ def build_evidence_atlas(
             '  ["admin_level"="2"]\n'
             f'  ["ISO3166-1"="{division.get("country", "")}"]'
         )
+    if _cells_only_pub:
+        # No live-OSM Overpass query anywhere on a cells-only page (owner, 2026-12-17).
+        overpass_area_tags = ""
     kwp_mod = meta.get("kwp_per_m2_module", cc.DEFAULT_KWP_PER_M2_MODULE)
     kwp_land = meta.get("kwp_per_m2_land", cc.DEFAULT_KWP_PER_M2_LAND)
 
@@ -3362,10 +3419,12 @@ def build_evidence_atlas(
             "n_osm_ge400": n_osm_ge400, "n_osm_lt400": n_osm_lt400,
         }
 
-    calib_boxes = _load_calib_boxes(aoi, labels_dir)
+    calib_boxes = ([] if _cells_only_pub
+                   else _load_calib_boxes(aoi, labels_dir))
     n_calib_rule1 = sum(1 for b in calib_boxes if b["status"] == "rule1")
 
     data = {
+        **({"publish_cells_only": True} if _cells_only_pub else {}),
         "bounds": bounds,
         "cells": cells,
         "cell_cols": cell_cols,
@@ -3460,7 +3519,7 @@ def build_evidence_atlas(
         dates = reconstruct_imagery_dates(aoi)
     if dates:
         data["totals"]["imagery_dates"] = dates
-    leads = leads_for_page(aoi)
+    leads = None if _cells_only_pub else leads_for_page(aoi)
     if potential_totals:
         data["totals"]["potential"] = potential_totals
     # What the installed PV generates per year, on every page: from the AOI's cached PVGIS probe
@@ -3479,17 +3538,17 @@ def build_evidence_atlas(
         data["totals"]["generation"] = generation
     if leads:
         data["totals"]["leads"] = leads
-    unchecked_leads = unchecked_leads_release(aoi)
+    unchecked_leads = (None if _cells_only_pub else unchecked_leads_release(aoi))
     if unchecked_leads:
         data["totals"]["unchecked_leads"] = unchecked_leads
-    polygons = polygons_release(aoi)
+    polygons = None if _cells_only_pub else polygons_release(aoi)
     if polygons:
         data["totals"]["polygons"] = polygons
-    ground_pv = ground_pv_release(aoi)
+    ground_pv = None if _cells_only_pub else ground_pv_release(aoi)
     if ground_pv:
         data["totals"]["ground_pv"] = ground_pv
 
-    if downloads and data_release_url:
+    if downloads and data_release_url and not _cells_only_pub:
         base = data_release_url.rstrip("/")
         data["totals"]["downloads"] = [
             {**d, "url": f"{base}/{d['file']}"} for d in downloads
@@ -3528,7 +3587,7 @@ def build_evidence_atlas(
     # `.pose-native` rather than living on `:root`/bare tag selectors like the
     # standalone page's own copy. Optional; an AOI with no glint-validation summary
     # yet gets no section at all rather than an empty one.
-    if pose_summary_csv is not None:
+    if pose_summary_csv is not None and not _cells_only_pub:
         from earthpv import pose as pose_mod
 
         data["pose"] = pose_mod.compute_pose_survey_data(
@@ -3584,7 +3643,7 @@ def build_evidence_atlas(
     }.items():
         html = html.replace(key, value)
 
-    out.write_text(_assert_no_placeholders(html, out.name))
+    out.write_text(_assert_no_placeholders(strip_cells_only_html(html, aoi), out.name))
     from earthpv import solar_thermal as _st
     _csp_table = _st.table_path(aoi, labels_dir)
     # What this page was built from, beside the density run it read, so a combined atlas

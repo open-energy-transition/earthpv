@@ -74,6 +74,12 @@ countries:
   SE: sweden
   SI: slovenia
   SK: slovakia
+  # Ukraine (owner, 2026-12-29): not a PyPSA-Eur country, so this deviates from the map's
+  # PyPSA-Eur mirror above -- EuropePV now also covers a country PyPSA-Eur does not model.
+  # Its atlas publishes cells only (configs/atlas/ukraine.yaml publish_cells_only, owner
+  # 2026-12-17): no lead files, so the joint europe_pv_leads.geojson lists it with zero
+  # leads (src/earthpv/europepv_page.py europe_leads skips lead-less members).
+  UA: ukraine
   XK: kosovo
 
 # The half below 400 m2 where a register prices it and the country's page has none yet

@@ -302,6 +302,11 @@ def publish(labels_dir: Path = LABELS, configs_dir: Path = CONFIGS, out: Path = 
     bronze = bronze_aois(pages)
     gaps = unmeasured_instruments(pages)
     for aoi in aois:
+        if atlas_config.load(aoi).publish_cells_only:
+            # Owner rule (2026-12-17, Ukraine): no calibration areas are published for
+            # this country; the stale-file sweep below removes any file left from
+            # before the rule.
+            continue
         gap = gaps.get(aoi, set())
         feats = areas_for(aoi, labels_dir, configs_dir, rank=aoi in bronze or bool(gap),
                           farm_first=gap == {"ground"})

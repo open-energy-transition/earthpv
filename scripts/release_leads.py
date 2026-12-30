@@ -113,7 +113,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import lead_history  # noqa: E402
-from earthpv import atlas  # noqa: E402
+from earthpv import atlas, atlas_config  # noqa: E402
 from earthpv.postprocess import MAX_CANDIDATE_M2  # noqa: E402
 from earthpv.export import (LOWCONF_MAX_CONFIDENCE, STEEP_CAP_DEG,  # noqa: E402
                             STEEP_MAX_AREA_M2, STEEP_SLOPE_DEG, WATER_EVER_WET_MIN,
@@ -671,11 +671,20 @@ def main() -> int:
 
     if args.refresh:
         for aoi, e in list(manifest["aois"].items()):
-            if aoi != "france":
+            if aoi != "france" and not atlas_config.load(aoi).publish_cells_only:
                 manifest["aois"][aoi] = joined(
                     aoi, e, lead_history.load(args.out, aoi, e["made"]))
     else:
         for aoi in args.aoi or list(SOURCES):
+            if atlas_config.load(aoi).publish_cells_only:
+                # Owner rule (2026-12-17, Ukraine): this country publishes no lead files,
+                # only its 0.1 degree cell capacity.
+                msg = (f"{aoi}: configs/atlas/{aoi}.yaml sets publish_cells_only -- no lead "
+                       f"files are published for this country (owner, 2026-12-17)")
+                if args.aoi:
+                    raise SystemExit(msg)
+                print(f"  skip {msg}")
+                continue
             # Read before the build overwrites the files already published.
             history = lead_history.load(args.out, aoi,
                                         manifest["aois"].get(aoi, {}).get("made"))

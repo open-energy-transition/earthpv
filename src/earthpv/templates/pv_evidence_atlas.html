@@ -1486,6 +1486,11 @@ out geom;</div>
 (function () {
   "use strict";
   const DATA = JSON.parse(document.getElementById("pv").textContent);
+  // `publish_cells_only` (configs/atlas/<aoi>.yaml; owner 2026-12-17, Ukraine): the page
+  // publishes the 0.1 degree cell capacity and nothing finer, so the live-OSM overlay,
+  // the Propose control and the calibration-area and lifecycle fetches stay off, and the
+  // builder has stripped the lead cards and the Overpass query from the HTML.
+  const CELLS_ONLY = !!DATA.publish_cells_only;
   let EXTRA = [];
   try { EXTRA = JSON.parse(document.getElementById("pv-layers").textContent) || []; }
   catch (e) { EXTRA = []; }
@@ -2233,7 +2238,7 @@ out geom;</div>
     {id: "lccons", follows: "lifecycle", avail: false, sw: "lccons",
      key: "solar park OSM tags as under construction: counted where Sentinel-2 shows panels"},
     {id: "live", label: "OSM solar today, live (zoom in)", layers: ["live-fill", "live-line", "live-pt"], on: false,
-     avail: true, sw: "live", key: "OpenStreetMap solar features, live from Overpass", status: true},
+     avail: !CELLS_ONLY, sw: "live", key: "OpenStreetMap solar features, live from Overpass", status: true},
     {id: "glow", label: "Glow round bright cells and hot spots", layers: GLOW_LAYERS, on: true, avail: true},
   ];
   const OV = Object.fromEntries(OVERLAYS.map(o => [o.id, o]));
@@ -2805,6 +2810,7 @@ out geom;</div>
   // areas (scripts/osm_lifecycle.py publish), so a page moved onto this template by
   // retemplate_atlas.py shows them without a rebuild. A page with none has no file.
   async function loadLifecycle(){
+    if (CELLS_ONLY) return;   // no OSM park outlines on a cells-only page
     const rel = location.protocol.startsWith("http")
       ? new URL("../labels/osm_lifecycle/", location.href).href : null;
     let fc = null;
@@ -2827,6 +2833,7 @@ out geom;</div>
   }
 
   async function loadAreas(){
+    if (CELLS_ONLY) return;   // no calibration areas on a cells-only page
     const rel = location.protocol.startsWith("http")
       ? new URL("../labels/calibration_areas/", location.href).href : null;
     for (const base of [rel, SITE + AREAS_DIR]){
@@ -3271,8 +3278,15 @@ out geom;</div>
     if (LIVE.ctrl) LIVE.ctrl.abort();
     LIVE.ctrl = new AbortController();
     setLiveStatus("loading… (can take 30 s)");
-    const q = `[out:json][timeout:25];(nwr["power"="generator"]["generator:source"="solar"](${box.join(",")});`
-      + `nwr["power"="plant"]["plant:source"="solar"](${box.join(",")}););out geom;`;
+    const sel = `(nwr["power"="generator"]["generator:source"="solar"](${box.join(",")});`
+      + `nwr["power"="plant"]["plant:source"="solar"](${box.join(",")});)`;
+    // A region page takes its cells-only members out of the live layer (Ukraine, owner
+    // 2026-12-17): nothing here may locate a single installation in them.
+    const skip = DATA.live_exclude_iso || [];
+    const q = `[out:json][timeout:25];` + (skip.length
+      ? `area["ISO3166-1"~"^(${skip.join("|")})$"]["admin_level"="2"]->.skip;${sel}->.all;`
+        + `nwr.all(area.skip)->.drop;(.all; - .drop;);out geom;`
+      : `${sel};out geom;`);
     // Public instances in order. A mirror can lag the main database by months (one did by
     // three, measured 2026-10-19), so the status line shows the OSM timestamp actually
     // returned rather than implying "today".
@@ -3755,7 +3769,8 @@ out geom;</div>
       onRemove(){},
     }, "top-right");
     // Armed, so a reader's ordinary click on the map never drops a box by accident.
-    map.addControl({
+    // Absent on a `publish_cells_only` page: no Propose control there (owner, 2026-12-17).
+    if (!CELLS_ONLY) map.addControl({
       onAdd(){
         const d = document.createElement("div");
         d.className = "maplibregl-ctrl maplibregl-ctrl-group";
@@ -5656,7 +5671,7 @@ out geom;</div>
   const hasGround = !!(T.ground_pv && T.ground_pv.url);
   const downloadsSection = document.getElementById("downloads");
   if (hasDownloads) renderDownloads();
-  else document.getElementById("dlDetails").hidden = true;
+  else { const d = document.getElementById("dlDetails"); if (d) d.hidden = true; }
   if (hasLeads) renderLeads(T.leads);
   if (hasUnchecked) renderUnchecked(T.unchecked_leads);
   if (hasPolygons) renderPolygons(T.polygons);

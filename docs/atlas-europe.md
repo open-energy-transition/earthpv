@@ -74,6 +74,7 @@ hide:
       <option value="../atlas-texas/">Texas</option>
       <option value="../atlas-tunisia/">Tunisia</option>
       <option value="../atlas-turkiye/">Turkey</option>
+      <option value="../atlas-ukraine/">Ukraine</option>
       <option value="../atlas-united-kingdom/">United Kingdom</option>
       <option value="../atlas-vietnam/">Vietnam</option>
       <option value="../atlas-washington/">Washington</option>
@@ -149,6 +150,7 @@ hide:
     <a href="../atlas-texas/">Texas</a>
     <a href="../atlas-tunisia/">Tunisia</a>
     <a href="../atlas-turkiye/">Turkey</a>
+    <a href="../atlas-ukraine/">Ukraine</a>
     <a href="../atlas-united-kingdom/">United Kingdom</a>
     <a href="../atlas-vietnam/">Vietnam</a>
     <a href="../atlas-washington/">Washington</a>
@@ -165,7 +167,7 @@ hide:
     <p class="atlas-campaign__cta"><a class="atlas-tier-cta" href="../contribute/leads/">Join #tracethesun: read the JOSM guide, then check leads in OpenStreetMap &rarr;</a></p>
   </div>
   <div class="atlas-campaign__meter">
-    <div class="atlas-campaign__track" role="img" aria-label="EarthPV total: 272.5 GW (83%), including OpenStreetMap: 148.8 GW (46%); missing gap: 54.2 GW (17%); full bar: upper 90% Best estimate 326.718 GW (100%)" title="EarthPV total: 272.5 GW, the current Best. It includes OpenStreetMap Verified (148.8 GW), from each mapped installation&#x27;s area, and cell-allocated rooftop PV below 400 m² where measured. Gross level-only register totals remain separate. Missing: 54.2 GW (17%) between current Best and the upper end of Best&#x27;s 90% range. The full bar is 326.718 GW (100%), that upper 90% Best estimate."><span class="atlas-campaign__best" style="width: 83.412%"><span class="atlas-campaign__level"><span class="atlas-campaign__level-value">272.5&nbsp;GW (83%)</span></span></span><span class="atlas-campaign__missing" style="width: 16.588%"><span class="atlas-campaign__level"><span class="atlas-campaign__level-name">Missing</span><span class="atlas-campaign__level-value">54.2&nbsp;GW</span></span></span></div>
+    <div class="atlas-campaign__track" role="img" aria-label="EarthPV total: 276.8 GW (83%), including OpenStreetMap: 152.8 GW (46%); missing gap: 56.5 GW (17%); full bar: upper 90% Best estimate 333.351 GW (100%)" title="EarthPV total: 276.8 GW, the current Best. It includes OpenStreetMap Verified (152.8 GW), from each mapped installation&#x27;s area, and cell-allocated rooftop PV below 400 m² where measured. Gross level-only register totals remain separate. Missing: 56.5 GW (17%) between current Best and the upper end of Best&#x27;s 90% range. The full bar is 333.351 GW (100%), that upper 90% Best estimate."><span class="atlas-campaign__best" style="width: 83.042%"><span class="atlas-campaign__level"><span class="atlas-campaign__level-value">276.8&nbsp;GW (83%)</span></span></span><span class="atlas-campaign__missing" style="width: 16.958%"><span class="atlas-campaign__level"><span class="atlas-campaign__level-name">Missing</span><span class="atlas-campaign__level-value">56.5&nbsp;GW</span></span></span></div>
   </div>
   <div class="atlas-campaign__leadpicker">
     <p class="atlas-campaign__leads"><b>136,686 mapping leads</b> wait to be checked in 33 countries, most first. Open a country's leads, check each on recent imagery, and map the real ones: every one moves the bar.</p>

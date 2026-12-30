@@ -74,6 +74,7 @@ hide:
       <option value="../atlas-texas/">Texas</option>
       <option value="../atlas-tunisia/">Tunisia</option>
       <option value="../atlas-turkiye/">Turkey</option>
+      <option value="../atlas-ukraine/">Ukraine</option>
       <option value="../atlas-united-kingdom/">United Kingdom</option>
       <option value="../atlas-vietnam/" selected aria-current="page">Vietnam</option>
       <option value="../atlas-washington/">Washington</option>
@@ -149,6 +150,7 @@ hide:
     <a href="../atlas-texas/">Texas</a>
     <a href="../atlas-tunisia/">Tunisia</a>
     <a href="../atlas-turkiye/">Turkey</a>
+    <a href="../atlas-ukraine/">Ukraine</a>
     <a href="../atlas-united-kingdom/">United Kingdom</a>
     <span aria-current="page">Vietnam</span>
     <a href="../atlas-washington/">Washington</a>

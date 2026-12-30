@@ -464,6 +464,28 @@ LIFECYCLE_PATCHES = [
 ]
 
 
+def write_installations(src: Path, dst: Path, members: dict[str, str]) -> list[str]:
+    """The release's located-installations file, without any `publish_cells_only` member.
+
+    Such a country publishes its 0.1 degree cell capacity and nothing that locates an
+    installation (Ukraine, owner 2026-12-17). The layout keeps every installation locally,
+    for the size statistics; only the published copy drops them. `members` is iso -> aoi.
+    Returns the ISO codes withheld.
+    """
+    from earthpv import atlas_config
+
+    withheld = sorted(i for i, a in members.items() if atlas_config.publishes_cells_only(a))
+    inst = pd.read_parquet(src)
+    unknown = sorted(set(inst["country"]) - set(members))
+    if unknown:   # a row that cannot be matched to a member cannot be cleared for release
+        raise RuntimeError(f"{src}: installations of no listed member: {unknown}")
+    inst[~inst["country"].isin(withheld)].to_parquet(dst, index=False)
+    leaked = set(pd.read_parquet(dst, columns=["country"])["country"]) & set(withheld)
+    if leaked:
+        raise RuntimeError(f"{dst}: holds installations of cells-only countries {sorted(leaked)}")
+    return withheld
+
+
 # ── Europe's one lead file (owner, 2026-12-17) ─────────────────────────────────────────────
 
 LEADS_MANIFEST = Path("configs/atlas_leads.json")
@@ -535,7 +557,13 @@ def europe_leads(members: list[tuple[str, str, str]], leads_dirs: list[Path], ou
         for iso, name, aoi in members:
             entry = leads.get(aoi)
             if not entry:
-                raise ValueError(f"{aoi}: no entry in {manifest}")
+                # A member that publishes no lead files (Ukraine, owner 2026-12-17:
+                # `publish_cells_only` in configs/atlas/ukraine.yaml) has none to join.
+                # It still appears in per_country with zero counts: the campaign banner
+                # (scripts/build_atlas_pages.py region_campaign) requires every member in
+                # by_country, and skips zero-lead countries in its list.
+                per_country[aoi] = {"iso": iso, "osm_as_of": None, "no_leads_published": True}
+                continue
             as_of = entry.get("osm_as_of")
             files = _member_lead_files(entry)
             if not files:
@@ -1037,7 +1065,7 @@ def _references(refs: dict, names: dict, national: dict) -> tuple[list[dict], li
 def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yaml"),
           weather_year: str = "2024", references: Path = REFERENCES,
           data_release_url: str | None = None) -> Path:
-    from earthpv import atlas, combine, turns
+    from earthpv import atlas, atlas_config, combine, turns
 
     cfg = yaml.safe_load(config.read_text())
     summary = json.loads((layout / "summary.json").read_text())
@@ -1455,9 +1483,8 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
            if size_reconciliation["unreconciled"] else
            " The residual is stated, not hidden in an unsplit tile.")
         + "</p>"
-        "<p><b>Not in this atlas:</b> Cyprus and Malta (EU members), Albania, Montenegro and "
-        "Kosovo (PyPSA-Eur countries whose atlases are not built yet), and Iceland, Ukraine, "
-        "Moldova and Turkey.</p>")
+        "<p><b>Not in this atlas:</b> Cyprus and Malta (EU members), and Iceland, Moldova and "
+        "Turkey.</p>")
     q_rows = []
     for iso in sorted(order, key=lambda i: names[i]):
         st = status[iso]
@@ -1547,7 +1574,14 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     downloads = []
     base = data_release_url.rstrip("/") + "/" if data_release_url else ""
     for src, dst, label, note in files:
-        shutil.copy2(layout / src, out_dir / dst)
+        if src == "europepv_installations.parquet":
+            withheld = write_installations(layout / src, out_dir / dst,
+                                           {i: status[i]["aoi"] for i in order})
+            if withheld:
+                note += (" Not included: " + ", ".join(names[i] for i in withheld)
+                         + ", published as 0.1° cell capacity only.")
+        else:
+            shutil.copy2(layout / src, out_dir / dst)
         downloads.append({"label": label, "note": note, "url": base + dst, "file": dst,
                           "size_bytes": (out_dir / dst).stat().st_size})
 
@@ -1632,7 +1666,12 @@ def build(layout: Path, out_dir: Path, config: Path = Path("configs/europepv.yam
     text = TEMPLATE.read_text()
     text = apply_patches(text, europe_patches(eu))
     text = province_word_patches(text)
-    iso_re = "|".join(sorted(order))
+    # A cells-only member (Ukraine) is in neither the Overpass download query nor the live
+    # OpenStreetMap layer.
+    cells_only = sorted(i for i in order if atlas_config.publishes_cells_only(status[i]["aoi"]))
+    if cells_only:
+        data["live_exclude_iso"] = cells_only
+    iso_re = "|".join(sorted(set(order) - set(cells_only)))
     members = {status[i]["aoi"]: names[i] for i in status}
     n_turned = sum(bool(turns.count(a)) for a in members)
     badge = atlas.validation_badge_html(

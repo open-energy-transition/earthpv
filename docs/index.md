@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 67
+n_atlases: 68
 search:
   exclude: true
 ---
@@ -72,6 +72,7 @@ search:
 - [Texas](atlas-texas.md){ data-iso="USA" }
 - [Tunisia](atlas-tunisia.md){ data-iso="TUN" }
 - [Turkey](atlas-turkiye.md){ data-iso="TUR" }
+- [Ukraine](atlas-ukraine.md){ data-iso="UKR" }
 - [United Kingdom](atlas-united-kingdom.md){ data-iso="GBR" }
 - [Vietnam](atlas-vietnam.md){ data-iso="VNM" }
 - [Washington](atlas-washington.md){ data-iso="USA" }
