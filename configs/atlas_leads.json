@@ -1304,44 +1304,44 @@
     "nigeria": {
       "file": "nigeria_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/nigeria_pv_new_leads.geojson",
-      "n": 1877,
-      "size_bytes": 1619797,
-      "osm_as_of": "2026-10-20",
+      "n": 2278,
+      "size_bytes": 2183106,
+      "osm_as_of": "2026-12-23",
       "min_distance_m": 100,
-      "made": "2026-11-19",
+      "made": "2026-12-30",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
         "cap_deg": 30.0,
-        "dropped": 25,
-        "review": 15,
-        "no_dem": 5
+        "dropped": 45,
+        "review": 30,
+        "no_dem": 3
       },
       "lowconf": {
         "placement": "no_building",
         "max_confidence": 0.9,
-        "dropped": 1333
+        "dropped": 2052
       },
       "blobs": {
         "file": "nigeria_pv_blob_leads.geojson",
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/nigeria_pv_blob_leads.geojson",
-        "n": 0,
-        "size_bytes": 204,
+        "n": 5,
+        "size_bytes": 19452,
         "min_area_m2": 100000.0
       },
       "confirmed": {
         "file": "nigeria_pv_confirmed_leads.geojson",
         "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/nigeria_pv_confirmed_leads.geojson",
-        "n": 18,
-        "size_bytes": 27177,
-        "n_solar_farm": 0,
-        "n_large_installation": 18,
-        "area_m2": 531780.7,
+        "n": 14,
+        "size_bytes": 23239,
+        "n_solar_farm": 2,
+        "n_large_installation": 12,
+        "area_m2": 576597.4,
         "mapped_since": 0
       },
       "judged_not_pv": {
-        "leads": 495,
-        "blobs": 157
+        "leads": 0,
+        "blobs": 70
       }
     },
     "north_macedonia": {

@@ -202,6 +202,7 @@ repository; nothing was deleted on failure.
 | Out-of-domain AND-gate extrapolation | <span class="outcome open">superseded</span> | Published 2026-08-11 to 2026-08-15, then dropped: the one Best-estimate component not measured where it was applied, and unreviewable by eye under stale imagery. -62 MWp. |
 | The Ceiling tier | <span class="outcome open">superseded</span> | A threshold change roughly doubled it with no new validation, so it stopped bounding anything. |
 | National dashboard bundle | <span class="outcome open">superseded</span> | Replaced by plain per-artifact result pages; the CLI still works. |
+| Nigeria retrain on the 29 December map (`v95r`) | <span class="outcome works">shipped</span> | Holdout installations of 500 m² and up 100 of 117 against 87, at lower pixel precision (0.71 against 0.80); Best 164.8 to 227.5 MWp, partly newer mapping. |
 
 ## What worked, and why
 

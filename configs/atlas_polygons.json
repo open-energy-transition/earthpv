@@ -891,24 +891,24 @@
     "nigeria": {
       "file": "nigeria_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/nigeria_pv_polygons.parquet",
-      "size_bytes": 1044891,
+      "size_bytes": 881641,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-19",
-      "n_model": 4029,
-      "n_model_leads": 3905,
-      "n_model_reviewed": 670,
-      "n_osm": 1018,
+      "made": "2026-12-30",
+      "n_model": 4703,
+      "n_model_leads": 4463,
+      "n_model_reviewed": 72,
+      "n_osm": 1216,
       "n_osm_csp": 0,
-      "osm_as_of": "2026-10-20",
+      "osm_as_of": "2026-12-23",
       "min_distance_m": 100,
       "sources": {
-        "n_candidates": 4054,
-        "n_outside": 25,
-        "pred": "data/predictions_nigeria_20261114/nigeria",
+        "n_candidates": 4730,
+        "n_outside": 27,
+        "pred": "data/predictions_nigeria_20261229/nigeria",
         "raw_osm": [
-          "data/labels/nigeria_overpass_solar_pull20261114.parquet"
+          "data/labels/nigeria_overpass_solar_pull20261229.parquet"
         ],
-        "raw_osm_as_of": "2026-10-20",
+        "raw_osm_as_of": "2026-12-23",
         "osm_solar": "data/labels/nigeria_national_osm_solar.parquet"
       }
     },

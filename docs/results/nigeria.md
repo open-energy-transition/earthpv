@@ -1,11 +1,10 @@
 # Nigeria: a model localized on Nigeria's own map
 
 Nigeria was composed and run between 16 and 23 September 2026 and published on a general
-checkpoint, `v5_combined_france`, which had never seen it. On the owner's request (14 November)
-it was run again from a fresh OpenStreetMap pull with a model localized on Nigeria's own map,
-`v45r_resnet50_nigeria`. That model beat v5 on a held-out region and has run this page since
-19 November. Nigeria still has no calibration quadrats, no national register and no
-third-party PV dataset.
+checkpoint, `v5_combined_france`, which had never seen it. A model localized on Nigeria's own
+map (`v45r`) took over on 19 November, and a retrain on a newer map (`v95r_resnet50_nigeria`)
+has run this page since 30 December. Nigeria still has no calibration quadrats, no national
+register and no third-party PV dataset.
 
 Interactive: [Nigeria PV evidence atlas](../atlas-nigeria.md).
 
@@ -13,34 +12,73 @@ Interactive: [Nigeria PV evidence atlas](../atlas-nigeria.md).
 
 | | |
 | --- | --- |
-| Verified | **128.7 MWp** (90% 102 to 166) |
-| Best estimate | **164.8 MWp** (90% 154 to 185) |
-| Generation | 0.25 TWh/yr from Best (90% 0.23 to 0.28), 1,519 kWh/kWp |
-| Grid | 6,254 of 6,341 cells of 0.1&deg;, 37 regions |
+| Verified | **166.9 MWp** (90% 137 to 209) |
+| Best estimate | **227.5 MWp** (90% 209 to 271) |
+| Generation | 0.34 TWh/yr from Best (90% 0.32 to 0.41), 1,512 kWh/kWp |
+| Grid | 6,254 of 6,341 cells of 0.1&deg; inferred, plus one mapped-only cell, 37 regions |
 | Imagery | Sentinel-2 L2A, November 2025 to March 2026, median scene 1 January |
-| Model | `v45r_resnet50_nigeria`, epoch 11, at threshold 0.3, localized (see below) |
-
-!!! note "Revised on 19 November: the localized model, its reviews, and the November map"
-    Until 19 November this page ran on v5 and read Verified 90.2 and Best 157.3 MWp (90% 142
-    to 187). The localized model draws fewer and different outlines, so the reviews started
-    again: the owner judged 513 of its 524 unmapped outlines from 1 ha up to the 10 ha merge
-    cap (18 solar, 495 not) and all 157 above the cap (69.8 km&sup2;, none solar). On the
-    September map that put Best at 128.0 MWp: rooftop 51.6 to 39.0, ground 105.6 to 89.0, most
-    of the fall in Kano, Lagos and the Federal Capital Territory. Verified now counts the
-    14 November pull, 1,018 mapped features against 482: 90.2 to 128.7 MWp, most of it in the
-    Federal Capital Territory (8.5 to 22.6), Lagos (0.2 to 10.7) and Kano (28.0 to 35.6), and
-    Best to 164.8. Earlier, on v5: Best 120.9 MWp, then 126.9 after one park was judged among
-    226 outlines above the cap (4 November), then 157.3 after 28 of 369 large outlines were
-    judged solar (10 November).
+| Model | `v95r_resnet50_nigeria`, epoch 14, at threshold 0.1, localized |
 
 !!! warning "A precision floor, not an estimate"
     Nigeria has **no calibration quadrats**, so there is no `roofclf` half and no
     instrument at all below the 400 m&sup2; segmentation floor. It has no glint sample, so
     `p_unmapped` is 0 and `p_real` collapses to the OpenStreetMap-mapped fraction, measured
-    at 0.010 to 0.028 per size class. Recall was deliberately skipped
-    (`--recall-reference none`). Where a person judged an outline, the verdict replaces that
-    price. These are lower bounds of the kind [France](france.md) and [Zambia](zambia.md)
-    publish, and they are not a statement about how much solar Nigeria has.
+    at 0.017 to 0.071 per size class. Recall was deliberately skipped
+    (`--recall-reference none`). Where a person judged an outline above the merge cap, the
+    verdict replaces that price. These are lower bounds of the kind [France](france.md) and
+    [Zambia](zambia.md) publish, and they are not a statement about how much solar Nigeria has.
+
+## The retrain (v95r, 2026-12-30)
+
+**What changed.** The labels are a pull of 29 December (1,892 solar features against 1,687 on
+14 November). The model is a ResNet-50 with the same recipe, scored against `v45r` on the same
+held-out region. Imagery is the same.
+
+| On the holdout | `v95r` | `v45r` |
+| --- | ---: | ---: |
+| Threshold | 0.1 | 0.3 |
+| Installations of 500 m&sup2; and up found (of 117) | **100** (0.855) | 87 (0.744) |
+| of 250 to 500 m&sup2; (of 14) | 2 | 4 |
+| Pixel precision | 0.71 | 0.80 |
+| Pixel IoU | 0.537 | 0.490 |
+
+The two thresholds were chosen on whole cells, so this is **not a comparison at equal
+precision**. At 0.3, `v95r` finds 98 of 117 at precision 0.73. Over random whole cells away
+from the training chips it draws 2.50 unmapped objects per 1,000 km&sup2; against 2.28, within
+the guard's limit of 4.42.
+
+**What moved the numbers.** Verified went from 128.7 to 166.9 MWp on newer mapping alone
+(1,216 reference features against 1,013). Best went from 164.8 to 227.5 MWp. Part of that rise
+is the same mapping, directly and through the mapped share that prices unreviewed outlines, and
+part is the new model's outlines, so it is not evidence of that much new solar.
+
+**Reviews.** On 30 December the owner judged the 72 outlines above the 100,000 m&sup2; cap on
+the Sentinel-2 page: 2 are solar and 70 are not. The large installation review (leads from
+1 ha up to the cap) has **not** been done for this model, so those leads count at their size
+class's mapped share. The November verdicts name `v45r`'s outlines and are not applied to
+`v95r`'s prices.
+
+## Plausibility gate
+
+`earthpv check-density` reports **0 fail and 16 suspect of 37 regions**. The suspects checked
+are flagged on the ground-to-rooftop ratio in regions of a few MWp, far under the check's
+50 MWp noise floor. Published with the flags stated rather than suppressed.
+
+## Mapping leads
+
+Release `pv-new-leads-2026-11-02` holds three files. `nigeria_pv_confirmed_leads.geojson`
+has 14 outlines a person judged solar and OpenStreetMap still lacks: 2 from this review and 12
+carried over from the November review of `v45r`'s outlines. `nigeria_pv_new_leads.geojson`
+(2,278) and `nigeria_pv_blob_leads.geojson` (5) are **unchecked**. Every model outline inside
+the regions and the 1,216 mapped features are in `nigeria_pv_polygons.parquet`, release
+`pv-polygons-2026-11-11`.
+
+!!! danger "Mapping from leads contaminates the next calibration"
+    With no glint sample, `mapped_frac` **is** Nigeria's precision estimate. Mapping the
+    model's own leads raises it mechanically, which raises `p_real`, which raises
+    `est_mwp_cal` and `est_mwp_rc`. The atlas capacity would climb without the model
+    improving at all. Freeze the pre-mapping OpenStreetMap snapshot as the evaluation
+    reference, or filter later pulls by feature timestamp.
 
 ## The localized model (v45r, 2026-11-19)
 
@@ -151,6 +189,8 @@ The v4 artifacts are kept as `*_PRE_v5_20260923` so the comparison stays reprodu
 
 ## The blob problem is not solved
 
+The figures in this section are from the September and November runs.
+
 `polygonize_chips` merges every touching thresholded pixel with no upper bound, so a
 connected sheet of false positives becomes one candidate. Under v45r, **71.4% of candidate
 area sits above the 100,000 m&sup2; cap** (69.1% under v5) and is excluded from capacity by
@@ -161,39 +201,7 @@ were judged on 19 November and none is.
 That exclusion is what keeps the headline honest, but it is not a fix. Nigeria's failure
 mode is precision, not recall: 495 of 513 judged large leads were not solar.
 
-## Plausibility gate
-
-`earthpv check-density` reports **0 fail and 15 suspect of 37 regions** (24 suspect under
-v5). Every suspect is flagged on the ground-to-rooftop ratio, the largest Imo with
-5.1 MWp in all, far under the check's own 50 MWp noise floor, so the ratio there is
-arithmetic on near-zero numbers rather than a signal. Published with the flags stated rather
-than suppressed.
-
-## Mapping leads
-
-The atlas offers mappers only the outlines a person has judged solar: v45r's
-`nigeria_pv_confirmed_leads.geojson` holds those 18, in release `pv-new-leads-2026-11-02`.
-The unchecked lead files stay local: 1,877 leads from v45r's candidates more than 100 m from
-any solar feature of the 14 November pull, after the lead screens and without the 495 judged
-not solar; the 157 outlines above the cap, all judged not solar, are in no file. Every model
-outline (4,029 inside the regions) and the 1,018 mapped features are in
-`nigeria_pv_polygons.parquet`, release `pv-polygons-2026-11-11`.
-
-!!! danger "Mapping from leads contaminates the next calibration"
-    With no glint sample, `mapped_frac` **is** Nigeria's precision estimate. Mapping the
-    model's own leads raises it mechanically, which raises `p_real`, which raises
-    `est_mwp_cal` and `est_mwp_rc`. The atlas capacity would climb without the model
-    improving at all. Freeze the pre-mapping OpenStreetMap snapshot as the evaluation
-    reference, or filter later pulls by feature timestamp. v4 and v5 were compared against
-    the 15 September 2026 snapshot, before any lead-driven mapping. The 14 November pull v45r
-    trained on already holds some: 14 of the 29 v5 outlines judged solar are mapped since.
-
 ## What Nigeria needs next
-
-**The precision table on the November map.** v45r's mapped share (0.010 to 0.028) is still
-measured against the September pull, the reference its postprocess and export used; Verified
-already counts the November one. Re-deriving the table from the November pull would raise the
-mapped share where the new mapping lies.
 
 **One exhaustively mapped calibration quadrat** is worth more than diffuse national mapping,
 because it is the only thing that unlocks a `roofclf` half and a real coverage ratio. Ten
@@ -245,3 +253,8 @@ pixi run earthpv atlas --aoi nigeria --pred-dir data/predictions_nigeria_2026111
   --osm-solar data/labels/nigeria_national_osm_solar.parquet \
   --imagery-date-range "Nov 2025 - Mar 2026" --out results/nigeria_pv_evidence_atlas.html
 ```
+
+The retrain of 30 December (`v95r`, labels pulled 29 December,
+`configs/terramind_pv_v95r_resnet50_nigeria.yaml`) reused the composites. Its predictions are in
+`data/predictions_nigeria_20261229/` and the page's steps are the same three, with that
+directory, the `nigeria_overpass_solar_pull20261229.parquet` labels and threshold 0.1.

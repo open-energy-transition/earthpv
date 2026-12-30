@@ -1,6 +1,6 @@
 # Nigeria's evidence atlas content (src/earthpv/atlas_config.py for the schema).
 #
-# Since 2026-11-19 the page runs the localized model (v45r), so the quality checklist reads
+# Since 2026-12-30 the page runs the retrained localized model (v95r), so the quality checklist reads
 # the model choice from results/nigeria_checkpoint_decision.json, as for other countries.
 
 quality: {}
