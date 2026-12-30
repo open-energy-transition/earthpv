@@ -33,6 +33,49 @@
         "blobs": 0
       }
     },
+    "argentina": {
+      "file": "argentina_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/argentina_pv_new_leads.geojson",
+      "n": 5201,
+      "size_bytes": 4331446,
+      "osm_as_of": "2026-12-22",
+      "min_distance_m": 100,
+      "made": "2026-12-29",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 35,
+        "review": 2,
+        "no_dem": 2
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 382
+      },
+      "blobs": {
+        "file": "argentina_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/argentina_pv_blob_leads.geojson",
+        "n": 6,
+        "size_bytes": 25353,
+        "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "argentina_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/argentina_pv_confirmed_leads.geojson",
+        "n": 13,
+        "size_bytes": 67182,
+        "n_solar_farm": 13,
+        "n_large_installation": 0,
+        "area_m2": 9370214.3,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 44
+      }
+    },
     "australia": {
       "file": "australia_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/australia_pv_new_leads.geojson",
