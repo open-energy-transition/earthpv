@@ -2,7 +2,18 @@
 
 Every country's atlas on the [Countries](../atlas.md) tab ends with its **mapping leads**:
 places where the segmentation model outlined a solar array in Sentinel-2 imagery more than
-100 m from every solar installation in OpenStreetMap. A country has up to three files:
+100 m from every solar installation in OpenStreetMap.
+
+**Which file to open.** From a country's next lead release on, its atlas links two files:
+
+- `<country>_pv_since_last_leads.geojson`: only the leads that no earlier release held.
+  **Start here**, so that nobody checks the same outline twice. It appears once a second
+  model run has drawn leads for the country.
+- `<country>_pv_all_leads.geojson`: every current lead. Use it for another look where the
+  imagery was too old to settle a lead and newer imagery is there now.
+
+In both, `first_published` dates each lead and `new_since_last` marks the new ones. The same
+leads also stay on the release split by kind, in up to three files:
 
 - `<country>_pv_confirmed_leads.geojson`, where there is one: outlines a person has already
   judged solar on the country's [review pages](review.md), largest first. **Every outline in

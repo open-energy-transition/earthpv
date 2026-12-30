@@ -123,6 +123,10 @@ Page mechanics: `.claude/rules/review-pages.md` and `docs/contribute/review.md`.
   through the `leads` release. **Every atlas ends with its lead files (owner, 2026-12-11)**:
   the confirmed file first, then the model's unchecked lead and blob files, all on the release
   and linked (this reverses 2026-11-19, when only the confirmed file reached mappers).
+  **Mappers get two files (owner, 2026-12-30)**: `<aoi>_pv_since_last_leads.geojson`, only the
+  leads no earlier model run published, so nobody checks an outline twice, and
+  `<aoi>_pv_all_leads.geojson`, every current lead, for another look where imagery was too
+  old. The atlas card links these two; the split files stay on the release.
   `pixi run flywheel-status` reads the verdicts into a call per country.
 - **Mapped PV outside the calibration areas validates sensitivity only**: it is positive-only
   and selected, so never read fill per PV roof, the coverage ratio or the level from it.

@@ -260,6 +260,7 @@ def leads_release(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
         return None
     return {k: e[k] for k in ("url", "file", "n", "size_bytes", "osm_as_of", "min_distance_m",
                               "made", "note", "steep", "lowconf", "water", "blobs", "confirmed",
+                              "since_last", "all",
                               "judged_not_pv", "from_review") if k in e}
 
 

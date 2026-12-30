@@ -112,6 +112,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import lead_history  # noqa: E402
 from earthpv import atlas  # noqa: E402
 from earthpv.postprocess import MAX_CANDIDATE_M2  # noqa: E402
 from earthpv.export import (LOWCONF_MAX_CONFIDENCE, STEEP_CAP_DEG,  # noqa: E402
@@ -216,7 +217,9 @@ FROM_REVIEW = {"sweden": {"review": "results/sweden_oversize_review/review.csv",
                           "by": "Erik", "date": "2026-11-15"}}
 # Every lead file this script publishes, as named on the release.
 LEAD_SUFFIXES = ("_pv_new_leads.geojson", "_pv_blob_leads.geojson",
-                 "_pv_confirmed_leads.geojson")
+                 "_pv_confirmed_leads.geojson", lead_history.SINCE_LAST, lead_history.ALL)
+# The manifest keys of a country's files beside its lead file.
+SUB_FILES = ("blobs", "confirmed", "since_last", "all")
 # The calibration table's review blocks (scripts/oversize_review.py `apply`) and the page each
 # one comes from, as a lead file names it in `review_page`.
 REVIEW_BLOCKS = {"oversize_review": "solar_farm", "lead_review": "large_installation"}
@@ -507,7 +510,14 @@ def build(aoi: str, src: dict, out: Path, min_distance_m: float) -> dict:
 
 README = """# EarthPV mapping leads, {date}
 
-Up to three GeoJSON files per country: solar arrays the EarthPV segmentation model outlined in
+**Which file to open.** `<country>_pv_since_last_leads.geojson` holds only the leads that no
+earlier release of the country's files held: start here, so nobody checks the same outline
+twice. `<country>_pv_all_leads.geojson` holds every current lead, for another look where the
+imagery was too old to settle one and newer imagery is there now. Both list the judged-solar
+outlines first, then the leads, then the very large outlines; `first_published` dates each
+lead and `new_since_last` marks the new ones.
+
+The same leads also come split into up to three GeoJSON files per country: solar arrays the EarthPV segmentation model outlined in
 Sentinel-2 imagery that lie more than {dist} m from every solar installation in OpenStreetMap
 when the file was made. `<country>_pv_confirmed_leads.geojson`, where a country has one, holds
 the outlines a person has already judged solar on the review pages, largest first: map these
@@ -601,10 +611,11 @@ modified Copernicus Sentinel-2 data. Released under the ODbL like every EarthPV 
 
 
 def _assets(out: Path, entries) -> list[Path]:
-    """The lead, blob and confirmed files of the manifest entries `entries`, in `out`: every
+    """The lead, blob, confirmed and joined files of the manifest entries `entries`, in `out`: every
     one is uploaded and linked (owner, 2026-12-11)."""
-    return [out / (e[k]["file"] if k else e["file"])
-            for e in entries for k in (None, "blobs", "confirmed")
+    joined = out / lead_history.JOINED
+    return [(joined if k in ("since_last", "all") else out) / (e[k]["file"] if k else e["file"])
+            for e in entries for k in (None, *SUB_FILES)
             if (k is None and "file" in e) or (k is not None and k in e)]
 
 
@@ -616,7 +627,7 @@ def _linked(entry: dict) -> dict:
     if "file" in entry:
         entry = {"file": entry["file"], "url": _url(entry["file"]),
                  **{k: v for k, v in entry.items() if k not in ("file", "url")}}
-    for k in ("blobs", "confirmed"):
+    for k in SUB_FILES:
         if k in entry:
             sub = entry[k]
             entry[k] = {"file": sub["file"], "url": _url(sub["file"]),
@@ -642,21 +653,38 @@ def main() -> int:
                     help="split the lead files already in --out (one file per country, from "
                          "before the blob file) into leads and blobs, keeping their date")
     ap.add_argument("--refresh", action="store_true",
-                    help="rebuild nothing: rewrite README.md, SHA256SUMS and the manifest from "
-                         "the files already in --out (with --upload, re-sends every file)")
+                    help="rebuild no leads: write the joined files, README.md, SHA256SUMS and "
+                         "the manifest from the files already in --out (with --upload, "
+                         "re-sends every file)")
     args = ap.parse_args()
 
     os.chdir(ROOT)
     args.out.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {"aois": {}}
-    if not args.refresh:
+    records = {}  # each country's published-lead record, saved once its files are up
+
+    def joined(aoi: str, entry: dict, history) -> dict:
+        files, records[aoi] = lead_history.combine(args.out, aoi, entry["made"], history)
+        print(f"  {aoi:13s} {files['since_last']['n']:7,d} new since the last iteration, "
+              f"{files['all']['n']:,} leads in all")
+        return {**entry, **files}
+
+    if args.refresh:
+        for aoi, e in list(manifest["aois"].items()):
+            if aoi != "france":
+                manifest["aois"][aoi] = joined(
+                    aoi, e, lead_history.load(args.out, aoi, e["made"]))
+    else:
         for aoi in args.aoi or list(SOURCES):
-            manifest["aois"][aoi] = (resplit(aoi, manifest["aois"][aoi], args.out)
-                                     if args.resplit else
-                                     build_from_review(aoi, args.out, args.min_distance_m)
-                                     if aoi in FROM_REVIEW else
-                                     build(aoi, SOURCES.get(aoi, {}), args.out,
-                                           args.min_distance_m))
+            # Read before the build overwrites the files already published.
+            history = lead_history.load(args.out, aoi,
+                                        manifest["aois"].get(aoi, {}).get("made"))
+            entry = (resplit(aoi, manifest["aois"][aoi], args.out)
+                     if args.resplit else
+                     build_from_review(aoi, args.out, args.min_distance_m)
+                     if aoi in FROM_REVIEW else
+                     build(aoi, SOURCES.get(aoi, {}), args.out, args.min_distance_m))
+            manifest["aois"][aoi] = joined(aoi, entry, history)
     manifest["aois"] = {a: (e if a == "france" else _linked(e))
                         for a, e in manifest["aois"].items()}
     manifest["aois"]["france"] = FRANCE
@@ -731,6 +759,9 @@ def main() -> int:
             subprocess.run(["gh", "release", "create", TAG, "-R", REPO, "--latest=false",
                             "--title", title, "--notes-file", str(args.out / "README.md"),
                             *assets], check=True)
+        # Only what was published counts as seen by the next iteration.
+        for aoi, history in records.items():
+            lead_history.save(history, args.out, aoi)
     return 0
 
 

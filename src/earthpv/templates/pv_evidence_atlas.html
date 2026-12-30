@@ -4868,6 +4868,10 @@ out geom;</div>
       {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
     const C = L.confirmed && L.confirmed.url ? L.confirmed : null;
     const B = L.blobs && L.blobs.url && L.blobs.n ? L.blobs : null;
+    // The two files to work from (owner, 2026-12-30): what no earlier iteration listed, and
+    // everything. A page with them links these; the split files stay on the release.
+    const A = L.all && L.all.url ? L.all : null;
+    const N = A && L.since_last && L.since_last.url ? L.since_last : null;
     const main = L.url || (C && C.url);
     const release = main.replace(/\/releases\/download\/([^/]+)\/.*/, "/releases/tag/$1");
     const asOf = L.osm_as_of ? ` as of ${day(L.osm_as_of)}` : ``;
@@ -4876,7 +4880,14 @@ out geom;</div>
       + `target="_blank" rel="noopener">mapping guide</a> explains how to work through it, and `
       + `<a href="https://open-energy-transition.github.io/earthpv/contribute/" target="_blank" `
       + `rel="noopener">Contribute</a> gives other ways to help.`;
-    document.getElementById("leadsNote").innerHTML = (!L.url
+    document.getElementById("leadsNote").innerHTML = (N
+        ? (N.previous || N.n < A.n
+            ? `Start with the ${fmt(N.n)} lead${N.n === 1 ? "" : "s"} nobody was given or checked before. `
+              + `The file of all ${fmt(A.n)} is for another look where the imagery was too old `
+              + `to settle a lead. `
+            : `No earlier model run has listed leads here, so all of them count as new. `)
+        : ``)
+      + (!L.url
       ? `${fmt(C.n)} solar park${C.n === 1 ? "" : "s"} above ${fmt(100000)} m² that `
         + `a person judged solar on this country's solar farm review and that OpenStreetMap `
         + `does not have${asOf}, largest first. Each is a point inside the model's outline, `
@@ -4884,7 +4895,7 @@ out geom;</div>
         + `recent high-resolution imagery and trace it there. The model's other leads are not `
         + `drawn up yet.`
       : (L.note
-        || `${fmt(L.n)} places where the segmentation model outlined a solar array in the `
+        || `${fmt(A ? A.n : L.n)} places where the segmentation model outlined a solar array in the `
           + `Sentinel-2 imagery more than ${fmt(L.min_distance_m)} m from every solar installation `
           + `in OpenStreetMap${asOf}, most promising first. They are `
           + `${L.checked && L.checked.all ? `` : `unchecked `}outlines drawn from `
@@ -4893,8 +4904,8 @@ out geom;</div>
           + `fields among them. Anything mapped since that date can still appear.`)
         + (C ? ` Start with the ${fmt(C.n)} outline${C.n === 1 ? "" : "s"} a person has judged `
           + `solar on this country's review pages and that OpenStreetMap does not have yet, in a `
-          + `file of their own, largest first: each one is a real installation waiting to be `
-          + `traced.` : ``)
+          + (A ? `file that lists them first` : `file of their own, largest first`)
+          + `: each one is a real installation waiting to be traced.` : ``)
         + (L.steep ? ` Leads under ${fmt(L.steep.max_area_m2)} m² on ground steeper than `
           + `${L.steep.slope_deg}°`
           + (L.steep.cap_deg ? `, and leads of any size above ${L.steep.cap_deg}°,` : ``)
@@ -4909,7 +4920,8 @@ out geom;</div>
           + `${Math.round(100 * L.water.ever_wet_min)}% of whose outline has been under water `
           + `since 1984: seasonal pans, salt pans and ponds.` : ``)
         + (B ? ` The ${fmt(B.n)} very large outlines, above ${fmt(B.min_area_m2)} m², `
-          + `are in a file of their own, largest first: as often a sheet of false alarms as a `
+          + (A ? `come last in each file` : `are in a file of their own`)
+          + `, largest first: as often a sheet of false alarms as a `
           + `solar park the map does not have yet. Map the park's outline or its panel blocks, `
           + `never the model's outline.` : ``)
         + (L.judged_not_pv && (L.judged_not_pv.leads + L.judged_not_pv.blobs)
@@ -4923,9 +4935,12 @@ out geom;</div>
       + `${esc(F.file)}</a><span class="dl-size">GeoJSON · ${what} · `
       + `${fmtBytes(F.size_bytes)}</span>`;
     document.getElementById("leadsLink").innerHTML =
-      (C ? link(C, `${fmt(C.n)} judged solar`) : ``)
-      + (L.url ? link(L, `${fmt(L.n)} leads`) : ``)
-      + (B ? link(B, `${fmt(B.n)} very large outlines`) : ``)
+      (A
+        ? (N && (N.previous || N.n < A.n) ? link(N, `${fmt(N.n)} new leads`) : ``)
+          + link(A, `all ${fmt(A.n)} leads`)
+        : (C ? link(C, `${fmt(C.n)} judged solar`) : ``)
+          + (L.url ? link(L, `${fmt(L.n)} leads`) : ``)
+          + (B ? link(B, `${fmt(B.n)} very large outlines`) : ``))
       + (release !== main ? `<a href="${esc(release)}" target="_blank" rel="noopener">release notes</a>` : ``);
     document.getElementById("leadsItem").hidden = false;
   }

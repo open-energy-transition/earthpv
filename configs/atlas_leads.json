@@ -31,6 +31,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "albania_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/albania_pv_since_last_leads.geojson",
+        "n": 976,
+        "size_bytes": 957890,
+        "previous": null
+      },
+      "all": {
+        "file": "albania_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/albania_pv_all_leads.geojson",
+        "n": 976,
+        "size_bytes": 957883
       }
     },
     "argentina": {
@@ -74,6 +87,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 44
+      },
+      "since_last": {
+        "file": "argentina_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/argentina_pv_since_last_leads.geojson",
+        "n": 5220,
+        "size_bytes": 4721115,
+        "previous": null
+      },
+      "all": {
+        "file": "argentina_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/argentina_pv_all_leads.geojson",
+        "n": 5220,
+        "size_bytes": 4721108
       }
     },
     "australia": {
@@ -107,6 +133,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "australia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/australia_pv_since_last_leads.geojson",
+        "n": 10759,
+        "size_bytes": 15539178,
+        "previous": null
+      },
+      "all": {
+        "file": "australia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/australia_pv_all_leads.geojson",
+        "n": 10759,
+        "size_bytes": 15539171
       }
     },
     "austria": {
@@ -140,6 +179,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "austria_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/austria_pv_since_last_leads.geojson",
+        "n": 4607,
+        "size_bytes": 4514718,
+        "previous": null
+      },
+      "all": {
+        "file": "austria_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/austria_pv_all_leads.geojson",
+        "n": 4607,
+        "size_bytes": 4514711
       }
     },
     "belgium": {
@@ -183,6 +235,19 @@
       "judged_not_pv": {
         "leads": 28,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "belgium_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/belgium_pv_since_last_leads.geojson",
+        "n": 950,
+        "size_bytes": 1084212,
+        "previous": null
+      },
+      "all": {
+        "file": "belgium_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/belgium_pv_all_leads.geojson",
+        "n": 950,
+        "size_bytes": 1084205
       }
     },
     "bosnia_herzegovina": {
@@ -216,6 +281,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "bosnia_herzegovina_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bosnia_herzegovina_pv_since_last_leads.geojson",
+        "n": 1877,
+        "size_bytes": 2256036,
+        "previous": null
+      },
+      "all": {
+        "file": "bosnia_herzegovina_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bosnia_herzegovina_pv_all_leads.geojson",
+        "n": 1877,
+        "size_bytes": 2256029
       }
     },
     "bulgaria": {
@@ -249,6 +327,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "bulgaria_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bulgaria_pv_since_last_leads.geojson",
+        "n": 5248,
+        "size_bytes": 5701181,
+        "previous": null
+      },
+      "all": {
+        "file": "bulgaria_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/bulgaria_pv_all_leads.geojson",
+        "n": 5248,
+        "size_bytes": 5701174
       }
     },
     "california": {
@@ -292,6 +383,19 @@
       "judged_not_pv": {
         "leads": 325,
         "blobs": 54
+      },
+      "since_last": {
+        "file": "california_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/california_pv_since_last_leads.geojson",
+        "n": 3113,
+        "size_bytes": 3752076,
+        "previous": null
+      },
+      "all": {
+        "file": "california_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/california_pv_all_leads.geojson",
+        "n": 3113,
+        "size_bytes": 3752069
       }
     },
     "canada": {
@@ -325,6 +429,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "canada_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/canada_pv_since_last_leads.geojson",
+        "n": 4253,
+        "size_bytes": 4558493,
+        "previous": null
+      },
+      "all": {
+        "file": "canada_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/canada_pv_all_leads.geojson",
+        "n": 4253,
+        "size_bytes": 4558486
       }
     },
     "chile": {
@@ -358,6 +475,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "chile_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/chile_pv_since_last_leads.geojson",
+        "n": 2663,
+        "size_bytes": 4889478,
+        "previous": null
+      },
+      "all": {
+        "file": "chile_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/chile_pv_all_leads.geojson",
+        "n": 2663,
+        "size_bytes": 4889471
       }
     },
     "croatia": {
@@ -391,6 +521,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "croatia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/croatia_pv_since_last_leads.geojson",
+        "n": 2236,
+        "size_bytes": 2352557,
+        "previous": null
+      },
+      "all": {
+        "file": "croatia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/croatia_pv_all_leads.geojson",
+        "n": 2236,
+        "size_bytes": 2352550
       }
     },
     "czechia": {
@@ -424,6 +567,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "czechia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/czechia_pv_since_last_leads.geojson",
+        "n": 2171,
+        "size_bytes": 2087913,
+        "previous": null
+      },
+      "all": {
+        "file": "czechia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/czechia_pv_all_leads.geojson",
+        "n": 2171,
+        "size_bytes": 2087906
       }
     },
     "denmark": {
@@ -457,6 +613,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "denmark_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/denmark_pv_since_last_leads.geojson",
+        "n": 694,
+        "size_bytes": 601663,
+        "previous": "2026-11-13"
+      },
+      "all": {
+        "file": "denmark_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/denmark_pv_all_leads.geojson",
+        "n": 849,
+        "size_bytes": 777170
       }
     },
     "egypt": {
@@ -505,6 +674,19 @@
       "judged_not_pv": {
         "leads": 123,
         "blobs": 19
+      },
+      "since_last": {
+        "file": "egypt_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/egypt_pv_since_last_leads.geojson",
+        "n": 595,
+        "size_bytes": 686474,
+        "previous": null
+      },
+      "all": {
+        "file": "egypt_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/egypt_pv_all_leads.geojson",
+        "n": 595,
+        "size_bytes": 686467
       }
     },
     "estonia": {
@@ -538,6 +720,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "estonia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/estonia_pv_since_last_leads.geojson",
+        "n": 1069,
+        "size_bytes": 1186550,
+        "previous": null
+      },
+      "all": {
+        "file": "estonia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/estonia_pv_all_leads.geojson",
+        "n": 1069,
+        "size_bytes": 1186543
       }
     },
     "finland": {
@@ -571,6 +766,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "finland_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/finland_pv_since_last_leads.geojson",
+        "n": 1766,
+        "size_bytes": 1860190,
+        "previous": null
+      },
+      "all": {
+        "file": "finland_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/finland_pv_all_leads.geojson",
+        "n": 1766,
+        "size_bytes": 1860183
       }
     },
     "florida": {
@@ -604,6 +812,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "florida_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/florida_pv_since_last_leads.geojson",
+        "n": 1151,
+        "size_bytes": 1590424,
+        "previous": null
+      },
+      "all": {
+        "file": "florida_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/florida_pv_all_leads.geojson",
+        "n": 1151,
+        "size_bytes": 1590417
       }
     },
     "france": {
@@ -664,6 +885,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 432
+      },
+      "since_last": {
+        "file": "germany_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/germany_pv_since_last_leads.geojson",
+        "n": 14684,
+        "size_bytes": 21345091,
+        "previous": null
+      },
+      "all": {
+        "file": "germany_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/germany_pv_all_leads.geojson",
+        "n": 14684,
+        "size_bytes": 21345084
       }
     },
     "greece": {
@@ -697,6 +931,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "greece_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/greece_pv_since_last_leads.geojson",
+        "n": 10439,
+        "size_bytes": 14245094,
+        "previous": null
+      },
+      "all": {
+        "file": "greece_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/greece_pv_all_leads.geojson",
+        "n": 10439,
+        "size_bytes": 14245087
       }
     },
     "hungary": {
@@ -730,6 +977,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "hungary_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/hungary_pv_since_last_leads.geojson",
+        "n": 2077,
+        "size_bytes": 2443762,
+        "previous": null
+      },
+      "all": {
+        "file": "hungary_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/hungary_pv_all_leads.geojson",
+        "n": 2077,
+        "size_bytes": 2443755
       }
     },
     "india": {
@@ -773,6 +1033,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 210
+      },
+      "since_last": {
+        "file": "india_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/india_pv_since_last_leads.geojson",
+        "n": 63596,
+        "size_bytes": 74578949,
+        "previous": null
+      },
+      "all": {
+        "file": "india_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/india_pv_all_leads.geojson",
+        "n": 63596,
+        "size_bytes": 74578942
       }
     },
     "indonesia": {
@@ -806,6 +1079,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "indonesia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/indonesia_pv_since_last_leads.geojson",
+        "n": 5009,
+        "size_bytes": 4648306,
+        "previous": null
+      },
+      "all": {
+        "file": "indonesia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/indonesia_pv_all_leads.geojson",
+        "n": 5009,
+        "size_bytes": 4648299
       }
     },
     "ireland": {
@@ -839,6 +1125,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "ireland_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/ireland_pv_since_last_leads.geojson",
+        "n": 715,
+        "size_bytes": 960148,
+        "previous": null
+      },
+      "all": {
+        "file": "ireland_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/ireland_pv_all_leads.geojson",
+        "n": 715,
+        "size_bytes": 960141
       }
     },
     "italy": {
@@ -882,6 +1181,19 @@
       "judged_not_pv": {
         "leads": 1438,
         "blobs": 79
+      },
+      "since_last": {
+        "file": "italy_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/italy_pv_since_last_leads.geojson",
+        "n": 10070,
+        "size_bytes": 13558512,
+        "previous": null
+      },
+      "all": {
+        "file": "italy_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/italy_pv_all_leads.geojson",
+        "n": 10070,
+        "size_bytes": 13558505
       }
     },
     "japan": {
@@ -915,6 +1227,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "japan_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/japan_pv_since_last_leads.geojson",
+        "n": 65513,
+        "size_bytes": 76587681,
+        "previous": null
+      },
+      "all": {
+        "file": "japan_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/japan_pv_all_leads.geojson",
+        "n": 65513,
+        "size_bytes": 76587674
       }
     },
     "jiangsu": {
@@ -948,6 +1273,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "jiangsu_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_since_last_leads.geojson",
+        "n": 7936,
+        "size_bytes": 10633546,
+        "previous": null
+      },
+      "all": {
+        "file": "jiangsu_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/jiangsu_pv_all_leads.geojson",
+        "n": 7936,
+        "size_bytes": 10633539
       }
     },
     "kosovo": {
@@ -981,6 +1319,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "kosovo_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/kosovo_pv_since_last_leads.geojson",
+        "n": 500,
+        "size_bytes": 474084,
+        "previous": null
+      },
+      "all": {
+        "file": "kosovo_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/kosovo_pv_all_leads.geojson",
+        "n": 500,
+        "size_bytes": 474077
       }
     },
     "latvia": {
@@ -1014,6 +1365,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "latvia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/latvia_pv_since_last_leads.geojson",
+        "n": 567,
+        "size_bytes": 859554,
+        "previous": null
+      },
+      "all": {
+        "file": "latvia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/latvia_pv_all_leads.geojson",
+        "n": 567,
+        "size_bytes": 859547
       }
     },
     "lithuania": {
@@ -1047,6 +1411,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "lithuania_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/lithuania_pv_since_last_leads.geojson",
+        "n": 929,
+        "size_bytes": 1157265,
+        "previous": null
+      },
+      "all": {
+        "file": "lithuania_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/lithuania_pv_all_leads.geojson",
+        "n": 929,
+        "size_bytes": 1157258
       }
     },
     "luxembourg": {
@@ -1076,6 +1453,19 @@
         "n": 1,
         "size_bytes": 3981,
         "min_area_m2": 100000.0
+      },
+      "since_last": {
+        "file": "luxembourg_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/luxembourg_pv_since_last_leads.geojson",
+        "n": 285,
+        "size_bytes": 299065,
+        "previous": null
+      },
+      "all": {
+        "file": "luxembourg_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/luxembourg_pv_all_leads.geojson",
+        "n": 285,
+        "size_bytes": 299058
       }
     },
     "malaysia": {
@@ -1109,6 +1499,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "malaysia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/malaysia_pv_since_last_leads.geojson",
+        "n": 2340,
+        "size_bytes": 2771440,
+        "previous": null
+      },
+      "all": {
+        "file": "malaysia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/malaysia_pv_all_leads.geojson",
+        "n": 2340,
+        "size_bytes": 2771433
       }
     },
     "mexico": {
@@ -1142,6 +1545,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "mexico_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/mexico_pv_since_last_leads.geojson",
+        "n": 8336,
+        "size_bytes": 13297244,
+        "previous": null
+      },
+      "all": {
+        "file": "mexico_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/mexico_pv_all_leads.geojson",
+        "n": 8336,
+        "size_bytes": 13297237
       }
     },
     "moldova": {
@@ -1175,6 +1591,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "moldova_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/moldova_pv_since_last_leads.geojson",
+        "n": 1553,
+        "size_bytes": 1747713,
+        "previous": null
+      },
+      "all": {
+        "file": "moldova_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/moldova_pv_all_leads.geojson",
+        "n": 1553,
+        "size_bytes": 1747706
       }
     },
     "montenegro": {
@@ -1208,6 +1637,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "montenegro_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/montenegro_pv_since_last_leads.geojson",
+        "n": 159,
+        "size_bytes": 181084,
+        "previous": null
+      },
+      "all": {
+        "file": "montenegro_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/montenegro_pv_all_leads.geojson",
+        "n": 159,
+        "size_bytes": 181077
       }
     },
     "morocco": {
@@ -1251,6 +1693,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 39
+      },
+      "since_last": {
+        "file": "morocco_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/morocco_pv_since_last_leads.geojson",
+        "n": 306,
+        "size_bytes": 428058,
+        "previous": null
+      },
+      "all": {
+        "file": "morocco_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/morocco_pv_all_leads.geojson",
+        "n": 306,
+        "size_bytes": 428051
       }
     },
     "namibia": {
@@ -1299,6 +1754,19 @@
       "judged_not_pv": {
         "leads": 95,
         "blobs": 28
+      },
+      "since_last": {
+        "file": "namibia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/namibia_pv_since_last_leads.geojson",
+        "n": 166,
+        "size_bytes": 169131,
+        "previous": null
+      },
+      "all": {
+        "file": "namibia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/namibia_pv_all_leads.geojson",
+        "n": 166,
+        "size_bytes": 169124
       }
     },
     "netherlands": {
@@ -1342,6 +1810,19 @@
       "judged_not_pv": {
         "leads": 5,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "netherlands_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/netherlands_pv_since_last_leads.geojson",
+        "n": 4042,
+        "size_bytes": 4208618,
+        "previous": null
+      },
+      "all": {
+        "file": "netherlands_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/netherlands_pv_all_leads.geojson",
+        "n": 4042,
+        "size_bytes": 4208611
       }
     },
     "nigeria": {
@@ -1385,6 +1866,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 70
+      },
+      "since_last": {
+        "file": "nigeria_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/nigeria_pv_since_last_leads.geojson",
+        "n": 1206,
+        "size_bytes": 1169647,
+        "previous": "2026-11-19"
+      },
+      "all": {
+        "file": "nigeria_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/nigeria_pv_all_leads.geojson",
+        "n": 2297,
+        "size_bytes": 2357478
       }
     },
     "north_macedonia": {
@@ -1418,6 +1912,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "north_macedonia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/north_macedonia_pv_since_last_leads.geojson",
+        "n": 1033,
+        "size_bytes": 1263839,
+        "previous": null
+      },
+      "all": {
+        "file": "north_macedonia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/north_macedonia_pv_all_leads.geojson",
+        "n": 1033,
+        "size_bytes": 1263832
       }
     },
     "norway": {
@@ -1451,6 +1958,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "norway_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/norway_pv_since_last_leads.geojson",
+        "n": 1714,
+        "size_bytes": 1918782,
+        "previous": null
+      },
+      "all": {
+        "file": "norway_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/norway_pv_all_leads.geojson",
+        "n": 1714,
+        "size_bytes": 1918775
       }
     },
     "oregon": {
@@ -1484,6 +2004,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "oregon_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/oregon_pv_since_last_leads.geojson",
+        "n": 390,
+        "size_bytes": 626123,
+        "previous": null
+      },
+      "all": {
+        "file": "oregon_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/oregon_pv_all_leads.geojson",
+        "n": 390,
+        "size_bytes": 626116
       }
     },
     "pakistan": {
@@ -1532,6 +2065,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 39
+      },
+      "since_last": {
+        "file": "pakistan_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/pakistan_pv_since_last_leads.geojson",
+        "n": 5636,
+        "size_bytes": 5635140,
+        "previous": null
+      },
+      "all": {
+        "file": "pakistan_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/pakistan_pv_all_leads.geojson",
+        "n": 5636,
+        "size_bytes": 5635133
       }
     },
     "poland": {
@@ -1575,6 +2121,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 29
+      },
+      "since_last": {
+        "file": "poland_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/poland_pv_since_last_leads.geojson",
+        "n": 4518,
+        "size_bytes": 6635366,
+        "previous": null
+      },
+      "all": {
+        "file": "poland_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/poland_pv_all_leads.geojson",
+        "n": 4518,
+        "size_bytes": 6635359
       }
     },
     "portugal": {
@@ -1618,6 +2177,19 @@
       "judged_not_pv": {
         "leads": 146,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "portugal_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/portugal_pv_since_last_leads.geojson",
+        "n": 930,
+        "size_bytes": 1501812,
+        "previous": null
+      },
+      "all": {
+        "file": "portugal_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/portugal_pv_all_leads.geojson",
+        "n": 930,
+        "size_bytes": 1501805
       }
     },
     "romania": {
@@ -1651,6 +2223,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "romania_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/romania_pv_since_last_leads.geojson",
+        "n": 6535,
+        "size_bytes": 7280144,
+        "previous": null
+      },
+      "all": {
+        "file": "romania_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/romania_pv_all_leads.geojson",
+        "n": 6535,
+        "size_bytes": 7280137
       }
     },
     "serbia": {
@@ -1684,6 +2269,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "serbia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/serbia_pv_since_last_leads.geojson",
+        "n": 2139,
+        "size_bytes": 2222384,
+        "previous": null
+      },
+      "all": {
+        "file": "serbia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/serbia_pv_all_leads.geojson",
+        "n": 2139,
+        "size_bytes": 2222377
       }
     },
     "shandong": {
@@ -1717,6 +2315,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "shandong_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/shandong_pv_since_last_leads.geojson",
+        "n": 14071,
+        "size_bytes": 18209504,
+        "previous": null
+      },
+      "all": {
+        "file": "shandong_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/shandong_pv_all_leads.geojson",
+        "n": 14071,
+        "size_bytes": 18209497
       }
     },
     "singapore": {
@@ -1750,6 +2361,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "singapore_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/singapore_pv_since_last_leads.geojson",
+        "n": 603,
+        "size_bytes": 666323,
+        "previous": null
+      },
+      "all": {
+        "file": "singapore_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/singapore_pv_all_leads.geojson",
+        "n": 603,
+        "size_bytes": 666316
       }
     },
     "slovakia": {
@@ -1783,6 +2407,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "slovakia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/slovakia_pv_since_last_leads.geojson",
+        "n": 1225,
+        "size_bytes": 1308456,
+        "previous": null
+      },
+      "all": {
+        "file": "slovakia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/slovakia_pv_all_leads.geojson",
+        "n": 1225,
+        "size_bytes": 1308449
       }
     },
     "slovenia": {
@@ -1816,6 +2453,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "slovenia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/slovenia_pv_since_last_leads.geojson",
+        "n": 1723,
+        "size_bytes": 1628311,
+        "previous": null
+      },
+      "all": {
+        "file": "slovenia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/slovenia_pv_all_leads.geojson",
+        "n": 1723,
+        "size_bytes": 1628304
       }
     },
     "south_africa": {
@@ -1859,6 +2509,19 @@
       "judged_not_pv": {
         "leads": 249,
         "blobs": 244
+      },
+      "since_last": {
+        "file": "south_africa_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/south_africa_pv_since_last_leads.geojson",
+        "n": 4952,
+        "size_bytes": 5020357,
+        "previous": null
+      },
+      "all": {
+        "file": "south_africa_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/south_africa_pv_all_leads.geojson",
+        "n": 4952,
+        "size_bytes": 5020350
       }
     },
     "spain": {
@@ -1888,6 +2551,19 @@
         "n": 998,
         "size_bytes": 5610868,
         "min_area_m2": 100000.0
+      },
+      "since_last": {
+        "file": "spain_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/spain_pv_since_last_leads.geojson",
+        "n": 12927,
+        "size_bytes": 22962048,
+        "previous": null
+      },
+      "all": {
+        "file": "spain_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/spain_pv_all_leads.geojson",
+        "n": 12927,
+        "size_bytes": 22962041
       }
     },
     "sweden": {
@@ -1912,6 +2588,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 52
+      },
+      "since_last": {
+        "file": "sweden_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/sweden_pv_since_last_leads.geojson",
+        "n": 17,
+        "size_bytes": 6565,
+        "previous": null
+      },
+      "all": {
+        "file": "sweden_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/sweden_pv_all_leads.geojson",
+        "n": 17,
+        "size_bytes": 6558
       }
     },
     "switzerland": {
@@ -1945,6 +2634,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "switzerland_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/switzerland_pv_since_last_leads.geojson",
+        "n": 6987,
+        "size_bytes": 6277923,
+        "previous": null
+      },
+      "all": {
+        "file": "switzerland_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/switzerland_pv_all_leads.geojson",
+        "n": 6987,
+        "size_bytes": 6277916
       }
     },
     "texas": {
@@ -1988,6 +2690,19 @@
       "judged_not_pv": {
         "leads": 142,
         "blobs": 94
+      },
+      "since_last": {
+        "file": "texas_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/texas_pv_since_last_leads.geojson",
+        "n": 1239,
+        "size_bytes": 1738490,
+        "previous": "2026-11-13"
+      },
+      "all": {
+        "file": "texas_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/texas_pv_all_leads.geojson",
+        "n": 1763,
+        "size_bytes": 3066226
       }
     },
     "tunisia": {
@@ -2021,6 +2736,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 1
+      },
+      "since_last": {
+        "file": "tunisia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/tunisia_pv_since_last_leads.geojson",
+        "n": 674,
+        "size_bytes": 607579,
+        "previous": null
+      },
+      "all": {
+        "file": "tunisia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/tunisia_pv_all_leads.geojson",
+        "n": 674,
+        "size_bytes": 607572
       }
     },
     "turkiye": {
@@ -2064,6 +2792,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 377
+      },
+      "since_last": {
+        "file": "turkiye_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/turkiye_pv_since_last_leads.geojson",
+        "n": 15400,
+        "size_bytes": 23383603,
+        "previous": null
+      },
+      "all": {
+        "file": "turkiye_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/turkiye_pv_all_leads.geojson",
+        "n": 15400,
+        "size_bytes": 23383596
       }
     },
     "united_kingdom": {
@@ -2097,6 +2838,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "united_kingdom_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/united_kingdom_pv_since_last_leads.geojson",
+        "n": 6433,
+        "size_bytes": 6472880,
+        "previous": null
+      },
+      "all": {
+        "file": "united_kingdom_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/united_kingdom_pv_all_leads.geojson",
+        "n": 6433,
+        "size_bytes": 6472873
       }
     },
     "vietnam": {
@@ -2140,6 +2894,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 24
+      },
+      "since_last": {
+        "file": "vietnam_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/vietnam_pv_since_last_leads.geojson",
+        "n": 4360,
+        "size_bytes": 6343796,
+        "previous": null
+      },
+      "all": {
+        "file": "vietnam_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/vietnam_pv_all_leads.geojson",
+        "n": 4360,
+        "size_bytes": 6343789
       }
     },
     "washington": {
@@ -2173,6 +2940,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 0
+      },
+      "since_last": {
+        "file": "washington_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/washington_pv_since_last_leads.geojson",
+        "n": 566,
+        "size_bytes": 811312,
+        "previous": null
+      },
+      "all": {
+        "file": "washington_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/washington_pv_all_leads.geojson",
+        "n": 566,
+        "size_bytes": 811305
       }
     },
     "yemen": {
@@ -2216,6 +2996,19 @@
       "judged_not_pv": {
         "leads": 62,
         "blobs": 1
+      },
+      "since_last": {
+        "file": "yemen_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/yemen_pv_since_last_leads.geojson",
+        "n": 396,
+        "size_bytes": 316801,
+        "previous": "2026-10-28"
+      },
+      "all": {
+        "file": "yemen_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/yemen_pv_all_leads.geojson",
+        "n": 979,
+        "size_bytes": 936408
       }
     },
     "zambia": {
@@ -2259,6 +3052,19 @@
       "judged_not_pv": {
         "leads": 0,
         "blobs": 72
+      },
+      "since_last": {
+        "file": "zambia_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/zambia_pv_since_last_leads.geojson",
+        "n": 200,
+        "size_bytes": 369202,
+        "previous": null
+      },
+      "all": {
+        "file": "zambia_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/zambia_pv_all_leads.geojson",
+        "n": 200,
+        "size_bytes": 369195
       }
     }
   },

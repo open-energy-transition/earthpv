@@ -50,6 +50,19 @@ Detail on the leads and polygon releases and the lead screens, moved verbatim fr
   published pages as a string edit (as `patch_atlas_anchors.py` did), with the template and
   the checklist's leads row (`quality.leads_detail`). The Downloads heading reads "Download the
   raw data and new OpenStreetMap hints behind this atlas".
+- **Two files a mapper works from (owner, 2026-12-30)**: `<aoi>_pv_since_last_leads.geojson`
+  (only leads no earlier model run published) and `<aoi>_pv_all_leads.geojson` (every current
+  lead, for a second look where imagery was too old). Both join the confirmed, lead and blob
+  files, with `first_published` and `new_since_last`; `release_leads.py` writes them on every
+  build and on `--refresh`, manifest keys `since_last` and `all`, and the card links these two
+  in place of the split files, which stay on the release. The record of what was published is
+  `<out>/history/<aoi>.parquet` (`scripts/lead_history.py`), **not in git and not rebuildable
+  once a newer run has overwritten the files: never delete it**. It is saved only after
+  `--upload`. A build with 95% of its leads in the latest iteration is the same run (OSM
+  refresh, verdicts) and keeps its new leads new; anything else is a new iteration. Matching
+  is spatial (~30 m), never by `candidate_id`, which every run renumbers. An outline judged
+  `not_pv` or `unsure` in any `results/<aoi>_*_review/review.csv` is never listed as new. Denmark and Texas
+  were seeded by hand from their TerraMind export files.
 - **Unchecked leads on a release of their own (Bulgaria, 2026-12-11), superseded the same day**
   by every atlas linking its lead files: the card shows only where `totals.leads` links no lead
   file (`hasUnchecked`), so Bulgaria's page shows the standard card. A country
