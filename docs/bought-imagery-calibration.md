@@ -72,7 +72,7 @@ Only where the OpenStreetMap way cannot give a usable result:
 
 The ten candidate areas drawn for Nigeria, listed in the mapping order they had on the
 [Nigeria atlas](atlas-nigeria.md) before 30 December, cover 28 km² and hold about 9,500
-buildings. Two partly mapped squares added that day now come first there; they are not priced
+buildings. Two partly mapped squares added that day came ahead of them; they are not priced
 here. Esri already passes the 12-month
 gate on all ten, but the capture over eight of them predates the compose window (2025-11-01 to
 2026-03-15) by 5.6 to 11.8 months. Buildings are VIDA footprints inside the box; the Esri date is

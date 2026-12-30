@@ -3,8 +3,8 @@
 Nigeria was composed and run between 16 and 23 September 2026 and published on a general
 checkpoint, `v5_combined_france`, which had never seen it. A model localized on Nigeria's own
 map (`v45r`) took over on 19 November, and a retrain on a newer map (`v95r_resnet50_nigeria`)
-has run this page since 30 December. Nigeria still has no calibration quadrats, no national
-register and no third-party PV dataset.
+has run this page since 30 December. Nigeria has one mapped calibration area (30 December, not
+yet used by any figure), no national register and no third-party PV dataset.
 
 Interactive: [Nigeria PV evidence atlas](../atlas-nigeria.md).
 
@@ -20,7 +20,7 @@ Interactive: [Nigeria PV evidence atlas](../atlas-nigeria.md).
 | Model | `v95r_resnet50_nigeria`, epoch 14, at threshold 0.1, localized |
 
 !!! warning "A precision floor, not an estimate"
-    Nigeria has **no calibration quadrats**, so there is no `roofclf` half and no
+    Nigeria has **no calibration area in use** yet, so there is no `roofclf` half and no
     instrument at all below the 400 m&sup2; segmentation floor. It has no glint sample, so
     `p_unmapped` is 0 and `p_real` collapses to the OpenStreetMap-mapped fraction, measured
     at 0.017 to 0.071 per size class. Recall was deliberately skipped
@@ -203,23 +203,25 @@ mode is precision, not recall: 495 of 513 judged large leads were not solar.
 
 ## What Nigeria needs next
 
-**One exhaustively mapped calibration quadrat** is worth more than diffuse national mapping,
-because it is the only thing that unlocks a `roofclf` half and a real coverage ratio. A list of
-installations is not a calibration area: the coverage ratio needs a bounded area where the
+**More exhaustively mapped calibration areas** are worth more than diffuse national mapping,
+because they are the only thing that unlocks a `roofclf` half and a real coverage ratio. A list
+of installations is not a calibration area: the coverage ratio needs a bounded area where the
 *absence* of PV is known.
 
-**Mappers, start with two squares where the work has already begun** (added 30 December): 1 km
-squares in the Abuja Municipal Area Council and in Eti Osa, Lagos. OpenStreetMap already holds
-more than 70 and more than 40 solar installations in them, among about 1,300 and 1,700
-buildings. Check every roof, with and without panels, and map every installation. They are
-numbers 1 and 2 in the mapping order on the [atlas](../atlas-nigeria.md), and the first carries
-the star.
+**The first one is mapped** (30 December): 1 km² in the Abuja Municipal Area Council, with 112
+installations, all under 400 m², on 99 of its 1,288 buildings. No figure on this page uses it
+yet. Checking a rooftop classifier takes at least two areas, because each is scored by a model
+fitted on the others.
 
-They were picked for the solar already mapped, so they are not a random sample: they give the
-rooftop classifier examples, and whether they may set a capacity level is still to be decided.
-The eight candidate boxes drawn at random remain the unbiased route. On 29 December none of
-those, nor either of the two earlier start-here boxes, had any solar mapped. Check the imagery
-date before drawing a box, not after mapping it. See the
+**Mappers, next:** the 1 km square in Eti Osa, Lagos, number 1 in the mapping order on the
+[atlas](../atlas-nigeria.md), where OpenStreetMap already holds more than 40 installations among
+about 1,700 buildings. Check every roof, with and without panels, and map every installation.
+
+Both squares were picked for the solar already mapped, so they are not a random sample: they
+give the rooftop classifier examples, and whether they may set a capacity level is still to be
+decided. The eight candidate boxes drawn at random remain the unbiased route. On 29 December
+none of those, nor either of the two earlier start-here boxes, had any solar mapped. Check the
+imagery date before drawing a box, not after mapping it. See the
 [quadrat protocol](../calibration-mapping-protocol.md).
 
 **Hard negatives**, from the 495 large leads judged not solar and from leads a mapper

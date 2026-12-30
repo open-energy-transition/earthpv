@@ -5,6 +5,13 @@
 
 quality: {}
 
+# Calibration areas. Abuja: hand-picked for the solar already mapped there (not a random sample),
+# declared finished by the owner 2026-12-30 (changeset 194043244, on top of 76 installations traced
+# 2026-09-23/24) against Esri Vivid imagery of 2025-12-20, with Mapbox and Bing. 112 installations,
+# all below 400 m2, on 99 of its 1,288 buildings. No figure on the page uses it yet.
+calibration_boxes:
+  - {name: "Abuja Municipal Area Council", stem: abuja_mapped_calib_1km, status: rule1, used: false}
+
 # Where to map first (2026-12-30): two 1 km squares, hand-picked because mappers had already
 # traced dozens of rooftop arrays in them, so not a random sample. The sampled candidates stay the
 # unbiased route, and whether these may set a capacity level is the owner's decision.
