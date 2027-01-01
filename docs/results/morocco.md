@@ -14,11 +14,25 @@ Interactive: [Morocco PV evidence atlas](../atlas-morocco.md).
 
 | | |
 | --- | --- |
-| Verified | **898.9 MWp** (90% 761 to 1,124) |
-| Best estimate | **935.1 MWp** (90% 846 to 1,148) |
+| Verified | **977.6 MWp** (90% 834 to 1,213) |
+| Best estimate | **1,030.1 MWp** (90% 929 to 1,260) |
 | Grid | 703 cells of 0.1&deg;, north of 27&deg;40&prime; N, 11 regions (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, April to September 2026 |
-| Model | `v11_combined_morocco` epoch 24, localized (tied with `v5_combined_france` on the holdout; see below) |
+| Model | `v97r_resnet50_morocco` epoch 29, threshold 0.1 (tied with the general model on the holdout) |
+
+!!! note "Retrained and rebuilt, published 1 January 2027"
+    The page now runs on a ResNet-50 retrained on the late December OpenStreetMap pull. Both it
+    and the general model find nearly every mapped installation of 500 m&sup2; and up in the
+    held-out region (1,554 and 1,569 of 1,583), so the tie goes to the local model. Verified
+    rises from 898.9 MWp and Best from 935.1 MWp, mostly with newer mapping. Solar thermal
+    (518.6 MW) is included in both. One installation judged solar on the earlier run and still
+    unmapped no longer counts and stays in the confirmed lead file. The new run's review pages
+    are not yet judged. The density check fails for Dr&acirc;a-Tafilalet, where one cell
+    dominates.
+
+## Earlier revisions
+
+The notes below, and the sections after them, describe the runs published before 1 January 2027.
 
 !!! note "Revised on 7 November: solar thermal"
     Until 7 November this page read Verified 380.4 MWp (90% 265 to 550) and Best 416.5 MWp

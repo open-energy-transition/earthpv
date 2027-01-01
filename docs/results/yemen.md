@@ -17,13 +17,26 @@ Interactive: [Yemen PV evidence atlas](../atlas-yemen.md).
 
 | | |
 | --- | --- |
-| Verified | **277.5 MWp** (90% 238 to 325); 151.3 until 2026-11-02, 130.9 until 2026-10-30, 65.9 before the 2026-10-24 OpenStreetMap refresh |
-| Best estimate | **623.6 MWp** (90% 514 to 813); 586.2 until 2026-11-10, 457.3 until 2026-11-04, 324.7 until 2026-11-02, 302.1 until 2026-10-30, 67.1 on 2026-10-12, 99.8 on the morning of 2026-10-24 |
-| of which farm ground PV, < 400 m&sup2; | **171.0 MWp** (90% 85 to 335), 34 cells, calibrated on seven farm areas; 169.1 until 2026-11-02; [below](#farm-ground-pv-added-2026-10-24) |
-| OpenStreetMap | pulled 2026-11-01, 4,135 installations in the grid (3,315 on the late 2026-10-24 pull, 2,723 in the page before, 1,892 on 2026-10-10) |
+| Verified | **743.2 MWp** (90% 631 to 868) |
+| Best estimate | **909.7 MWp** (90% 812 to 1,082) |
 | Grid | 810 cells of 0.1&deg;, 22 governorates (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, October 2025 to March 2026 |
-| Model | `v25_combined_yemen` epoch 30, retrained on the 2026-11-01 pull; `v13_combined_yemen` epoch 28 until 2026-11-02 (tied with `v5_combined_france` at zero on the holdout; see below) |
+| Model | `v98r_resnet50_yemen` epoch 17, threshold 0.9 |
+
+!!! note "Retrained and rebuilt, published 1 January 2027"
+    The page now runs on a ResNet-50 trained as for a new atlas, on the 31 December
+    OpenStreetMap pull, with Sana'a held out. It finds 455 of 648 mapped installations of
+    500 m&sup2; and up there, against 398 for the general model. Verified rises from 277.5 MWp
+    and Best from 623.6 MWp, **mostly with new mapping**. Two plant outlines added on 27
+    December (1.22 and 0.35 km&sup2;) are priced as traced panels, because of who traced them,
+    and make up 283 MWp of the total; priced as whole sites they would be 79 MWp. Which applies
+    is open. 18 installations judged solar on the earlier run and still unmapped no longer
+    count and stay in the confirmed lead file. The new run's review pages are not yet judged.
+    Farm ground PV uses the same seven-area calibration as before, on the new detections.
+
+## Earlier revisions
+
+The notes below, and the sections after them, describe the runs published before 1 January 2027.
 
 !!! note "Revised on 10 November: large installations judged"
     Until 10 November this page read Best 586.2 MWp (90% 480 to 774). On 10 November the

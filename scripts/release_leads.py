@@ -165,8 +165,13 @@ SOURCES = {
     # Nigeria's atlas is the v95r retrain since 2026-12-30, on the 29 December OSM pull.
     "nigeria": {"pred": "data/predictions_nigeria_20261229/nigeria",
                 "osm": ["data/labels/nigeria_overpass_solar_pull20261229.parquet"]},
-    # Yemen's atlas is the v25 run (2026-11-02); data/predictions/yemen holds v13's.
-    "yemen": {"pred": "data/predictions_v25/yemen"},
+    # Egypt's, Morocco's and Yemen's atlases are the retrains published 2027-01-01, on the
+    # 31 December OSM pulls. `carry_confirmed`: the outlines of the earlier run a person had
+    # judged solar, which the new run's outlines carry no verdict for.
+    **{a: {"pred": f"data/predictions_{a}_20261231/{a}",
+           "osm": [f"data/labels/{a}_overpass_solar_pull20261231.parquet"],
+           "carry_confirmed": f"data/leads_reference/confirmed_20261231/{a}_pv_confirmed_leads.geojson"}
+       for a in ("egypt", "morocco", "yemen")},
     # Denmark's atlas is the localized ResNet-50 run (v37r) since 2026-11-19;
     # data/predictions/denmark holds the TerraMind v37 run's.
     "denmark": {"pred": "data/predictions_resnet_20261119/denmark"},
@@ -174,8 +179,8 @@ SOURCES = {
     # data/predictions/texas holds the TerraMind v39 run's. California stays on its TerraMind
     # v38 run: its ResNet (v38r) misses much of the state's largest parks.
     "texas": {"pred": "data/predictions_resnet_20261119/texas"},
-    "india": {}, "vietnam": {}, "zambia": {}, "egypt": {},
-    "south_africa": {}, "morocco": {}, "poland": {}, "namibia": {}, "turkiye": {}, "spain": {},
+    "india": {}, "vietnam": {}, "zambia": {},
+    "south_africa": {}, "poland": {}, "namibia": {}, "turkiye": {}, "spain": {},
     "belgium": {}, "italy": {}, "luxembourg": {}, "netherlands": {},
     "portugal": {},
 }
@@ -467,7 +472,24 @@ def build(aoi: str, src: dict, out: Path, min_distance_m: float) -> dict:
     # A person's verdict sorts what is left: solar to the confirmed file, not solar out of
     # every file, unsure and unjudged to the lead and blob files as before.
     verdict = leads["review_verdict"]
-    confirmed = write_confirmed(leads[verdict.eq("pv")], aoi, out, mapped_since)
+    judged = leads[verdict.eq("pv")]
+    carried_ids = None
+    if "carry_confirmed" in src:
+        # An earlier run's outlines judged solar, kept as confirmed leads while OpenStreetMap
+        # still lacks them; a new outline at the same place is not a second lead.
+        old = gpd.read_file(ROOT / src["carry_confirmed"])
+        open_ = np.asarray(new_lead_mask(old, mapped, min_distance_m))
+        mapped_since += int((~open_).sum())
+        old = old[open_].copy()
+        old["candidate_id"] = old["candidate_id"] + "-earlier"
+        again = ~np.asarray(new_lead_mask(leads, old, min_distance_m))
+        leads, verdict = leads[~again].copy(), verdict[~again]
+        judged = gpd.GeoDataFrame(pd.concat([leads[verdict.eq("pv")], old], ignore_index=True),
+                                  geometry="geometry", crs=leads.crs)
+        carried_ids = len(old)
+        print(f"  {aoi}: {carried_ids} earlier judged-solar outlines kept, "
+              f"{int(again.sum())} new outlines at the same places left out")
+    confirmed = write_confirmed(judged, aoi, out, mapped_since)
     no = verdict.isin(JUDGED_NOT_PV)
     blob = leads["area_m2"].to_numpy(float) > MAX_CANDIDATE_M2
     judged_not_pv = {"leads": int((no & ~blob).sum()), "blobs": int((no & blob).sum())}

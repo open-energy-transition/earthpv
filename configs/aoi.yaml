@@ -463,19 +463,13 @@ aois:
     # constant, as a site (labels.panel_traced; prepare_national_osm_solar.py writes it as
     # `panel_traced`, groundclf prices calibration areas with it).
     osm_panel_tracers: [relaxxe]
-    # Val holdout = 'Amran Governorate (geoBoundaries ADM1), 47 cells, chosen by
-    # scripts/pick_val_region.py from the label map before training: 21 of
-    # 1465 dissolved >= 400 m2 positives (1.4%); the largest
-    # region (Al Hudaydah Governorate, 1434) is never the holdout.
+    # Val holdout = Sanʿaʾ (geoBoundaries ADM1), 6 cells, chosen by
+    # scripts/pick_val_region.py from the label map before training: 428 of
+    # 2747 dissolved >= 400 m2 positives (15.6%); the largest
+    # region (Al Hudaydah Governorate, 1596) is never the holdout.
     val_tiles: [
-      "0017_0041", "0017_0042", "0018_0034", "0018_0035", "0018_0039", "0018_0040", "0018_0041", "0018_0042",
-      "0019_0034", "0019_0035", "0019_0036", "0019_0037", "0019_0038", "0019_0039", "0019_0040", "0019_0041",
-      "0019_0042", "0020_0034", "0020_0035", "0020_0036", "0020_0037", "0020_0038", "0020_0039", "0020_0040",
-      "0020_0041", "0020_0042", "0021_0035", "0021_0036", "0021_0037", "0021_0038", "0021_0039", "0021_0040",
-      "0021_0041", "0021_0042", "0022_0035", "0022_0036", "0022_0037", "0022_0038", "0022_0039", "0022_0040",
-      "0022_0041", "0022_0042", "0022_0043", "0023_0037", "0023_0038", "0023_0039", "0024_0039",
+      "0023_0032", "0023_0033", "0024_0031", "0024_0032", "0024_0033", "0024_0034",
     ]
-
   # South Africa: Apr-Sep is the dry season for the summer-rainfall interior where most
   # people live; the Western Cape's winter rain is handled by the least-cloudy selection.
   # Prince Edward Islands excluded by the bbox.

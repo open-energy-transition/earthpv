@@ -104,11 +104,17 @@ yemen:
       data: the arrays mapped from the first model's leads
       what: >-
         docs/results/yemen.md: v25 trained on the pull holding 827 features mapped from v13's leads.
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-12-31"
+      model: v98r_resnet50_yemen
+      data: a newer OpenStreetMap pull
+      what: >-
+        docs/results/yemen.md: retrained on the 31 December pull.
   quality:
     outlines: >-
-      Against every mapped array of 400 m&sup2; and up, at equal pixel precision with the
-      model before it, it finds 15% (13% before): small arrays beside fields stay out of
-      reach.
+      In a region held out from training it finds 455 of 648 mapped installations of
+      500 m&sup2; and up, against 398 for the general model.
     farm_small: >-
       Finds 60% of the arrays in one region's farm areas and 6 to 50% in the other areas, so
       each region is priced with its own ratio.
@@ -165,6 +171,17 @@ egypt:
       used: false
       what: >-
         data/models/v20_combined_egypt_hardneg; not shipped, docs/open-questions.md 19.
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-12-29"
+      model: v96r_resnet50_egypt
+      data: a newer OpenStreetMap pull
+      what: >-
+        docs/results/egypt.md: retrained on the late December pull.
+  quality:
+    outlines: >-
+      In a region held out from training it finds 40 of 70 mapped installations of
+      500 m&sup2; and up, against 35 for the general model.
 
 texas:
   turns:
@@ -208,3 +225,18 @@ washington:
 
 argentina:
   model_status: untrained
+
+morocco:
+  turns:
+    - lane: outlines
+      sizes: [very_large, large, mid]
+      date: "2026-12-30"
+      model: v97r_resnet50_morocco
+      data: a newer OpenStreetMap pull
+      what: >-
+        docs/results/morocco.md: retrained on the late December pull.
+  quality:
+    outlines: >-
+      In a region held out from training it finds 1,554 of 1,583 mapped installations of
+      500 m&sup2; and up, level with the general model, which finds 1,569.
+

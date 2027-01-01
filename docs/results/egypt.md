@@ -14,11 +14,25 @@ Interactive: [Egypt PV evidence atlas](../atlas-egypt.md).
 
 | | |
 | --- | --- |
-| Verified | **3,315.1 MWp** (90% 2,314 to 4,789) |
-| Best estimate | **3,848.7 MWp** (90% 3,371 to 4,968) |
+| Verified | **3,352.3 MWp** (90% 2,345 to 4,835) |
+| Best estimate | **3,414.9 MWp** (90% 3,004 to 4,877) |
 | Grid | 946 cells of 0.1&deg;, 27 governorates (geoBoundaries) |
 | Imagery | Sentinel-2 L2A, April to September 2026 |
-| Model | `v12_combined_egypt` epoch 16, localized (it beat `v5_combined_france` on the holdout; see below) |
+| Model | `v96r_resnet50_egypt`, average of epochs 17 and 25, threshold 0.95 |
+
+!!! note "Retrained and rebuilt, published 1 January 2027"
+    The page now runs on a ResNet-50 retrained on the late December OpenStreetMap pull. On a
+    held-out region it finds 40 of 70 mapped installations of 500 m&sup2; and up, against 35 for
+    the general model. Verified rises from 3,315.1 MWp with newer mapping. **Best falls from
+    3,848.7 MWp mainly because human review does not carry over to a new model's outlines:**
+    9 installations judged solar on the earlier run and still unmapped (8.46 km&sup2;, roughly
+    420 MWp) no longer count. They stay in the confirmed lead file, and count again once mapped.
+    The new run's review pages are not yet judged. The density check fails for Aswan and New
+    Valley, where one cell of ground-mount dominates the governorate.
+
+## Earlier revisions
+
+The notes below, and the sections after them, describe the runs published before 1 January 2027.
 
 !!! note "Revised on 10 November: large installations judged"
     Until 10 November this page read Best 3,809.9 MWp (90% 3,328 to 4,963). On 10 November the

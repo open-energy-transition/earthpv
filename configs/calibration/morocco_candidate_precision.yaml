@@ -1,6 +1,6 @@
 aoi: morocco
 status: interim-mapped-only
-derived: '2026-10-19'
+derived: '2026-12-31'
 min_distance_m: 100.0
 false_floor: 0.087
 false_n: 69
@@ -20,9 +20,9 @@ bin_edges_m2:
 - 50000.0
 bins:
 - label: <100
-  n_candidates: 21
-  n_mapped: 1
-  mapped_frac: 0.0476
+  n_candidates: 19
+  n_mapped: 0
+  mapped_frac: 0.0
   sensitivity: 0.025
   sensitivity_source: study
   sensitivity_study: 0.025
@@ -38,13 +38,13 @@ bins:
   recall_matched: 0
   recall: null
   recall_source: none
-  p_real: 0.0476
-  p_real_lo: 0.0084
-  p_real_hi: 0.1698
+  p_real: 0.0
+  p_real_lo: 0.0001
+  p_real_hi: 0.096
 - label: 100-500
-  n_candidates: 84
-  n_mapped: 1
-  mapped_frac: 0.0119
+  n_candidates: 77
+  n_mapped: 6
+  mapped_frac: 0.0779
   sensitivity: 0.088
   sensitivity_source: study
   sensitivity_study: 0.088
@@ -60,13 +60,13 @@ bins:
   recall_matched: 0
   recall: null
   recall_source: none
-  p_real: 0.0119
-  p_real_lo: 0.0022
-  p_real_hi: 0.0455
+  p_real: 0.0779
+  p_real_lo: 0.0383
+  p_real_hi: 0.1402
 - label: 500-1k
-  n_candidates: 59
-  n_mapped: 0
-  mapped_frac: 0.0
+  n_candidates: 70
+  n_mapped: 8
+  mapped_frac: 0.1143
   sensitivity: 0.162
   sensitivity_source: study
   sensitivity_study: 0.162
@@ -82,13 +82,13 @@ bins:
   recall_matched: 0
   recall: null
   recall_source: none
-  p_real: 0.0
-  p_real_lo: 0.0
-  p_real_hi: 0.0315
+  p_real: 0.1143
+  p_real_lo: 0.0637
+  p_real_hi: 0.1892
 - label: 1k-5k
-  n_candidates: 219
-  n_mapped: 2
-  mapped_frac: 0.0091
+  n_candidates: 227
+  n_mapped: 55
+  mapped_frac: 0.2423
   sensitivity: 0.306
   sensitivity_source: study
   sensitivity_study: 0.306
@@ -104,13 +104,13 @@ bins:
   recall_matched: 0
   recall: null
   recall_source: none
-  p_real: 0.0091
-  p_real_lo: 0.0028
-  p_real_hi: 0.0248
+  p_real: 0.2423
+  p_real_lo: 0.1964
+  p_real_hi: 0.2912
 - label: 5k-50k
-  n_candidates: 226
-  n_mapped: 9
-  mapped_frac: 0.0398
+  n_candidates: 173
+  n_mapped: 49
+  mapped_frac: 0.2832
   sensitivity: 0.293
   sensitivity_source: study
   sensitivity_study: 0.293
@@ -126,13 +126,13 @@ bins:
   recall_matched: 0
   recall: null
   recall_source: none
-  p_real: 0.0398
-  p_real_lo: 0.0232
-  p_real_hi: 0.0656
+  p_real: 0.2832
+  p_real_lo: 0.2288
+  p_real_hi: 0.3421
 - label: '>50k'
-  n_candidates: 50
-  n_mapped: 9
-  mapped_frac: 0.18
+  n_candidates: 26
+  n_mapped: 12
+  mapped_frac: 0.4615
   sensitivity: 0.261
   sensitivity_source: study
   sensitivity_study: 0.261
@@ -148,9 +148,9 @@ bins:
   recall_matched: 0
   recall: null
   recall_source: none
-  p_real: 0.18
-  p_real_lo: 0.1051
-  p_real_hi: 0.2836
+  p_real: 0.4615
+  p_real_lo: 0.3093
+  p_real_hi: 0.6206
 provenance: 'p_real(b) = mapped_frac(b) + (1-mapped_frac(b)) * p_u(b); p_u from manual
   review of unmapped candidates where sampled (n>=20), else glint inversion p_u(b)
   = clip((v_b - f)/(S_b - f), 0, 1). S from the 500-target study on OSM-confirmed
@@ -168,6 +168,86 @@ provenance: 'p_real(b) = mapped_frac(b) + (1-mapped_frac(b)) * p_u(b); p_u from 
 placement_bins:
   rooftop:
   - label: <100
+    n_candidates: 6
+    n_mapped: 0
+    mapped_frac: 0.0
+    p_unmapped: 0.0
+    p_unmapped_source: inherited-from-pooled
+    manual_n: 0
+    manual_real: 0
+    p_real: 0.0
+    recall_n: 0
+    recall_matched: 0
+    recall: null
+    recall_source: none
+    sensitivity: 0.025
+    p_real_lo: 0.0003
+    p_real_hi: 0.2589
+  - label: 100-500
+    n_candidates: 19
+    n_mapped: 3
+    mapped_frac: 0.1579
+    p_unmapped: 0.0
+    p_unmapped_source: inherited-from-pooled
+    manual_n: 0
+    manual_real: 0
+    p_real: 0.1579
+    recall_n: 0
+    recall_matched: 0
+    recall: null
+    recall_source: none
+    sensitivity: 0.088
+    p_real_lo: 0.0594
+    p_real_hi: 0.3192
+  - label: 500-1k
+    n_candidates: 28
+    n_mapped: 6
+    mapped_frac: 0.2143
+    p_unmapped: 0.0
+    p_unmapped_source: inherited-from-pooled
+    manual_n: 0
+    manual_real: 0
+    p_real: 0.2143
+    recall_n: 0
+    recall_matched: 0
+    recall: null
+    recall_source: none
+    sensitivity: 0.162
+    p_real_lo: 0.1117
+    p_real_hi: 0.3592
+  - label: 1k-5k
+    n_candidates: 81
+    n_mapped: 29
+    mapped_frac: 0.358
+    p_unmapped: 0.0
+    p_unmapped_source: inherited-from-pooled
+    manual_n: 0
+    manual_real: 0
+    p_real: 0.358
+    recall_n: 0
+    recall_matched: 0
+    recall: null
+    recall_source: none
+    sensitivity: 0.306
+    p_real_lo: 0.2763
+    p_real_hi: 0.448
+  - label: 5k-50k
+    n_candidates: 47
+    n_mapped: 16
+    mapped_frac: 0.3404
+    p_unmapped: 0.0
+    p_unmapped_source: inherited-from-pooled
+    manual_n: 0
+    manual_real: 0
+    p_real: 0.3404
+    recall_n: 0
+    recall_matched: 0
+    recall: null
+    recall_source: none
+    sensitivity: 0.293
+    p_real_lo: 0.2355
+    p_real_hi: 0.4602
+  - label: '>50k'
     n_candidates: 0
     n_mapped: 0
     mapped_frac: 0.0
@@ -180,93 +260,45 @@ placement_bins:
     recall_matched: 0
     recall: null
     recall_source: none
-    sensitivity: 0.025
+    sensitivity: 0.261
     p_real_lo: 0.0
     p_real_hi: 0.0
-  - label: 100-500
-    n_candidates: 9
+  ground:
+  - label: <100
+    n_candidates: 13
     n_mapped: 0
     mapped_frac: 0.0
     p_unmapped: 0.0
-    p_unmapped_source: inherited-from-pooled
+    p_unmapped_source: interim-mapped-only-by-placement
     manual_n: 0
     manual_real: 0
     p_real: 0.0
+    recall_n: 0
+    recall_matched: 0
+    recall: null
+    recall_source: none
+    sensitivity: 0.025
+    p_real_lo: 0.0001
+    p_real_hi: 0.1339
+  - label: 100-500
+    n_candidates: 58
+    n_mapped: 3
+    mapped_frac: 0.0517
+    p_unmapped: 0.0
+    p_unmapped_source: interim-mapped-only-by-placement
+    manual_n: 0
+    manual_real: 0
+    p_real: 0.0517
     recall_n: 0
     recall_matched: 0
     recall: null
     recall_source: none
     sensitivity: 0.088
-    p_real_lo: 0.0002
-    p_real_hi: 0.1829
+    p_real_lo: 0.019
+    p_real_hi: 0.1127
   - label: 500-1k
-    n_candidates: 2
-    n_mapped: 0
-    mapped_frac: 0.0
-    p_unmapped: 0.0
-    p_unmapped_source: inherited-from-pooled
-    manual_n: 0
-    manual_real: 0
-    p_real: 0.0
-    recall_n: 0
-    recall_matched: 0
-    recall: null
-    recall_source: none
-    sensitivity: 0.162
-    p_real_lo: 0.0009
-    p_real_hi: 0.5668
-  - label: 1k-5k
-    n_candidates: 28
-    n_mapped: 0
-    mapped_frac: 0.0
-    p_unmapped: 0.0
-    p_unmapped_source: inherited-from-pooled
-    manual_n: 0
-    manual_real: 0
-    p_real: 0.0
-    recall_n: 0
-    recall_matched: 0
-    recall: null
-    recall_source: none
-    sensitivity: 0.306
-    p_real_lo: 0.0001
-    p_real_hi: 0.0627
-  - label: 5k-50k
-    n_candidates: 40
-    n_mapped: 0
-    mapped_frac: 0.0
-    p_unmapped: 0.0
-    p_unmapped_source: inherited-from-pooled
-    manual_n: 0
-    manual_real: 0
-    p_real: 0.0
-    recall_n: 0
-    recall_matched: 0
-    recall: null
-    recall_source: none
-    sensitivity: 0.293
-    p_real_lo: 0.0
-    p_real_hi: 0.048
-  - label: '>50k'
-    n_candidates: 3
-    n_mapped: 0
-    mapped_frac: 0.0
-    p_unmapped: 0.0
-    p_unmapped_source: inherited-from-pooled
-    manual_n: 0
-    manual_real: 0
-    p_real: 0.0
-    recall_n: 0
-    recall_matched: 0
-    recall: null
-    recall_source: none
-    sensitivity: 0.261
-    p_real_lo: 0.0006
-    p_real_hi: 0.4446
-  ground:
-  - label: <100
-    n_candidates: 21
-    n_mapped: 1
+    n_candidates: 42
+    n_mapped: 2
     mapped_frac: 0.0476
     p_unmapped: 0.0
     p_unmapped_source: interim-mapped-only-by-placement
@@ -277,98 +309,54 @@ placement_bins:
     recall_matched: 0
     recall: null
     recall_source: none
-    sensitivity: 0.025
-    p_real_lo: 0.0089
-    p_real_hi: 0.1745
-  - label: 100-500
-    n_candidates: 75
-    n_mapped: 1
-    mapped_frac: 0.0133
-    p_unmapped: 0.0
-    p_unmapped_source: interim-mapped-only-by-placement
-    manual_n: 0
-    manual_real: 0
-    p_real: 0.0133
-    recall_n: 0
-    recall_matched: 0
-    recall: null
-    recall_source: none
-    sensitivity: 0.088
-    p_real_lo: 0.0024
-    p_real_hi: 0.0499
-  - label: 500-1k
-    n_candidates: 57
-    n_mapped: 0
-    mapped_frac: 0.0
-    p_unmapped: 0.0
-    p_unmapped_source: interim-mapped-only-by-placement
-    manual_n: 0
-    manual_real: 0
-    p_real: 0.0
-    recall_n: 0
-    recall_matched: 0
-    recall: null
-    recall_source: none
     sensitivity: 0.162
-    p_real_lo: 0.0
-    p_real_hi: 0.0313
+    p_real_lo: 0.014
+    p_real_hi: 0.123
   - label: 1k-5k
-    n_candidates: 191
-    n_mapped: 1
-    mapped_frac: 0.0052
+    n_candidates: 146
+    n_mapped: 24
+    mapped_frac: 0.1644
     p_unmapped: 0.0
     p_unmapped_source: interim-mapped-only-by-placement
     manual_n: 0
     manual_real: 0
-    p_real: 0.0052
+    p_real: 0.1644
     recall_n: 0
     recall_matched: 0
     recall: null
     recall_source: none
     sensitivity: 0.306
-    p_real_lo: 0.001
-    p_real_hi: 0.0205
+    p_real_lo: 0.1193
+    p_real_hi: 0.2191
   - label: 5k-50k
-    n_candidates: 186
-    n_mapped: 8
-    mapped_frac: 0.043
+    n_candidates: 126
+    n_mapped: 25
+    mapped_frac: 0.1984
     p_unmapped: 0.0
     p_unmapped_source: interim-mapped-only-by-placement
     manual_n: 0
     manual_real: 0
-    p_real: 0.043
+    p_real: 0.1984
     recall_n: 0
     recall_matched: 0
     recall: null
     recall_source: none
     sensitivity: 0.293
-    p_real_lo: 0.0233
-    p_real_hi: 0.0724
+    p_real_lo: 0.1444
+    p_real_hi: 0.26
   - label: '>50k'
-    n_candidates: 47
-    n_mapped: 9
-    mapped_frac: 0.1915
+    n_candidates: 26
+    n_mapped: 12
+    mapped_frac: 0.4615
     p_unmapped: 0.0
     p_unmapped_source: interim-mapped-only-by-placement
     manual_n: 0
     manual_real: 0
-    p_real: 0.1915
+    p_real: 0.4615
     recall_n: 0
     recall_matched: 0
     recall: null
     recall_source: none
     sensitivity: 0.261
-    p_real_lo: 0.1136
-    p_real_hi: 0.2983
-oversize_review:
-  derived: '2026-11-04'
-  reviewer: owner, 2026-11-03, every queued outline on the disk review page
-  review_csv: results/morocco_oversize_review/review.csv
-  population: model-drawn outlines above max_candidate_m2 with no mapped solar within
-    min_distance_m of them (export.new_lead_mask)
-  max_candidate_m2: 100000.0
-  min_distance_m: 100.0
-  mapped_reference: data/labels/morocco_overpass_solar.parquet
-  n_outlines: 40
-  n_judged: 40
-  n_pv: 1
+    p_real_lo: 0.3082
+    p_real_hi: 0.618

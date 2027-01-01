@@ -363,24 +363,24 @@
     "egypt": {
       "file": "egypt_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/egypt_pv_polygons.parquet",
-      "size_bytes": 357556,
+      "size_bytes": 387484,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
-      "n_model": 1202,
-      "n_model_leads": 1149,
-      "n_model_reviewed": 192,
-      "n_osm": 687,
+      "made": "2027-01-01",
+      "n_model": 1205,
+      "n_model_leads": 1024,
+      "n_model_reviewed": 0,
+      "n_osm": 918,
       "n_osm_csp": 0,
-      "osm_as_of": "2026-10-05",
+      "osm_as_of": "2026-12-26",
       "min_distance_m": 100,
       "sources": {
-        "n_candidates": 1218,
-        "n_outside": 16,
-        "pred": "data/predictions/egypt",
+        "n_candidates": 1216,
+        "n_outside": 11,
+        "pred": "data/predictions_egypt_20261231/egypt",
         "raw_osm": [
-          "data/labels/egypt_overpass_solar.parquet"
+          "data/labels/egypt_overpass_solar_pull20261231.parquet"
         ],
-        "raw_osm_as_of": "2026-10-05",
+        "raw_osm_as_of": "2026-12-26",
         "osm_solar": "data/labels/egypt_national_osm_solar.parquet"
       }
     },
@@ -915,24 +915,24 @@
     "morocco": {
       "file": "morocco_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/morocco_pv_polygons.parquet",
-      "size_bytes": 331163,
+      "size_bytes": 342576,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
-      "n_model": 702,
-      "n_model_leads": 680,
-      "n_model_reviewed": 40,
-      "n_osm": 981,
+      "made": "2027-01-01",
+      "n_model": 619,
+      "n_model_leads": 490,
+      "n_model_reviewed": 0,
+      "n_osm": 1194,
       "n_osm_csp": 3,
-      "osm_as_of": "2026-09-16",
+      "osm_as_of": "2026-12-26",
       "min_distance_m": 100,
       "sources": {
-        "n_candidates": 709,
-        "n_outside": 7,
-        "pred": "data/predictions/morocco",
+        "n_candidates": 630,
+        "n_outside": 11,
+        "pred": "data/predictions_morocco_20261231/morocco",
         "raw_osm": [
-          "data/labels/morocco_overpass_solar.parquet"
+          "data/labels/morocco_overpass_solar_pull20261231.parquet"
         ],
-        "raw_osm_as_of": "2026-09-16",
+        "raw_osm_as_of": "2026-12-26",
         "osm_solar": "data/labels/morocco_national_osm_solar.parquet"
       }
     },
@@ -1539,25 +1539,25 @@
     "yemen": {
       "file": "yemen_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/yemen_pv_polygons.parquet",
-      "size_bytes": 697432,
+      "size_bytes": 921675,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
-      "n_model": 1999,
-      "n_model_leads": 1723,
-      "n_model_reviewed": 111,
-      "n_osm": 4135,
+      "made": "2027-01-01",
+      "n_model": 3907,
+      "n_model_leads": 2890,
+      "n_model_reviewed": 0,
+      "n_osm": 4975,
       "n_osm_csp": 0,
-      "osm_as_of": "2026-10-31",
+      "osm_as_of": "2026-12-29",
       "min_distance_m": 100,
       "sources": {
-        "n_candidates": 2002,
-        "n_outside": 3,
-        "pred": "data/predictions_v25/yemen",
+        "n_candidates": 3907,
+        "n_outside": 0,
+        "pred": "data/predictions_yemen_20261231/yemen",
         "raw_osm": [
-          "data/labels/yemen_overpass_solar.parquet"
+          "data/labels/yemen_overpass_solar_pull20261231.parquet"
         ],
-        "raw_osm_as_of": "2026-10-31",
-        "osm_solar": "/home/tobi/earthpv_data/predictions_v25/yemen/yemen_national_osm_solar_20261101.parquet"
+        "raw_osm_as_of": "2026-12-29",
+        "osm_solar": "data/labels/yemen_national_osm_solar.parquet"
       }
     },
     "zambia": {

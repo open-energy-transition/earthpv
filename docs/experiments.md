@@ -203,6 +203,9 @@ repository; nothing was deleted on failure.
 | The Ceiling tier | <span class="outcome open">superseded</span> | A threshold change roughly doubled it with no new validation, so it stopped bounding anything. |
 | National dashboard bundle | <span class="outcome open">superseded</span> | Replaced by plain per-artifact result pages; the CLI still works. |
 | Nigeria retrain on the 29 December map (`v95r`) | <span class="outcome works">shipped</span> | Holdout installations of 500 m² and up 100 of 117 against 87, at lower pixel precision (0.71 against 0.80); Best 164.8 to 227.5 MWp, partly newer mapping. |
+| Yemen retrain as a new atlas (`v98r`, ResNet-50) | <span class="outcome works">shipped</span> | Sana'a holdout installations of 500 m² and up 455 of 648 against 398; Best 623.6 to 909.7 MWp, mostly newer mapping, 283 MWp of it two plant outlines priced as traced panels (open). |
+| Morocco retrain on the December map (`v97r`) | <span class="outcome works">shipped</span> | Tie with the general model on a holdout both nearly saturate (1,554 against 1,569 of 1,583); Best 935.1 to 1,030.1 MWp, mostly newer mapping. |
+| Egypt retrain on the December map (`v96r`) | <span class="outcome works">shipped</span> | Holdout installations of 500 m² and up 40 of 70 against 35; the first checkpoint pick failed the whole-cell guard and an average of two epochs passed. Best falls 3,848.7 to 3,414.9 MWp, mainly because earlier review verdicts do not apply to new outlines. |
 
 ## What worked, and why
 
