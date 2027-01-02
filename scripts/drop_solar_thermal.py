@@ -78,6 +78,18 @@ KNOWN_THERMAL = {
     },
 }
 
+# The opposite mistake: photovoltaic installations whose method tag says `thermal`. They stay
+# PV in every mode. Add one here only on evidence, and fix the tag in OpenStreetMap too.
+_PHL_PANELS = "Philippines: generator:type names photovoltaic panels; added 2027-01-02"
+KNOWN_PV = {
+    "osm-relation/17337525": "Gigasol Alaminos Solar Power Plant, Philippines: a 120 MW "
+                             "photovoltaic plant tagged plant:method=thermal; added 2027-01-02",
+    "osm-way/1564532351": _PHL_PANELS,
+    "osm-way/1564532352": _PHL_PANELS,
+    "osm-way/1564532353": _PHL_PANELS,
+    "osm-way/1569171893": _PHL_PANELS,
+}
+
 
 def thermal_ids(bbox, timeout: int = 300, tile_deg: float = 5.0) -> dict[str, dict]:
     """Country-sized boxes are split into tiles of at most `tile_deg`: one query over
@@ -120,6 +132,8 @@ def _classify(elements) -> dict[str, dict]:
     out = {}
     for e in elements:
         t = e.get("tags", {})
+        if f"osm-{e['type']}/{e['id']}" in KNOWN_PV:
+            continue
         method = (t.get("generator:method", "") + ";" + t.get("plant:method", "")).lower()
         if "photovoltaic" in method:
             continue   # hybrid: keep

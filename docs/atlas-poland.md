@@ -59,6 +59,7 @@ hide:
       <option value="../atlas-north-macedonia/">North Macedonia</option>
       <option value="../atlas-norway/">Norway</option>
       <option value="../atlas-oregon/">Oregon</option>
+      <option value="../atlas-philippines/">Philippines</option>
       <option value="../atlas-poland/" selected aria-current="page">Poland</option>
       <option value="../atlas-portugal/">Portugal</option>
       <option value="../atlas-romania/">Romania</option>
@@ -135,6 +136,7 @@ hide:
     <a href="../atlas-north-macedonia/">North Macedonia</a>
     <a href="../atlas-norway/">Norway</a>
     <a href="../atlas-oregon/">Oregon</a>
+    <a href="../atlas-philippines/">Philippines</a>
     <span aria-current="page">Poland</span>
     <a href="../atlas-portugal/">Portugal</a>
     <a href="../atlas-romania/">Romania</a>

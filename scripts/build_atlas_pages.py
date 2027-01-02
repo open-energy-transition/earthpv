@@ -112,6 +112,7 @@ ATLASES = [
     ("atlas-north-macedonia", "North Macedonia", "north_macedonia_pv_evidence_atlas.html", None),
     ("atlas-norway", "Norway", "norway_pv_evidence_atlas.html", None),
     ("atlas-oregon", "Oregon", "oregon_pv_evidence_atlas.html", None),
+    ("atlas-philippines", "Philippines", "philippines_pv_evidence_atlas.html", None),
     ("atlas-poland", "Poland", "poland_pv_evidence_atlas.html", None),
     ("atlas-portugal", "Portugal", "portugal_pv_evidence_atlas.html", None),
     ("atlas-romania", "Romania", "romania_pv_evidence_atlas.html", None),

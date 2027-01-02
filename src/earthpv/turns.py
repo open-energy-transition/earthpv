@@ -47,8 +47,8 @@ def _read(path: str, mtime: float) -> dict:
             raise ValueError(f"{path}: {aoi}: unknown key(s) {sorted(unknown)}")
         if entry.get("model_status") not in (None, *STATUSES):
             raise ValueError(f"{path}: {aoi}: model_status must be one of {STATUSES}")
-        if set(entry.get("quality") or {}) - set(LANES):
-            raise ValueError(f"{path}: {aoi}: quality keys must be among {LANES}")
+        if set(entry.get("quality") or {}) - {*LANES, "held_out"}:
+            raise ValueError(f"{path}: {aoi}: quality keys must be among {LANES} or held_out")
         for t in entry.get("turns") or []:
             lane, sizes = t.get("lane"), t.get("sizes") or []
             if (set(t) - {"lane", "sizes", "date", "model", "data", "used", "what"} or lane not in LANES
@@ -164,7 +164,12 @@ def _outdated(aoi: str, decision: dict) -> bool:
 
 
 def _held_out(aoi: str) -> str:
-    """The shipped model's score on the held-out region, or '' where none is on record."""
+    """The shipped model's score on the held-out region, or '' where none is on record.
+    The ledger's `quality: held_out` replaces the sentence where the record's own counts would
+    mislead (Philippines: panel rows of a few parks, repeated over overlapping chips)."""
+    own = (entry(aoi).get("quality") or {}).get("held_out")
+    if own:
+        return own
     d = _decision(aoi)
     if _outdated(aoi, d):
         return ""
@@ -196,7 +201,7 @@ def _held_out(aoi: str) -> str:
 def _bucket(aoi: str, name: str) -> str:
     """Held-out recall in one size bucket of the shipped model."""
     d = _decision(aoi)
-    if _outdated(aoi, d):
+    if _outdated(aoi, d) or (entry(aoi).get("quality") or {}).get("held_out"):
         return ""
     root = (d.get("scores") or {}).get(d.get("winner")) or {}
     m = root.get("matched") or root

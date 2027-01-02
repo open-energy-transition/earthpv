@@ -1128,6 +1128,30 @@
         "osm_solar": "data/labels/pakistan_overpass_solar.parquet"
       }
     },
+    "philippines": {
+      "file": "philippines_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/philippines_pv_polygons.parquet",
+      "size_bytes": 1880986,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2027-01-02",
+      "n_model": 6609,
+      "n_model_leads": 6312,
+      "n_model_reviewed": 53,
+      "n_osm": 8757,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-12-18",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 6639,
+        "n_outside": 30,
+        "pred": "data/predictions/philippines",
+        "raw_osm": [
+          "data/labels/philippines_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-12-18",
+        "osm_solar": "data/labels/philippines_national_osm_solar.parquet"
+      }
+    },
     "poland": {
       "file": "poland_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/poland_pv_polygons.parquet",

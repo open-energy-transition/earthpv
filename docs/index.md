@@ -1,7 +1,7 @@
 ---
 title: Electrify Earth
 template: landing.html
-n_atlases: 68
+n_atlases: 69
 search:
   exclude: true
 ---
@@ -57,6 +57,7 @@ search:
 - [Norway](atlas-norway.md){ data-iso="NOR" }
 - [Oregon](atlas-oregon.md){ data-iso="USA" }
 - [Pakistan](atlas.md){ data-iso="PAK" }
+- [Philippines](atlas-philippines.md){ data-iso="PHL" }
 - [Poland](atlas-poland.md){ data-iso="POL" }
 - [Portugal](atlas-portugal.md){ data-iso="PRT" }
 - [Romania](atlas-romania.md){ data-iso="ROU" }

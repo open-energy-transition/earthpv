@@ -74,6 +74,7 @@ counts for the reviews come from `pixi run blob-review status` / `large-review s
 | Cambodia | `v28_resnet50_south_africa` (general) at 0.3 | first iteration (2026-12-30), reviews open; no region qualifies as a holdout; check-density FAILS 3 regions, see docs/results/cambodia.md; data on datatrav |
 | Laos | `v28_resnet50_south_africa` (general) at 0.3 | first iteration (2026-12-30), reviews open; no region qualifies as a holdout; OSM holds 6 features; data on datatrav |
 | Myanmar | `v92r_resnet50_myanmar` ep 12 at 0.1 | first iteration (2026-12-30), reviews open; holdout test has only 5 installations; `_rings` crashed on a line in a region geometry (fixed); data on datatrav |
+| Philippines | `v93r_resnet50_philippines` ep 23 at 0.004 | published 2027-01-02, blob review done (53 of 53, 38 solar), large review open; tied v28 on Central Luzon; check-density fails regions, see docs/results/philippines.md; Gigasol Alaminos and four panels mis-tagged thermal in OSM are in `drop_solar_thermal.KNOWN_PV`; Meralco Terra Solar is about 1,100 MWp of Verified; data on datatrav |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that

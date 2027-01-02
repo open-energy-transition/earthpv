@@ -55,7 +55,7 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts"))
 
 from drop_solar_thermal import (  # noqa: E402
-    KNOWN_THERMAL, _classify, thermal_ids, thermal_ids_by_id,
+    KNOWN_PV, KNOWN_THERMAL, _classify, thermal_ids, thermal_ids_by_id,
 )
 from earthpv import solar_thermal as st  # noqa: E402
 from earthpv.config import Settings  # noqa: E402
@@ -133,6 +133,8 @@ def collect_tags(aoi: str, ids: set[str], labels_dir: Path, by_id: bool,
     for i, entry in KNOWN_THERMAL.items():
         if i in ids:
             tags[i] = {k: v for k, v in entry.items() if k != "note"}
+    for i in KNOWN_PV:  # also when an earlier run recorded or cached it
+        tags.pop(i, None)
     log.info("%s: %d thermal elements (%d from this scan, %d recorded earlier)",
              aoi, len(tags), len(fresh), len(tags) - len(fresh))
     return tags

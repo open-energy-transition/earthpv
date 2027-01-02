@@ -24,6 +24,7 @@
 #     model_status: localized | general | pooled | neighbour | untrained   # where no decision file says
 #     quality:                      # shown on the page; only for what no other file records
 #       outlines: <sentence>
+#       held_out: <sentence>       # replaces the held-out counts where they would mislead
 #       rooftops_small: <sentence>
 #       farm_small: <sentence>
 #
@@ -240,3 +241,10 @@ morocco:
       In a region held out from training it finds 1,554 of 1,583 mapped installations of
       500 m&sup2; and up, level with the general model, which finds 1,569.
 
+philippines:
+  quality:
+    held_out: >-
+      On Central Luzon, held out from training, it ties with the general model: both find nearly
+      every mapped outline of 500 m&sup2; and up, and both overlap the mapped panels with a pixel
+      IoU of 0.71. Most of those outlines are single panel rows inside a few solar parks, so the
+      test says little about separate roofs.

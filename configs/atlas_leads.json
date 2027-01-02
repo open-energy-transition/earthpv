@@ -2264,6 +2264,66 @@
         "size_bytes": 5635133
       }
     },
+    "philippines": {
+      "file": "philippines_pv_new_leads.geojson",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/philippines_pv_new_leads.geojson",
+      "n": 5187,
+      "size_bytes": 5275557,
+      "osm_as_of": "2026-12-18",
+      "min_distance_m": 100,
+      "made": "2027-01-02",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 141,
+        "review": 185,
+        "no_dem": 5
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 931
+      },
+      "blue": {
+        "index_min": 0.1,
+        "flagged": 1088
+      },
+      "blobs": {
+        "file": "philippines_pv_blob_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/philippines_pv_blob_leads.geojson",
+        "n": 0,
+        "size_bytes": 208,
+        "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "philippines_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/philippines_pv_confirmed_leads.geojson",
+        "n": 38,
+        "size_bytes": 338973,
+        "n_solar_farm": 38,
+        "n_large_installation": 0,
+        "area_m2": 24178001.5,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 15
+      },
+      "since_last": {
+        "file": "philippines_pv_since_last_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/philippines_pv_since_last_leads.geojson",
+        "n": 5225,
+        "size_bytes": 5912151,
+        "previous": null
+      },
+      "all": {
+        "file": "philippines_pv_all_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/philippines_pv_all_leads.geojson",
+        "n": 5225,
+        "size_bytes": 5912144
+      }
+    },
     "poland": {
       "file": "poland_pv_new_leads.geojson",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/poland_pv_new_leads.geojson",

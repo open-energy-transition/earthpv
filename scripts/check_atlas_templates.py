@@ -150,6 +150,7 @@ PUBLISHED = {
     "tunisia_pv_evidence_atlas.html": ("tunisia", "Tunisia"),
     "argentina_pv_evidence_atlas.html": ("argentina", "Argentina"),
     "singapore_pv_evidence_atlas.html": ("singapore", "Singapore"),
+    "philippines_pv_evidence_atlas.html": ("philippines", "Philippines"),
     "myanmar_pv_evidence_atlas.html": ("myanmar", "Myanmar"),
     "laos_pv_evidence_atlas.html": ("laos", "Laos"),
     "cambodia_pv_evidence_atlas.html": ("cambodia", "Cambodia"),
