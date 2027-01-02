@@ -26,8 +26,8 @@ three; OpenStreetMap sits at the hub, because everything people map goes in ther
 back out as counted capacity and as training labels. Each turn leaves the map more complete,
 the models more local and the estimate better measured.
 
-![The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people check the leads, judging the largest on review pages and mapping the real ones. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.](assets/figures/osm_ai_flywheel.svg#only-light)
-![The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people check the leads, judging the largest on review pages and mapping the real ones. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.](assets/figures/osm_ai_flywheel.dark.svg#only-dark)
+![The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people check the leads, judging the largest on review pages and mapping the real ones. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A violet dashed arrow carries the false alarms people find at station 3 to a card inside the ring, the hard negatives, look-alikes with no solar in them, and on to retraining at station 6. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.](assets/figures/osm_ai_flywheel.svg#only-light)
+![The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people check the leads, judging the largest on review pages and mapping the real ones. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A violet dashed arrow carries the false alarms people find at station 3 to a card inside the ring, the hard negatives, look-alikes with no solar in them, and on to retraining at station 6. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.](assets/figures/osm_ai_flywheel.dark.svg#only-dark)
 
 ### Why the loop exists
 
@@ -105,6 +105,11 @@ shows: which industrial estate this is, whether the
 roof belongs to a factory or a school, whether the array is net-metered. Leads carry no
 completeness rule ([Map the leads](contribute/leads.md)).
 
+A lead that turns out not to be solar is a result too. OpenStreetMap has no place for it, so
+the review files keep it: each verdict stays with its model run and goes out with the
+country's polygon release. Read together, the false alarms show what the model confuses with
+panels in that country, and that is what the hard negatives of station 6 are built from.
+
 #### 4. Map calibration areas
 
 A calibration area is a box, usually 1 to 3 km across, in which a mapper traces **every**
@@ -145,6 +150,20 @@ a held-out region (a tie goes to the local one); see
 [Detection model](methods/detection.md). This is where the wheel first paid off: the
 label-driven compose in Punjab unlocked roughly 2,500 in-domain Pakistani positives, and
 adding them tripled large-array recall there against the Germany-only model.
+
+**Hard negatives** are the other half of what a retrain learns from: training chips centred on
+look-alikes, with no solar in them, or with what is mapped there burned in as solar. They are
+cut where open data names the look-alike, swimming pools and wastewater basins from
+OpenStreetMap in Egypt, oil palm and mines from open land-cover maps in Indonesia, and not
+from the verdicts themselves, whose use as training data is still an
+[open question](open-questions.md). In Indonesia the owner's check of the leads named the
+land covers; the retrained model, with 2,422 such chips and the newly mapped installations,
+draws about half as many unmapped objects on random land as the general one, and the lead
+file fell from 9,400 to 4,989
+([register](experiments.md#indonesias-false-leads-land-cover-hard-negatives-and-a-fine-tuned-v28-2026-11-26)).
+A country run adds the chips whenever a file of centres exists for the country; choosing the
+look-alikes is a preparation step per country, and most countries do not have one yet
+([Hard-negative mining](methods/calibration.md#hard-negative-mining)).
 
 Newly registered calibration areas refit `roofclf` and its coverage ratio, can widen the
 density band a figure is published in, and reviewed samples of the model's candidates

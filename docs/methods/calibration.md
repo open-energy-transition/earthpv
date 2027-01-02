@@ -115,7 +115,9 @@ all.
 
 ## Hard-negative mining
 
-Calibration measures error; hard negatives remove it. Independent sources feed retraining,
+In the [mapping flywheel](../how-it-works.md#workflow) this is where the false alarms people
+find go: they name the look-alikes, and the stages below collect them. Calibration measures
+error; hard negatives remove it. Independent sources feed retraining,
 and `--centers` merges them into one index so none clobbers another.
 
 ```bash

@@ -81,7 +81,9 @@ tooltip's flip test against the site page and its sticky header.
 keeps the `/contribute/` URL that popups, badges and README link to). `index.md` is the
 flywheel overview: the stage-by-stage figure (`build_docs_figures.write_flywheel_stages_diagram`,
 `mapping_flywheel_stages.svg`, same six station numbers as `osm_ai_flywheel.svg`, station 3
-"Check the leads" = review page then editor), one section per stage and the quality-level
+"Check the leads" = review page then editor; violet = false alarms into hard negatives in
+both; the 4:5 LinkedIn PNGs of the wheel, `_simple` without hard negatives and shown on `contribute/index.md`,
+are `build_docs_figures.py --linkedin`, which needs Firefox and is not part of `docs-figures`), one section per stage and the quality-level
 summary; the calibration-area how-to is `calibration-areas.md` (the atlas popup's link since
 2026-11-19; older pages still land on the overview) and local datasets `local-data.md`. Nav
 follows the stages. Mappers report through

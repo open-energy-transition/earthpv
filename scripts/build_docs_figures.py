@@ -37,10 +37,16 @@ is the primary series on every chart.
 
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import textwrap
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -104,8 +110,8 @@ class Theme:
 # docs/assets/stylesheets/extra.css. `rule` is that stylesheet's hairline flattened
 # against the surface and pushed a little harder, since a gridline has to read on its
 # own where a table border has cell text next to it.
-# s4 (violet) is drawn by no figure since 2026-11-13: it was the "roofclf + SPPI" category
-# of fig_capacity_composition, which left the atlases that day (owner).
+# s4 (violet) marks false alarms and hard negatives in the two flywheel figures. Until
+# 2026-11-13 it was the "roofclf + SPPI" category of fig_capacity_composition.
 LIGHT = Theme("light", "#f1ebdd", "#2a2216", "#5f5540", "#857a61", "#cfc0a5", "#faf6ec",
               "#c25e12", "#1c6fa8", "#1f9b8a", "#7550b0")
 DARK = Theme("dark", "#100d09", "#f7f1e6", "#c9bda4", "#93866c", "#3a2d16", "#1a160f",
@@ -2049,7 +2055,7 @@ def _svg_anchor(boxes, k, side):
     }[side]
 
 
-def _svg_markers(t: Theme) -> list[str]:
+def _svg_markers(t: Theme, extra: tuple[str, ...] = ()) -> list[str]:
     """Arrowhead markers, one per series colour. Ids carry the theme name because both
     SVGs of a pair can end up in one DOM (the light/dark image pair) and a duplicated
     marker id would make one of them pick the other's colour."""
@@ -2057,7 +2063,7 @@ def _svg_markers(t: Theme) -> list[str]:
         f'<marker id="ah-{color.lstrip("#")}-{t.name}" viewBox="0 0 10 10" refX="9" '
         f'refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
         f'<path d="M0,0 L10,5 L0,10 z" fill="{color}"/></marker>'
-        for color in (t.ink_dim, t.s1, t.s2, t.s3)
+        for color in (t.ink_dim, t.s1, t.s2, t.s3, *extra)
     ]
 
 
@@ -2595,18 +2601,23 @@ def write_evidence_workflow_diagram():
 #
 # Six stations clockwise round an elliptical ring, OpenStreetMap at the hub. The teal
 # spokes are what passes through the map (mapped panels in; the atlas counts them and the
-# models learn from them), the pale band marks the stations people do, and the dashed
+# models learn from them), the violet dashes are what does not: a false alarm is no map
+# object, so it reaches the next model through the hard negatives, training chips of
+# look-alikes that hold no solar. The pale band marks the stations people do, and the dashed
 # frame round the whole wheel is the LLM assistant. Detail lives in the page prose: the
 # figure is drawn to stay legible at the docs column width (about 575 px), so it carries
 # titles, not paragraphs. Angles run clockwise from east, as SVG's y axis points down.
 
 FLY_W = 760
-FLY_CX, FLY_CY = 380, 300
-FLY_RX, FLY_RY = 250, 172  # the station ring
+FLY_CX, FLY_CY = 380, 348
+FLY_RX, FLY_RY = 285, 220  # the station ring
 FLY_HUB = 92
 FLY_LOGO = 80              # the OpenStreetMap logo inside the hub, px square
 FLY_PILL = (222, 54)       # station card, width x height
 FLY_FRAME_TOP = 78
+FLY_NEG = (168, 50)        # the hard-negative card between the hub and station 1
+FLY_NEG_DY = -142          # its centre, from the hub's
+FLY_NEG_X = 114            # the false alarms' way up, between the hub and the cards
 
 FLY_STATIONS = [
     # (angle, title, subtitle, done by people)
@@ -2636,6 +2647,24 @@ def _osm_logo(x: float, y: float, size: float) -> str:
     body = re.sub(r"\n\s*", "", body)
     return (f'<svg x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" '
             f'viewBox="0 0 256 256" xmlns:xlink="http://www.w3.org/1999/xlink">{body}</svg>')
+
+
+def _negatives_path(t: Theme, cx, cy, *, start_x, start_y, channel, neg, neg_dy, end_x,
+                    end_dy, width=2.2) -> list[str]:
+    """The violet loop inside the wheel: from station 3's left edge up between hub and cards
+    to the hard-negative card, and from there to station 6."""
+    nw, nh = neg
+    x, y, r = cx + channel, cy + neg_dy, 12
+    stroke = (f'fill="none" stroke="{t.s4}" stroke-width="{width}" stroke-dasharray="6 4" '
+              f'marker-end="url(#ah-{t.s4.lstrip("#")}-{t.name})"')
+    return [
+        f'<path d="M{start_x - 2:.1f},{start_y:.1f} H{x + r:.1f} '
+        f'Q{x:.1f},{start_y:.1f} {x:.1f},{start_y - r:.1f} V{y + r:.1f} '
+        f'Q{x:.1f},{y:.1f} {x - r:.1f},{y:.1f} H{cx + nw / 2 + 4:.1f}" {stroke}/>',
+        f'<path d="M{cx - nw / 2 - 2:.1f},{cy + end_dy:.1f} H{end_x + 4:.1f}" {stroke}/>',
+        f'<rect x="{cx - nw / 2:.1f}" y="{y - nh / 2:.1f}" width="{nw}" height="{nh}" rx="9" '
+        f'fill="{t.card}" stroke="{t.s4}" stroke-width="1.8"/>',
+    ]
 
 
 def build_flywheel_svg(t: Theme) -> str:
@@ -2708,6 +2737,18 @@ def build_flywheel_svg(t: Theme) -> str:
                      f'L{cx + b * dx:.1f},{cy + b * dy:.1f}" stroke="{t.s3}" '
                      f'stroke-width="2.2" marker-end="{marker(t.s3)}"/>')
 
+    # False alarms: station 3 -> hard negatives -> station 6, past the map.
+    px3, py3 = at(FLY_STATIONS[2][0])
+    px6, _ = at(FLY_STATIONS[5][0])
+    parts.extend(_negatives_path(t, cx, cy, start_x=px3 - pw / 2, start_y=py3,
+                                 channel=FLY_NEG_X, neg=FLY_NEG, neg_dy=FLY_NEG_DY,
+                                 end_x=px6 + pw / 2, end_dy=FLY_NEG_DY + 14))
+    text(cx, cy + FLY_NEG_DY - 3, "Hard negatives", size=13.5, fill=t.ink, weight="600",
+         anchor="middle")
+    text(cx, cy + FLY_NEG_DY + 14, "look-alikes, no solar", size=11.5, anchor="middle")
+    text(cx + FLY_NEG_X + 10, cy - 2, "false alarms", size=12, fill=t.ink, weight="600")
+    text(cx + FLY_NEG_X + 10, cy + 14, "people found", size=11.5)
+
     parts.append(f'<circle cx="{cx}" cy="{cy}" r="{FLY_HUB}" fill="{t.card}" stroke="{t.s3}" '
                  f'stroke-width="2.2"/>')
     parts.append(_osm_logo(cx - FLY_LOGO / 2, cy - 64, FLY_LOGO))
@@ -2746,6 +2787,11 @@ def build_flywheel_svg(t: Theme) -> str:
             parts.append(f'<rect x="{kx}" y="{ly - 14}" width="30" height="20" rx="10" '
                          f'fill="{t.s3}" fill-opacity="0.16"/>')
         text(kx + 40, ly + 1, label, size=12)
+    ly += 26
+    parts.append(f'<path d="M24,{ly - 4} H54" stroke="{t.s4}" stroke-width="2.2" '
+                 f'stroke-dasharray="6 4" marker-end="{marker(t.s4)}"/>')
+    text(64, ly + 1, "around the map: false alarms show which look-alikes the next model must "
+         "learn to ignore", size=12)
 
     note_y = ly + 30
     text(24, note_y, "Only free, openly licensed imagery reaches the models. People read the "
@@ -2755,7 +2801,7 @@ def build_flywheel_svg(t: Theme) -> str:
          "OpenStreetMap Foundation.", size=10.5)
 
     height = note_y + 36 + 18
-    markers = _svg_markers(t)
+    markers = _svg_markers(t, (t.s4,))
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{FLY_W}" height="{height:.0f}" '
         f'viewBox="0 0 {FLY_W} {height:.0f}" '
@@ -2775,6 +2821,180 @@ def write_flywheel_diagram():
         print(f"  wrote {path.relative_to(ROOT)}")
 
 
+# The same wheel for a LinkedIn post: portrait 4:5, the tallest image the feed shows uncropped,
+# with fewer and larger words because most people meet it on a phone. 720 x 900 units, rendered
+# at 1.5x to the 1080 x 1350 px LinkedIn recommends. Needs Firefox, so `docs-figures` does not
+# redraw it: `python scripts/build_docs_figures.py --linkedin`.
+LI_W, LI_H, LI_SCALE = 720, 900, 1.5
+LI_CX, LI_CY = 360, 440
+LI_RX, LI_RY = 282, 284
+LI_HUB, LI_LOGO = 94, 84
+LI_PILL = (200, 92)
+LI_NEG, LI_NEG_DY, LI_NEG_X = (184, 64), -170, 120
+LI_STATIONS = [  # (title lines, subtitle), in FLY_STATIONS' order
+    (("Detect from", "space"), "free Sentinel-2 images"),
+    (("Publish", "the atlas"), "capacity and leads"),
+    (("Check", "the leads"), "solar or false alarm?"),
+    (("Map calibration", "areas"), "every single panel"),
+    (("Find local", "datasets"), "registers, statistics"),
+    (("Retrain", "the model"), "on solar + look-alikes"),
+]
+
+
+def build_flywheel_linkedin_svg(t: Theme, negatives: bool = True) -> str:
+    """The LinkedIn wheel; `negatives=False` leaves out the false alarms' loop."""
+    cx, cy = LI_CX, LI_CY
+    pw, ph = LI_PILL
+    parts: list[str] = []
+    centres = [(cx + LI_RX * np.cos(np.radians(s[0])), cy + LI_RY * np.sin(np.radians(s[0])))
+               for s in FLY_STATIONS]
+
+    def text(x, y, s, size=16, fill=None, weight=400, anchor="start", family=""):
+        fam = f' font-family="{family}"' if family else ""
+        parts.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" '
+                     f'fill="{fill or t.ink_dim}" text-anchor="{anchor}"{fam}>{_esc(s)}</text>')
+
+    def marker(color):
+        return f"url(#ah-{color.lstrip('#')}-{t.name})"
+
+    def at(deg):
+        a = np.radians(deg)
+        return cx + LI_RX * np.cos(a), cy + LI_RY * np.sin(a)
+
+    def free(x, y, margin=8):
+        return not any(abs(x - px) <= pw / 2 + margin and abs(y - py) <= ph / 2 + margin
+                       for px, py in centres)
+
+    text(cx, 50, "The mapping flywheel", size=40, fill=t.ink, weight=600, anchor="middle",
+         family="'Source Serif 4', serif")
+    text(cx, 82, "People and AI map the world's solar. Each turn improves the map and the "
+         "model.", size=19, anchor="middle")
+
+    people = [s[0] for s in FLY_STATIONS if s[3]]
+    (x0, y0), (x1, y1) = at(people[0] - 14), at(people[-1] + 14)
+    parts.append(f'<path d="M{x0:.1f},{y0:.1f} A{LI_RX},{LI_RY} 0 0 1 {x1:.1f},{y1:.1f}" '
+                 f'fill="none" stroke="{t.s3}" stroke-opacity="0.16" stroke-width="84" '
+                 f'stroke-linecap="round"/>')
+    for i in range(len(FLY_STATIONS)):
+        d0, d1 = FLY_STATIONS[i][0], FLY_STATIONS[(i + 1) % len(FLY_STATIONS)][0]
+        d1 += 360 if d1 < d0 else 0
+        arc = [at(d) for d in np.linspace(d0, d1, 400) if free(*at(d))]
+        (x0, y0), (x1, y1) = arc[0], arc[-1]
+        parts.append(f'<path d="M{x0:.1f},{y0:.1f} A{LI_RX},{LI_RY} 0 0 1 {x1:.1f},{y1:.1f}" '
+                     f'fill="none" stroke="{t.ink_dim}" stroke-width="3" '
+                     f'marker-end="{marker(t.ink_dim)}"/>')
+    for i, direction in FLY_SPOKES:
+        dx, dy = centres[i][0] - cx, centres[i][1] - cy
+        length = np.hypot(dx, dy)
+        hit = max(1 - (pw / 2) / abs(dx) if abs(dx) > 1e-6 else -1,
+                  1 - (ph / 2) / abs(dy) if abs(dy) > 1e-6 else -1)
+        near, far = (LI_HUB + 6) / length, hit - 7 / length
+        a, b = (far, near) if direction == "in" else (near, far)
+        parts.append(f'<path d="M{cx + a * dx:.1f},{cy + a * dy:.1f} '
+                     f'L{cx + b * dx:.1f},{cy + b * dy:.1f}" stroke="{t.s3}" stroke-width="3" '
+                     f'marker-end="{marker(t.s3)}"/>')
+
+    if negatives:
+        parts.extend(_negatives_path(
+            t, cx, cy, start_x=centres[2][0] - pw / 2, start_y=centres[2][1],
+            channel=LI_NEG_X, neg=LI_NEG, neg_dy=LI_NEG_DY, end_x=centres[5][0] + pw / 2,
+            end_dy=LI_NEG_DY + 12, width=3))
+        text(cx, cy + LI_NEG_DY - 3, "Hard negatives", size=21, fill=t.ink, weight=600,
+             anchor="middle")
+        text(cx, cy + LI_NEG_DY + 19, "look-alikes, no solar", size=16, anchor="middle")
+        text(cx + LI_NEG_X + 14, cy - 2, "false alarms", size=18, fill=t.ink, weight=600)
+        text(cx + LI_NEG_X + 14, cy + 18, "people found", size=16)
+
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{LI_HUB}" fill="{t.card}" stroke="{t.s3}" '
+                 f'stroke-width="3"/>')
+    parts.append(_osm_logo(cx - LI_LOGO / 2, cy - 74, LI_LOGO))
+    text(cx, cy + 32, "OpenStreetMap", size=20, fill=t.s3, weight=600, anchor="middle")
+    text(cx, cy + 53, "every checked", size=16, anchor="middle")
+    text(cx, cy + 71, "panel, open", size=16, anchor="middle")
+
+    for i, ((px, py), (title, sub)) in enumerate(zip(centres, LI_STATIONS)):
+        if i == 5 and not negatives:
+            sub = "on the new mapping"
+        stroke = t.s3 if FLY_STATIONS[i][3] else t.rule
+        parts.append(f'<rect x="{px - pw / 2:.1f}" y="{py - ph / 2:.1f}" width="{pw}" '
+                     f'height="{ph}" rx="12" fill="{t.card}" stroke="{stroke}" '
+                     f'stroke-width="2"/>')
+        nx, tx = px - pw / 2 + 25, px - pw / 2 + 48
+        parts.append(f'<circle cx="{nx:.1f}" cy="{py - 18:.1f}" r="15" fill="none" '
+                     f'stroke="{t.ink}" stroke-width="1.8"/>')
+        text(nx, py - 12, str(i + 1), size=18, fill=t.ink, weight=600, anchor="middle")
+        text(tx, py - 20, title[0], size=21, fill=t.ink, weight=600)
+        text(tx, py + 3, title[1], size=21, fill=t.ink, weight=600)
+        text(tx, py + 30, sub, size=15.5)
+
+    ly = 806
+    keys = [(24, "mapped solar: counted and learned from", t.s3, "")]
+    if negatives:
+        keys.append((376, "false alarms: learned to ignore", t.s4, ' stroke-dasharray="6 4"'))
+    for kx, label, color, dash in keys:
+        parts.append(f'<path d="M{kx},{ly - 5} h34" stroke="{color}" stroke-width="3"{dash} '
+                     f'marker-end="{marker(color)}"/>')
+        text(kx + 44, ly, label, size=16.5)
+    # Without the loop its key's place goes to the people band.
+    bx, by = (24, ly + 29) if negatives else (376, ly)
+    parts.append(f'<rect x="{bx}" y="{by - 16}" width="34" height="20" rx="10" fill="{t.s3}" '
+                 f'fill-opacity="0.22"/>')
+    helper = "An AI assistant helps at every step, but never edits the map."
+    if negatives:
+        text(bx + 44, by, f"done by people. {helper}", size=16.5)
+    else:
+        text(bx + 44, by, "done by people", size=16.5)
+        text(24, ly + 29, helper, size=16.5)
+    text(24, 866, "EarthPV, by Open Energy Transition", size=16.5, fill=t.ink, weight=600)
+    text(24, 885, "OpenStreetMap logo: Ken Vermette, CC BY-SA 3.0; a trademark of the "
+         "OpenStreetMap Foundation.", size=12.5)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{LI_W}" height="{LI_H}" '
+        f'viewBox="0 0 {LI_W} {LI_H}" font-family="&apos;Source Sans 3&apos;, sans-serif">'
+        f'<defs>{"".join(_svg_markers(t, (t.s4,)))}</defs>'
+        f'<rect width="{LI_W}" height="{LI_H}" fill="{t.surface}"/>{"".join(parts)}</svg>'
+    )
+
+
+def write_flywheel_linkedin():
+    """Render the LinkedIn version to PNG in both themes, with and without the hard
+    negatives (`_simple`), in the site's own faces."""
+    firefox = shutil.which("firefox")
+    if not firefox:
+        sys.exit("firefox not found on PATH: the LinkedIn image needs it")
+    faces = "".join(
+        f"@font-face{{font-family:'{name}';font-weight:200 900;src:url(data:font/woff2;base64,"
+        f"{base64.b64encode((ROOT / 'docs/assets/fonts' / file).read_bytes()).decode()})}}"
+        for name, file in [("Source Sans 3", "source-sans-3-latin-wght-normal.woff2"),
+                           ("Source Serif 4", "source-serif-4-latin-opsz-normal.woff2")])
+    w, h = int(LI_W * LI_SCALE), int(LI_H * LI_SCALE)
+    # The snap Firefox reads neither /tmp nor the external drive (see screenshot_pages.py).
+    stage_root = Path.home() / "earthpv-screenshots"
+    stage_root.mkdir(exist_ok=True)
+
+    def render(job: tuple[Theme, bool]):
+        t, negatives = job
+        suffix = ".png" if t.name == "light" else ".dark.png"
+        stem = "mapping_flywheel_linkedin" + ("" if negatives else "_simple")
+        path = OUT / f"{stem}{suffix}"
+        with tempfile.TemporaryDirectory(dir=stage_root) as tmp:
+            page, shot = Path(tmp) / "page.html", Path(tmp) / "shot.png"
+            page.write_text(
+                f"<!doctype html><meta charset=utf-8><style>{faces}html,body{{margin:0;"
+                f"overflow:hidden}}svg{{display:block;width:{w}px;height:{h}px}}</style>"
+                + build_flywheel_linkedin_svg(t, negatives))
+            (Path(tmp) / "profile").mkdir()
+            subprocess.run([firefox, "--headless", "--no-remote", "--profile",
+                            f"{tmp}/profile", "--screenshot", str(shot),
+                            f"--window-size={w},{h}", page.as_uri()],
+                           check=True, cwd=tmp, timeout=120, capture_output=True)
+            shutil.copyfile(shot, path)
+        print(f"  wrote {path.relative_to(ROOT)}")
+
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(render, [(t, neg) for neg in (True, False) for t in THEMES]))
+
+
 # ------------------------------------------------ the flywheel, stage by stage (Contribute)
 #
 # The same six stations as the wheel above, unrolled into a column so each can say who does
@@ -2782,6 +3002,7 @@ def write_flywheel_diagram():
 # of checking a lead, the review page and the editor. OpenStreetMap is a spine on the right:
 # teal spokes carry what people map into it and back out as counted capacity and as labels.
 # The amber dashed path is the review page's shortcut, a verdict counted without mapping.
+# The violet one is the false alarms' way to stage 6, where they become hard negatives.
 # The return path on the left closes the loop. Medal colours are the site's --pv-tier-* tokens.
 
 STG_W = 760
@@ -2819,7 +3040,9 @@ STG_STAGES = [
     ("6", "Retrain and recalibrate", "model and maintainer", False,
      ["The model is fine-tuned again on the country's OpenStreetMap",
       "solar; complete areas refit the small-installation estimate,",
-      "which people then check on cells drawn at random."],
+      "which people then check on cells drawn at random. Hard",
+      "negatives, chips of look-alikes such as pools, mines or oil",
+      "palm with no solar in them, teach it what to leave out."],
      "a more local model, back to stage 1", ["silver", "gold"]),
 ]
 # Station 3's two ways in: (title, actor, detail lines, hands on).
@@ -2973,6 +3196,16 @@ def build_flywheel_stages_svg(t: Theme) -> str:
     text(vx + 13, vm, "verdicts", size=10.5, fill=t.s1, weight="600", anchor="middle",
          extra=f' transform="rotate(90 {vx + 13} {vm:.0f})"')
 
+    # False alarms: from the review page down to the retraining, past the map. The path hugs
+    # the cards and enters stage 6 from above, clear of the spokes' labels.
+    nx, ny0, ny1 = card_r + 7, vy0 + 24, boxes[5][0]
+    parts.append(f'<path d="M{sub_x + sub_w + 2},{ny0:.1f} H{nx} V{ny1 - 14:.1f} H{card_r - 60} '
+                 f'V{ny1 - 3}" fill="none" stroke="{t.s4}" stroke-width="2.2" '
+                 f'stroke-dasharray="6 4" marker-end="{marker(t.s4)}"/>')
+    nm = boxes[4][0] + boxes[4][1] / 2
+    text(nx + 13, nm, "false alarms", size=10.5, fill=t.s4, weight="600", anchor="middle",
+         extra=f' transform="rotate(90 {nx + 13} {nm:.0f})"')
+
     # Legend: one key per encoding.
     ly = bottom + 36
     parts.append(f'<rect x="24" y="{ly - 10}" width="34" height="20" rx="10" fill="none" '
@@ -2992,12 +3225,17 @@ def build_flywheel_stages_svg(t: Theme) -> str:
     parts.append(f'<path d="M430,{ly2} H460" stroke="{t.s1}" stroke-width="2.2" '
                  f'stroke-dasharray="6 4" marker-end="{marker(t.s1)}"/>')
     text(476, ly2 + 4, "a verdict, counted without mapping", size=11.5)
-    note_y = ly2 + 32
+    ly3 = ly2 + 28
+    parts.append(f'<path d="M24,{ly3} H54" stroke="{t.s4}" stroke-width="2.2" '
+                 f'stroke-dasharray="6 4" marker-end="{marker(t.s4)}"/>')
+    text(68, ly3 + 4, "false alarms: they show which look-alikes become hard negatives",
+         size=11.5)
+    note_y = ly3 + 32
     text(24, note_y, "OpenStreetMap logo: Ken Vermette, CC BY-SA 3.0; a trademark of the "
          "OpenStreetMap Foundation.", size=10.5)
 
     height = note_y + 18
-    markers = _svg_markers(t)
+    markers = _svg_markers(t, (t.s4,))
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{STG_W}" height="{height:.0f}" '
         f'viewBox="0 0 {STG_W} {height:.0f}" '
@@ -3491,4 +3729,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--linkedin" in sys.argv[1:]:
+        write_flywheel_linkedin()
+    else:
+        main()

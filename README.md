@@ -91,13 +91,14 @@ the model reads only Sentinel-2, people read only the high-resolution layers, an
 map becomes openly licensed training data for the next model. Around that loop people
 also map calibration areas completely, so the small-installation estimate can be fitted and
 checked, and track down the registers and statistics a country already keeps; each
-country's model is then retrained on its own labels. An LLM assistant helps at every
+country's model is then retrained on its own labels, and the false alarms people find show
+which look-alikes it must learn to ignore. An LLM assistant helps at every
 step and makes none of the calls: it never edits OpenStreetMap or signs off a number. See
 [Contribute](https://open-energy-transition.github.io/earthpv/contribute/).
 
 <p align="center">
   <img src="docs/assets/figures/osm_ai_flywheel.svg" width="720"
-       alt="The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people check the leads, judging the largest on review pages and mapping the real ones. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.">
+       alt="The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people check the leads, judging the largest on review pages and mapping the real ones. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A violet dashed arrow carries the false alarms people find at station 3 to a card inside the ring, the hard negatives, look-alikes with no solar in them, and on to retraining at station 6. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.">
 </p>
 
 **Keeping it current.** An update is a re-run on new imagery, and each round starts from a

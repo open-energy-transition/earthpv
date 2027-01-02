@@ -606,7 +606,10 @@ FLYWHEEL_ALT = (
     "calibration areas completely. 5, people investigate local datasets such as registers and"
     " official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows "
     "from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry"
-    " them to the atlas as counted capacity and to retraining as labels. A dashed frame round"
+    " them to the atlas as counted capacity and to retraining as labels. A violet dashed arrow "
+    "carries the false alarms people find at station 3 to a card inside the ring, the hard "
+    "negatives, look-alikes with no solar in them, and on to retraining at station 6. A dashed "
+    "frame round"
     " the whole wheel marks an LLM assistant that helps at every station but never edits "
     "OpenStreetMap, declares an area complete or signs off a number."
 )
